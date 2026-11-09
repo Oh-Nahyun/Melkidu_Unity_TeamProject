@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 
 // 큰 환경 씬에서 실제로 쓰는 구역만 남기고 나머지를 잘라내는 에디터 도구.
 // 사용 순서
-// 1) 원본 씬을 연 뒤 File > Save As 로 복사본을 만든다 (원본은 그대로 둔다)
+// 1) 원본 씬을 연 뒤 File > Save As 로 AssetStore 밖에 복사본을 만든다 (원본·외부 에셋은 그대로 둔다)
+//    잘라 낸 새 지형 데이터는 복사본 씬과 같은 폴더에 저장된다
 // 2) Tools > Map Crop 창에서 "자르기 영역 만들기"
 // 3) 씬 뷰에서 MapCropRegion 박스의 위치·크기를 남길 마을 구역에 맞춘다 (위에서 내려다보면 편하다)
 // 4) "미리 보기"로 지울 개수와 새 지형 크기를 확인한 뒤 "자르기"
@@ -19,7 +20,25 @@ public class MapCropWindow : EditorWindow
     private const int MinHeightmapCells = 32;
     private const int MinAlphamapResolution = 16;
 
+    // 이보다 작게 잘리거나 이만큼도 안 줄어드는 지형은 건드리지 않는다 (m)
+    private const float MinTerrainSize = 1f;
+
+    // 외부 에셋 폴더. 이 안의 씬은 직접 자르지 않는다
+    private const string ProtectedFolder = "Assets/AssetStore/";
+
+    // L_MedievalEnv 마을 구역: X -550 ~ 150, Z -1375 ~ -575
+    private static readonly Vector3 VillageCenter = new Vector3(-200f, 0f, -975f);
+    private static readonly Vector3 VillageSize = new Vector3(700f, 200f, 800f);
+
+    // 지형 칠 복구 기본값: 원본 L_MedievalEnv의 지형 데이터와 위치
+    private const string OriginalTerrainPath = "Assets/AssetStore/Environment/MedievalEnvironment/Terrain/Terrain.asset";
+    private const float RangeTolerance = 0.001f;
+    private static readonly Vector3 OriginalTerrainPosition = new Vector3(-2016f, -20.2f, -2016f);
+
     private BoxCollider _region;
+    private TerrainData _sourceTerrainData;
+    private Vector3 _sourceTerrainPosition = OriginalTerrainPosition;
+    private Terrain _targetTerrain;
     private float _margin = 2f;
     private bool _removeLocalLights = true;
     private string _previewMessage = "";
@@ -32,11 +51,8 @@ public class MapCropWindow : EditorWindow
 
     private struct TerrainCrop
     {
-        public int StartX;
-        public int StartZ;
-        public int Cells;
-        public float CellX;
-        public float CellZ;
+        public int HeightmapResolution;
+        public int AlphamapResolution;
         public Vector3 NewPosition;
         public Vector3 NewSize;
     }
@@ -62,6 +78,12 @@ public class MapCropWindow : EditorWindow
         if (GUILayout.Button("자르기 영역 만들기"))
             CreateRegion();
 
+        using (new EditorGUI.DisabledScope(_region == null))
+        {
+            if (GUILayout.Button("L_MedievalEnv 마을 구역으로 맞추기"))
+                FitRegionToVillage();
+        }
+
         _margin = EditorGUILayout.FloatField("여유 거리 (m)", _margin);
         _removeLocalLights = EditorGUILayout.Toggle("영역 밖 포인트·스포트 조명도 지우기", _removeLocalLights);
 
@@ -76,6 +98,67 @@ public class MapCropWindow : EditorWindow
 
         if (!string.IsNullOrEmpty(_previewMessage))
             EditorGUILayout.HelpBox(_previewMessage, MessageType.None);
+
+        DrawPaintRepairGUI();
+    }
+
+    // 이미 잘라 낸 지형에 원본 지형의 바닥 칠(물·풀·흙 텍스처)을 다시 복사하는 영역
+    private void DrawPaintRepairGUI()
+    {
+        EditorGUILayout.Space(12f);
+        EditorGUILayout.LabelField("지형 칠 복구", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "잘라 낸 지형의 바닥 텍스처(물·풀·흙)가 한 가지로 칠해져 있으면 원본 지형에서 다시 복사합니다.\n" +
+            "원본 지형 데이터와, 원본 씬에서 그 지형이 있던 위치가 필요합니다.",
+            MessageType.None);
+
+        if (_sourceTerrainData == null)
+            _sourceTerrainData = AssetDatabase.LoadAssetAtPath<TerrainData>(OriginalTerrainPath);
+
+        if (_targetTerrain == null)
+            _targetTerrain = FindFirstObjectByType<Terrain>();
+
+        _sourceTerrainData = (TerrainData)EditorGUILayout.ObjectField("원본 지형 데이터", _sourceTerrainData, typeof(TerrainData), false);
+        _sourceTerrainPosition = EditorGUILayout.Vector3Field("원본 지형 위치", _sourceTerrainPosition);
+        _targetTerrain = (Terrain)EditorGUILayout.ObjectField("잘라 낸 지형", _targetTerrain, typeof(Terrain), true);
+
+        using (new EditorGUI.DisabledScope(_sourceTerrainData == null || _targetTerrain == null))
+        {
+            if (GUILayout.Button("지형 칠 복구"))
+                _previewMessage = RepairPaint(_sourceTerrainData, _sourceTerrainPosition, _targetTerrain);
+        }
+    }
+
+    private static string RepairPaint(TerrainData src, Vector3 srcPosition, Terrain target)
+    {
+        TerrainData dst = target.terrainData;
+        if (dst == src)
+            return "잘라 낸 지형이 원본 지형 데이터를 그대로 쓰고 있습니다. 복구할 필요가 없습니다.";
+
+        Vector3 dstPosition = target.transform.position;
+        float startU = (dstPosition.x - srcPosition.x) / src.size.x;
+        float startV = (dstPosition.z - srcPosition.z) / src.size.z;
+        float spanU = dst.size.x / src.size.x;
+        float spanV = dst.size.z / src.size.z;
+        if (startU < 0f || startV < 0f || startU + spanU > 1f + RangeTolerance || startV + spanV > 1f + RangeTolerance)
+            return "잘라 낸 지형이 원본 지형 범위를 벗어납니다. 원본 지형 위치를 확인하세요.";
+
+        dst.terrainLayers = src.terrainLayers;
+        dst.SetAlphamaps(0, 0, ResampleAlphamaps(src, startU, startV, spanU, spanV, dst.alphamapResolution));
+        MarkTerrainDataDirty(dst);
+        AssetDatabase.SaveAssets();
+        target.Flush();
+
+        return $"지형 칠 복구 완료: 원본 칠에서 {dst.size.x:0}x{dst.size.z:0}m 구역을 {dst.alphamapResolution}x{dst.alphamapResolution} 칸으로 복사했습니다. 씬을 저장하세요.";
+    }
+
+    // 지형 데이터와 칠 텍스처(하위 에셋)를 함께 저장 대상으로 표시한다
+    private static void MarkTerrainDataDirty(TerrainData data)
+    {
+        foreach (Texture2D texture in data.alphamapTextures)
+            EditorUtility.SetDirty(texture);
+
+        EditorUtility.SetDirty(data);
     }
 
     private static BoxCollider FindRegionInScene()
@@ -100,7 +183,7 @@ public class MapCropWindow : EditorWindow
         SceneView view = SceneView.lastActiveSceneView;
         go.transform.position = view != null ? view.pivot : Vector3.zero;
 
-        var box = go.AddComponent<BoxCollider>();
+        BoxCollider box = go.AddComponent<BoxCollider>();
         box.isTrigger = true;
         box.size = new Vector3(100f, 50f, 100f);
 
@@ -109,13 +192,25 @@ public class MapCropWindow : EditorWindow
         _region = box;
     }
 
+    // 씬 파일의 건물·소품 배치를 분석해 잡은 마을 구역 (월드 좌표, 주변 절벽 일부 포함)
+    private void FitRegionToVillage()
+    {
+        Undo.RecordObject(_region.transform, "Fit Map Crop Region");
+        Undo.RecordObject(_region, "Fit Map Crop Region");
+        _region.transform.SetPositionAndRotation(VillageCenter, Quaternion.identity);
+        _region.transform.localScale = Vector3.one;
+        _region.center = Vector3.zero;
+        _region.size = VillageSize;
+        Selection.activeGameObject = _region.gameObject;
+    }
+
     // 회전은 무시하고 X·Z 범위만 쓴다. 꺼진 콜라이더도 쓸 수 있게 bounds 대신 직접 계산한다.
     private Bounds GetKeepBounds()
     {
         Transform t = _region.transform;
         Vector3 center = t.TransformPoint(_region.center);
         Vector3 scale = t.lossyScale;
-        Vector3 size = new Vector3(
+        var size = new Vector3(
             Mathf.Abs(_region.size.x * scale.x),
             Mathf.Abs(_region.size.y * scale.y),
             Mathf.Abs(_region.size.z * scale.z));
@@ -273,7 +368,7 @@ public class MapCropWindow : EditorWindow
             if (TryComputeCrop(terrain, keep, out TerrainCrop crop))
             {
                 message += $"\n - {terrain.name}: {data.size.x:0}x{data.size.z:0}m → {crop.NewSize.x:0}x{crop.NewSize.z:0}m" +
-                    $" (높이맵 {data.heightmapResolution} → {crop.Cells + 1})";
+                    $" (높이맵 {data.heightmapResolution} → {crop.HeightmapResolution}, 칠 {data.alphamapResolution} → {crop.AlphamapResolution})";
             }
             else
             {
@@ -290,6 +385,12 @@ public class MapCropWindow : EditorWindow
         if (string.IsNullOrEmpty(scene.path))
         {
             EditorUtility.DisplayDialog("Map Crop", "씬을 먼저 저장하세요. 새 지형 데이터를 씬 옆 폴더에 저장합니다.", "확인");
+            return;
+        }
+
+        if (scene.path.StartsWith(ProtectedFolder))
+        {
+            EditorUtility.DisplayDialog("Map Crop", "AssetStore 안의 원본 씬입니다. File > Save As 로 AssetStore 밖에 복사본을 만든 뒤 실행하세요.", "확인");
             return;
         }
 
@@ -347,40 +448,39 @@ public class MapCropWindow : EditorWindow
         Debug.Log("[MapCrop] " + summary + created);
     }
 
-    // 높이맵 칸 크기는 그대로 두고, 영역을 덮는 가장 작은 2의 거듭제곱 칸 수로 잘라낸다.
+    // 상자와 원본 지형이 겹치는 범위를 그대로 새 지형 크기로 쓴다.
+    // 높이맵·칠 해상도는 2의 거듭제곱이어야 하므로, 원본 칸 간격보다 촘촘해지도록 해상도를 고르고 다시 샘플링한다.
     private static bool TryComputeCrop(Terrain terrain, Bounds keep, out TerrainCrop crop)
     {
         crop = default;
         TerrainData data = terrain.terrainData;
         Vector3 position = terrain.transform.position;
         Vector3 size = data.size;
-        int cells = data.heightmapResolution - 1;
-        float cellX = size.x / cells;
-        float cellZ = size.z / cells;
 
-        int startX = Mathf.Clamp(Mathf.FloorToInt((keep.min.x - position.x) / cellX), 0, cells);
-        int endX = Mathf.Clamp(Mathf.CeilToInt((keep.max.x - position.x) / cellX), 0, cells);
-        int startZ = Mathf.Clamp(Mathf.FloorToInt((keep.min.z - position.z) / cellZ), 0, cells);
-        int endZ = Mathf.Clamp(Mathf.CeilToInt((keep.max.z - position.z) / cellZ), 0, cells);
-
-        int needed = Mathf.Max(endX - startX, endZ - startZ, 1);
-        int newCells = Mathf.Max(Mathf.NextPowerOfTwo(needed), MinHeightmapCells);
-        if (newCells >= cells)
+        float minX = Mathf.Max(keep.min.x, position.x);
+        float maxX = Mathf.Min(keep.max.x, position.x + size.x);
+        float minZ = Mathf.Max(keep.min.z, position.z);
+        float maxZ = Mathf.Min(keep.max.z, position.z + size.z);
+        if (maxX - minX < MinTerrainSize || maxZ - minZ < MinTerrainSize)
             return false;
 
-        // 남는 칸은 양쪽에 나눠 영역이 가운데 오게 한다.
-        startX -= (newCells - (endX - startX)) / 2;
-        startZ -= (newCells - (endZ - startZ)) / 2;
-        startX = Mathf.Clamp(startX, 0, cells - newCells);
-        startZ = Mathf.Clamp(startZ, 0, cells - newCells);
+        if (maxX - minX >= size.x - MinTerrainSize && maxZ - minZ >= size.z - MinTerrainSize)
+            return false;
 
-        crop.StartX = startX;
-        crop.StartZ = startZ;
-        crop.Cells = newCells;
-        crop.CellX = cellX;
-        crop.CellZ = cellZ;
-        crop.NewPosition = new Vector3(position.x + startX * cellX, position.y, position.z + startZ * cellZ);
-        crop.NewSize = new Vector3(newCells * cellX, size.y, newCells * cellZ);
+        float longest = Mathf.Max(maxX - minX, maxZ - minZ);
+
+        float heightCell = size.x / (data.heightmapResolution - 1);
+        int heightCells = Mathf.NextPowerOfTwo(Mathf.CeilToInt(longest / heightCell));
+        heightCells = Mathf.Clamp(heightCells, MinHeightmapCells, data.heightmapResolution - 1);
+
+        float alphaCell = size.x / data.alphamapResolution;
+        int alphaResolution = Mathf.NextPowerOfTwo(Mathf.CeilToInt(longest / alphaCell));
+        alphaResolution = Mathf.Clamp(alphaResolution, MinAlphamapResolution, data.alphamapResolution);
+
+        crop.HeightmapResolution = heightCells + 1;
+        crop.AlphamapResolution = alphaResolution;
+        crop.NewPosition = new Vector3(minX, position.y, minZ);
+        crop.NewSize = new Vector3(maxX - minX, size.y, maxZ - minZ);
         return true;
     }
 
@@ -391,42 +491,55 @@ public class MapCropWindow : EditorWindow
 
         TerrainData src = terrain.terrainData;
         Vector3 oldPosition = terrain.transform.position;
-        int srcCells = src.heightmapResolution - 1;
 
         var dst = new TerrainData();
 
-        // 높이
-        dst.heightmapResolution = crop.Cells + 1;
+        // 해상도와 레이어를 먼저 정하고 에셋으로 만든 뒤 데이터를 채운다.
+        // 에셋으로 만들기 전에 채운 칠(스플랫맵)은 저장되지 않는다.
+        dst.heightmapResolution = crop.HeightmapResolution;
         dst.size = crop.NewSize;
-        dst.SetHeights(0, 0, src.GetHeights(crop.StartX, crop.StartZ, crop.Cells + 1, crop.Cells + 1));
-
-        // 구멍
-        dst.SetHoles(0, 0, src.GetHoles(crop.StartX, crop.StartZ, crop.Cells, crop.Cells));
-
-        // 바닥 텍스처 (스플랫맵)
         dst.terrainLayers = src.terrainLayers;
         dst.baseMapResolution = src.baseMapResolution;
-        if (src.alphamapLayers > 0)
+        dst.alphamapResolution = crop.AlphamapResolution;
+
+        string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{terrain.name}_Cropped.asset");
+        AssetDatabase.CreateAsset(dst, path);
+
+        // 새 지형의 한 칸이 원본 지형의 어느 위치(0~1)에 해당하는지
+        float startU = (crop.NewPosition.x - oldPosition.x) / src.size.x;
+        float startV = (crop.NewPosition.z - oldPosition.z) / src.size.z;
+        float spanU = crop.NewSize.x / src.size.x;
+        float spanV = crop.NewSize.z / src.size.z;
+
+        // 높이: 원본 높이맵에서 양선형 보간
+        int srcHeightResolution = src.heightmapResolution;
+        float[,] srcHeights = src.GetHeights(0, 0, srcHeightResolution, srcHeightResolution);
+        int heightResolution = crop.HeightmapResolution;
+        var heights = new float[heightResolution, heightResolution];
+        for (int z = 0; z < heightResolution; z++)
         {
-            float ratio = (float)src.alphamapResolution / srcCells;
-            int count = Mathf.Clamp(Mathf.RoundToInt(crop.Cells * ratio), MinAlphamapResolution, src.alphamapResolution);
-            int startX = Mathf.Clamp(Mathf.RoundToInt(crop.StartX * ratio), 0, src.alphamapResolution - count);
-            int startZ = Mathf.Clamp(Mathf.RoundToInt(crop.StartZ * ratio), 0, src.alphamapResolution - count);
-
-            dst.alphamapResolution = count;
-            dst.SetAlphamaps(0, 0, src.GetAlphamaps(startX, startZ, count, count));
+            float v = startV + spanV * z / (heightResolution - 1);
+            for (int x = 0; x < heightResolution; x++)
+            {
+                float u = startU + spanU * x / (heightResolution - 1);
+                heights[z, x] = SampleBilinear(srcHeights, srcHeightResolution, u, v);
+            }
         }
+        dst.SetHeights(0, 0, heights);
 
-        // 풀·디테일
+        // 바닥 칠
+        if (src.alphamapLayers > 0)
+            dst.SetAlphamaps(0, 0, ResampleAlphamaps(src, startU, startV, spanU, spanV, crop.AlphamapResolution));
+
+        // 풀·디테일: 가장 가까운 칸 값을 쓴다
         if (src.detailPrototypes.Length > 0 && src.detailResolution > 0)
         {
             int perPatch = src.detailResolutionPerPatch;
-            float ratio = (float)src.detailResolution / srcCells;
-            int count = Mathf.Clamp(Mathf.RoundToInt(crop.Cells * ratio), perPatch, src.detailResolution);
-            int startX = Mathf.Clamp(Mathf.RoundToInt(crop.StartX * ratio), 0, src.detailResolution - count);
-            int startZ = Mathf.Clamp(Mathf.RoundToInt(crop.StartZ * ratio), 0, src.detailResolution - count);
+            int srcDetailResolution = src.detailResolution;
+            float detailCell = src.size.x / srcDetailResolution;
+            int detailResolution = Mathf.Max(perPatch, Mathf.CeilToInt(Mathf.Max(crop.NewSize.x, crop.NewSize.z) / detailCell));
 
-            dst.SetDetailResolution(count, perPatch);
+            dst.SetDetailResolution(detailResolution, perPatch);
             dst.SetDetailScatterMode(src.detailScatterMode);
             dst.detailPrototypes = src.detailPrototypes;
             dst.wavingGrassStrength = src.wavingGrassStrength;
@@ -435,7 +548,20 @@ public class MapCropWindow : EditorWindow
             dst.wavingGrassTint = src.wavingGrassTint;
 
             for (int layer = 0; layer < src.detailPrototypes.Length; layer++)
-                dst.SetDetailLayer(0, 0, layer, src.GetDetailLayer(startX, startZ, count, count, layer));
+            {
+                int[,] srcLayer = src.GetDetailLayer(0, 0, srcDetailResolution, srcDetailResolution, layer);
+                var layerMap = new int[detailResolution, detailResolution];
+                for (int z = 0; z < detailResolution; z++)
+                {
+                    int sz = Mathf.Clamp(Mathf.FloorToInt((startV + spanV * (z + 0.5f) / detailResolution) * srcDetailResolution), 0, srcDetailResolution - 1);
+                    for (int x = 0; x < detailResolution; x++)
+                    {
+                        int sx = Mathf.Clamp(Mathf.FloorToInt((startU + spanU * (x + 0.5f) / detailResolution) * srcDetailResolution), 0, srcDetailResolution - 1);
+                        layerMap[z, x] = srcLayer[sz, sx];
+                    }
+                }
+                dst.SetDetailLayer(0, 0, layer, layerMap);
+            }
         }
 
         // 나무: 영역 안의 것만 새 좌표(0~1)로 옮긴다
@@ -455,9 +581,7 @@ public class MapCropWindow : EditorWindow
             trees.Add(moved);
         }
         dst.SetTreeInstances(trees.ToArray(), false);
-
-        string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{terrain.name}_Cropped.asset");
-        AssetDatabase.CreateAsset(dst, path);
+        MarkTerrainDataDirty(dst);
 
         Undo.RecordObject(terrain, "Map Crop");
         Undo.RecordObject(terrain.transform, "Map Crop");
@@ -473,5 +597,69 @@ public class MapCropWindow : EditorWindow
 
         terrain.Flush();
         return path;
+    }
+
+    // 원본 칠에서 (startU, startV)부터 (spanU, spanV) 범위를 resolution 칸으로 다시 샘플링한다.
+    // 칸 가운데 위치에서 레이어별로 양선형 보간한 뒤 레이어 합이 1이 되게 맞춘다.
+    private static float[,,] ResampleAlphamaps(TerrainData src, float startU, float startV, float spanU, float spanV, int resolution)
+    {
+        int srcResolution = src.alphamapResolution;
+        int layerCount = src.alphamapLayers;
+        float[,,] srcMaps = src.GetAlphamaps(0, 0, srcResolution, srcResolution);
+        var maps = new float[resolution, resolution, layerCount];
+
+        for (int z = 0; z < resolution; z++)
+        {
+            float v = startV + spanV * (z + 0.5f) / resolution;
+            for (int x = 0; x < resolution; x++)
+            {
+                float u = startU + spanU * (x + 0.5f) / resolution;
+                float sum = 0f;
+                for (int layer = 0; layer < layerCount; layer++)
+                {
+                    float weight = SampleAlphaBilinear(srcMaps, srcResolution, layer, u, v);
+                    maps[z, x, layer] = weight;
+                    sum += weight;
+                }
+
+                if (sum <= 0f)
+                    continue;
+
+                for (int layer = 0; layer < layerCount; layer++)
+                    maps[z, x, layer] /= sum;
+            }
+        }
+
+        return maps;
+    }
+
+    // 높이맵처럼 칸 꼭짓점에 값이 있는 격자를 0~1 좌표로 보간한다
+    private static float SampleBilinear(float[,] grid, int resolution, float u, float v)
+    {
+        float fx = Mathf.Clamp01(u) * (resolution - 1);
+        float fz = Mathf.Clamp01(v) * (resolution - 1);
+        int x0 = Mathf.Min(Mathf.FloorToInt(fx), resolution - 2);
+        int z0 = Mathf.Min(Mathf.FloorToInt(fz), resolution - 2);
+        float tx = fx - x0;
+        float tz = fz - z0;
+
+        float bottom = Mathf.Lerp(grid[z0, x0], grid[z0, x0 + 1], tx);
+        float top = Mathf.Lerp(grid[z0 + 1, x0], grid[z0 + 1, x0 + 1], tx);
+        return Mathf.Lerp(bottom, top, tz);
+    }
+
+    // 칠처럼 칸 가운데에 값이 있는 격자를 0~1 좌표로 보간한다
+    private static float SampleAlphaBilinear(float[,,] maps, int resolution, int layer, float u, float v)
+    {
+        float fx = Mathf.Clamp(u * resolution - 0.5f, 0f, resolution - 1);
+        float fz = Mathf.Clamp(v * resolution - 0.5f, 0f, resolution - 1);
+        int x0 = Mathf.Min(Mathf.FloorToInt(fx), resolution - 2);
+        int z0 = Mathf.Min(Mathf.FloorToInt(fz), resolution - 2);
+        float tx = fx - x0;
+        float tz = fz - z0;
+
+        float bottom = Mathf.Lerp(maps[z0, x0, layer], maps[z0, x0 + 1, layer], tx);
+        float top = Mathf.Lerp(maps[z0 + 1, x0, layer], maps[z0 + 1, x0 + 1, layer], tx);
+        return Mathf.Lerp(bottom, top, tz);
     }
 }
