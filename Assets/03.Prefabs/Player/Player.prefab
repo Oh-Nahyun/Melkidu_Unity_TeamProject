@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9090489698086589909}
   - component: {fileID: 1683206970073437689}
+  - component: {fileID: 5076725973933678405}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -59,6 +60,22 @@ CharacterController:
   m_SkinWidth: 0.03
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &5076725973933678405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 583ee9d7ca2980641b19c275df4cab5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
+  _cameraTarget: {fileID: 0}
+  _sensitivity: 0.1
+  _minPitch: -30
+  _maxPitch: 60
 --- !u!1 &3600984929068979453
 GameObject:
   m_ObjectHideFlags: 0
