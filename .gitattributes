@@ -1,0 +1,116 @@
+# ============================================================
+# Unity 6 project .gitattributes (3d-team06)
+# - Unity text assets: LF line endings, Unity Smart Merge
+# - Binary assets: stored with Git LFS
+#   (each teammate must run `git lfs install` once)
+# ============================================================
+
+# Default: let Git detect text files and normalize line endings
+* text=auto
+
+# ---------- Code ----------
+*.cs            text diff=csharp eol=lf
+*.shader        text eol=lf
+*.cginc         text eol=lf
+*.hlsl          text eol=lf
+*.compute       text eol=lf
+*.uss           text eol=lf
+*.uxml          text eol=lf
+*.json          text eol=lf
+*.md            text eol=lf
+*.asmdef        text eol=lf
+*.asmref        text eol=lf
+*.inputactions  text eol=lf
+
+# ---------- Unity YAML (keep as text, merge with UnityYAMLMerge) ----------
+*.unity         text merge=unityyamlmerge eol=lf
+*.prefab        text merge=unityyamlmerge eol=lf
+*.asset         text merge=unityyamlmerge eol=lf
+*.mat           text merge=unityyamlmerge eol=lf
+*.anim          text merge=unityyamlmerge eol=lf
+*.controller    text merge=unityyamlmerge eol=lf
+*.overrideController text merge=unityyamlmerge eol=lf
+*.mask          text merge=unityyamlmerge eol=lf
+*.physicMaterial text merge=unityyamlmerge eol=lf
+*.physicsMaterial2D text merge=unityyamlmerge eol=lf
+*.playable      text merge=unityyamlmerge eol=lf
+*.signal        text merge=unityyamlmerge eol=lf
+*.mixer         text merge=unityyamlmerge eol=lf
+*.flare         text merge=unityyamlmerge eol=lf
+*.renderTexture text merge=unityyamlmerge eol=lf
+*.cubemap       text merge=unityyamlmerge eol=lf
+*.lighting      text merge=unityyamlmerge eol=lf
+*.preset        text merge=unityyamlmerge eol=lf
+*.shadergraph   text merge=unityyamlmerge eol=lf
+*.shadersubgraph text merge=unityyamlmerge eol=lf
+*.vfx           text merge=unityyamlmerge eol=lf
+*.terrainlayer  text merge=unityyamlmerge eol=lf
+*.spriteatlas   text merge=unityyamlmerge eol=lf
+*.spriteatlasv2 text merge=unityyamlmerge eol=lf
+*.meta          text merge=unityyamlmerge eol=lf
+
+# ---------- 3D models (LFS) ----------
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.FBX   filter=lfs diff=lfs merge=lfs -text
+*.obj   filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.dae   filter=lfs diff=lfs merge=lfs -text
+*.3ds   filter=lfs diff=lfs merge=lfs -text
+*.max   filter=lfs diff=lfs merge=lfs -text
+*.ma    filter=lfs diff=lfs merge=lfs -text
+*.mb    filter=lfs diff=lfs merge=lfs -text
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.gltf  filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Images / textures (LFS) ----------
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.PNG   filter=lfs diff=lfs merge=lfs -text
+*.jpg   filter=lfs diff=lfs merge=lfs -text
+*.jpeg  filter=lfs diff=lfs merge=lfs -text
+*.JPG   filter=lfs diff=lfs merge=lfs -text
+*.tga   filter=lfs diff=lfs merge=lfs -text
+*.TGA   filter=lfs diff=lfs merge=lfs -text
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.tif   filter=lfs diff=lfs merge=lfs -text
+*.tiff  filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+*.hdr   filter=lfs diff=lfs merge=lfs -text
+*.bmp   filter=lfs diff=lfs merge=lfs -text
+*.gif   filter=lfs diff=lfs merge=lfs -text
+*.dds   filter=lfs diff=lfs merge=lfs -text
+*.svg   text eol=lf
+
+# ---------- Audio (LFS) ----------
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.mp3   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.aif   filter=lfs diff=lfs merge=lfs -text
+*.aiff  filter=lfs diff=lfs merge=lfs -text
+*.flac  filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Video (LFS) ----------
+*.mp4   filter=lfs diff=lfs merge=lfs -text
+*.mov   filter=lfs diff=lfs merge=lfs -text
+*.webm  filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Fonts (LFS) ----------
+*.ttf   filter=lfs diff=lfs merge=lfs -text
+*.otf   filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Unity binary data (LFS) ----------
+*.cubemap.bin filter=lfs diff=lfs merge=lfs -text
+LightingData.asset filter=lfs diff=lfs merge=lfs -text
+*.unitypackage filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Native plugins / archives (LFS) ----------
+*.dll   filter=lfs diff=lfs merge=lfs -text
+*.so    filter=lfs diff=lfs merge=lfs -text
+*.a     filter=lfs diff=lfs merge=lfs -text
+*.zip   filter=lfs diff=lfs merge=lfs -text
+*.7z    filter=lfs diff=lfs merge=lfs -text
+*.pdf   filter=lfs diff=lfs merge=lfs -text
+
+# ---------- Windows scripts keep CRLF ----------
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
