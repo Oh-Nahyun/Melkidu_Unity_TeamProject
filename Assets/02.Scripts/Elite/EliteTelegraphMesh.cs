@@ -82,6 +82,108 @@ public static class EliteTelegraphMesh
         return Build("EliteTelegraphRing", vertices, uv, triangles);
     }
 
+    // 원점에서 +Z 로 뻗는 직사각형 띠. 폭 1 / 길이 1 기준.
+    // 원형 공격 대신 직선으로 날아가는 검기의 위험 범위를 표시할 때 쓴다.
+    public static Mesh CreateLane()
+    {
+        var vertices = new List<Vector3>(4);
+        var uv = new List<Vector2>(4);
+        var triangles = new List<int>(6);
+
+        AddQuad(
+            vertices,
+            uv,
+            triangles,
+            new Vector3(-0.5f, 0f, 0f),
+            new Vector3(0.5f, 0f, 0f),
+            new Vector3(-0.5f, 0f, 1f),
+            new Vector3(0.5f, 0f, 1f));
+
+        return Build("EliteTelegraphLane", vertices, uv, triangles);
+    }
+
+    // 같은 띠의 테두리. thickness 는 폭/길이 1 기준 두께.
+    public static Mesh CreateLaneFrame(float thickness)
+    {
+        thickness = Mathf.Clamp(thickness, 0.005f, 0.25f);
+
+        var vertices = new List<Vector3>(16);
+        var uv = new List<Vector2>(16);
+        var triangles = new List<int>(24);
+
+        // 뒤쪽 변
+        AddQuad(
+            vertices,
+            uv,
+            triangles,
+            new Vector3(-0.5f, 0f, 0f),
+            new Vector3(0.5f, 0f, 0f),
+            new Vector3(-0.5f, 0f, thickness),
+            new Vector3(0.5f, 0f, thickness));
+
+        // 앞쪽 변
+        AddQuad(
+            vertices,
+            uv,
+            triangles,
+            new Vector3(-0.5f, 0f, 1f - thickness),
+            new Vector3(0.5f, 0f, 1f - thickness),
+            new Vector3(-0.5f, 0f, 1f),
+            new Vector3(0.5f, 0f, 1f));
+
+        // 왼쪽 변
+        AddQuad(
+            vertices,
+            uv,
+            triangles,
+            new Vector3(-0.5f, 0f, 0f),
+            new Vector3(-0.5f + thickness, 0f, 0f),
+            new Vector3(-0.5f, 0f, 1f),
+            new Vector3(-0.5f + thickness, 0f, 1f));
+
+        // 오른쪽 변
+        AddQuad(
+            vertices,
+            uv,
+            triangles,
+            new Vector3(0.5f - thickness, 0f, 0f),
+            new Vector3(0.5f, 0f, 0f),
+            new Vector3(0.5f - thickness, 0f, 1f),
+            new Vector3(0.5f, 0f, 1f));
+
+        return Build("EliteTelegraphLaneFrame", vertices, uv, triangles);
+    }
+
+    private static void AddQuad(
+        List<Vector3> vertices,
+        List<Vector2> uv,
+        List<int> triangles,
+        Vector3 a,
+        Vector3 b,
+        Vector3 c,
+        Vector3 d)
+    {
+        int start = vertices.Count;
+
+        vertices.Add(a);
+        vertices.Add(b);
+        vertices.Add(c);
+        vertices.Add(d);
+
+        uv.Add(new Vector2(0f, 0f));
+        uv.Add(new Vector2(1f, 0f));
+        uv.Add(new Vector2(0f, 1f));
+        uv.Add(new Vector2(1f, 1f));
+
+        triangles.Add(start);
+        triangles.Add(start + 2);
+        triangles.Add(start + 1);
+
+        triangles.Add(start + 1);
+        triangles.Add(start + 2);
+        triangles.Add(start + 3);
+    }
+
     private static Mesh Build(string name, List<Vector3> vertices, List<Vector2> uv, List<int> triangles)
     {
         var mesh = new Mesh

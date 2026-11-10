@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// HorizontalAttack(Attack4) 의 검기.
+// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 검기가 날아가면서 닿은 대상을 한 번씩 공격한다.
+// 메시와 재질을 런타임에 만들기 때문에 프리팹/에셋 작업이 필요 없다.
+public class EliteSwordWave : MonoBehaviour
+{
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+    private const int Segments = 10;
+
+    private readonly List<IDamageable> _damaged = new List<IDamageable>();
+
+    private float _damage;
+    private float _speed;
+    private float _range;
+    private float _radius;
+    private LayerMask _targetMask;
+    private LayerMask _obstacleMask;
+    private Vector3 _direction;
+
+    private Material _material;
+    private Color _color;
+    private float _traveled;
+
+    // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteAttack 하나뿐이다.
+    public static void Spawn(EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+    {
+        if (attack == null)
+        {
+            return;
+        }
+
+        var waveObject = new GameObject("EliteSwordWave (Runtime)");
+        waveObject.layer = Layers.Enemy;
+        waveObject.transform.SetPositionAndRotation(position, rotation);
+
+        EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
+        wave.Initialize(attack, targetMask);
+    }
+
+    private void Initialize(EliteAttack.AttackData attack, LayerMask targetMask)
+    {
+        _damage = attack.Damage;
+        _speed = Mathf.Max(1f, attack.ProjectileSpeed);
+        _range = Mathf.Max(0.5f, attack.ProjectileRange);
+        _radius = Mathf.Max(0.1f, attack.Radius);
+        _targetMask = targetMask;
+        _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
+        _color = attack.Parryable
+            ? new Color(1f, 0.78f, 0.3f, 1f)
+            : new Color(1f, 0.24f, 0.18f, 1f);
+        _direction = transform.forward;
+
+        CreateVisual(attack);
+    }
+
+    private void Update()
+    {
+        if (_material == null)
+        {
+            return;
+        }
+
+        float deltaTime = Time.deltaTime;
+        float step = _speed * deltaTime;
+        Vector3 previous = transform.position;
+
+        transform.position += _direction * step;
+        _traveled += step;
+
+        // 벽에 닿으면 사라진다. (바닥/환경 레이어만 검사한다)
+        if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        TryDamage();
+        UpdateVisual();
+
+        if (_traveled >= _range)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void CreateVisual(EliteAttack.AttackData attack)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+
+        if (shader == null)
+        {
+            Debug.LogWarning("[EliteSwordWave] URP Unlit 셰이더를 찾지 못해 검기를 만들 수 없습니다.", this);
+            Destroy(gameObject);
+            return;
+        }
+
+        MeshFilter filter = gameObject.AddComponent<MeshFilter>();
+        filter.sharedMesh = CreateWaveMesh(Segments);
+
+        MeshRenderer meshRenderer = gameObject.AddComponent<MeshRenderer>();
+        meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+        meshRenderer.receiveShadows = false;
+        meshRenderer.lightProbeUsage = LightProbeUsage.Off;
+        meshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+        _material = EliteEffectMaterial.CreateTransparent(shader, "EliteSwordWave (Runtime)", true);
+        meshRenderer.sharedMaterial = _material;
+
+        // 메시는 폭 2 / 높이 1 / 길이(곡률) 1 기준이라 반지름과 높이만 곱한다.
+        transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height), _radius);
+    }
+
+    private void TryDamage()
+    {
+        Collider[] hits = Physics.OverlapSphere(
+            transform.position, _radius, _targetMask, QueryTriggerInteraction.Ignore);
+
+        foreach (Collider hit in hits)
+        {
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+            if (damageable == null || _damaged.Contains(damageable))
+            {
+                continue;
+            }
+
+            _damaged.Add(damageable);
+            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false));
+        }
+    }
+
+    private void UpdateVisual()
+    {
+        // 날아가는 끝부분에서 서서히 사라진다.
+        float fadeRange = Mathf.Max(0.1f, _range * 0.2f);
+        float alpha = Mathf.Clamp01((_range - _traveled) / fadeRange);
+
+        Color color = _color;
+        color.a = alpha;
+        _material.SetColor(BaseColorId, color);
+    }
+
+    // 세로로 세운 [^] 모양 띠. 가운데가 앞으로 튀어나와 날아가는 방향이 읽힌다.
+    // 로컬 +Z 가 진행 방향이고, 플레이어 쪽에서는 뒷면을 보므로 양면으로 그린다.
+    private static Mesh CreateWaveMesh(int segments)
+    {
+        segments = Mathf.Max(2, segments);
+
+        var vertices = new List<Vector3>((segments + 1) * 2);
+        var uv = new List<Vector2>((segments + 1) * 2);
+        var triangles = new List<int>(segments * 6);
+
+        for (int i = 0; i <= segments; i++)
+        {
+            float t = (float)i / segments * 2f - 1f;
+            float x = t;
+            float z = -0.6f * t * t;
+            float u = (t + 1f) * 0.5f;
+
+            vertices.Add(new Vector3(x, -0.5f, z));
+            uv.Add(new Vector2(u, 0f));
+
+            vertices.Add(new Vector3(x, 0.5f, z));
+            uv.Add(new Vector2(u, 1f));
+        }
+
+        for (int i = 0; i < segments; i++)
+        {
+            int bottom = i * 2;
+            int top = bottom + 1;
+            int nextBottom = bottom + 2;
+            int nextTop = bottom + 3;
+
+            triangles.Add(bottom);
+            triangles.Add(top);
+            triangles.Add(nextBottom);
+
+            triangles.Add(top);
+            triangles.Add(nextTop);
+            triangles.Add(nextBottom);
+        }
+
+        var mesh = new Mesh
+        {
+            name = "EliteSwordWave",
+            hideFlags = HideFlags.DontSave,
+        };
+
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0, uv);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        return mesh;
+    }
+}
