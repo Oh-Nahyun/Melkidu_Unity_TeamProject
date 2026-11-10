@@ -786,7 +786,7 @@ public class SceneOrganizer : EditorWindow
         for (int i = 0; i < items.Count; i++)
             grid.Add(i, items[i].Bounds, margin);
 
-        var parents = new int[items.Count];
+        int[] parents = new int[items.Count];
         for (int i = 0; i < parents.Length; i++)
             parents[i] = i;
 

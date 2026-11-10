@@ -163,7 +163,7 @@ public class MapCropWindow : EditorWindow
 
     private static BoxCollider FindRegionInScene()
     {
-        GameObject found = GameObject.Find(RegionObjectName);
+        var found = GameObject.Find(RegionObjectName);
         return found != null ? found.GetComponent<BoxCollider>() : null;
     }
 
@@ -515,7 +515,7 @@ public class MapCropWindow : EditorWindow
         int srcHeightResolution = src.heightmapResolution;
         float[,] srcHeights = src.GetHeights(0, 0, srcHeightResolution, srcHeightResolution);
         int heightResolution = crop.HeightmapResolution;
-        var heights = new float[heightResolution, heightResolution];
+        float[,] heights = new float[heightResolution, heightResolution];
         for (int z = 0; z < heightResolution; z++)
         {
             float v = startV + spanV * z / (heightResolution - 1);
@@ -550,7 +550,7 @@ public class MapCropWindow : EditorWindow
             for (int layer = 0; layer < src.detailPrototypes.Length; layer++)
             {
                 int[,] srcLayer = src.GetDetailLayer(0, 0, srcDetailResolution, srcDetailResolution, layer);
-                var layerMap = new int[detailResolution, detailResolution];
+                int[,] layerMap = new int[detailResolution, detailResolution];
                 for (int z = 0; z < detailResolution; z++)
                 {
                     int sz = Mathf.Clamp(Mathf.FloorToInt((startV + spanV * (z + 0.5f) / detailResolution) * srcDetailResolution), 0, srcDetailResolution - 1);
@@ -606,7 +606,7 @@ public class MapCropWindow : EditorWindow
         int srcResolution = src.alphamapResolution;
         int layerCount = src.alphamapLayers;
         float[,,] srcMaps = src.GetAlphamaps(0, 0, srcResolution, srcResolution);
-        var maps = new float[resolution, resolution, layerCount];
+        float[,,] maps = new float[resolution, resolution, layerCount];
 
         for (int z = 0; z < resolution; z++)
         {
