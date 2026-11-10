@@ -19,6 +19,10 @@
 ## or put your custom commands -------------------
 #echo 'Husky.Net is awesome!'
 
+# Merge 진행 중에는 커밋 메시지 검사 생략
+if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then
+    exit 0
+fi
 grep -qE '^(asset|build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\(.+\))?!?: .+' "$1" && exit 0
 echo "커밋 메시지는 'type: 설명' 형식이어야 합니다."
 exit 1
