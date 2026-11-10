@@ -46,6 +46,13 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
     [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
 
+    [Header("연출")]
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteTelegraph _telegraph;
+
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteWeaponGlow _weaponGlow;
+
     private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
 
     private Animator _animator;
@@ -61,9 +68,30 @@ public class EliteAttack : MonoBehaviour
     // 이미 패링된 공격은 창이 열려 있어도 다시 패링되지 않는다.
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
 
+    // 예고 표시가 같은 데이터를 쓰도록 인덱스로도 공개한다. (Attack1 ~ Attack7 순서)
+    public AttackData GetAttack(int index)
+    {
+        if (_attacks == null || index < 0 || index >= _attacks.Length)
+        {
+            return null;
+        }
+
+        return _attacks[index];
+    }
+
     private void Awake()
     {
         _animator = GetComponent<Animator>();
+
+        if (_telegraph == null)
+        {
+            _telegraph = GetComponent<EliteTelegraph>();
+        }
+
+        if (_weaponGlow == null)
+        {
+            _weaponGlow = GetComponent<EliteWeaponGlow>();
+        }
 
         if (_attacks != null)
         {
@@ -117,6 +145,17 @@ public class EliteAttack : MonoBehaviour
         _attackStateHash = stateHash;
         _hitWindowOpen = true;
         _parriedThisWindow = false;
+
+        // 타격 순간을 예고 표시와 무기 발광에 알린다.
+        if (_telegraph != null)
+        {
+            _telegraph.Impact();
+        }
+
+        if (_weaponGlow != null)
+        {
+            _weaponGlow.Flash();
+        }
     }
 
     // 애니메이션 이벤트: 판정 창 종료 = 타격 순간.

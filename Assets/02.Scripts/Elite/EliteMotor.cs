@@ -159,6 +159,20 @@ public class EliteMotor : MonoBehaviour
         FaceDirection(worldPosition - transform.position);
     }
 
+    // 즉시 지정한 위치를 바라본다. 공격 예고가 뜨는 순간 방향을 확정할 때 쓴다.
+    public void SnapFacePosition(Vector3 worldPosition)
+    {
+        Vector3 direction = worldPosition - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+    }
+
     // 정면(수평) 기준으로 해당 위치가 angleDeg 안에 있는지.
     public bool IsFacing(Vector3 worldPosition, float angleDeg)
     {

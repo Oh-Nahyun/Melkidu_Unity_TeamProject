@@ -12,6 +12,7 @@ public class EliteMonsterAI : MonoBehaviour
         Idle,
         Chase,
         Approach,
+        Telegraph,
         Attack,
         Groggy,
         Rage,
@@ -35,6 +36,25 @@ public class EliteMonsterAI : MonoBehaviour
 
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
+
+    [Header("공격 예고")]
+    [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
+    [SerializeField] private float _telegraphDuration = 0.4f;
+
+    [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다.")]
+    [SerializeField] private float _telegraphCancelRange = 4f;
+
+    [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
+    [SerializeField] private float _rageTelegraphMultiplier = 0.75f;
+
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteTelegraph _telegraph;
+
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteWeaponGlow _weaponGlow;
+
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteAttack _attack;
 
     [Header("격노")]
     [Tooltip("첫 그로기 이후 세트4로 각성할 때의 이동 속도 배율.")]
@@ -66,8 +86,11 @@ public class EliteMonsterAI : MonoBehaviour
 
     private State _state = State.Idle;
     private int _lastAttackIndex = -1;
+    private int _telegraphIndex;
     private float _nextAttackTime;
     private float _attackEnterTime;
+    private float _telegraphEnterTime;
+    private float _telegraphDurationCurrent;
     private float _searchTimer;
 
     private bool _attackEntered;
@@ -86,6 +109,21 @@ public class EliteMonsterAI : MonoBehaviour
         _motor = GetComponent<EliteMotor>();
         _animator = GetComponent<Animator>();
         _parryStack = GetComponent<ParryStack>();
+
+        if (_telegraph == null)
+        {
+            _telegraph = GetComponent<EliteTelegraph>();
+        }
+
+        if (_weaponGlow == null)
+        {
+            _weaponGlow = GetComponent<EliteWeaponGlow>();
+        }
+
+        if (_attack == null)
+        {
+            _attack = GetComponent<EliteAttack>();
+        }
 
         if (_materialSwapper == null)
         {
@@ -143,8 +181,9 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _motor.StopMoving();
 
-            if (_state == State.Attack)
+            if (_state == State.Telegraph || _state == State.Attack)
             {
+                CancelTelegraph();
                 _state = State.Approach;
                 _nextAttackTime = Time.time + _attackCooldown;
             }
@@ -173,6 +212,10 @@ public class EliteMonsterAI : MonoBehaviour
                 TickApproach();
                 break;
 
+            case State.Telegraph:
+                TickTelegraph();
+                break;
+
             case State.Attack:
                 TickAttack();
                 break;
@@ -182,6 +225,7 @@ public class EliteMonsterAI : MonoBehaviour
     // EliteDamageable 이 사망 시 호출한다.
     public void OnDeath()
     {
+        CancelTelegraph();
         _state = State.Dead;
         _motor.StopMoving();
         enabled = false;
@@ -257,7 +301,78 @@ public class EliteMonsterAI : MonoBehaviour
             return;
         }
 
-        StartAttack();
+        StartTelegraph();
+    }
+
+    // 예고 단계. 방향을 확정하고 지면 표시를 띄운 뒤, 시간이 지나면 공격을 시작한다.
+    private void StartTelegraph()
+    {
+        _telegraphIndex = PickAttackIndex();
+        _lastAttackIndex = _telegraphIndex;
+
+        float multiplier = _hasRaged ? _rageTelegraphMultiplier : 1f;
+        _telegraphDurationCurrent = Mathf.Max(0f, _telegraphDuration) * multiplier;
+
+        _motor.StopMoving();
+
+        // 예고가 뜨는 순간 방향을 확정한다. 이후에는 쫓지 않는다 (피할 수 있어야 한다).
+        _motor.SnapFacePosition(_player.position);
+
+        EliteAttack.AttackData attack = _attack != null ? _attack.GetAttack(_telegraphIndex) : null;
+
+        if (_telegraph != null && attack != null && _telegraphDurationCurrent > 0f)
+        {
+            _telegraph.Begin(attack, _telegraphDurationCurrent);
+        }
+
+        if (_weaponGlow != null)
+        {
+            _weaponGlow.Charge(attack == null || attack.Parryable);
+        }
+
+        _telegraphEnterTime = Time.time;
+        _state = State.Telegraph;
+    }
+
+    private void TickTelegraph()
+    {
+        _motor.StopMoving();
+
+        if (_player == null)
+        {
+            CancelTelegraph();
+            _state = State.Idle;
+            return;
+        }
+
+        // 너무 멀어지면 예고를 접고 다시 쫓는다.
+        if (DistanceToPlayer() > _telegraphCancelRange)
+        {
+            CancelTelegraph();
+            _state = State.Chase;
+            _nextAttackTime = Time.time + _attackCooldown * 0.5f;
+            return;
+        }
+
+        if (Time.time - _telegraphEnterTime < _telegraphDurationCurrent)
+        {
+            return;
+        }
+
+        StartAttack(_telegraphIndex);
+    }
+
+    private void CancelTelegraph()
+    {
+        if (_telegraph != null)
+        {
+            _telegraph.Cancel();
+        }
+
+        if (_weaponGlow != null)
+        {
+            _weaponGlow.Off();
+        }
     }
 
     private void TickAttack()
@@ -329,11 +444,8 @@ public class EliteMonsterAI : MonoBehaviour
         }
     }
 
-    private void StartAttack()
+    private void StartAttack(int attackIndex)
     {
-        int attackIndex = PickAttackIndex();
-        _lastAttackIndex = attackIndex;
-
         // AnyState 트리거가 남아 있으면 엉뚱한 공격이 나가므로 항상 초기화한다.
         ResetAttackTriggers();
         _animator.SetTrigger(AttackHashes[attackIndex]);
@@ -345,6 +457,16 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void EndAttack()
     {
+        if (_telegraph != null)
+        {
+            _telegraph.End();
+        }
+
+        if (_weaponGlow != null)
+        {
+            _weaponGlow.Off();
+        }
+
         _nextAttackTime = Time.time + _attackCooldown;
         _state = State.Approach;
     }
@@ -385,6 +507,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (groggy)
         {
+            CancelTelegraph();
             _state = State.Groggy;
             _motor.StopMoving();
 
@@ -421,6 +544,7 @@ public class EliteMonsterAI : MonoBehaviour
         _rageStarted = false;
         _rageEnterTime = Time.time;
 
+        CancelTelegraph();
         _motor.StopMoving();
         _motor.SetSpeedMultiplier(_rageSpeedMultiplier);
 
