@@ -17,18 +17,62 @@ public class BossMove : MonoBehaviour
     [Header("회전 방향")]
     [SerializeField] private bool _clockwise = true;
 
+    public bool Clockwise => _clockwise;
+
     [Header("돌진 속도")]
     [SerializeField] private float _dashSpeed = 10f;
 
     [Header("돌진 정지 거리")]
     [SerializeField] private float _dashStopDistance = 1.5f;
 
-    public bool Clockwise => _clockwise;
+    [Header("회피 거리")]
+    [SerializeField] private float _dodgeDistance = 4f;
 
-    // private void Awake()
-    // {
-    //     _player = FindAnyObjectByType<Player>();
-    // }
+    [Header("회피 시간")]
+    [SerializeField] private float _dodgeDuration = 0.5f;
+
+    [Header("회피 점프 높이")]
+    [SerializeField] private float _dodgeJumpHeight = 1f;
+
+    /// <summary>
+    /// 회피 진행 중인지 확인용 변수
+    /// </summary>
+    private bool _isDodging;
+
+    /// <summary>
+    /// 회피 시작 위치
+    /// </summary>
+    private Vector3 _dodgeStartPosition;
+
+    /// <summary>
+    /// 회피 착지 위치
+    /// </summary>
+    private Vector3 _dodgeEndPosition;
+
+    /// <summary>
+    /// 회피 시작 후 누적 시간
+    /// </summary>
+    private float _dodgeElapsedTime;
+
+    /// <summary>
+    /// 보스 애니메이터
+    /// </summary>
+    private Animator _animator;
+
+    /// <summary>
+    /// 보스 애니메이터 파라미터
+    /// </summary>
+    private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
+
+    private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
+
+    private static readonly int UseDashHash = Animator.StringToHash("UseDash");
+
+    private void Awake()
+    {
+        // _player = FindAnyObjectByType<Player>();
+        _animator = GetComponent<Animator>();
+    }
 
     public void Walk()
     {
@@ -36,6 +80,9 @@ public class BossMove : MonoBehaviour
 
         MoveAroundPlayer();
         LookAtPlayer();
+
+        _animator.SetBool(CanChaseHash, true);
+        _animator.SetBool(IsMoveClockwiseHash, _clockwise);
     }
 
     private void MoveAroundPlayer()
@@ -81,12 +128,57 @@ public class BossMove : MonoBehaviour
         float step = Mathf.Min(_dashSpeed * Time.deltaTime, distance - _dashStopDistance);
 
         transform.position += direction / distance * step;
+
         LookAtPlayer();
+        _animator.SetTrigger(UseDashHash);
 
         return false;
     }
 
-    public void Dodge()
+    public bool Dodge()
     {
+        if (!_isDodging)
+        {
+            StartDodge();
+        }
+
+        _dodgeElapsedTime += Time.deltaTime;
+        float progress = Mathf.Clamp01(_dodgeElapsedTime / _dodgeDuration);
+        var position = Vector3.Lerp(_dodgeStartPosition, _dodgeEndPosition, progress);
+        position.y += 4 * _dodgeJumpHeight * progress * (1f - progress); // 포물선 4h·t·(1-t)
+        transform.position = position;
+
+        if (_player != null)
+        {
+            LookAtPlayer();
+        }
+
+        if (progress < 1f) return false;
+
+        _isDodging = false;
+        return true;
+    }
+
+    private void StartDodge()
+    {
+        Vector3 awayDirection = -transform.forward;
+
+        if (_player != null)
+        {
+            Vector3 fromPlayer = transform.position - _player.position;
+            fromPlayer.y = 0f;
+
+            if (fromPlayer.sqrMagnitude >= 0.001f)
+            {
+                awayDirection = fromPlayer;
+            }
+        }
+
+        awayDirection.y = 0f;
+
+        _dodgeStartPosition = transform.position;
+        _dodgeEndPosition = transform.position + awayDirection.normalized * _dodgeDistance;
+        _dodgeElapsedTime = 0f;
+        _isDodging = true;
     }
 }

@@ -28,15 +28,6 @@ public class BossController : MonoBehaviour
     /// </summary>
     private Coroutine _spawnCoroutine;
 
-    /// <summary>
-    /// 보스 애니메이터 파라미터
-    /// </summary>
-    private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
-
-    private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
-
-    private static readonly int UseDashHash = Animator.StringToHash("UseDash");
-
     private void Awake()
     {
         _bossMove = GetComponent<BossMove>();
@@ -104,20 +95,14 @@ public class BossController : MonoBehaviour
 
     private void Combat()
     {
-        Chase(); // TODO : 테스트용이므로 추후 삭제
+        Move(); // TODO : 테스트용이므로 추후 삭제
         // TODO : 패턴 선택 및 실행
     }
 
-    private void Chase()
+    private void Move()
     {
         _bossMove.Walk();
-        _animator.SetBool(CanChaseHash, true);
-        _animator.SetBool(IsMoveClockwiseHash, _bossMove.Clockwise);
+        //_bossMove.Dash();
+        //_bossMove.Dodge();
     }
-
-    // private void Dash()
-    // {
-    //     _bossMove.Dash();
-    //     _animator.SetTrigger(UseDashHash);
-    // }
 }
