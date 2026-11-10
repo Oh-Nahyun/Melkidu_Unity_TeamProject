@@ -20,7 +20,7 @@ public class PlayerTurn : MonoBehaviour
     private Transform _cameraTransform;
     private PlayerMovement _playerMovement;
     private PlayerAnimation _playerAnimation;
-    
+
     private void Awake()
     {
         _cameraTransform = Camera.main.transform;
@@ -31,12 +31,12 @@ public class PlayerTurn : MonoBehaviour
     private void Update()
     {
         if (_playerMovement.IsMoving) return;
-        
+
         TurnType turnType = SelectTurnType(GetAngleToCamera());
 
         _playerAnimation.PlayTurnAnimation(turnType);
     }
-    
+
     private TurnType SelectTurnType(float angle)
     {
         float absAngle = Mathf.Abs(angle);
@@ -54,7 +54,7 @@ public class PlayerTurn : MonoBehaviour
 
         return TurnType.None;
     }
-    
+
     // 몸이 바라보는 방향에서 카메라 방향까지의 각도 (-180 ~ 180, 양수면 오른쪽)
     private float GetAngleToCamera()
     {
