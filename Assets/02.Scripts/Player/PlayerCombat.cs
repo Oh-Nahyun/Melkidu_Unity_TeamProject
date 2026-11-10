@@ -19,6 +19,7 @@ public class PlayerCombat : MonoBehaviour
     private float _lastAttackTime;
     private int _currentComboIndex;
     private bool _isAttacking;
+    public bool IsAttacking => _isAttacking;
 
     private void Awake()
     {

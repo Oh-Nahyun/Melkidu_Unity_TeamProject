@@ -12,6 +12,7 @@ public class PlayerAnimation : MonoBehaviour
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
+
     [SerializeField] private float _runBlendValue = 1f;
     [SerializeField] private float _animationDampTime = 0.1f;
 
