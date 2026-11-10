@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BossController : MonoBehaviour
 {
@@ -32,6 +34,8 @@ public class BossController : MonoBehaviour
     private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
 
     private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
+
+    private static readonly int UseDashHash = Animator.StringToHash("UseDash");
 
     private void Awake()
     {
@@ -106,8 +110,14 @@ public class BossController : MonoBehaviour
 
     private void Chase()
     {
-        _bossMove.Move();
+        _bossMove.Walk();
         _animator.SetBool(CanChaseHash, true);
         _animator.SetBool(IsMoveClockwiseHash, _bossMove.Clockwise);
     }
+
+    // private void Dash()
+    // {
+    //     _bossMove.Dash();
+    //     _animator.SetTrigger(UseDashHash);
+    // }
 }
