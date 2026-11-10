@@ -467,6 +467,7 @@ GameObject:
   - component: {fileID: 1094892439}
   - component: {fileID: 1094892438}
   - component: {fileID: 1094892441}
+  - component: {fileID: 1094892442}
   m_Layer: 8
   m_Name: PlayerDummy
   m_TagString: Untagged
@@ -571,6 +572,25 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1094892442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094892436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3da478e51cc9d6345aa5049e7ef8e3f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerControllerTest
+  _walkSpeed: 3
+  _runSpeed: 6
+  _acceleration: 20
+  _rotationSpeed: 12
+  _gravity: -25
+  _groundedStick: -2
+  _cameraTransform: {fileID: 1588107188}
 --- !u!1001 &1248368898
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -753,6 +773,7 @@ GameObject:
   - component: {fileID: 1588107187}
   - component: {fileID: 1588107186}
   - component: {fileID: 1588107189}
+  - component: {fileID: 1588107190}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -878,6 +899,32 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1588107190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588107185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb39be3e6ef7ebe489ec356a9bb5141a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraTest
+  _target: {fileID: 1094892440}
+  _pivotOffset: {x: 0, y: 1.5, z: 0}
+  _distance: 5
+  _minDistance: 0.8
+  _returnSpeed: 5
+  _collisionRadius: 0.25
+  _collisionMask:
+    serializedVersion: 2
+    m_Bits: 193
+  _mouseSensitivity: 0.15
+  _minPitch: -35
+  _maxPitch: 70
+  _lockCursorOnStart: 1
+  _targetSearchInterval: 1
 --- !u!1 &1902427905
 GameObject:
   m_ObjectHideFlags: 0
