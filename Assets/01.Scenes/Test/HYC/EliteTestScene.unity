@@ -468,6 +468,8 @@ GameObject:
   - component: {fileID: 1094892438}
   - component: {fileID: 1094892441}
   - component: {fileID: 1094892442}
+  - component: {fileID: 1094892444}
+  - component: {fileID: 1094892443}
   m_Layer: 8
   m_Name: PlayerDummy
   m_TagString: Untagged
@@ -591,6 +593,38 @@ MonoBehaviour:
   _gravity: -25
   _groundedStick: -2
   _cameraTransform: {fileID: 1588107188}
+--- !u!114 &1094892443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094892436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 028013de67fcc0b4fa6e76c050b791c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackTest
+  _damage: 30
+  _hitDistance: 1.6
+  _hitRadius: 1.2
+  _hitHeight: 1
+  _attackCooldown: 0.35
+  _parryRadius: 3.5
+  _autoParry: 1
+--- !u!114 &1094892444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094892436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d85ac44b54d8a4c49ba5eb191eecd973, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthTest
+  _maxHealth: 200
 --- !u!1001 &1248368898
 PrefabInstance:
   m_ObjectHideFlags: 0

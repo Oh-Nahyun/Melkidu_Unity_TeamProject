@@ -26,6 +26,7 @@ public class EliteMotor : MonoBehaviour
     private NavMeshAgent _agent;
     private Vector3 _destination;
     private bool _hasDestination;
+    private float _baseSpeed;
 
     public NavMeshAgent Agent => _agent;
     public Vector3 DesiredVelocity => _agent.desiredVelocity;
@@ -37,6 +38,7 @@ public class EliteMotor : MonoBehaviour
     private void Awake()
     {
         _agent = GetComponent<NavMeshAgent>();
+        _baseSpeed = _agent.speed;
 
         // 회전은 직접 제어한다 (제자리 공격 전에 플레이어를 정확히 바라봐야 함).
         _agent.updateRotation = false;
@@ -129,6 +131,12 @@ public class EliteMotor : MonoBehaviour
         {
             _agent.ResetPath();
         }
+    }
+
+    // 이동 속도 배율을 적용한다 (격노 등). 1 = 원래 속도.
+    public void SetSpeedMultiplier(float multiplier)
+    {
+        _agent.speed = _baseSpeed * Mathf.Max(0.1f, multiplier);
     }
 
     // 지정한 방향(수평)을 바라보게 회전한다.

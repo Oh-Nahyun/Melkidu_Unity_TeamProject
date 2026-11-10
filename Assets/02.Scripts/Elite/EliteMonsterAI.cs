@@ -2,6 +2,7 @@ using UnityEngine;
 
 // 엘리트 몬스터 상태 머신.
 // 흐름: Idle → Chase → (사거리 진입) Approach(정지 + 회전) → Attack → 쿨다운 → 반복
+//       패링 누적 3회 → Groggy → (첫 그로기 종료 시) Rage(세트4 각성) → 다시 추격
 // 공격은 제자리에서 재생되고, 애니메이터가 Locomotion 으로 돌아오면 종료로 판정한다.
 [RequireComponent(typeof(EliteMotor))]
 public class EliteMonsterAI : MonoBehaviour
@@ -12,6 +13,9 @@ public class EliteMonsterAI : MonoBehaviour
         Chase,
         Approach,
         Attack,
+        Groggy,
+        Rage,
+        Dead,
     }
 
     [Header("감지")]
@@ -32,7 +36,17 @@ public class EliteMonsterAI : MonoBehaviour
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
 
+    [Header("격노")]
+    [Tooltip("첫 그로기 이후 세트4로 각성할 때의 이동 속도 배율.")]
+    [SerializeField] private float _rageSpeedMultiplier = 1.25f;
+
+    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
+    [SerializeField] private EliteMaterialSwapper _materialSwapper;
+
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
+    private static readonly int Hit1Hash = Animator.StringToHash("Hit1");
+    private static readonly int Hit2Hash = Animator.StringToHash("Hit2");
+    private static readonly int RageHash = Animator.StringToHash("Rage");
 
     private static readonly int[] AttackHashes =
     {
@@ -47,6 +61,7 @@ public class EliteMonsterAI : MonoBehaviour
 
     private EliteMotor _motor;
     private Animator _animator;
+    private ParryStack _parryStack;
     private Transform _player;
 
     private State _state = State.Idle;
@@ -56,14 +71,31 @@ public class EliteMonsterAI : MonoBehaviour
     private float _searchTimer;
 
     private bool _attackEntered;
+    private bool _hasRaged;
+    private bool _rageStarted;
+    private float _rageEnterTime;
 
     public bool IsAttacking => _state == State.Attack;
     public bool IsChasing => _state == State.Chase;
+    public bool IsGroggy => _state == State.Groggy;
+    public bool IsDead => _state == State.Dead;
+    public bool HasRaged => _hasRaged;
 
     private void Awake()
     {
         _motor = GetComponent<EliteMotor>();
         _animator = GetComponent<Animator>();
+        _parryStack = GetComponent<ParryStack>();
+
+        if (_materialSwapper == null)
+        {
+            _materialSwapper = GetComponent<EliteMaterialSwapper>();
+        }
+
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged += OnGroggyChanged;
+        }
 
         if (_animator == null)
         {
@@ -77,9 +109,48 @@ public class EliteMonsterAI : MonoBehaviour
         _player = FindPlayer();
     }
 
+    private void OnDestroy()
+    {
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged -= OnGroggyChanged;
+        }
+    }
+
     private void Update()
     {
         UpdateTarget();
+
+        if (_state == State.Dead)
+        {
+            return;
+        }
+
+        if (_state == State.Groggy)
+        {
+            _motor.StopMoving();
+            return;
+        }
+
+        if (_state == State.Rage)
+        {
+            TickRage();
+            return;
+        }
+
+        // 피격 모션이 끼어들면 이동/공격을 멈춘다.
+        if (IsPlayingHitReaction())
+        {
+            _motor.StopMoving();
+
+            if (_state == State.Attack)
+            {
+                _state = State.Approach;
+                _nextAttackTime = Time.time + _attackCooldown;
+            }
+
+            return;
+        }
 
         if (_player == null)
         {
@@ -91,29 +162,29 @@ public class EliteMonsterAI : MonoBehaviour
         switch (_state)
         {
             case State.Idle:
-                {
-                    TickIdle();
-                    break;
-                }
+                TickIdle();
+                break;
 
             case State.Chase:
-                {
-                    TickChase();
-                    break;
-                }
+                TickChase();
+                break;
 
             case State.Approach:
-                {
-                    TickApproach();
-                    break;
-                }
+                TickApproach();
+                break;
 
             case State.Attack:
-                {
-                    TickAttack();
-                    break;
-                }
+                TickAttack();
+                break;
         }
+    }
+
+    // EliteDamageable 이 사망 시 호출한다.
+    public void OnDeath()
+    {
+        _state = State.Dead;
+        _motor.StopMoving();
+        enabled = false;
     }
 
     private void TickIdle()
@@ -121,7 +192,9 @@ public class EliteMonsterAI : MonoBehaviour
         _motor.StopMoving();
 
         if (DistanceToPlayer() <= _aggroRange)
+        {
             _state = State.Chase;
+        }
     }
 
     private void TickChase()
@@ -146,9 +219,13 @@ public class EliteMonsterAI : MonoBehaviour
         // 이동 중에는 진행 방향을, 멈춰 있으면 플레이어를 바라본다.
         Vector3 desiredVelocity = _motor.DesiredVelocity;
         if (desiredVelocity.sqrMagnitude > 0.01f)
+        {
             _motor.FaceDirection(desiredVelocity);
+        }
         else
+        {
             _motor.FacePosition(_player.position);
+        }
     }
 
     private void TickApproach()
@@ -217,6 +294,41 @@ public class EliteMonsterAI : MonoBehaviour
         }
     }
 
+    private void TickRage()
+    {
+        _motor.StopMoving();
+
+        if (_animator == null)
+        {
+            _state = State.Chase;
+            return;
+        }
+
+        // Rage 모션으로 진입하는 것을 한 번 확인한 뒤 복귀를 기다린다.
+        if (!_rageStarted)
+        {
+            AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
+
+            if (_animator.IsInTransition(0) || stateInfo.shortNameHash == RageHash)
+            {
+                _rageStarted = true;
+            }
+            else if (Time.time - _rageEnterTime > 1f)
+            {
+                // Rage 트리거가 소비되지 않은 경우 (안전장치).
+                _state = State.Chase;
+            }
+
+            return;
+        }
+
+        if (!_animator.IsInTransition(0) &&
+            _animator.GetCurrentAnimatorStateInfo(0).shortNameHash == LocomotionHash)
+        {
+            _state = State.Chase;
+        }
+    }
+
     private void StartAttack()
     {
         int attackIndex = PickAttackIndex();
@@ -261,6 +373,90 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _animator.ResetTrigger(AttackHashes[i]);
         }
+    }
+
+    // 패링 누적이 임계치에 도달하면 ParryStack 이 알려준다.
+    private void OnGroggyChanged(bool groggy)
+    {
+        if (_state == State.Dead)
+        {
+            return;
+        }
+
+        if (groggy)
+        {
+            _state = State.Groggy;
+            _motor.StopMoving();
+
+            if (_animator != null)
+            {
+                // 그로기 전용 클립이 없어 강한 피격 모션으로 대체한다.
+                _animator.ResetTrigger(Hit1Hash);
+                _animator.ResetTrigger(Hit2Hash);
+                _animator.SetTrigger(Hit2Hash);
+            }
+
+            return;
+        }
+
+        if (_state != State.Groggy)
+        {
+            return;
+        }
+
+        // 첫 그로기에서만 세트4로 각성한다.
+        if (!_hasRaged)
+        {
+            EnterRage();
+            return;
+        }
+
+        _state = State.Chase;
+    }
+
+    private void EnterRage()
+    {
+        _hasRaged = true;
+        _state = State.Rage;
+        _rageStarted = false;
+        _rageEnterTime = Time.time;
+
+        _motor.StopMoving();
+        _motor.SetSpeedMultiplier(_rageSpeedMultiplier);
+
+        if (_materialSwapper != null)
+        {
+            _materialSwapper.ApplySet4();
+        }
+
+        if (_animator != null)
+        {
+            _animator.ResetTrigger(RageHash);
+            _animator.SetTrigger(RageHash);
+        }
+    }
+
+    // 피격(Hit1/Hit2) 모션이 재생 중인지. 전환 중이면 다음 상태까지 확인한다.
+    private bool IsPlayingHitReaction()
+    {
+        if (_animator == null)
+        {
+            return false;
+        }
+
+        AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
+        if (stateInfo.shortNameHash == Hit1Hash || stateInfo.shortNameHash == Hit2Hash)
+        {
+            return true;
+        }
+
+        if (_animator.IsInTransition(0))
+        {
+            AnimatorStateInfo nextInfo = _animator.GetNextAnimatorStateInfo(0);
+            return nextInfo.shortNameHash == Hit1Hash || nextInfo.shortNameHash == Hit2Hash;
+        }
+
+        return false;
     }
 
     private void UpdateTarget()
