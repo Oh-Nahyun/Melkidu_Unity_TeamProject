@@ -4090,7 +4090,17 @@ GameObject:
   m_Component:
   - component: {fileID: 389789851819033425}
   - component: {fileID: 5691741632982234049}
-  m_Layer: 0
+  - component: {fileID: 3033695289320348089}
+  - component: {fileID: 5470347222314043989}
+  - component: {fileID: 8489608427883785282}
+  - component: {fileID: 2647227947521639854}
+  - component: {fileID: 7769456169353594507}
+  - component: {fileID: 1913223565635578056}
+  - component: {fileID: 4415492410384707021}
+  - component: {fileID: 7970878621073773715}
+  - component: {fileID: 3509513979191690476}
+  - component: {fileID: 5541346345484304249}
+  m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4142,6 +4152,221 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!195 &3033695289320348089
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 180
+  m_StoppingDistance: 2
+  m_AutoTraverseOffMeshLink: 0
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
+--- !u!136 &5470347222314043989
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &8489608427883785282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a42938de13505148a2895b1cbd5d917, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteMotor
+  _animator: {fileID: 0}
+  _repathThreshold: 0.3
+  _speedBlendSpeed: 6
+  _navMeshSampleRadius: 3
+--- !u!114 &2647227947521639854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ece40c076fe31c4499cb7c5623c57cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteMonsterAI
+  _aggroRange: 15
+  _loseRange: 20
+  _targetSearchInterval: 1
+  _attackRange: 2.5
+  _facingAngle: 25
+  _attackCooldown: 1
+  _attackEntryTimeout: 2
+  _rageSpeedMultiplier: 1.25
+  _materialSwapper: {fileID: 5541346345484304249}
+--- !u!114 &7769456169353594507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a42938de13505148a2895b1cbd5d917, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteMotor
+  _animator: {fileID: 0}
+  _repathThreshold: 0.3
+  _speedBlendSpeed: 6
+  _navMeshSampleRadius: 3
+--- !u!114 &1913223565635578056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d25d0802441bb249a314d48a31fba65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteAttack
+  _attacks:
+  - StateName: Attack1
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack2
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack3
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack4
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack5
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack6
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  - StateName: Attack7
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    Parryable: 1
+  _targetMask:
+    serializedVersion: 2
+    m_Bits: 256
+--- !u!114 &4415492410384707021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3e542f79cab6fa409add8d435689915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
+  _maxHealth: 300
+  _hitReactionCooldown: 0.35
+  _corpseLayer: 14
+--- !u!114 &7970878621073773715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParryStack
+  _threshold: 3
+  _groggyDuration: 3
+  _resistDuration: 0
+--- !u!114 &3509513979191690476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8185d7b1124ab764bae42f761e9756a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteParryable
+  _attack: {fileID: 1913223565635578056}
+  _damageable: {fileID: 4415492410384707021}
+--- !u!114 &5541346345484304249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afdad1af5d8a64ba63ec508ce2d713, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteMaterialSwapper
+  _bodyMaterial: {fileID: 2100000, guid: 8cd81c26955b2ea4d964e1ebb3b34f33, type: 2}
+  _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
+  _targets: []
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0

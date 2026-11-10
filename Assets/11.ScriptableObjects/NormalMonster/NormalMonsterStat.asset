@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 281c6865678bbb942b84cc56ae1e4be1, type: 3}
+  m_Name: NormalMonsterStat
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterStat
+  _maxHealth: 30
+  _moveSpeed: 3.5
+  _detectionRange: 15
+  _attackRange: 1.5
+  _attackDamage: 8
+  _attackTelegraphDuration: 0.4
+  _attackRecoveryDuration: 0.8
+  _attackArcAngle: 90
+  _attackHitRange: 1.5
+  _parryable: 1
+  _parryGroggyDuration: 2
+  _parryPushRadius: 0
+  _parryPushDistance: 0
+  _parryAffectsNearbyEnemies: 1
+  _hitStaggerDuration: 0.3
+  _maxContinuousStaggerDuration: 1
+  _staggerImmunityDuration: 0.5
+  _staggerChainGracePeriod: 0.1
+  _chargeKnockbackDistance: 0.5
+  _spinKnockbackDistance: 0.5
+  _interruptTelegraphByOneHandSword: 0
+  _interruptTelegraphByDualBlade: 1
+  _surroundMinDistance: 2
+  _surroundMaxDistance: 4

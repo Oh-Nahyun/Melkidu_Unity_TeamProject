@@ -1,0 +1,171 @@
+using UnityEngine;
+
+// 일반 몬스터의 전투 설정 데이터.
+// 여러 몬스터가 같은 에셋을 공유하므로 설정값만 둔다.
+// 현재 체력, 경직 누적시간, 면역 타이머 같은 런타임 상태는 몬스터 인스턴스가 따로 관리한다.
+[CreateAssetMenu(fileName = "NormalMonsterStat", menuName = "Scriptable Objects/NormalMonsterStat")]
+public class NormalMonsterStat : ScriptableObject
+{
+    [Header("기본 능력치")]
+
+    [Tooltip("최대 체력")]
+    [SerializeField, Min(1f)]
+    private float _maxHealth = 30f;
+
+    [Tooltip("이동 속도 (m/s)")]
+    [SerializeField, Min(0f)]
+    private float _moveSpeed = 3.5f;
+
+    [Tooltip("플레이어 탐지 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _detectionRange = 15f;
+
+    [Tooltip("공격을 시작하는 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _attackRange = 1.5f;
+
+    [Tooltip("일반 공격 피해량")]
+    [SerializeField, Min(0f)]
+    private float _attackDamage = 8f;
+
+    // 판정 타이밍은 애니메이션 이벤트가 기준이다.
+    // AttackTelegraph: 예고 시작 (무기 끝 흰색 번뜩임 VFX), AttackHitStart / AttackHitEnd: 판정 시작·종료.
+    // 아래 시간 값은 클립 타이밍을 맞출 때의 기준값이다. 이벤트와 별도로 타이머 판정을 돌리지 않는다.
+    // TODO: 동시 공격 몬스터 수(기본 2)는 개별 몬스터가 아니라 무리 전투 공통 설정에 둔다. 무리 행동 구현 시 추가.
+    [Header("공격 설정")]
+
+    [Tooltip("공격 예고 시간 (초). AttackTelegraph ~ AttackHitStart 간격과 맞춘다")]
+    [SerializeField, Min(0f)]
+    private float _attackTelegraphDuration = 0.4f;
+
+    [Tooltip("공격 후딜레이 (초)")]
+    [SerializeField, Min(0f)]
+    private float _attackRecoveryDuration = 0.8f;
+
+    [Tooltip("전방 부채꼴 공격 각도 (도). 임시값")]
+    [SerializeField, Range(0f, 360f)]
+    private float _attackArcAngle = 90f;
+
+    [Tooltip("공격 판정 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _attackHitRange = 1.5f;
+
+    // 패링 가능 구간은 IParryable 규약대로 애니메이션 이벤트(AttackHitStart ~ AttackHitEnd)로 정한다.
+    // 그래서 패링 판정 시간 필드는 두지 않는다.
+    [Header("패링 설정")]
+
+    [Tooltip("패링 가능 여부")]
+    [SerializeField] private bool _parryable = true;
+
+    // TODO: ParryStack(_groggyDuration)에도 같은 값이 있다. 몬스터 구현 시 이 값으로 ParryStack을 초기화해 하나로 맞춘다.
+    [Tooltip("패링당한 몬스터의 그로기 지속시간 (초)")]
+    [SerializeField, Min(0f)]
+    private float _parryGroggyDuration = 2f;
+
+    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("패링 성공 시 주변 몬스터 밀쳐내기 반경 (m). 기획 미확정")]
+    [SerializeField, Min(0f)]
+    private float _parryPushRadius;
+
+    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("주변 몬스터를 밀쳐내는 거리 (m). 기획 미확정")]
+    [SerializeField, Min(0f)]
+    private float _parryPushDistance;
+
+    [Tooltip("주변 몬스터에게도 패링 효과(밀쳐내기만, 그로기 없음)를 적용할지 여부")]
+    [SerializeField]
+    private bool _parryAffectsNearbyEnemies = true;
+
+    // 경직 면역은 피해 면역이 아니다. 넉백과 그로기는 일반 경직과 별도 효과다.
+    [Header("피격 반응")]
+
+    [Tooltip("일반 피격 경직시간 (초)")]
+    [SerializeField, Min(0f)]
+    private float _hitStaggerDuration = 0.3f;
+
+    [Tooltip("연속 경직 누적 허용시간 (초). 이 값에 도달하면 경직 면역")]
+    [SerializeField, Min(0f)]
+    private float _maxContinuousStaggerDuration = 1f;
+
+    [Tooltip("연속 경직 한도 도달 후 경직 면역시간 (초)")]
+    [SerializeField, Min(0f)]
+    private float _staggerImmunityDuration = 0.5f;
+
+    [Tooltip("경직 종료 후 이 시간 안에 다시 경직되면 연속 경직으로 계산 (초)")]
+    [SerializeField, Min(0f)]
+    private float _staggerChainGracePeriod = 0.1f;
+
+    // TODO: DamageInfo에 공격 종류(차지·회전 베기) 구분이 아직 없다. 플레이어 공격 구현 후 연결한다.
+    [Tooltip("차지 공격 피격 시 넉백 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _chargeKnockbackDistance = 0.5f;
+
+    [Tooltip("회전 베기 피격 시 넉백 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _spinKnockbackDistance = 0.5f;
+
+    // 공격 예고 중 피격 시 공격 취소 여부. 피해는 항상 정상 적용한다.
+    [Header("무기별 반응 설정")]
+
+    [Tooltip("한손검에 맞으면 공격 예고를 취소할지 여부")]
+    [SerializeField]
+    private bool _interruptTelegraphByOneHandSword;
+
+    [Tooltip("쌍검에 맞으면 공격 예고를 취소할지 여부")]
+    [SerializeField]
+    private bool _interruptTelegraphByDualBlade = true;
+
+    [Header("집단 행동")]
+
+    [Tooltip("공격 차례가 아닌 몬스터의 최소 맴돌기 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _surroundMinDistance = 2f;
+
+    [Tooltip("공격 차례가 아닌 몬스터의 최대 맴돌기 거리 (m)")]
+    [SerializeField, Min(0f)]
+    private float _surroundMaxDistance = 4f;
+
+    public float MaxHealth => _maxHealth;
+    public float MoveSpeed => _moveSpeed;
+    public float DetectionRange => _detectionRange;
+    public float AttackRange => _attackRange;
+    public float AttackDamage => _attackDamage;
+
+    public float AttackTelegraphDuration => _attackTelegraphDuration;
+    public float AttackRecoveryDuration => _attackRecoveryDuration;
+    public float AttackArcAngle => _attackArcAngle;
+    public float AttackHitRange => _attackHitRange;
+
+    public bool Parryable => _parryable;
+    public float ParryGroggyDuration => _parryGroggyDuration;
+    public float ParryPushRadius => _parryPushRadius;
+    public float ParryPushDistance => _parryPushDistance;
+    public bool ParryAffectsNearbyEnemies => _parryAffectsNearbyEnemies;
+
+    public float HitStaggerDuration => _hitStaggerDuration;
+    public float MaxContinuousStaggerDuration => _maxContinuousStaggerDuration;
+    public float StaggerImmunityDuration => _staggerImmunityDuration;
+    public float StaggerChainGracePeriod => _staggerChainGracePeriod;
+    public float ChargeKnockbackDistance => _chargeKnockbackDistance;
+    public float SpinKnockbackDistance => _spinKnockbackDistance;
+
+    public bool InterruptTelegraphByOneHandSword => _interruptTelegraphByOneHandSword;
+    public bool InterruptTelegraphByDualBlade => _interruptTelegraphByDualBlade;
+
+    public float SurroundMinDistance => _surroundMinDistance;
+    public float SurroundMaxDistance => _surroundMaxDistance;
+
+    // 공격 예고 중 맞았을 때 공격을 취소해야 하는지 무기 종류로 판단한다.
+    public bool ShouldInterruptTelegraph(in DamageInfo damageInfo)
+    {
+        return damageInfo.IsDualBlade
+            ? _interruptTelegraphByDualBlade
+            : _interruptTelegraphByOneHandSword;
+    }
+
+    private void OnValidate()
+    {
+        if (_surroundMaxDistance < _surroundMinDistance)
+            _surroundMaxDistance = _surroundMinDistance;
+    }
+}
