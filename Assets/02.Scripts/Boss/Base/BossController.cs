@@ -1,17 +1,10 @@
+using System.Collections;
 using UnityEngine;
 
 public class BossController : MonoBehaviour
 {
-    /// <summary>
-    /// 보스 상태 목록
-    /// </summary>
-    private enum BossState
-    {
-        Idle,
-        Chase,
-        Combat,
-        Dead
-    }
+    [Header("스폰 후 대기 시간")]
+    [SerializeField] private float _afterSpawnWaitTime = 5f;
 
     /// <summary>
     /// 보스 현재 상태
@@ -28,6 +21,18 @@ public class BossController : MonoBehaviour
     /// </summary>
     private Animator _animator;
 
+    /// <summary>
+    /// 보스 스폰 시 실행되는 코루틴
+    /// </summary>
+    private Coroutine _spawnCoroutine;
+
+    /// <summary>
+    /// 보스 애니메이터 파라미터
+    /// </summary>
+    private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
+
+    private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
+
     private void Awake()
     {
         _bossMove = GetComponent<BossMove>();
@@ -36,7 +41,8 @@ public class BossController : MonoBehaviour
 
     private void Start()
     {
-        _currentState = BossState.Chase;
+        _currentState = BossState.Spawn;
+        Spawn();
     }
 
     private void Update()
@@ -48,16 +54,20 @@ public class BossController : MonoBehaviour
     {
         switch (_currentState)
         {
-            case BossState.Idle:
+            case BossState.Spawn:
                 {
-                    break;
-                }
-            case BossState.Chase:
-                {
-                    Chase();
                     break;
                 }
             case BossState.Combat:
+                {
+                    Combat();
+                    break;
+                }
+            case BossState.Groggy:
+                {
+                    break;
+                }
+            case BossState.PhaseTransition:
                 {
                     break;
                 }
@@ -68,18 +78,36 @@ public class BossController : MonoBehaviour
         }
     }
 
+    private void Spawn()
+    {
+        // TODO : 등장 연출
+
+        if (_spawnCoroutine != null)
+        {
+            StopCoroutine(_spawnCoroutine);
+        }
+
+        _spawnCoroutine = StartCoroutine(WaitSecondsCoroutine());
+    }
+
+    private IEnumerator WaitSecondsCoroutine()
+    {
+        yield return new WaitForSeconds(_afterSpawnWaitTime);
+
+        _currentState = BossState.Combat;
+        _spawnCoroutine = null;
+    }
+
+    private void Combat()
+    {
+        Chase(); // TODO : 테스트용이므로 추후 삭제
+        // TODO : 패턴 선택 및 실행
+    }
+
     private void Chase()
     {
         _bossMove.Move();
-        _animator.SetBool("CanChase", true);
-
-        if (_bossMove.Clockwise)
-        {
-            _animator.SetBool("IsMoveClockwise", true);
-        }
-        else
-        {
-            _animator.SetBool("IsMoveClockwise", false);
-        }
+        _animator.SetBool(CanChaseHash, true);
+        _animator.SetBool(IsMoveClockwiseHash, _bossMove.Clockwise);
     }
 }

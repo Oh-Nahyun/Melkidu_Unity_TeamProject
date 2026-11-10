@@ -14121,6 +14121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e491edf0037aed4a97c7870bb79449f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
+  _afterSpawnWaitTime: 5
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14133,11 +14134,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5804c873851279b439d99b865516deda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossMove
+  _player: {fileID: 0}
   _moveSpeed: 1.8
   _rotationSpeed: 10
   _orbitRadius: 5
   _clockwise: 1
-  _player: {fileID: 0}
 --- !u!114 &3267308074314484585
 MonoBehaviour:
   m_ObjectHideFlags: 0

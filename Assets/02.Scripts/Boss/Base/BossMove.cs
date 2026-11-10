@@ -2,20 +2,22 @@ using UnityEngine;
 
 public class BossMove : MonoBehaviour
 {
+    [Header("추적 대상")]
+    [SerializeField] private Transform _player;
+
     [Header("이동 속도")]
     [SerializeField] private float _moveSpeed = 1.8f;
 
     [Header("회전 속도")]
     [SerializeField] private float _rotationSpeed = 10f;
 
-    [Header("궤도 설정")]
+    [Header("회전 궤도 반지름")]
     [SerializeField] private float _orbitRadius = 5f;
 
+    [Header("회전 방향")]
     [SerializeField] private bool _clockwise = true;
-    public bool Clockwise => _clockwise;
 
-    [Header("추적 대상")]
-    [SerializeField] private Transform _player;
+    public bool Clockwise => _clockwise;
 
     // private void Awake()
     // {
