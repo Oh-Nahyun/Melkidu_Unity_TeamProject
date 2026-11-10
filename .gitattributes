@@ -26,6 +26,8 @@
 *.unity         text merge=unityyamlmerge eol=lf
 *.prefab        text merge=unityyamlmerge eol=lf
 *.asset         text merge=unityyamlmerge eol=lf
+# 지형 데이터(TerrainData)는 바이너리로 저장된다. 줄바꿈 변환을 하면 파일이 깨진다
+**/Terrain*.asset binary
 *.mat           text merge=unityyamlmerge eol=lf
 *.anim          text merge=unityyamlmerge eol=lf
 *.controller    text merge=unityyamlmerge eol=lf
