@@ -422,6 +422,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4894414294675265526}
   - component: {fileID: 1478599806632027204}
+  - component: {fileID: 5026468446662671107}
+  - component: {fileID: 499246374566818211}
+  - component: {fileID: 2468140370137906959}
   m_Layer: 0
   m_Name: NormalMonster
   m_TagString: Untagged
@@ -467,6 +470,44 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &5026468446662671107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfe1065de6eb3eb4f9c375eda32b56e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonster
+  _stat: {fileID: 11400000, guid: f5e8a6f2305f1e941b60ec1a99288e7c, type: 2}
+--- !u!114 &499246374566818211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96822d3971e67fd408aabe07dfe514cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAnimation
+  _animator: {fileID: 5672770000339080396}
+--- !u!114 &2468140370137906959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6237c7e0aa4b4d4b9e1f4bde9510e8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterHealth
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
