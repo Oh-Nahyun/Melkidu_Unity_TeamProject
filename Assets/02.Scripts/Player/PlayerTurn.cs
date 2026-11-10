@@ -42,6 +42,8 @@ public class PlayerTurn : MonoBehaviour
         float absAngle = Mathf.Abs(angle);
         bool isRight = angle > 0f;
 
+        // Todo: 카메라 앵글이 10도 이상? 이면서 90도 조건에 안되더라도 해당 방향까지 돌도록 수정해야 함.
+
         if (absAngle >= _turn180Threshold)
         {
             return isRight ? TurnType.Right180 : TurnType.Left180;

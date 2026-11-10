@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 4774734175008576858}
   - component: {fileID: 3991303510791957382}
   - component: {fileID: 8557826307106351305}
+  - component: {fileID: 2246780480460519918}
+  - component: {fileID: 2329254975575397663}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -125,6 +127,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTurn
   _turn90Threshold: 60
   _turn180Threshold: 135
+--- !u!114 &2246780480460519918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a8fe0b700dfa84bb2037c182865748, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  _nextComboLimitTime: 0.5
+  _maxComboIndex: 4
+--- !u!95 &2329254975575397663
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 0}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &3600984929068979453
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,6 +467,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8980437782815217653, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6678502688618398086}
+    - targetCorrespondingSourceObject: {fileID: 8980437782815217653, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8105029076342923420}
   m_SourcePrefab: {fileID: 100100000, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
 --- !u!4 &947910996993239062 stripped
 Transform:
@@ -457,6 +498,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38667153ef99fd048ac74645a544f4b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTurnRootMotion
+--- !u!114 &8105029076342923420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584624657711102941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7abf7f783e30210448c6e4df2cf7a622, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationEventReceiver
 --- !u!4 &2213069617990050151 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8641066529284345167, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}

@@ -103,4 +103,10 @@ public class PlayerMovement : MonoBehaviour
         direction.y = 0f;
         return direction.normalized;
     }
+
+    public void ApplyRootMotion(Vector3 deltaPosition)
+    {
+        deltaPosition.y = 0f;
+        _characterController.Move(deltaPosition);
+    }
 }
