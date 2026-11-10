@@ -11,6 +11,7 @@ using UnityEngine;
 // - AroundSelf    : 자신을 중심으로 한 원 (좌우 한 바퀴)
 // - Projectile    : 정면으로 날아가는 검기 (HorizontalAttack)
 // 판정과 예고 표시(EliteTelegraph)가 같은 데이터를 쓰기 때문에 표시와 실제 범위가 어긋나지 않는다.
+[RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
 {
     public enum AttackShape
@@ -67,15 +68,9 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
     [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
 
-    [Header("연출")]
-    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
-    [SerializeField] private EliteTelegraph _telegraph;
-
-    [Tooltip("비워두면 같은 오브젝트에서 찾는다.")]
-    [SerializeField] private EliteWeaponGlow _weaponGlow;
-
     private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
 
+    private EliteRig _rig;
     private Animator _animator;
     private AttackData _current;
     private int _attackStateHash;
@@ -111,17 +106,8 @@ public class EliteAttack : MonoBehaviour
 
     private void Awake()
     {
-        _animator = GetComponent<Animator>();
-
-        if (_telegraph == null)
-        {
-            _telegraph = GetComponent<EliteTelegraph>();
-        }
-
-        if (_weaponGlow == null)
-        {
-            _weaponGlow = GetComponent<EliteWeaponGlow>();
-        }
+        _rig = GetComponent<EliteRig>();
+        _animator = _rig.Animator;
 
         ApplyMissingDesignDefaults();
 
@@ -181,18 +167,18 @@ public class EliteAttack : MonoBehaviour
         // 검기형 공격은 이 순간 검기를 띄운다. 데미지는 검기가 닿을 때 들어간다.
         if (attack.Shape == AttackShape.Projectile)
         {
-            EliteSwordWave.Spawn(attack, GetProjectileOrigin(attack), transform.rotation, _targetMask);
+            _rig.SpawnSwordWave(attack, GetProjectileOrigin(attack), transform.rotation, _targetMask);
         }
 
         // 타격 순간을 예고 표시와 무기 발광에 알린다.
-        if (_telegraph != null)
+        if (_rig.Telegraph != null)
         {
-            _telegraph.Impact();
+            _rig.Telegraph.Impact();
         }
 
-        if (_weaponGlow != null)
+        if (_rig.WeaponGlow != null)
         {
-            _weaponGlow.Flash();
+            _rig.WeaponGlow.Flash();
         }
     }
 

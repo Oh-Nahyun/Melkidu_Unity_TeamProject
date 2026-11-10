@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,12 +26,16 @@ public class EliteSwordWave : MonoBehaviour
     private Color _color;
     private float _traveled;
 
-    // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteAttack 하나뿐이다.
-    public static void Spawn(EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+    // 검기가 사라질 때 알린다. EliteRig 가 목록에서 제거하는 데 쓴다.
+    public event Action<EliteSwordWave> Destroyed;
+
+    // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteRig 하나뿐이다.
+    public static EliteSwordWave Spawn(
+        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
         if (attack == null)
         {
-            return;
+            return null;
         }
 
         var waveObject = new GameObject("EliteSwordWave (Runtime)");
@@ -39,6 +44,8 @@ public class EliteSwordWave : MonoBehaviour
 
         EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
         wave.Initialize(attack, targetMask);
+
+        return wave;
     }
 
     private void Initialize(EliteAttack.AttackData attack, LayerMask targetMask)
@@ -55,6 +62,11 @@ public class EliteSwordWave : MonoBehaviour
         _direction = transform.forward;
 
         CreateVisual(attack);
+    }
+
+    private void OnDestroy()
+    {
+        Destroyed?.Invoke(this);
     }
 
     private void Update()
