@@ -40,15 +40,23 @@ public class ThirdPersonCameraTest : MonoBehaviour
     private void Start()
     {
         if (_lockCursorOnStart)
+        {
             SetCursorLocked(true);
+        }
 
         if (_target == null)
+        {
             _target = FindPlayer();
+        }
 
         if (_target != null)
+        {
             InitializeAngles();
+        }
         else
+        {
             Debug.LogWarning("[ThirdPersonCameraTest] 추적할 플레이어를 찾지 못했습니다.", this);
+        }
     }
 
     private void OnDisable()
@@ -113,22 +121,34 @@ public class ThirdPersonCameraTest : MonoBehaviour
     private void ReadMouseLook()
     {
         if (Cursor.lockState != CursorLockMode.Locked)
+        {
             return;
+        }
 
         Mouse mouse = Mouse.current;
         if (mouse == null)
+        {
             return;
+        }
 
         Vector2 delta = mouse.delta.ReadValue();
         if (delta.sqrMagnitude < 0.0001f)
+        {
             return;
+        }
 
         _yaw += delta.x * _mouseSensitivity;
         _pitch -= delta.y * _mouseSensitivity;
         _pitch = Mathf.Clamp(_pitch, _minPitch, _maxPitch);
 
-        if (_yaw > 360f) _yaw -= 360f;
-        else if (_yaw < -360f) _yaw += 360f;
+        if (_yaw > 360f)
+        {
+            _yaw -= 360f;
+        }
+        else if (_yaw < -360f)
+        {
+            _yaw += 360f;
+        }
     }
 
     // 현재 카메라 위치에서 각도를 역산해서, 시작할 때 화면이 튀지 않게 한다.
