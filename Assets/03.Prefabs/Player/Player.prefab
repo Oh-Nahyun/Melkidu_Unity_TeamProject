@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 3991303510791957382}
   - component: {fileID: 8557826307106351305}
   - component: {fileID: 2246780480460519918}
-  - component: {fileID: 2329254975575397663}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -141,28 +140,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   _nextComboLimitTime: 0.5
   _maxComboIndex: 4
---- !u!95 &2329254975575397663
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2321596679535674934}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &3600984929068979453
 GameObject:
   m_ObjectHideFlags: 0
@@ -416,7 +393,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8641066529284345167, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.09
       objectReference: {fileID: 0}
     - target: {fileID: 8641066529284345167, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
       propertyPath: m_LocalPosition.z

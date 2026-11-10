@@ -829,10 +829,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 179.55698
       objectReference: {fileID: 0}
-    - target: {fileID: 2213069617990050151, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.09
-      objectReference: {fileID: 0}
     - target: {fileID: 2321596679535674934, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
       propertyPath: m_Name
       value: Player
@@ -869,6 +865,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3991303510791957382, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4688193135444391136, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -877,10 +877,6 @@ PrefabInstance:
       propertyPath: _cameraTarget
       value: 
       objectReference: {fileID: 8581400040191764298}
-    - target: {fileID: 5212436920138496797, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: bf9bf32a07fc55e41b5b53f9c4265dec, type: 2}
     - target: {fileID: 5938347448531457192, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 48.300167
@@ -1025,7 +1021,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerCameraTransform
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 0}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
