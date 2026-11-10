@@ -150,7 +150,7 @@ public class BreakableProp : MonoBehaviour, IDamageable
         yield return new WaitForSeconds(_sinkDelay);
 
         var starts = new Vector3[_pieces.Count];
-        var depths = new float[_pieces.Count];
+        float[] depths = new float[_pieces.Count];
         for (int i = 0; i < _pieces.Count; i++)
         {
             GameObject piece = _pieces[i];
