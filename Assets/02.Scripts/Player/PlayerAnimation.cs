@@ -1,0 +1,36 @@
+using UnityEngine;
+
+public class PlayerAnimation : MonoBehaviour
+{
+    private static readonly int MoveXHash = Animator.StringToHash("MoveX");
+    private static readonly int MoveYHash = Animator.StringToHash("MoveY");
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+    private static readonly int TurnTypeHash = Animator.StringToHash("TurnType");
+
+    [Header("설정값")]
+    [SerializeField] private float _walkBlendValue = 0.5f;
+    [SerializeField] private float _runBlendValue = 1f;
+    [SerializeField] private float _animationDampTime = 0.1f;
+
+    private Animator _animator;
+
+    private void Awake()
+    {
+        _animator = GetComponentInChildren<Animator>();
+    }
+
+    public void SetLocomotionAnimation(Vector2 input, bool isRunning, bool isMoving)
+    {
+        float blendValue = isRunning ? _runBlendValue : _walkBlendValue;
+        Vector2 target = input * blendValue;
+
+        _animator.SetFloat(MoveXHash, target.x, _animationDampTime, Time.deltaTime);
+        _animator.SetFloat(MoveYHash, target.y, _animationDampTime, Time.deltaTime);
+        _animator.SetBool(IsMovingHash, isMoving);
+    }
+
+    public void PlayTurnAnimation(TurnType turnType)
+    {
+        _animator.SetInteger(TurnTypeHash, (int)turnType);
+    }
+}
