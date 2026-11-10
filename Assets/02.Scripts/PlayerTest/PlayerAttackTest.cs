@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 // 임시 플레이어 공격 / 패링 (테스트용).
 // 실제 플레이어 전투 스크립트가 나오면 삭제한다.
@@ -16,13 +17,20 @@ public class PlayerAttackTest : MonoBehaviour
     [Header("패링")]
     [SerializeField] private float _parryRadius = 3.5f;
 
-    [Tooltip("테스트 편의용. 켜두면 엘리트의 패링 판정 창이 열리는 순간 자동으로 패링한다.")]
-    [SerializeField] private bool _autoParry = true;
+    [Tooltip("자동 패링을 플레이 중에 켜고 끄는 키")]
+    [SerializeField] private Key _autoParryToggleKey = Key.F;
 
     private static readonly int EnemyMask = 1 << Layers.Enemy;
 
     private Transform _cameraTransform;
     private float _nextAttackTime;
+
+    // 테스트 편의용. 엘리트의 패링 판정 창이 열리는 순간 자동으로 패링한다.
+    // 시작은 OFF 이고 플레이 중 _autoParryToggleKey 로 켜고 끈다.
+    private bool _autoParry;
+
+    // HUD 가 자동 패링 상태를 읽어간다.
+    public bool IsAutoParryEnabled => _autoParry;
 
     private void Awake()
     {
@@ -34,6 +42,8 @@ public class PlayerAttackTest : MonoBehaviour
 
     private void Update()
     {
+        ToggleAutoParryByKey();
+
         if (_autoParry)
         {
             TryParry(false);
@@ -54,6 +64,25 @@ public class PlayerAttackTest : MonoBehaviour
         {
             TryParry(true);
         }
+    }
+
+    // 테스트 편의용. 자동 패링을 플레이 중에 켜고 끈다.
+    private void ToggleAutoParryByKey()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || _autoParryToggleKey == Key.None)
+        {
+            return;
+        }
+
+        KeyControl toggleKey = keyboard[_autoParryToggleKey];
+        if (toggleKey == null || !toggleKey.wasPressedThisFrame)
+        {
+            return;
+        }
+
+        _autoParry = !_autoParry;
+        Debug.Log($"[PlayerAttackTest] 자동 패링 {(_autoParry ? "ON" : "OFF")}");
     }
 
     private void TryAttack()

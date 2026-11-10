@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 // 임시 플레이어 체력 + 전투 디버그 HUD (테스트용).
@@ -6,10 +7,36 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
 {
     [SerializeField] private float _maxHealth = 200f;
 
+    [Header("HUD (Canvas 의 TMP 텍스트)")]
+    [Tooltip("플레이어 체력 표시")]
+    [SerializeField] private TMP_Text _playerHealthText;
+
+    [Tooltip("엘리트 체력 표시")]
+    [SerializeField] private TMP_Text _eliteHealthText;
+
+    [Tooltip("패링 게이지 표시")]
+    [SerializeField] private TMP_Text _parryText;
+
+    [Tooltip("자동 패링 ON/OFF 표시")]
+    [SerializeField] private TMP_Text _autoParryText;
+
     private float _health;
 
     private EliteDamageable _elite;
     private ParryStack _eliteParry;
+    private PlayerAttackTest _playerAttack;
+
+    // 마지막으로 표시한 값. 실제로 바뀔 때만 문자열을 만든다.
+    private int _shownPlayerHealth = int.MinValue;
+    private bool _shownPlayerDead;
+    private int _shownEliteHealth = int.MinValue;
+    private bool _shownEliteDead;
+    private int _shownParry = int.MinValue;
+    private int _shownParryThreshold = int.MinValue;
+    private bool _shownGroggy;
+    private int _shownAutoParry = -1;
+
+    private bool _missingHudLogged;
 
     public bool IsDead => _health <= 0f;
     public float Health => _health;
@@ -28,6 +55,17 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
         {
             _eliteParry = _elite.GetComponent<ParryStack>();
         }
+
+        _playerAttack = GetComponent<PlayerAttackTest>();
+
+        WarnMissingHud();
+
+        RefreshHud();
+    }
+
+    private void Update()
+    {
+        RefreshHud();
     }
 
     public void TakeDamage(DamageInfo damageInfo)
@@ -41,30 +79,146 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
         Debug.Log($"[PlayerHealthTest] 피격 -{damageInfo.Damage:0} → HP {_health:0}/{_maxHealth:0}");
     }
 
-    // 테스트용 디버그 HUD.
-    private void OnGUI()
+    private void RefreshHud()
     {
-        GUI.Label(new Rect(20f, 20f, 460f, 24f), $"플레이어 HP  {_health:0} / {_maxHealth:0}");
+        RefreshPlayerHealth();
+        RefreshEliteHealth();
+        RefreshParryGauge();
+        RefreshAutoParry();
+    }
 
-        if (IsDead)
+    private void RefreshPlayerHealth()
+    {
+        int health = Mathf.RoundToInt(_health);
+        bool dead = IsDead;
+
+        if (health == _shownPlayerHealth && dead == _shownPlayerDead)
         {
-            GUI.Label(new Rect(20f, 44f, 460f, 24f), "사망");
+            return;
         }
+
+        _shownPlayerHealth = health;
+        _shownPlayerDead = dead;
+
+        if (_playerHealthText == null)
+        {
+            return;
+        }
+
+        string deadMark = dead ? "  (사망)" : string.Empty;
+        _playerHealthText.text = $"Player HP: {health}/{Mathf.RoundToInt(_maxHealth)}{deadMark}";
+    }
+
+    private void RefreshEliteHealth()
+    {
+        int health = 0;
+        bool dead = false;
 
         if (_elite != null)
         {
-            string eliteHealth = _elite.IsDead ? "사망" : $"{_elite.Health:0} / {_elite.MaxHealth:0}";
-
-            GUI.Label(new Rect(20f, 68f, 460f, 24f), $"엘리트 HP  {eliteHealth}");
-
-            if (_eliteParry != null)
-            {
-                string groggy = _eliteParry.IsGroggy ? "   (그로기)" : string.Empty;
-                GUI.Label(new Rect(20f, 92f, 460f, 24f),
-                    $"패링 누적  {_eliteParry.Current} / {_eliteParry.Threshold}{groggy}");
-            }
+            health = Mathf.RoundToInt(_elite.Health);
+            dead = _elite.IsDead;
         }
 
-        GUI.Label(new Rect(20f, 124f, 620f, 24f), "LMB 공격 / RMB 패링");
+        if (health == _shownEliteHealth && dead == _shownEliteDead)
+        {
+            return;
+        }
+
+        _shownEliteHealth = health;
+        _shownEliteDead = dead;
+
+        if (_eliteHealthText == null)
+        {
+            return;
+        }
+
+        if (_elite == null)
+        {
+            _eliteHealthText.text = "Elite HP: -";
+        }
+        else if (dead)
+        {
+            _eliteHealthText.text = "Elite HP: 사망";
+        }
+        else
+        {
+            _eliteHealthText.text = $"Elite HP: {health}/{Mathf.RoundToInt(_elite.MaxHealth)}";
+        }
+    }
+
+    private void RefreshParryGauge()
+    {
+        int parry = 0;
+        int threshold = 0;
+        bool groggy = false;
+
+        if (_eliteParry != null)
+        {
+            parry = _eliteParry.Current;
+            threshold = _eliteParry.Threshold;
+            groggy = _eliteParry.IsGroggy;
+        }
+
+        if (parry == _shownParry && threshold == _shownParryThreshold && groggy == _shownGroggy)
+        {
+            return;
+        }
+
+        _shownParry = parry;
+        _shownParryThreshold = threshold;
+        _shownGroggy = groggy;
+
+        if (_parryText == null)
+        {
+            return;
+        }
+
+        if (_eliteParry == null)
+        {
+            _parryText.text = "패링 게이지: -";
+            return;
+        }
+
+        string groggyMark = groggy ? "  (그로기)" : string.Empty;
+        _parryText.text = $"패링 게이지: {parry}/{threshold}{groggyMark}";
+    }
+
+    private void RefreshAutoParry()
+    {
+        bool enabled = _playerAttack != null && _playerAttack.IsAutoParryEnabled;
+        int state = enabled ? 1 : 0;
+
+        if (state == _shownAutoParry)
+        {
+            return;
+        }
+
+        _shownAutoParry = state;
+
+        if (_autoParryText == null)
+        {
+            return;
+        }
+
+        _autoParryText.text = enabled ? "자동 패링: ON" : "자동 패링: OFF";
+    }
+
+    private void WarnMissingHud()
+    {
+        if (_missingHudLogged)
+        {
+            return;
+        }
+
+        if (_playerHealthText != null && _eliteHealthText != null && _parryText != null && _autoParryText != null)
+        {
+            return;
+        }
+
+        _missingHudLogged = true;
+        Debug.LogWarning(
+            "[PlayerHealthTest] HUD TMP 참조가 비어 있습니다. Canvas 의 Player HP / Elite HP / ParingGuage / AutoParry 텍스트를 연결하세요.",
+            this);
     }
 }
