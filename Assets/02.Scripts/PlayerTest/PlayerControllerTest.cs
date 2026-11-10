@@ -33,7 +33,9 @@ public class PlayerControllerTest : MonoBehaviour
         _controller = GetComponent<CharacterController>();
 
         if (_cameraTransform == null && Camera.main != null)
+        {
             _cameraTransform = Camera.main.transform;
+        }
     }
 
     private void Update()
@@ -77,7 +79,9 @@ public class PlayerControllerTest : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
+        {
             return Vector2.zero;
+        }
 
         float x = 0f;
         float y = 0f;
@@ -94,7 +98,9 @@ public class PlayerControllerTest : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
+        {
             return false;
+        }
 
         return keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
     }
@@ -103,7 +109,9 @@ public class PlayerControllerTest : MonoBehaviour
     private Vector3 GetCameraRelativeDirection(Vector2 input)
     {
         if (input.sqrMagnitude < 0.0001f)
+        {
             return Vector3.zero;
+        }
 
         Vector3 forward = Vector3.forward;
         Vector3 right = Vector3.right;
@@ -113,18 +121,32 @@ public class PlayerControllerTest : MonoBehaviour
             forward = Vector3.ProjectOnPlane(_cameraTransform.forward, Vector3.up);
             right = Vector3.ProjectOnPlane(_cameraTransform.right, Vector3.up);
 
-            if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
-            else forward.Normalize();
+            if (forward.sqrMagnitude < 0.0001f)
+            {
+                forward = Vector3.forward;
+            }
+            else
+            {
+                forward.Normalize();
+            }
 
-            if (right.sqrMagnitude < 0.0001f) right = Vector3.right;
-            else right.Normalize();
+            if (right.sqrMagnitude < 0.0001f)
+            {
+                right = Vector3.right;
+            }
+            else
+            {
+                right.Normalize();
+            }
         }
 
         Vector3 direction = forward * input.y + right * input.x;
 
         // 대각선 입력이 더 빨라지지 않도록 정규화
         if (direction.sqrMagnitude > 1f)
+        {
             direction.Normalize();
+        }
 
         return direction;
     }
