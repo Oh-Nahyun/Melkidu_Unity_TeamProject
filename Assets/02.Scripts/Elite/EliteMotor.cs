@@ -32,10 +32,7 @@ public class EliteMotor : MonoBehaviour
     public bool IsOnNavMesh => _agent.isOnNavMesh;
 
     // 경로가 끝까지 계산됐고 정지 거리 안에 들어왔는지.
-    public bool IsAtDestination =>
-        !_agent.pathPending &&
-        _agent.hasPath &&
-        _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
+    public bool IsAtDestination => !_agent.pathPending && _agent.hasPath && _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
 
     private void Awake()
     {

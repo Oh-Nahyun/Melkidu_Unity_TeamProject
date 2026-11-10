@@ -66,7 +66,9 @@ public class EliteMonsterAI : MonoBehaviour
         _animator = GetComponent<Animator>();
 
         if (_animator == null)
+        {
             Debug.LogError("[EliteMonsterAI] 같은 오브젝트에 Animator 가 없습니다.", this);
+        }
     }
 
     private void Start()
@@ -89,20 +91,28 @@ public class EliteMonsterAI : MonoBehaviour
         switch (_state)
         {
             case State.Idle:
-                TickIdle();
-                break;
+                {
+                    TickIdle();
+                    break;
+                }
 
             case State.Chase:
-                TickChase();
-                break;
+                {
+                    TickChase();
+                    break;
+                }
 
             case State.Approach:
-                TickApproach();
-                break;
+                {
+                    TickApproach();
+                    break;
+                }
 
             case State.Attack:
-                TickAttack();
-                break;
+                {
+                    TickAttack();
+                    break;
+                }
         }
     }
 
@@ -231,7 +241,9 @@ public class EliteMonsterAI : MonoBehaviour
     private int PickAttackIndex()
     {
         if (AttackHashes.Length <= 1)
+        {
             return 0;
+        }
 
         int index;
         do
@@ -246,17 +258,23 @@ public class EliteMonsterAI : MonoBehaviour
     private void ResetAttackTriggers()
     {
         for (int i = 0; i < AttackHashes.Length; i++)
+        {
             _animator.ResetTrigger(AttackHashes[i]);
+        }
     }
 
     private void UpdateTarget()
     {
         if (_player != null)
+        {
             return;
+        }
 
         _searchTimer -= Time.deltaTime;
         if (_searchTimer > 0f)
+        {
             return;
+        }
 
         _searchTimer = _targetSearchInterval;
         _player = FindPlayer();
@@ -265,7 +283,9 @@ public class EliteMonsterAI : MonoBehaviour
     private float DistanceToPlayer()
     {
         if (_player == null)
+        {
             return float.MaxValue;
+        }
 
         Vector3 self = transform.position;
         Vector3 target = _player.position;
@@ -279,8 +299,7 @@ public class EliteMonsterAI : MonoBehaviour
     // 여러 마리일 때를 대비해 가장 가까운 플레이어를 쓴다.
     private Transform FindPlayer()
     {
-        CharacterController[] controllers =
-            FindObjectsByType<CharacterController>(FindObjectsSortMode.None);
+        CharacterController[] controllers = FindObjectsByType<CharacterController>(FindObjectsSortMode.None);
 
         Transform nearest = null;
         float nearestSqrDistance = float.MaxValue;
@@ -291,7 +310,9 @@ public class EliteMonsterAI : MonoBehaviour
         foreach (CharacterController controller in controllers)
         {
             if (controller.gameObject.layer != Layers.Player)
+            {
                 continue;
+            }
 
             Vector3 target = controller.transform.position;
             target.y = 0f;
