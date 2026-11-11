@@ -1,18 +1,10 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // 엘리트 공격 예고(텔레그래프).
 // 실제 판정(EliteAttack.AttackData)과 같은 위치/크기의 도형을 지면에 그린다.
-// - 원형 공격 : 정면 또는 자신 주변의 원
-// - 검기 공격 : 정면으로 뻗는 직선 레인
-// - 테두리: 처음부터 최종 크기로 표시 (맞는 범위)
-// - 안쪽 원판/레인: 예고 시간 동안 차오른다 (다 차면 공격 모션이 시작된다)
-// - 타격 순간(AnimEvent_HitOn): 테두리가 한 번 퍼지며 번쩍인다 (다단 히트는 횟수만큼)
-// 메시와 재질을 런타임에 만들기 때문에 에셋 작업이 필요 없다.
+// 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
 public class EliteTelegraph : MonoBehaviour
 {
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
     [Header("색")]
     [Tooltip("패링 가능한 공격의 색 (금색 계열).")]
     [SerializeField] private Color _parryableColor = new Color(1f, 0.78f, 0.3f, 1f);
@@ -55,25 +47,9 @@ public class EliteTelegraph : MonoBehaviour
     [Tooltip("비워두면 URP Unlit 을 찾아서 쓴다.")]
     [SerializeField] private Shader _shader;
 
-    private Transform _root;
-    private Transform _edgeTransform;
-    private Transform _fillTransform;
-    private Transform _pulseTransform;
-    private Material _edgeMaterial;
-    private Material _fillMaterial;
-    private Material _pulseMaterial;
+    private readonly EliteTelegraphRenderer _renderer = new EliteTelegraphRenderer();
 
-    private Mesh _ringMesh;
-    private Mesh _discMesh;
-    private Mesh _laneMesh;
-    private Mesh _laneFrameMesh;
-
-    private EliteAttack.AttackShape _shape;
     private Color _color;
-    private float _radius;
-    private float _distance;
-    private float _length;
-
     private float _charge01;
     private float _chargeDuration;
     private float _pulse01;
@@ -85,7 +61,6 @@ public class EliteTelegraph : MonoBehaviour
 
     public bool IsShowing => _visible;
 
-    // 공격 데이터를 받아 예고를 시작한다. chargeDuration 동안 표시가 차오른다.
     public void Begin(EliteAttack.AttackData attack, float chargeDuration)
     {
         if (attack == null)
@@ -93,19 +68,18 @@ public class EliteTelegraph : MonoBehaviour
             return;
         }
 
-        EnsureCreated();
-
-        if (_root == null)
+        _renderer.EnsureCreated(transform, _shader, _segments, _edgeWidth);
+        if (!_renderer.IsCreated)
         {
             return;
         }
 
-        _shape = attack.Shape == EliteAttack.AttackShape.Unset
+        EliteAttack.AttackShape shape = attack.Shape == EliteAttack.AttackShape.Unset
             ? EliteAttack.AttackShape.ForwardCircle
             : attack.Shape;
-        _distance = _shape == EliteAttack.AttackShape.AroundSelf ? 0f : attack.Distance;
-        _radius = Mathf.Max(0.1f, attack.Radius);
-        _length = Mathf.Max(0.5f, attack.ProjectileRange);
+        float distance = shape == EliteAttack.AttackShape.AroundSelf ? 0f : attack.Distance;
+        float radius = Mathf.Max(0.1f, attack.Radius);
+        float length = Mathf.Max(0.5f, attack.ProjectileRange);
         _color = attack.Parryable ? _parryableColor : _dangerColor;
 
         _charge01 = 0f;
@@ -117,13 +91,11 @@ public class EliteTelegraph : MonoBehaviour
         _fading = false;
         _visible = true;
 
-        _root.gameObject.SetActive(true);
-        SelectMeshes();
+        _renderer.Setup(shape, radius, distance, length);
         RefreshTransform();
         ApplyVisuals();
     }
 
-    // 애니메이션 이벤트(AnimEvent_HitOn)에서 호출. 타격 순간을 표시한다.
     public void Impact()
     {
         if (!_visible)
@@ -141,7 +113,6 @@ public class EliteTelegraph : MonoBehaviour
         ApplyVisuals();
     }
 
-    // 공격이 끝났을 때. 서서히 사라진다.
     public void End()
     {
         if (!_visible || _fading)
@@ -152,7 +123,6 @@ public class EliteTelegraph : MonoBehaviour
         _fading = true;
     }
 
-    // 피격/그로기/사망 등으로 예고 자체가 취소됐을 때. 즉시 숨긴다.
     public void Cancel()
     {
         Hide();
@@ -160,40 +130,7 @@ public class EliteTelegraph : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_ringMesh != null)
-        {
-            Destroy(_ringMesh);
-        }
-
-        if (_discMesh != null)
-        {
-            Destroy(_discMesh);
-        }
-
-        if (_laneMesh != null)
-        {
-            Destroy(_laneMesh);
-        }
-
-        if (_laneFrameMesh != null)
-        {
-            Destroy(_laneFrameMesh);
-        }
-
-        if (_edgeMaterial != null)
-        {
-            Destroy(_edgeMaterial);
-        }
-
-        if (_fillMaterial != null)
-        {
-            Destroy(_fillMaterial);
-        }
-
-        if (_pulseMaterial != null)
-        {
-            Destroy(_pulseMaterial);
-        }
+        _renderer.Destroy();
     }
 
     private void LateUpdate()
@@ -221,12 +158,10 @@ public class EliteTelegraph : MonoBehaviour
         if (_fading)
         {
             _fade01 -= deltaTime / Mathf.Max(0.01f, _fadeDuration);
-
             if (_fade01 <= 0f)
             {
                 Hide();
             }
-
             return;
         }
 
@@ -240,11 +175,9 @@ public class EliteTelegraph : MonoBehaviour
             _pulse01 = Mathf.Max(0f, _pulse01 - deltaTime / Mathf.Max(0.01f, _pulseDuration));
         }
 
-        // 타격이 한 번이라도 들어갔으면 마지막 타격 뒤 일정 시간이 지나 사라진다.
         if (_impacted)
         {
             _linger -= deltaTime;
-
             if (_linger <= 0f)
             {
                 _fading = true;
@@ -254,67 +187,13 @@ public class EliteTelegraph : MonoBehaviour
 
     private void RefreshTransform()
     {
-        if (_root == null)
-        {
-            return;
-        }
-
-        _root.position = transform.position + Vector3.up * _groundOffset + transform.forward * _distance;
-
-        // 원은 회전해도 모양이 같고, 레인은 이 회전으로 정면을 향한다.
-        _root.rotation = transform.rotation;
+        _renderer.RefreshTransform(transform.position, transform.forward, transform.rotation, _groundOffset);
     }
 
     private void ApplyVisuals()
     {
-        if (_root == null)
-        {
-            return;
-        }
-
-        float fade = Mathf.Clamp01(_fade01);
-
-        if (_shape == EliteAttack.AttackShape.Projectile)
-        {
-            ApplyLaneVisuals();
-        }
-        else
-        {
-            ApplyCircleVisuals();
-        }
-
-        Color edge = _color;
-        edge.a = _edgeAlpha * fade;
-        _edgeMaterial.SetColor(BaseColorId, edge);
-
-        Color fill = _color;
-        fill.a = _fillAlpha * fade;
-        _fillMaterial.SetColor(BaseColorId, fill);
-
-        var pulse = Color.Lerp(_color, Color.white, 0.55f);
-        pulse.a = _pulseAlpha * _pulse01 * fade;
-        _pulseMaterial.SetColor(BaseColorId, pulse);
-    }
-
-    private void ApplyCircleVisuals()
-    {
-        float fillScale = _radius * Mathf.Clamp01(_charge01);
-        float pulseScale = _radius * Mathf.Lerp(1f, 1f + _pulseSpread, 1f - _pulse01);
-
-        _edgeTransform.localScale = new Vector3(_radius, 1f, _radius);
-        _fillTransform.localScale = new Vector3(fillScale, 1f, fillScale);
-        _pulseTransform.localScale = new Vector3(pulseScale, 1f, pulseScale);
-    }
-
-    private void ApplyLaneVisuals()
-    {
-        float width = _radius * 2f;
-        float fillLength = Mathf.Max(0.01f, _length * Mathf.Clamp01(_charge01));
-        float pulseWidth = width * Mathf.Lerp(1f, 1f + _pulseSpread, 1f - _pulse01);
-
-        _edgeTransform.localScale = new Vector3(width, 1f, _length);
-        _fillTransform.localScale = new Vector3(width, 1f, fillLength);
-        _pulseTransform.localScale = new Vector3(pulseWidth, 1f, _length);
+        _renderer.ApplyVisuals(
+            _color, _edgeAlpha, _fillAlpha, _pulseAlpha, _pulseSpread, _charge01, _pulse01, _fade01);
     }
 
     private void Hide()
@@ -325,77 +204,6 @@ public class EliteTelegraph : MonoBehaviour
         _pulse01 = 0f;
         _fade01 = 1f;
 
-        if (_root != null)
-        {
-            _root.gameObject.SetActive(false);
-        }
-    }
-
-    private void SelectMeshes()
-    {
-        bool lane = _shape == EliteAttack.AttackShape.Projectile;
-
-        _edgeTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneFrameMesh : _ringMesh;
-        _fillTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneMesh : _discMesh;
-        _pulseTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneFrameMesh : _ringMesh;
-    }
-
-    private void EnsureCreated()
-    {
-        if (_root != null)
-        {
-            return;
-        }
-
-        Shader shader = _shader != null ? _shader : Shader.Find("Universal Render Pipeline/Unlit");
-
-        if (shader == null)
-        {
-            Debug.LogWarning("[EliteTelegraph] URP Unlit 셰이더를 찾지 못해 예고 표시를 만들 수 없습니다.", this);
-            return;
-        }
-
-        var rootObject = new GameObject("EliteTelegraph (Runtime)");
-        _root = rootObject.transform;
-        _root.SetParent(transform, false);
-
-        _ringMesh = EliteTelegraphMesh.CreateRing(_segments, 1f - _edgeWidth, 1f);
-        _discMesh = EliteTelegraphMesh.CreateDisc(_segments);
-        _laneMesh = EliteTelegraphMesh.CreateLane();
-        _laneFrameMesh = EliteTelegraphMesh.CreateLaneFrame(_edgeWidth);
-
-        _edgeTransform = CreateRenderer("Edge", _ringMesh, shader, out _edgeMaterial);
-        _fillTransform = CreateRenderer("Fill", _discMesh, shader, out _fillMaterial);
-        _pulseTransform = CreateRenderer("Pulse", _ringMesh, shader, out _pulseMaterial);
-
-        // 원판이 테두리 위에 겹쳐 그려지지 않게 살짝 내린다.
-        _fillTransform.localPosition = new Vector3(0f, -0.002f, 0f);
-
-        _edgeTransform.GetComponent<MeshRenderer>().sortingOrder = 1;
-        _fillTransform.GetComponent<MeshRenderer>().sortingOrder = 0;
-        _pulseTransform.GetComponent<MeshRenderer>().sortingOrder = 2;
-
-        _root.gameObject.SetActive(false);
-    }
-
-    private Transform CreateRenderer(string name, Mesh mesh, Shader shader, out Material material)
-    {
-        var childObject = new GameObject(name);
-        Transform child = childObject.transform;
-        child.SetParent(_root, false);
-
-        MeshFilter filter = childObject.AddComponent<MeshFilter>();
-        filter.sharedMesh = mesh;
-
-        MeshRenderer meshRenderer = childObject.AddComponent<MeshRenderer>();
-        meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
-        meshRenderer.receiveShadows = false;
-        meshRenderer.lightProbeUsage = LightProbeUsage.Off;
-        meshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-
-        material = EliteEffectMaterial.CreateTransparent(shader, "EliteTelegraph (Runtime)", false);
-        meshRenderer.sharedMaterial = material;
-
-        return child;
+        _renderer.SetActive(false);
     }
 }

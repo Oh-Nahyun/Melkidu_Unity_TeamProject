@@ -5,27 +5,14 @@ using UnityEngine;
 // 엘리트의 공격 판정.
 // attack_1~7 클립에 심은 애니메이션 이벤트(AnimEvent_HitOn / AnimEvent_HitOff)가 판정 창을 열고 닫는다.
 // Animator 와 같은 오브젝트(엘리트 루트)에 있어야 이벤트를 받을 수 있다.
-//
-// 공격 범위는 기획서의 7개 공격 형태를 그대로 옮긴다.
-// - ForwardCircle : 정면 Distance 지점의 원 (바로 앞 / 1칸 앞)
-// - AroundSelf    : 자신을 중심으로 한 원 (좌우 한 바퀴)
-// - Projectile    : 정면으로 날아가는 검기 (HorizontalAttack)
-// 판정과 예고 표시(EliteTelegraph)가 같은 데이터를 쓰기 때문에 표시와 실제 범위가 어긋나지 않는다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
 {
     public enum AttackShape
     {
-        // 아직 기획 기본값을 저장하지 않은 상태. 실행 시 기본값으로 채운다.
         Unset = 0,
-
-        // 정면 Distance 지점의 원.
         ForwardCircle = 1,
-
-        // 자신을 중심으로 한 원.
         AroundSelf = 2,
-
-        // 정면으로 날아가는 검기.
         Projectile = 3,
     }
 
@@ -62,7 +49,7 @@ public class EliteAttack : MonoBehaviour
 
     [Header("공격 데이터 (Attack1 ~ Attack7 순서)")]
     [SerializeField]
-    private AttackData[] _attacks = CreateDesignDefaults();
+    private AttackData[] _attacks = EliteAttackDefaults.CreateDefaults();
 
     [Header("판정")]
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
@@ -79,12 +66,8 @@ public class EliteAttack : MonoBehaviour
 
     public AttackData Current => _current;
     public bool IsHitWindowOpen => _hitWindowOpen;
-
-    // 패링 가능한 공격이 지금 판정 창 안에 있는지.
-    // 이미 패링된 공격은 창이 열려 있어도 다시 패링되지 않는다.
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
 
-    // 예고 표시가 같은 데이터를 쓰도록 인덱스로도 공개한다. (Attack1 ~ Attack7 순서)
     public AttackData GetAttack(int index)
     {
         if (_attacks == null || index < 0 || index >= _attacks.Length)
@@ -95,12 +78,10 @@ public class EliteAttack : MonoBehaviour
         return _attacks[index];
     }
 
-    // 프리팹에 저장된 예전 값(7개 모두 같은 범위)을 기획 기본값으로 바꾼다.
-    // 컴포넌트 우클릭 → 이 항목을 실행한 뒤 Ctrl+S 로 프리팹을 저장한다.
     [ContextMenu("기획 기본값 적용 (공격 범위)")]
     private void ApplyDesignDefaults()
     {
-        _attacks = CreateDesignDefaults();
+        _attacks = EliteAttackDefaults.CreateDefaults();
         Debug.Log("[EliteAttack] 공격 범위를 기획 기본값으로 바꿨습니다. 프리팹을 저장하세요.", this);
     }
 
@@ -109,7 +90,7 @@ public class EliteAttack : MonoBehaviour
         _rig = GetComponent<EliteRig>();
         _animator = _rig.Animator;
 
-        ApplyMissingDesignDefaults();
+        EliteAttackDefaults.ApplyMissingDefaults(_attacks, this);
 
         if (_attacks != null)
         {
@@ -132,7 +113,6 @@ public class EliteAttack : MonoBehaviour
 
     private void Update()
     {
-        // HitOff 이벤트가 누락되거나 공격이 피격으로 끊겨도 창이 남지 않게 한다.
         if (!_hitWindowOpen || _animator == null)
         {
             return;
@@ -149,7 +129,6 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    // 애니메이션 이벤트: 판정 창 시작. (패링 창이 열린다)
     public void AnimEvent_HitOn()
     {
         AttackData attack = ResolveAttack(out int stateHash);
@@ -164,13 +143,12 @@ public class EliteAttack : MonoBehaviour
         _hitWindowOpen = true;
         _parriedThisWindow = false;
 
-        // 검기형 공격은 이 순간 검기를 띄운다. 데미지는 검기가 닿을 때 들어간다.
         if (attack.Shape == AttackShape.Projectile)
         {
-            _rig.SpawnSwordWave(attack, GetProjectileOrigin(attack), transform.rotation, _targetMask);
+            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack);
+            _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
         }
 
-        // 타격 순간을 예고 표시와 무기 발광에 알린다.
         if (_rig.Telegraph != null)
         {
             _rig.Telegraph.Impact();
@@ -182,8 +160,6 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    // 애니메이션 이벤트: 판정 창 종료 = 타격 순간.
-    // 창이 열린 뒤 패링당하지 않았을 때만 데미지가 들어간다.
     public void AnimEvent_HitOff()
     {
         if (!_hitWindowOpen)
@@ -199,10 +175,9 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        DealDamage(attack);
+        EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
     }
 
-    // 플레이어가 패링에 성공했을 때 EliteParryable 이 호출한다. 이번 공격은 무효가 된다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
@@ -211,7 +186,6 @@ public class EliteAttack : MonoBehaviour
     private AttackData ResolveAttack(out int stateHash)
     {
         stateHash = 0;
-
         if (_animator == null)
         {
             return null;
@@ -224,7 +198,6 @@ public class EliteAttack : MonoBehaviour
             return attack;
         }
 
-        // 전환 중이라 아직 현재 상태가 이전 상태일 수 있다.
         if (_animator.IsInTransition(0))
         {
             AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
@@ -238,162 +211,6 @@ public class EliteAttack : MonoBehaviour
         return null;
     }
 
-    private void DealDamage(AttackData attack)
-    {
-        // 검기형 공격은 검기가 날아가면서 직접 판정한다.
-        if (attack.Shape == AttackShape.Projectile)
-        {
-            return;
-        }
-
-        Collider[] hits = Physics.OverlapSphere(
-            GetHitCenter(attack), attack.Radius, _targetMask, QueryTriggerInteraction.Ignore);
-
-        var damaged = new List<IDamageable>(hits.Length);
-
-        foreach (Collider hit in hits)
-        {
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable == null || damaged.Contains(damageable))
-            {
-                continue;
-            }
-
-            damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, transform.forward, false));
-        }
-    }
-
-    private Vector3 GetHitCenter(AttackData attack)
-    {
-        Vector3 center = transform.position + Vector3.up * attack.Height;
-
-        // 자신 주변 공격은 정면으로 띄우지 않는다.
-        if (attack.Shape == AttackShape.AroundSelf)
-        {
-            return center;
-        }
-
-        return center + transform.forward * attack.Distance;
-    }
-
-    private Vector3 GetProjectileOrigin(AttackData attack)
-    {
-        return transform.position + Vector3.up * attack.Height + transform.forward * attack.Distance;
-    }
-
-    // 기획 기본값을 아직 프리팹에 저장하지 않았으면(Shape == Unset) 실행 중에 채운다.
-    // 인스펙터에서 직접 손본 공격은 Shape 이 설정되어 있으므로 건드리지 않는다.
-    private void ApplyMissingDesignDefaults()
-    {
-        if (_attacks == null || _attacks.Length == 0)
-        {
-            return;
-        }
-
-        AttackData[] defaults = CreateDesignDefaults();
-        bool applied = false;
-
-        for (int i = 0; i < _attacks.Length && i < defaults.Length; i++)
-        {
-            if (_attacks[i] == null || _attacks[i].Shape != AttackShape.Unset)
-            {
-                continue;
-            }
-
-            _attacks[i] = defaults[i];
-            applied = true;
-        }
-
-        if (applied)
-        {
-            Debug.LogWarning(
-                "[EliteAttack] 공격 범위가 기획 기본값으로 저장되어 있지 않아 실행 중 기본값을 적용했습니다. " +
-                "EliteAttack 우클릭 → '기획 기본값 적용 (공격 범위)' 실행 후 프리팹을 저장하세요.", this);
-        }
-    }
-
-    // 기획서 기준 공격 범위.
-    // Attack1~7 순서: TwoCombo / RightSpin / Down / Horizontal / Up / ThreeCombo / LeftSpin.
-    private static AttackData[] CreateDesignDefaults()
-    {
-        return new[]
-        {
-            // Attack1 TwoComboAttack: 바로 앞 2연타.
-            new AttackData
-            {
-                StateName = "Attack1",
-                Shape = AttackShape.ForwardCircle,
-                Distance = 1.5f,
-                Radius = 1.35f,
-                Height = 1f,
-            },
-
-            // Attack2 RightSpinAttack: 자신 주변 한 바퀴.
-            new AttackData
-            {
-                StateName = "Attack2",
-                Shape = AttackShape.AroundSelf,
-                Distance = 0f,
-                Radius = 2.5f,
-                Height = 1f,
-            },
-
-            // Attack3 DownAttack: 바로 앞 내려찍기.
-            new AttackData
-            {
-                StateName = "Attack3",
-                Shape = AttackShape.ForwardCircle,
-                Distance = 1.7f,
-                Radius = 1.4f,
-                Height = 0.8f,
-            },
-
-            // Attack4 HorizontalAttack: 정면으로 날아가는 검기. (피할 수 있는 공격)
-            new AttackData
-            {
-                StateName = "Attack4",
-                Shape = AttackShape.Projectile,
-                Distance = 0.6f,
-                Radius = 1.1f,
-                Height = 1f,
-                ProjectileSpeed = 13f,
-                ProjectileRange = 6f,
-                Parryable = false,
-            },
-
-            // Attack5 UpAttack: 1칸(약 2.5m) 앞.
-            new AttackData
-            {
-                StateName = "Attack5",
-                Shape = AttackShape.ForwardCircle,
-                Distance = 2.6f,
-                Radius = 1.25f,
-                Height = 1f,
-            },
-
-            // Attack6 ThreeComboAttack: 바로 앞 3연타.
-            new AttackData
-            {
-                StateName = "Attack6",
-                Shape = AttackShape.ForwardCircle,
-                Distance = 1.6f,
-                Radius = 1.5f,
-                Height = 1f,
-            },
-
-            // Attack7 LeftSpinAttack: 자신 주변 한 바퀴.
-            new AttackData
-            {
-                StateName = "Attack7",
-                Shape = AttackShape.AroundSelf,
-                Distance = 0f,
-                Radius = 2.5f,
-                Height = 1f,
-            },
-        };
-    }
-
     private void OnDrawGizmosSelected()
     {
         AttackData attack = _current;
@@ -402,38 +219,6 @@ public class EliteAttack : MonoBehaviour
             attack = _attacks[0];
         }
 
-        if (attack == null)
-        {
-            return;
-        }
-
-        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.7f);
-
-        switch (attack.Shape)
-        {
-            case AttackShape.AroundSelf:
-                Gizmos.DrawWireSphere(transform.position + Vector3.up * attack.Height, attack.Radius);
-                break;
-
-            case AttackShape.Projectile:
-                DrawProjectileGizmo(attack);
-                break;
-
-            default:
-                Gizmos.DrawWireSphere(GetHitCenter(attack), attack.Radius);
-                break;
-        }
-    }
-
-    private void DrawProjectileGizmo(AttackData attack)
-    {
-        Vector3 start = GetProjectileOrigin(attack);
-        Vector3 end = start + transform.forward * attack.ProjectileRange;
-        Vector3 right = transform.right * attack.Radius;
-
-        Gizmos.DrawLine(start - right, end - right);
-        Gizmos.DrawLine(start + right, end + right);
-        Gizmos.DrawLine(start - right, start + right);
-        Gizmos.DrawLine(end - right, end + right);
+        EliteAttackHitbox.DrawGizmos(transform, attack);
     }
 }
