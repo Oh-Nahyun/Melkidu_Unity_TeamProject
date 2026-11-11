@@ -1612,7 +1612,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8915847218656733037}
   - component: {fileID: 5672770000339080396}
-  - component: {fileID: 4099538653401063282}
   - component: {fileID: 48334881434486941}
   m_Layer: 9
   m_Name: Demon
@@ -1660,22 +1659,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &4099538653401063282
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8138184168916925911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9103b4617d18f04b8fbdbdd6cd9f234, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TheVayuputra.DissolveController
-  targetRenderer: {fileID: 8233965789050915322}
-  duration: 2
-  dissolveParticleSystem: {fileID: 0}
-  reverseDissolveParticleSystem: {fileID: 0}
 --- !u!114 &48334881434486941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1688,8 +1671,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad531e8280a483a45ae8f71cc6276fea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDissolve
-  _dissolveController: {fileID: 4099538653401063282}
-  _dissolveMaterial: {fileID: 2100000, guid: 4cd2d3398a5a70a4895a7042d8b96e89, type: 2}
+  _targetRenderer: {fileID: 8233965789050915322}
+  _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
 --- !u!1 &8236420322028918507
 GameObject:

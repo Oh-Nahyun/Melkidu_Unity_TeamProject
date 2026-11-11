@@ -1,80 +1,102 @@
 using System;
 using System.Collections;
-using TheVayuputra;
 using UnityEngine;
 
-// 디졸브가 끝나면 몬스터를 비활성화한다. 비활성화되면 원래 머티리얼로 되돌려 풀에서 다시 쓸 수 있게 한다.
+// 사망 애니메이션 이벤트에 맞춰 디졸브 셰이더의 _Cutoff를 내리고, 다 사라지면 몬스터를 비활성화한다.
+// 렌더러가 이미 디졸브 머티리얼을 쓰므로 머티리얼을 바꾸거나 복제하지 않고 MaterialPropertyBlock으로 값만 덮어쓴다.
 public class EnemyDissolve : MonoBehaviour
 {
-    // DissolveController가 0(사라짐) ~ 1(보임)으로 움직이는 셰이더 값.
+    // 디졸브 셰이더의 표시 정도. 1이면 다 보이고 0이면 완전히 사라진다.
     private static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
+    private const float VisibleCutoff = 1f;
+    private const float DissolvedCutoff = 0f;
 
-    [SerializeField] private DissolveController _dissolveController;
-
-    [Tooltip("사망 시 바꿔 낄 디졸브 머티리얼. 평소에는 원래 머티리얼(노멀맵 포함)을 그대로 쓴다")]
+    [Tooltip("디졸브 머티리얼을 쓰는 몬스터 메시 렌더러")]
     [SerializeField]
-    private Material _dissolveMaterial;
+    private Renderer _targetRenderer;
+
+    [Tooltip("다 보이는 상태에서 완전히 사라질 때까지 걸리는 시간(초)")]
+    [SerializeField]
+    private float _duration = 2f;
 
     [Tooltip("디졸브가 끝나면 비활성화할 오브젝트. 몬스터 루트를 넣는다. 비워 두면 이 오브젝트만 비활성화한다")]
     [SerializeField]
     private GameObject _deactivateTarget;
 
-    private Material _originalMaterial;
-    private bool _isPlaying;
+    private MaterialPropertyBlock _propertyBlock;
+    private Coroutine _dissolveRoutine;
 
     // 디졸브가 끝나 비활성화되기 직전에 한 번 호출된다. 오브젝트 풀 반환에 쓴다.
     public event Action Dissolved;
 
     private void Awake()
     {
-        _originalMaterial = _dissolveController.targetRenderer.sharedMaterial;
+        _propertyBlock = new MaterialPropertyBlock();
+
+        if (_targetRenderer == null)
+        {
+            Debug.LogError($"{nameof(EnemyDissolve)}: {nameof(_targetRenderer)}가 비어 있습니다.", this);
+        }
     }
 
     private void OnDisable()
     {
-        // 비활성화되면 코루틴은 자동으로 멈춘다. 풀에서 다시 꺼냈을 때 원래 모습으로 보이도록 되돌린다.
-        if (!_isPlaying)
+        // 디졸브 도중 비활성화되면 코루틴을 정리한다.
+        if (_dissolveRoutine != null)
         {
-            return;
+            StopCoroutine(_dissolveRoutine);
+            _dissolveRoutine = null;
         }
 
-        _isPlaying = false;
-        _dissolveController.SetMaterial(_originalMaterial);
+        // 풀에서 다시 꺼냈을 때 원래 모습으로 보이도록 덮어쓴 값을 지워 머티리얼 값(_Cutoff = 1)으로 되돌린다.
+        if (_targetRenderer != null)
+        {
+            _targetRenderer.SetPropertyBlock(null);
+        }
     }
 
-    // 애니메이션 이벤트에서 호출한다.
+    // 사망 애니메이션 이벤트에서 호출한다.
     public void PlayDeathDissolve()
     {
-        if (_isPlaying)
+        if (_dissolveRoutine != null)
         {
             return;
         }
 
-        _isPlaying = true;
-
-        // 1. 디졸브 머티리얼로 바꾼 뒤 타들어 가게 한다.
-        _dissolveController.SetMaterial(_dissolveMaterial);
-        _dissolveController.PlayDissolve();
-
-        // 2. 끝나면 비활성화한다.
-        StartCoroutine(DeactivateAfterDissolve());
+        _dissolveRoutine = StartCoroutine(DissolveAndDeactivate());
     }
 
-    private IEnumerator DeactivateAfterDissolve()
+    private IEnumerator DissolveAndDeactivate()
     {
-        // DissolveController가 _Cutoff를 0(완전히 사라짐)까지 내릴 때까지 기다린다.
-        Material material = _dissolveController.targetRenderer.material;
-        if (material != null && material.HasProperty(CutoffId))
+        // 1. _duration 동안 _Cutoff를 1 → 0으로 내린다.
+        float elapsed = 0f;
+        while (elapsed < _duration)
         {
-            while (material.GetFloat(CutoffId) > 0f)
-            {
-                yield return null;
-            }
+            SetCutoff(Mathf.Lerp(VisibleCutoff, DissolvedCutoff, elapsed / _duration));
+            yield return null;
+            elapsed += Time.deltaTime;
         }
+
+        SetCutoff(DissolvedCutoff);
+
+        // 2. 비활성화 전에 핸들을 비워 OnDisable에서 실행 중인 자기 자신을 멈추지 않게 한다.
+        _dissolveRoutine = null;
 
         Dissolved?.Invoke();
 
         GameObject target = _deactivateTarget != null ? _deactivateTarget : gameObject;
         target.SetActive(false);
+    }
+
+    private void SetCutoff(float cutoff)
+    {
+        if (_targetRenderer == null)
+        {
+            return;
+        }
+
+        _targetRenderer.GetPropertyBlock(_propertyBlock);
+        _propertyBlock.SetFloat(CutoffId, cutoff);
+        _targetRenderer.SetPropertyBlock(_propertyBlock);
     }
 }
