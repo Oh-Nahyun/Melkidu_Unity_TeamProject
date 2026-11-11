@@ -32,7 +32,11 @@ public class PlayerTurn : MonoBehaviour
 
     private void Update()
     {
-        if (_playerMovement.IsMoving && _playerCombat.IsAttacking) return;
+        if (_playerMovement.IsMoving)
+        {
+            _playerAnimation.PlayTurnAnimation(TurnType.None);
+            return;
+        }
 
         TurnType turnType = SelectTurnType(GetAngleToCamera());
 

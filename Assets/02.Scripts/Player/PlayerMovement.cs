@@ -143,8 +143,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnAttackStarted()
     {
-        Debug.Log("공격 시작");
-
         Vector3 forward = FlattenDirection(_cameraTransform.forward);
         _attackTargetRotation = Quaternion.LookRotation(forward);
         _attackRotationRemaining = _attackRotationDuration;
