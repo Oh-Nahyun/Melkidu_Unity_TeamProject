@@ -4262,6 +4262,8 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
     ImpactCue: {fileID: 0}
   - StateName: Attack2
@@ -4273,6 +4275,8 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
     ImpactCue: {fileID: 0}
   - StateName: Attack3
@@ -4284,6 +4288,8 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
     ImpactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
   - StateName: Attack4
@@ -4295,17 +4301,21 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
     ImpactCue: {fileID: 0}
   - StateName: Attack5
     Shape: 1
     Damage: 25
-    Distance: 1.8
+    Distance: 5
     Radius: 1.6
     Height: 1.1
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 4
+    MaxUseDistance: 6.2
     SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
     ImpactCue: {fileID: 0}
   - StateName: Attack6
@@ -4317,6 +4327,8 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
     ImpactCue: {fileID: 0}
   - StateName: Attack7
@@ -4328,6 +4340,8 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
     ImpactCue: {fileID: 0}
   _targetMask:
@@ -4414,6 +4428,7 @@ MonoBehaviour:
   _pulseDuration: 0.18
   _lingerAfterHit: 0.35
   _fadeDuration: 0.2
+  _comboHideDuration: 0.15
   _shader: {fileID: 0}
 --- !u!114 &6672558607993872714
 MonoBehaviour:
