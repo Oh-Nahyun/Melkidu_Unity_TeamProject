@@ -2,11 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // 맞으면 조각나는 소품 (울타리·의자·나무더미·건초더미 등).
 // 체력이 0이 되면 원래 모습을 숨기고 미리 잘라 둔 조각을 흩뿌린다.
 // 조각은 잠시 뒤 바닥 아래로 가라앉으며 사라지고, 소품도 꺼진다.
 // 조각은 Corpse 레이어라서 지면하고만 부딪히고 플레이어·적의 길을 막지 않는다.
+// 길찾기 장애물(NavMeshObstacle)이 붙어 있으면 부서질 때 꺼서, 적이 그 자리로 지나갈 수 있게 한다.
 [DisallowMultipleComponent]
 public class BreakableProp : MonoBehaviour, IDamageable
 {
@@ -102,6 +104,9 @@ public class BreakableProp : MonoBehaviour, IDamageable
 
         foreach (Collider collider in GetComponentsInChildren<Collider>())
             collider.enabled = false;
+
+        foreach (NavMeshObstacle obstacle in GetComponentsInChildren<NavMeshObstacle>())
+            obstacle.enabled = false;
     }
 
     private void SpawnPieces(DamageInfo damageInfo)
