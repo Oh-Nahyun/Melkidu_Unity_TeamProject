@@ -22,6 +22,7 @@ public class EliteSwordWave : MonoBehaviour
     private LayerMask _obstacleMask;
     private Vector3 _direction;
 
+    private Mesh _mesh;
     private Material _material;
     private Color _color;
     private float _traveled;
@@ -67,6 +68,16 @@ public class EliteSwordWave : MonoBehaviour
     private void OnDestroy()
     {
         Destroyed?.Invoke(this);
+
+        if (_mesh != null)
+        {
+            Destroy(_mesh);
+        }
+
+        if (_material != null)
+        {
+            Destroy(_material);
+        }
     }
 
     private void Update()
@@ -111,7 +122,8 @@ public class EliteSwordWave : MonoBehaviour
         }
 
         MeshFilter filter = gameObject.AddComponent<MeshFilter>();
-        filter.sharedMesh = CreateWaveMesh(Segments);
+        _mesh = CreateWaveMesh(Segments);
+        filter.sharedMesh = _mesh;
 
         MeshRenderer meshRenderer = gameObject.AddComponent<MeshRenderer>();
         meshRenderer.shadowCastingMode = ShadowCastingMode.Off;

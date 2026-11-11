@@ -158,6 +158,44 @@ public class EliteTelegraph : MonoBehaviour
         Hide();
     }
 
+    private void OnDestroy()
+    {
+        if (_ringMesh != null)
+        {
+            Destroy(_ringMesh);
+        }
+
+        if (_discMesh != null)
+        {
+            Destroy(_discMesh);
+        }
+
+        if (_laneMesh != null)
+        {
+            Destroy(_laneMesh);
+        }
+
+        if (_laneFrameMesh != null)
+        {
+            Destroy(_laneFrameMesh);
+        }
+
+        if (_edgeMaterial != null)
+        {
+            Destroy(_edgeMaterial);
+        }
+
+        if (_fillMaterial != null)
+        {
+            Destroy(_fillMaterial);
+        }
+
+        if (_pulseMaterial != null)
+        {
+            Destroy(_pulseMaterial);
+        }
+    }
+
     private void LateUpdate()
     {
         if (!_visible)
