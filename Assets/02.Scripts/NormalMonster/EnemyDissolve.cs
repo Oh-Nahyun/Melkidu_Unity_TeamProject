@@ -63,7 +63,7 @@ public class EnemyDissolve : MonoBehaviour
     private IEnumerator DeactivateAfterDissolve()
     {
         // DissolveController가 _Cutoff를 0(완전히 사라짐)까지 내릴 때까지 기다린다.
-        Material material = _dissolveController.targetRenderer.sharedMaterial;
+        Material material = _dissolveController.targetRenderer.material;
         if (material != null && material.HasProperty(CutoffId))
         {
             while (material.GetFloat(CutoffId) > 0f)

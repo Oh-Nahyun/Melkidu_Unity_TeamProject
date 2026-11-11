@@ -31,6 +31,7 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
         if (_normalMonster.IsDead)
         {
             _animation.PlayDeath();
+            return;
         }
 
         _animation.PlayHit();
