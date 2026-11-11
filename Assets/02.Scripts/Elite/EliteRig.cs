@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+// 엘리트의 구성 루트.
+// 같은 오브젝트의 컴포넌트를 한 곳에서 찾아 캐시하고, 공용 수명 처리(사망, 연출 정리, 검기 정리)만 맡는다.
+// 이동/공격/피격 같은 개별 동작은 각 컴포넌트가 그대로 담당한다.
+[DefaultExecutionOrder(-100)]
+[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(NavMeshAgent))]
+public class EliteRig : MonoBehaviour
+{
+    private readonly List<EliteSwordWave> _swordWaves = new List<EliteSwordWave>();
+
+    public Animator Animator { get; private set; }
+    public NavMeshAgent Agent { get; private set; }
+    public EliteMotor Motor { get; private set; }
+    public EliteAttack Attack { get; private set; }
+    public EliteDamageable Damageable { get; private set; }
+    public EliteParryable Parryable { get; private set; }
+    public ParryStack ParryStack { get; private set; }
+    public EliteTelegraph Telegraph { get; private set; }
+    public EliteWeaponGlow WeaponGlow { get; private set; }
+    public EliteMaterialSwapper MaterialSwapper { get; private set; }
+
+    public bool IsDead { get; private set; }
+
+    // 사망 시 한 번 호출된다. EliteMonsterAI 가 상태 전환에 쓴다.
+    public event Action Died;
+
+    private void Awake()
+    {
+        Animator = GetComponent<Animator>();
+        Agent = GetComponent<NavMeshAgent>();
+        Motor = GetComponent<EliteMotor>();
+        Attack = GetComponent<EliteAttack>();
+        Damageable = GetComponent<EliteDamageable>();
+        Parryable = GetComponent<EliteParryable>();
+        ParryStack = GetComponent<ParryStack>();
+        Telegraph = GetComponent<EliteTelegraph>();
+        WeaponGlow = GetComponent<EliteWeaponGlow>();
+        MaterialSwapper = GetComponent<EliteMaterialSwapper>();
+    }
+
+    private void OnDestroy()
+    {
+        ClearSwordWaves();
+    }
+
+    // EliteDamageable 이 사망 시 호출한다.
+    // 연출과 검기를 먼저 정리한 뒤 구독자에게 알린다.
+    public void NotifyDeath()
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        IsDead = true;
+        CancelEffects();
+        ClearSwordWaves();
+        Died?.Invoke();
+    }
+
+    // 예고/발광을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.
+    public void CancelEffects()
+    {
+        if (Telegraph != null)
+        {
+            Telegraph.Cancel();
+        }
+
+        if (WeaponGlow != null)
+        {
+            WeaponGlow.Off();
+        }
+    }
+
+    // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 발광은 꺼진다.
+    public void EndEffects()
+    {
+        if (Telegraph != null)
+        {
+            Telegraph.End();
+        }
+
+        if (WeaponGlow != null)
+        {
+            WeaponGlow.Off();
+        }
+    }
+
+    // 검기를 띄우고, 사망/정리 때 함께 지울 수 있도록 추적한다.
+    public EliteSwordWave SpawnSwordWave(
+        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+    {
+        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask);
+
+        if (wave == null)
+        {
+            return null;
+        }
+
+        wave.Destroyed += OnSwordWaveDestroyed;
+        _swordWaves.Add(wave);
+        return wave;
+    }
+
+    // 살아 있는 검기를 모두 지운다. 사망 연출에서 호출한다.
+    public void ClearSwordWaves()
+    {
+        for (int i = _swordWaves.Count - 1; i >= 0; i--)
+        {
+            EliteSwordWave wave = _swordWaves[i];
+            _swordWaves.RemoveAt(i);
+
+            if (wave == null)
+            {
+                continue;
+            }
+
+            wave.Destroyed -= OnSwordWaveDestroyed;
+            Destroy(wave.gameObject);
+        }
+    }
+
+    private void OnSwordWaveDestroyed(EliteSwordWave wave)
+    {
+        wave.Destroyed -= OnSwordWaveDestroyed;
+        _swordWaves.Remove(wave);
+    }
+}
