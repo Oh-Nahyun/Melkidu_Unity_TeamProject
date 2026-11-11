@@ -351,6 +351,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1644131792632142987, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
+      propertyPath: _target
+      value: 
+      objectReference: {fileID: 1094892440}
     - target: {fileID: 2495099891558863980, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
       propertyPath: m_Name
       value: NormalMonster
