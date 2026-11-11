@@ -20,6 +20,7 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private float _animationDampTime = 0.1f;
 
     private Animator _animator;
+    private const int BaseLayerIndex = 0;
 
     private void Awake()
     {
@@ -52,5 +53,14 @@ public class PlayerAnimation : MonoBehaviour
         _animator.SetFloat(DashXHash, direction.x);
         _animator.SetFloat(DashYHash, direction.y);
         _animator.SetTrigger(DashHash);
+    }
+
+    public bool IsPlayingTag(int tagHash)
+    {
+        AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
+            ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
+            : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
+
+        return stateInfo.tagHash == tagHash;
     }
 }

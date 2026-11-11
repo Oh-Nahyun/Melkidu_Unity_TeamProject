@@ -10,7 +10,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float _runSpeed = 5f;
 
     [Header("중력 설정값")]
-    [SerializeField] private float _gravity = -9.81f;       // 중력 가속도 
+    [SerializeField] private float _gravity = -9.81f;       // 중력 가속도
 
     [SerializeField] private float _groundedVelocity = -2f; // 바닥 위 하강 속력
 
@@ -27,6 +27,7 @@ public class PlayerMovement : MonoBehaviour
     private Transform _cameraTransform;
     private PlayerAnimation _playerAnimation;
     private PlayerCombat _playerCombat;
+    private PlayerDash _playerDash;
 
     // New Input System
     private InputAction _moveAction;
@@ -49,6 +50,7 @@ public class PlayerMovement : MonoBehaviour
         _characterController = GetComponent<CharacterController>();
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerCombat = GetComponent<PlayerCombat>();
+        _playerDash = GetComponent<PlayerDash>();
         _moveAction = InputSystem.actions.FindAction("Player/Move");
         _runAction = InputSystem.actions.FindAction("Player/Run");
         _cameraTransform = Camera.main.transform;
@@ -67,7 +69,7 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         // 0. 공격 중 이동 방지 (공격 시작 직후에는 카메라 방향으로 회전)
-        if (_playerCombat.IsAttacking || _playerCombat.IsComboTime)
+        if (_playerCombat.IsAttacking || _playerCombat.IsComboTime || _playerDash.IsDashing)
         {
             _isMoving = false;
             RotateToAttackDirection();
