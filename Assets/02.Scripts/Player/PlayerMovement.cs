@@ -10,12 +10,17 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float _runSpeed = 5f;
 
     [Header("중력 설정값")]
-    [SerializeField] private float _gravity = -9.81f; // 중력 가속도
+    [SerializeField] private float _gravity = -9.81f;       // 중력 가속도 
 
-    [SerializeField] private float _groundedVelocity = -2f; // 바닥 위일 때 하강 속도
+    [SerializeField] private float _groundedVelocity = -2f; // 바닥 위 하강 속력
 
     [Header("회전 설정값")]
-    [SerializeField] private float _rotationSpeed = 720f; // 카메라 방향으로 회전 속도값
+    [SerializeField] private float _rotationSpeed = 720f;   // 카메라 방향 회전 속력
+
+    [Header("공격 회전 설정값")]
+    [SerializeField] private float _attackRotationSpeed = 1440f; // 공격 시작 시 카메라 방향으로 도는 속력
+
+    [SerializeField] private float _attackRotationDuration = 0.15f; // 공격 시작 후 회전을 허용하는 시간 (초)
 
     // 컴포넌트
     private CharacterController _characterController;
@@ -29,11 +34,14 @@ public class PlayerMovement : MonoBehaviour
 
     // 움직임 관련 값
     private const float MoveInputThreshold = 0.01f; // 이동 최소 기준 값
-    private float _moveSpeed; // 현재 이동 속도
-    private float _yVelocity; // 중력 고려한 y축 속도
-    private bool _isMoving; // 이동 입력이 있는지 여부
+    private float _moveSpeed;   // 현재 이동 속도
+    private float _yVelocity;   // 중력 고려한 y축 속도
+    private bool _isMoving;     // 이동 입력이 있는지 여부
 
-    // 이동 입력이 있는지 여부 (Turn 등 Idle 상태 판단에 사용)
+    // 공격 순간 회전 값
+    private Quaternion _attackTargetRotation;   // 공격 시작 순간에 저장한 목표 방향
+    private float _attackRotationRemaining;     // 공격 회전이 남은 시간
+
     public bool IsMoving => _isMoving;
 
     private void Awake()
@@ -46,12 +54,23 @@ public class PlayerMovement : MonoBehaviour
         _cameraTransform = Camera.main.transform;
     }
 
+    private void OnEnable()
+    {
+        _playerCombat.AttackStartEvent += OnAttackStarted;
+    }
+
+    private void OnDisable()
+    {
+        _playerCombat.AttackStartEvent -= OnAttackStarted;
+    }
+
     private void Update()
     {
-        // 0. 공격 중 이동 방지
-        if (_playerCombat.IsAttacking)
+        // 0. 공격 중 이동 방지 (공격 시작 직후에는 카메라 방향으로 회전)
+        if (_playerCombat.IsAttacking || _playerCombat.IsComboTime)
         {
             _isMoving = false;
+            RotateToAttackDirection();
             _playerAnimation.SetLocomotionAnimation(Vector2.zero, false, false);
             return;
         }
@@ -120,5 +139,24 @@ public class PlayerMovement : MonoBehaviour
     {
         deltaPosition.y = 0f;
         _characterController.Move(deltaPosition);
+    }
+
+    private void OnAttackStarted()
+    {
+        Debug.Log("공격 시작");
+
+        Vector3 forward = FlattenDirection(_cameraTransform.forward);
+        _attackTargetRotation = Quaternion.LookRotation(forward);
+        _attackRotationRemaining = _attackRotationDuration;
+    }
+
+    // 공격 시작 직후 짧은 시간 동안 목표 방향으로 빠르게 회전
+    private void RotateToAttackDirection()
+    {
+        if (_attackRotationRemaining <= 0f) return;
+
+        _attackRotationRemaining -= Time.deltaTime;
+        transform.rotation =
+            Quaternion.RotateTowards(transform.rotation, _attackTargetRotation, _attackRotationSpeed * Time.deltaTime);
     }
 }
