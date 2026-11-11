@@ -8,6 +8,9 @@ using UnityEngine;
 [RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
 {
+    // 지금 처리 중인 HitOn 이벤트 자신을 다음 타격으로 잡지 않기 위한 여유 시간(초).
+    private const float NextHitEpsilon = 0.02f;
+
     public enum AttackShape
     {
         Unset = 0,
@@ -46,6 +49,12 @@ public class EliteAttack : MonoBehaviour
         [Tooltip("패링 가능한 공격인지 (금색 예고 / 빨간 예고)")]
         public bool Parryable = true;
 
+        [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최소 거리 (m)")]
+        public float MinUseDistance = 0f;
+
+        [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최대 거리 (m). 예고 중 플레이어가 이보다 멀어지면 취소 기준도 늘어난다.")]
+        public float MaxUseDistance = 3f;
+
         [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
         public SoundCue SwingCue;
 
@@ -71,6 +80,7 @@ public class EliteAttack : MonoBehaviour
     private bool _parriedThisWindow;
 
     public AttackData Current => _current;
+    public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
 
@@ -157,7 +167,7 @@ public class EliteAttack : MonoBehaviour
 
         if (_rig.Telegraph != null)
         {
-            _rig.Telegraph.Impact();
+            _rig.Telegraph.Impact(GetNextHitDelay(stateHash));
         }
 
         if (_rig.WeaponGlow != null)
@@ -192,6 +202,43 @@ public class EliteAttack : MonoBehaviour
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+    }
+
+    // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
+    // 콤보 타수와 간격은 클립의 애니메이션 이벤트에서 읽으므로 따로 설정할 필요가 없다.
+    private float GetNextHitDelay(int stateHash)
+    {
+        bool isNextState = _animator.IsInTransition(0)
+            && _animator.GetNextAnimatorStateInfo(0).shortNameHash == stateHash;
+        AnimatorStateInfo state = isNextState
+            ? _animator.GetNextAnimatorStateInfo(0)
+            : _animator.GetCurrentAnimatorStateInfo(0);
+        AnimatorClipInfo[] clips = isNextState
+            ? _animator.GetNextAnimatorClipInfo(0)
+            : _animator.GetCurrentAnimatorClipInfo(0);
+
+        if (clips.Length == 0 || clips[0].clip == null)
+            return 0f;
+
+        AnimationClip clip = clips[0].clip;
+        float playbackSpeed = state.speed * state.speedMultiplier * _animator.speed;
+        if (playbackSpeed <= 0f)
+            return 0f;
+
+        float now = Mathf.Repeat(state.normalizedTime, 1f) * clip.length;
+        float nextHitTime = float.MaxValue;
+
+        foreach (AnimationEvent animationEvent in clip.events)
+        {
+            if (animationEvent.functionName == nameof(AnimEvent_HitOn)
+                && animationEvent.time > now + NextHitEpsilon
+                && animationEvent.time < nextHitTime)
+            {
+                nextHitTime = animationEvent.time;
+            }
+        }
+
+        return nextHitTime == float.MaxValue ? 0f : (nextHitTime - now) / playbackSpeed;
     }
 
     private AttackData ResolveAttack(out int stateHash)

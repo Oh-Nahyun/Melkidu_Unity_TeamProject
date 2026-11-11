@@ -5,6 +5,9 @@ using UnityEngine;
 // 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
 public class EliteTelegraph : MonoBehaviour
 {
+    // 콤보 타격 간격 중 사라져 있는 시간의 최대 비율. 나머지 시간은 다음 예고가 차오르는 데 쓴다.
+    private const float MaxHideRatio = 0.5f;
+
     [Header("색")]
     [Tooltip("패링 가능한 공격의 색 (금색 계열).")]
     [SerializeField] private Color _parryableColor = new Color(1f, 0.78f, 0.3f, 1f);
@@ -43,6 +46,9 @@ public class EliteTelegraph : MonoBehaviour
     [Tooltip("사라지는 시간 (초).")]
     [SerializeField] private float _fadeDuration = 0.2f;
 
+    [Tooltip("콤보 공격에서 타격 후 예고가 사라졌다가 다음 타격 예고로 다시 나타나기까지의 시간 (초).")]
+    [SerializeField] private float _comboHideDuration = 0.15f;
+
     [Header("셰이더")]
     [Tooltip("비워두면 URP Unlit 을 찾아서 쓴다.")]
     [SerializeField] private Shader _shader;
@@ -58,6 +64,12 @@ public class EliteTelegraph : MonoBehaviour
     private bool _visible;
     private bool _impacted;
     private bool _fading;
+
+    // 콤보의 다음 타격 예고. 사라지는 시간(_rechargeGap)이 지나면 남은 시간(_nextChargeDuration) 동안 다시 차오른다.
+    private float _rechargeGap;
+    private float _rechargeElapsed;
+    private float _nextChargeDuration;
+    private bool _isWaitingRecharge;
 
     public bool IsShowing => _visible;
 
@@ -89,6 +101,7 @@ public class EliteTelegraph : MonoBehaviour
         _fade01 = 1f;
         _impacted = false;
         _fading = false;
+        _isWaitingRecharge = false;
         _visible = true;
 
         _renderer.Setup(shape, radius, distance, length);
@@ -96,7 +109,9 @@ public class EliteTelegraph : MonoBehaviour
         ApplyVisuals();
     }
 
-    public void Impact()
+    // 타격 순간. nextHitDelay 가 0보다 크면 콤보의 다음 타격이 남아 있다는 뜻이다.
+    // 이때는 잠깐 사라졌다가 다음 타격 시점에 맞춰 다시 차오르는 예고를 보여준다.
+    public void Impact(float nextHitDelay = 0f)
     {
         if (!_visible)
         {
@@ -105,10 +120,23 @@ public class EliteTelegraph : MonoBehaviour
 
         _charge01 = 1f;
         _pulse01 = 1f;
-        _linger = _lingerAfterHit;
-        _impacted = true;
         _fading = false;
         _fade01 = 1f;
+
+        if (nextHitDelay > 0f)
+        {
+            _impacted = false;
+            _isWaitingRecharge = true;
+            _rechargeElapsed = 0f;
+            _rechargeGap = Mathf.Min(Mathf.Max(0.01f, _comboHideDuration), nextHitDelay * MaxHideRatio);
+            _nextChargeDuration = nextHitDelay - _rechargeGap;
+        }
+        else
+        {
+            _isWaitingRecharge = false;
+            _linger = _lingerAfterHit;
+            _impacted = true;
+        }
 
         ApplyVisuals();
     }
@@ -165,14 +193,20 @@ public class EliteTelegraph : MonoBehaviour
             return;
         }
 
-        if (_charge01 < 1f)
-        {
-            _charge01 = Mathf.Min(1f, _charge01 + deltaTime / _chargeDuration);
-        }
-
         if (_pulse01 > 0f)
         {
             _pulse01 = Mathf.Max(0f, _pulse01 - deltaTime / Mathf.Max(0.01f, _pulseDuration));
+        }
+
+        if (_isWaitingRecharge)
+        {
+            TickRecharge(deltaTime);
+            return;
+        }
+
+        if (_charge01 < 1f)
+        {
+            _charge01 = Mathf.Min(1f, _charge01 + deltaTime / _chargeDuration);
         }
 
         if (_impacted)
@@ -183,6 +217,23 @@ public class EliteTelegraph : MonoBehaviour
                 _fading = true;
             }
         }
+    }
+
+    // 콤보 타격 사이: 사라지는 시간 동안 흐려지고, 끝나면 다음 타격 예고로 처음부터 다시 차오른다.
+    private void TickRecharge(float deltaTime)
+    {
+        _rechargeElapsed += deltaTime;
+        _fade01 = 1f - Mathf.Clamp01(_rechargeElapsed / _rechargeGap);
+
+        if (_rechargeElapsed < _rechargeGap)
+        {
+            return;
+        }
+
+        _isWaitingRecharge = false;
+        _charge01 = 0f;
+        _chargeDuration = Mathf.Max(0.01f, _nextChargeDuration);
+        _fade01 = 1f;
     }
 
     private void RefreshTransform()
@@ -201,6 +252,7 @@ public class EliteTelegraph : MonoBehaviour
         _visible = false;
         _impacted = false;
         _fading = false;
+        _isWaitingRecharge = false;
         _pulse01 = 0f;
         _fade01 = 1f;
 

@@ -2,6 +2,8 @@ using UnityEngine;
 
 // 엘리트 몬스터 상태 머신.
 // 흐름: Idle → Chase → (사거리 진입) Approach → Telegraph → Attack → 쿨다운 → 반복
+//       공격은 플레이어와의 거리가 각 공격의 사용 거리(Min/MaxUseDistance) 안에 있는 것 중에서 고른다.
+//       원거리 공격을 쓸 수 있는 거리면 추격 중에도 멈춰서 공격한다.
 //       패링 누적 3회 → Groggy → (첫 그로기 종료 시) Rage(세트4 각성) → 다시 추격
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
@@ -143,6 +145,14 @@ public class EliteMonsterAI : MonoBehaviour
         if (distance > _loseRange) { _state = State.Idle; return; }
         if (distance <= _attackRange) { _state = State.Approach; _motor.StopMoving(); return; }
 
+        // 원거리 공격(UpAttack 등)을 쓸 수 있는 거리면 멈춰서 공격을 준비한다.
+        if (_attackSelector.CanAttack && _attackSelector.HasUsableAttack(distance))
+        {
+            _state = State.Approach;
+            _motor.StopMoving();
+            return;
+        }
+
         Vector3 targetPos = _targetFinder.Target.position;
         _motor.Chase(targetPos);
         Vector3 desiredVelocity = _motor.DesiredVelocity;
@@ -154,15 +164,15 @@ public class EliteMonsterAI : MonoBehaviour
     {
         float distance = _targetFinder.DistanceToTarget();
         if (distance > _loseRange) { _state = State.Idle; return; }
-        if (distance > _attackRange * 1.2f) { _state = State.Chase; return; }
+        if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance)) { _state = State.Chase; return; }
 
         Vector3 targetPos = _targetFinder.Target.position;
         _motor.StopMoving();
         _motor.FacePosition(targetPos);
 
         if (!_attackSelector.CanAttack || !_motor.IsFacing(targetPos, _facingAngle)) return;
+        if (!_attackSelector.TryStartTelegraph(HasRaged, targetPos, distance)) return;
 
-        _attackSelector.StartTelegraph(HasRaged, targetPos);
         _state = State.Telegraph;
     }
 

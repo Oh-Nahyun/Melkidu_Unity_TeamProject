@@ -52,14 +52,19 @@ public static class EliteAttackDefaults
                 Parryable = false,
             },
 
-            // Attack5 UpAttack: 1칸(약 2.5m) 앞.
+            // Attack5 UpAttack: 땅에서 솟아나는 원거리 공격.
+            // 바로 앞 원(2.6m) 하나를 비워 두고 그 뒤를 친다. 2.6 + 지름(1.25 × 2) = 5.1m.
             new EliteAttack.AttackData
             {
                 StateName = "Attack5",
                 Shape = EliteAttack.AttackShape.ForwardCircle,
-                Distance = 2.6f,
+                Distance = 5.1f,
                 Radius = 1.25f,
                 Height = 1f,
+
+                // 원 안쪽에서만 고른다. 근접 거리에서는 쓰지 않는다.
+                MinUseDistance = 4f,
+                MaxUseDistance = 6.2f,
             },
 
             // Attack6 ThreeComboAttack: 바로 앞 3연타.
