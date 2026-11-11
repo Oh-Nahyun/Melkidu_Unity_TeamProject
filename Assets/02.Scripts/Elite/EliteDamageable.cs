@@ -1,7 +1,7 @@
 using UnityEngine;
-using UnityEngine.AI;
 
 // 엘리트의 피격 / 체력 / 사망 처리.
+[RequireComponent(typeof(EliteRig))]
 [RequireComponent(typeof(EliteMotor))]
 public class EliteDamageable : MonoBehaviour, IDamageable
 {
@@ -20,10 +20,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     private static readonly int Hit2Hash = Animator.StringToHash("Hit2");
     private static readonly int DeathHash = Animator.StringToHash("Death");
 
-    private EliteMotor _motor;
-    private EliteMonsterAI _ai;
-    private Animator _animator;
-    private NavMeshAgent _agent;
+    private EliteRig _rig;
 
     private float _health;
     private float _lastHitReactionTime = float.NegativeInfinity;
@@ -36,10 +33,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
 
     private void Awake()
     {
-        _motor = GetComponent<EliteMotor>();
-        _ai = GetComponent<EliteMonsterAI>();
-        _animator = GetComponent<Animator>();
-        _agent = GetComponent<NavMeshAgent>();
+        _rig = GetComponent<EliteRig>();
 
         _health = _maxHealth;
     }
@@ -65,7 +59,9 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     // 피격 모션 재생. 패링 경직에서도 호출한다.
     public void PlayHitReaction()
     {
-        if (_dead || _animator == null)
+        Animator animator = _rig.Animator;
+
+        if (_dead || animator == null)
         {
             return;
         }
@@ -81,38 +77,33 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         _alternateHit = !_alternateHit;
 
         // 대기 중인 트리거가 남아 있으면 엉뚱한 모션이 나가므로 초기화한다.
-        _animator.ResetTrigger(Hit1Hash);
-        _animator.ResetTrigger(Hit2Hash);
-        _animator.SetTrigger(hash);
+        animator.ResetTrigger(Hit1Hash);
+        animator.ResetTrigger(Hit2Hash);
+        animator.SetTrigger(hash);
 
-        _motor.StopMoving();
+        _rig.Motor.StopMoving();
     }
 
     private void Die()
     {
         _dead = true;
 
-        if (_ai != null)
+        // 사망 연출/상태 전환은 EliteRig 가 한 번에 처리한다.
+        _rig.NotifyDeath();
+        _rig.Motor.StopMoving();
+
+        Animator animator = _rig.Animator;
+
+        if (animator != null)
         {
-            _ai.OnDeath();
+            animator.ResetTrigger(Hit1Hash);
+            animator.ResetTrigger(Hit2Hash);
+            animator.ResetTrigger(DeathHash);
+            animator.SetTrigger(DeathHash);
         }
 
-        _motor.StopMoving();
-
-        if (_animator != null)
-        {
-            _animator.ResetTrigger(Hit1Hash);
-            _animator.ResetTrigger(Hit2Hash);
-            _animator.ResetTrigger(DeathHash);
-            _animator.SetTrigger(DeathHash);
-        }
-
-        if (_agent != null)
-        {
-            _agent.enabled = false;
-        }
-
-        _motor.enabled = false;
+        _rig.Agent.enabled = false;
+        _rig.Motor.enabled = false;
 
         // 시체는 더 이상 공격 대상이 아니도록 레이어를 바꾼다.
         gameObject.layer = _corpseLayer;

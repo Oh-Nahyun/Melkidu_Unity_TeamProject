@@ -4,13 +4,9 @@ using UnityEngine.AI;
 // 엘리트 몬스터의 이동 계층.
 // NavMeshAgent 를 감싸고, AI 는 이 클래스의 명령만 호출한다.
 // (나중에 NavMesh 를 포기해도 이 파일만 교체하면 된다)
-[RequireComponent(typeof(NavMeshAgent))]
+[RequireComponent(typeof(EliteRig))]
 public class EliteMotor : MonoBehaviour
 {
-    [Header("참조")]
-    [Tooltip("비워두면 같은 오브젝트의 Animator 를 사용한다.")]
-    [SerializeField] private Animator _animator;
-
     [Header("이동")]
     [Tooltip("목적지가 이 거리 이상 움직였을 때만 경로를 다시 계산한다.")]
     [SerializeField] private float _repathThreshold = 0.3f;
@@ -23,6 +19,7 @@ public class EliteMotor : MonoBehaviour
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
+    private EliteRig _rig;
     private NavMeshAgent _agent;
     private Vector3 _destination;
     private bool _hasDestination;
@@ -37,16 +34,12 @@ public class EliteMotor : MonoBehaviour
 
     private void Awake()
     {
-        _agent = GetComponent<NavMeshAgent>();
+        _rig = GetComponent<EliteRig>();
+        _agent = _rig.Agent;
         _baseSpeed = _agent.speed;
 
         // 회전은 직접 제어한다 (제자리 공격 전에 플레이어를 정확히 바라봐야 함).
         _agent.updateRotation = false;
-
-        if (_animator == null)
-        {
-            _animator = GetComponent<Animator>();
-        }
 
         EnsureOnNavMesh();
     }
@@ -159,6 +152,20 @@ public class EliteMotor : MonoBehaviour
         FaceDirection(worldPosition - transform.position);
     }
 
+    // 즉시 지정한 위치를 바라본다. 공격 예고가 뜨는 순간 방향을 확정할 때 쓴다.
+    public void SnapFacePosition(Vector3 worldPosition)
+    {
+        Vector3 direction = worldPosition - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+    }
+
     // 정면(수평) 기준으로 해당 위치가 angleDeg 안에 있는지.
     public bool IsFacing(Vector3 worldPosition, float angleDeg)
     {
@@ -176,7 +183,9 @@ public class EliteMotor : MonoBehaviour
     // 실제 이동 속도를 0~2(Idle/Walk/Run)로 정규화해서 Animator 에 넘긴다.
     private void UpdateAnimatorSpeed()
     {
-        if (_animator == null)
+        Animator animator = _rig.Animator;
+
+        if (animator == null)
         {
             return;
         }
@@ -187,9 +196,9 @@ public class EliteMotor : MonoBehaviour
             targetSpeed = Mathf.Clamp01(_agent.velocity.magnitude / Mathf.Max(0.01f, _agent.speed)) * 2f;
         }
 
-        float currentSpeed = _animator.GetFloat(SpeedHash);
+        float currentSpeed = animator.GetFloat(SpeedHash);
         float nextSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, _speedBlendSpeed * Time.deltaTime);
 
-        _animator.SetFloat(SpeedHash, nextSpeed);
+        animator.SetFloat(SpeedHash, nextSpeed);
     }
 }
