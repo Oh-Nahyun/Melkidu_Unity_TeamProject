@@ -9,6 +9,9 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int TurnTypeHash = Animator.StringToHash("TurnType");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int ComboIndexHash = Animator.StringToHash("ComboIndex");
+    private static readonly int DashXHash = Animator.StringToHash("DashX");
+    private static readonly int DashYHash = Animator.StringToHash("DashY");
+    private static readonly int DashHash = Animator.StringToHash("Dash");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -42,5 +45,12 @@ public class PlayerAnimation : MonoBehaviour
     {
         _animator.SetInteger(ComboIndexHash, attackComboIndex);
         _animator.SetTrigger(AttackHash);
+    }
+
+    public void PlayDashAnimation(Vector2 direction)
+    {
+        _animator.SetFloat(DashXHash, direction.x);
+        _animator.SetFloat(DashYHash, direction.y);
+        _animator.SetTrigger(DashHash);
     }
 }

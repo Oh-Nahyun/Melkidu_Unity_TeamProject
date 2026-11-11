@@ -10,6 +10,7 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     private Animator _animator;
 
     private static readonly int AttackTagHash = Animator.StringToHash("Attack");
+    private static readonly int DashTagHash = Animator.StringToHash("Dash");
     private const int BaseLayerIndex = 0;
 
     private void Awake()
@@ -24,14 +25,16 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     {
         _playerRoot.rotation *= _animator.deltaRotation;
 
-        if (IsAttackState())
+        if (IsRootMotionState())
         {
             _playerMovement.ApplyRootMotion(_animator.deltaPosition);
         }
     }
 
-    private bool IsAttackState()
+    private bool IsRootMotionState()
     {
-        return _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash == AttackTagHash;
+        int tagHash = _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash;
+
+        return tagHash == AttackTagHash || tagHash == DashTagHash;
     }
 }

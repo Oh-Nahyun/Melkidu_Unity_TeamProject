@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 3991303510791957382}
   - component: {fileID: 8557826307106351305}
   - component: {fileID: 2246780480460519918}
+  - component: {fileID: 1260266109168476353}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -97,6 +98,8 @@ MonoBehaviour:
   _gravity: -9.81
   _groundedVelocity: -2
   _rotationSpeed: 720
+  _attackRotationSpeed: 1440
+  _attackRotationDuration: 0.15
 --- !u!114 &3991303510791957382
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -140,6 +143,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   _nextComboLimitTime: 0.4
   _maxComboIndex: 4
+--- !u!114 &1260266109168476353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37571e6f2c153ab47839b8d16cd07867, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
 --- !u!1 &3600984929068979453
 GameObject:
   m_ObjectHideFlags: 0
