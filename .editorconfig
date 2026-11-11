@@ -8,6 +8,7 @@
 indent_style = space
 indent_size = 4
 csharp_new_line_before_open_brace = all
+csharp_indent_case_contents_when_block = false
 
 # 조기 리턴(단일 행)은 중괄호 없이 허용, 여러 줄일 때만 중괄호 강제
 csharp_prefer_braces = when_multiline:warning
