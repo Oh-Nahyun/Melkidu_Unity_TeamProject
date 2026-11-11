@@ -12,6 +12,7 @@ public class PlayerDash : MonoBehaviour
 
     private bool _isDashing;
     private bool _hasEnteredDash;
+    private Vector3 _dashWorldDirection;
     public bool IsDashing => _isDashing;
 
     // 상수
@@ -49,9 +50,9 @@ public class PlayerDash : MonoBehaviour
         if (_hasEnteredDash)
         {
             _isDashing = false;
+            _playerAnimation.ReturnModelRotation();
         }
     }
-
 
     private void OnDashPerformed(InputAction.CallbackContext context)
     {
@@ -62,10 +63,22 @@ public class PlayerDash : MonoBehaviour
     {
         if (_isDashing || !_playerAnimation.IsPlayingTag(LocomotionTagHash)) return;
 
-        Vector2 direction = GetDashDirection();
+        StartDash(GetDashDirection());
+    }
+
+    private void StartDash(Vector2 direction)
+    {
+        _dashWorldDirection = transform.TransformDirection(new Vector3(direction.x, 0f, direction.y));
         _playerAnimation.PlayDashAnimation(direction);
         _isDashing = true;
         _hasEnteredDash = false;
+    }
+
+    // 루트모션 이동 거리는 유지하고 방향만 대시 방향으로 바꾼다
+    public Vector3 RedirectRootMotion(Vector3 deltaPosition)
+    {
+        deltaPosition.y = 0f;
+        return _dashWorldDirection * deltaPosition.magnitude;
     }
 
     private Vector2 GetDashDirection()

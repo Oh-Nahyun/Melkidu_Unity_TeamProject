@@ -6,6 +6,7 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
     private PlayerMovement _playerMovement;
+    private PlayerDash _playerDash;
     private Transform _playerRoot;
     private Animator _animator;
 
@@ -17,6 +18,7 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     {
         _playerAnimation = GetComponentInParent<PlayerAnimation>();
         _playerMovement = GetComponentInParent<PlayerMovement>();
+        _playerDash = GetComponentInParent<PlayerDash>();
         _playerRoot = _playerAnimation.transform;
         _animator = GetComponent<Animator>();
     }
@@ -27,7 +29,14 @@ public class PlayerAnimationRootMotion : MonoBehaviour
 
         if (IsRootMotionState())
         {
-            _playerMovement.ApplyRootMotion(_animator.deltaPosition);
+            Vector3 deltaPosition = _animator.deltaPosition;
+
+            if (_animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash == DashTagHash)
+            {
+                deltaPosition = _playerDash.RedirectRootMotion(deltaPosition);
+            }
+
+            _playerMovement.ApplyRootMotion(deltaPosition);
         }
     }
 
