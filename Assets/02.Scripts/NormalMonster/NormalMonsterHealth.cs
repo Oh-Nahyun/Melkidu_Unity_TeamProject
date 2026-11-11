@@ -30,6 +30,7 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
         // TODO: 사망 애니메이션과 사망 처리를 여기에 연결한다.
         if (_normalMonster.IsDead)
         {
+            _animation.PlayDeath();
             return;
         }
 

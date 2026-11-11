@@ -6,6 +6,7 @@ public class NormalMonsterAnimation : MonoBehaviour
 {
     // NormalMonsterAC의 파라미터 이름과 같아야 한다.
     private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int DeathHash = Animator.StringToHash("Death");
 
     // 모델 자식 오브젝트(Demon)에 있는 Animator. 비워 두면 자식에서 찾는다.
     [SerializeField] private Animator _animator;
@@ -22,5 +23,10 @@ public class NormalMonsterAnimation : MonoBehaviour
     public void PlayHit()
     {
         _animator.SetTrigger(HitHash);
+    }
+
+    public void PlayDeath()
+    {
+        _animator.SetTrigger(DeathHash);
     }
 }
