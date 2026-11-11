@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +17,7 @@ public class PlayerDash : MonoBehaviour
     // 상수
     private const float MoveInputThreshold = 0.01f;
     private static readonly int DashTagHash = Animator.StringToHash("Dash");
+    private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
 
     private void Awake()
     {
@@ -49,7 +49,6 @@ public class PlayerDash : MonoBehaviour
         if (_hasEnteredDash)
         {
             _isDashing = false;
-            Debug.Log("대시 종료");
         }
     }
 
@@ -61,13 +60,12 @@ public class PlayerDash : MonoBehaviour
 
     private void Dash()
     {
-        if (_isDashing) return;
+        if (_isDashing || !_playerAnimation.IsPlayingTag(LocomotionTagHash)) return;
 
         Vector2 direction = GetDashDirection();
         _playerAnimation.PlayDashAnimation(direction);
         _isDashing = true;
         _hasEnteredDash = false;
-        Debug.Log("대시 시작");
     }
 
     private Vector2 GetDashDirection()

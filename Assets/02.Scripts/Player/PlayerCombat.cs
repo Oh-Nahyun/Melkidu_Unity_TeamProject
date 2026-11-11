@@ -10,6 +10,7 @@ public class PlayerCombat : MonoBehaviour
 
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
+    private PlayerDash _playerDash;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // Input System
@@ -30,6 +31,7 @@ public class PlayerCombat : MonoBehaviour
     private void Awake()
     {
         _attackAction = InputSystem.actions.FindAction("Player/Attack");
+        _playerDash = GetComponent<PlayerDash>();
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
     }
@@ -53,7 +55,7 @@ public class PlayerCombat : MonoBehaviour
 
     private void Attack()
     {
-        if (_isAttacking) return;
+        if (_isAttacking || _playerDash.IsDashing) return;
 
         // 1. 콤보 공격 제한 시간 체크 및 갱신
         float elapsed = Time.time - _lastAttackTime;
