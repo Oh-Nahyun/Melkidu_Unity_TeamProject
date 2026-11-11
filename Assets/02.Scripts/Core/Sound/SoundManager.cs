@@ -26,12 +26,13 @@ public class SoundManager : MonoBehaviour
 
     private const float MaxLinearVolume = 1f;
 
-    // AudioMixer의 Exposed Parameter 이름.
+    // AudioMixer의 Exposed Parameter 이름. 카테고리별 이름은 GetVolumeParameter에 있다.
     private const string MasterVolumeParameter = "Vol_Master";
+    private const string SfxVolumeParameter = "Vol_SFX";
 
     private static readonly int CategoryCount = Enum.GetValues(typeof(SoundCategory)).Length;
 
-    [Tooltip("다음 단계에서 연결한다. 비어 있으면 볼륨 설정은 무시되고 소리는 기본 출력으로 나간다")]
+    [Tooltip("MainMixer. 비어 있으면 볼륨 설정은 무시되고 소리는 기본 출력으로 나간다")]
     [SerializeField]
     private AudioMixer _mixer;
 
@@ -47,6 +48,7 @@ public class SoundManager : MonoBehaviour
     private AudioMixerGroup[] _groupByCategory;
     private float[] _categoryVolumes;
     private float _masterVolume = MaxLinearVolume;
+    private float _sfxVolume = MaxLinearVolume;
 
     // 큐별 동시 재생 수와 마지막 재생 시각. 큐마다 처음 한 번만 항목을 만든다.
     private readonly Dictionary<SoundCue, CueState> _cueStates = new Dictionary<SoundCue, CueState>();
@@ -270,10 +272,22 @@ public class SoundManager : MonoBehaviour
         return ReadVolume(MasterVolumeParameter, _masterVolume);
     }
 
+    // 효과음 전체(Player·몬스터·Environment, BGM·UI 제외) 볼륨(0~1)을 Vol_SFX에 dB로 설정한다.
+    public void SetSfxVolume(float linear01)
+    {
+        _sfxVolume = Mathf.Clamp01(linear01);
+        ApplyVolume(SfxVolumeParameter, _sfxVolume);
+    }
+
+    // 효과음 전체 볼륨(0~1)을 돌려준다.
+    public float GetSfxVolume()
+    {
+        return ReadVolume(SfxVolumeParameter, _sfxVolume);
+    }
+
     private SoundHandle PlayInternal(SoundCue cue, Vector3 position, Transform follow, bool isUI)
     {
-        AudioClip clip = cue != null ? cue.PickClip() : null;
-        if (clip == null)
+        if (cue == null)
         {
             WarnEmptyCue(cue);
             return SoundHandle.None;
@@ -287,6 +301,14 @@ public class SoundManager : MonoBehaviour
 
         if (now - state.LastPlayTime < cue.Cooldown)
             return SoundHandle.None;
+
+        // 제한을 통과한 뒤에 고른다. 먼저 고르면 재생되지 않은 클립이 '직전 클립'으로 기록된다.
+        AudioClip clip = cue.PickClip();
+        if (clip == null)
+        {
+            WarnEmptyCue(cue);
+            return SoundHandle.None;
+        }
 
         int slotIndex = AcquireSlot(cue.Priority);
         if (slotIndex < 0)
@@ -519,7 +541,7 @@ public class SoundManager : MonoBehaviour
             case SoundCategory.Player:
                 return "Vol_Player";
             case SoundCategory.NormalMonster:
-                return "Vol_Mob";
+                return "Vol_NormalMonster";
             case SoundCategory.Elite:
                 return "Vol_Elite";
             case SoundCategory.Boss:
