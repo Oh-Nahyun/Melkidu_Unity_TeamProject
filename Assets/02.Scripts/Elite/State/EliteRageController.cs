@@ -73,6 +73,11 @@ public class EliteRageController
             _rig.MaterialSwapper.ApplySet4();
         }
 
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.StartRage();
+        }
+
         if (_rig.Animator != null)
         {
             _rig.Animator.ResetTrigger(RageHash);

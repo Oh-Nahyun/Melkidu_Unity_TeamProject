@@ -24,6 +24,7 @@ public class EliteRig : MonoBehaviour
     public EliteWeaponGlow WeaponGlow { get; private set; }
     public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
+    public EliteSound Sound { get; private set; }
 
     public bool IsDead { get; private set; }
 
@@ -43,6 +44,7 @@ public class EliteRig : MonoBehaviour
         WeaponGlow = GetComponent<EliteWeaponGlow>();
         MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
+        Sound = GetComponent<EliteSound>();
     }
 
     private void OnDestroy()
@@ -116,6 +118,12 @@ public class EliteRig : MonoBehaviour
 
         wave.Destroyed += OnSwordWaveDestroyed;
         _swordWaves.Add(wave);
+
+        if (Sound != null)
+        {
+            Sound.PlaySwordWave(wave.transform);
+        }
+
         return wave;
     }
 

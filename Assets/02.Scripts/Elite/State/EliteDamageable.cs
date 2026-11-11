@@ -82,6 +82,11 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         animator.SetTrigger(hash);
 
         _rig.Motor.StopMoving();
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayHitReaction();
+        }
     }
 
     private void Die()

@@ -68,6 +68,11 @@ public class EliteAttackSelector
             _rig.WeaponGlow.Charge(attack == null || attack.Parryable);
         }
 
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayAttackWarning(attack);
+        }
+
         _telegraphEnterTime = Time.time;
     }
 

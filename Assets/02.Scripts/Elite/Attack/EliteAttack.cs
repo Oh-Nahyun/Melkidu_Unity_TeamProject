@@ -45,6 +45,12 @@ public class EliteAttack : MonoBehaviour
 
         [Tooltip("패링 가능한 공격인지 (금색 예고 / 빨간 예고)")]
         public bool Parryable = true;
+
+        [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
+        public SoundCue SwingCue;
+
+        [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
+        public SoundCue ImpactCue;
     }
 
     [Header("공격 데이터 (Attack1 ~ Attack7 순서)")]
@@ -157,6 +163,11 @@ public class EliteAttack : MonoBehaviour
         if (_rig.WeaponGlow != null)
         {
             _rig.WeaponGlow.Flash();
+        }
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayAttackHit(attack);
         }
     }
 
