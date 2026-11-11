@@ -47,7 +47,6 @@ public class PlayerCombat : MonoBehaviour
 
     private void Attack()
     {
-        // Todo: 애니메이션 끝나는 지점에 맞춰서 isAttacking 관리
         if (_isAttacking) return;
 
         // 1. 콤보 공격 제한 시간 체크 및 갱신

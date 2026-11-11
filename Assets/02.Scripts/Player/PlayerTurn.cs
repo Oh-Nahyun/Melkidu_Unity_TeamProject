@@ -20,17 +20,19 @@ public class PlayerTurn : MonoBehaviour
     private Transform _cameraTransform;
     private PlayerMovement _playerMovement;
     private PlayerAnimation _playerAnimation;
+    private PlayerCombat _playerCombat;
 
     private void Awake()
     {
         _cameraTransform = Camera.main.transform;
         _playerMovement = GetComponent<PlayerMovement>();
         _playerAnimation = GetComponent<PlayerAnimation>();
+        _playerCombat = GetComponent<PlayerCombat>();
     }
 
     private void Update()
     {
-        if (_playerMovement.IsMoving) return;
+        if (_playerMovement.IsMoving && _playerCombat.IsAttacking) return;
 
         TurnType turnType = SelectTurnType(GetAngleToCamera());
 
