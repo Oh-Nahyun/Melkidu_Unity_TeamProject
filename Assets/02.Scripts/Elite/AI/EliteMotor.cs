@@ -20,6 +20,7 @@ public class EliteMotor : MonoBehaviour
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
     private EliteRig _rig;
+    private EliteTurn _turn;
     private NavMeshAgent _agent;
     private Vector3 _destination;
     private bool _hasDestination;
@@ -35,6 +36,7 @@ public class EliteMotor : MonoBehaviour
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
+        _turn = GetComponent<EliteTurn>();
         _agent = _rig.Agent;
         _baseSpeed = _agent.speed;
 
@@ -135,6 +137,11 @@ public class EliteMotor : MonoBehaviour
     // 지정한 방향(수평)을 바라보게 회전한다.
     public void FaceDirection(Vector3 worldDirection)
     {
+        if (_turn != null && _turn.IsTurning)
+        {
+            return;
+        }
+
         worldDirection.y = 0f;
         if (worldDirection.sqrMagnitude < 0.0001f)
         {
@@ -146,15 +153,25 @@ public class EliteMotor : MonoBehaviour
         transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _agent.angularSpeed * Time.deltaTime);
     }
 
-    // 지정한 위치를 바라보게 회전한다.
+    // 지정한 위치를 바라보게 회전한다. 큰 각도는 EliteTurn 을 통해 턴 애니메이션을 재생한다.
     public void FacePosition(Vector3 worldPosition)
     {
+        if (_turn != null && _turn.TryTurn(worldPosition))
+        {
+            return;
+        }
+
         FaceDirection(worldPosition - transform.position);
     }
 
     // 즉시 지정한 위치를 바라본다. 공격 예고가 뜨는 순간 방향을 확정할 때 쓴다.
     public void SnapFacePosition(Vector3 worldPosition)
     {
+        if (_turn != null)
+        {
+            _turn.CancelTurn();
+        }
+
         Vector3 direction = worldPosition - transform.position;
         direction.y = 0f;
 
