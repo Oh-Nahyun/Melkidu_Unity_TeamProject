@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
@@ -6,9 +7,12 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int MoveYHash = Animator.StringToHash("MoveY");
     private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
     private static readonly int TurnTypeHash = Animator.StringToHash("TurnType");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
+    private static readonly int ComboIndexHash = Animator.StringToHash("ComboIndex");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
+
     [SerializeField] private float _runBlendValue = 1f;
     [SerializeField] private float _animationDampTime = 0.1f;
 
@@ -32,5 +36,11 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayTurnAnimation(TurnType turnType)
     {
         _animator.SetInteger(TurnTypeHash, (int)turnType);
+    }
+
+    public void PlayAttackAnimation(int attackComboIndex)
+    {
+        _animator.SetInteger(ComboIndexHash, attackComboIndex);
+        _animator.SetTrigger(AttackHash);
     }
 }
