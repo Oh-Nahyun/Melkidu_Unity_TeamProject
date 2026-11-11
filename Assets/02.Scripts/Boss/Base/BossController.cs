@@ -145,7 +145,6 @@ public class BossController : MonoBehaviour
 
     private void Combat()
     {
-        // 패턴 실행 중에는 이동도 패턴이 맡는다
         if (_patternCoroutine != null) return;
 
         BossPatternDataSO pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
