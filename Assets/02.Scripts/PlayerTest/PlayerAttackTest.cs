@@ -17,6 +17,9 @@ public class PlayerAttackTest : MonoBehaviour
     [Header("패링")]
     [SerializeField] private float _parryRadius = 3.5f;
 
+    [Tooltip("패링 입력을 기억하는 시간(초). 예고를 보고 미리 눌러도 판정 창에서 성공한다.")]
+    [SerializeField] private float _parryBuffer = 0.25f;
+
     [Tooltip("자동 패링을 플레이 중에 켜고 끄는 키")]
     [SerializeField] private Key _autoParryToggleKey = Key.F;
 
@@ -24,6 +27,9 @@ public class PlayerAttackTest : MonoBehaviour
 
     private Transform _cameraTransform;
     private float _nextAttackTime;
+
+    private bool _parryBuffered;
+    private float _parryRequestTime;
 
     // 테스트 편의용. 엘리트의 패링 판정 창이 열리는 순간 자동으로 패링한다.
     // 시작은 OFF 이고 플레이 중 _autoParryToggleKey 로 켜고 끈다.
@@ -44,26 +50,26 @@ public class PlayerAttackTest : MonoBehaviour
     {
         ToggleAutoParryByKey();
 
-        if (_autoParry)
+        if (_autoParry && TryParry())
         {
-            TryParry(false);
+            _parryBuffered = false;
         }
 
         Mouse mouse = Mouse.current;
-        if (mouse == null)
+        if (mouse != null)
         {
-            return;
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                TryAttack();
+            }
+
+            if (mouse.rightButton.wasPressedThisFrame)
+            {
+                RequestParry();
+            }
         }
 
-        if (mouse.leftButton.wasPressedThisFrame)
-        {
-            TryAttack();
-        }
-
-        if (mouse.rightButton.wasPressedThisFrame)
-        {
-            TryParry(true);
-        }
+        TickParryBuffer();
     }
 
     // 테스트 편의용. 자동 패링을 플레이 중에 켜고 끈다.
@@ -120,7 +126,7 @@ public class PlayerAttackTest : MonoBehaviour
         }
     }
 
-    private bool TryParry(bool logFailure)
+    private bool TryParry()
     {
         Vector3 center = transform.position + Vector3.up * _hitHeight;
 
@@ -140,12 +146,38 @@ public class PlayerAttackTest : MonoBehaviour
             return true;
         }
 
-        if (logFailure)
+        return false;
+    }
+
+    // 예고를 보고 누른 패링을 바로 판정하지 않고 _parryBuffer 동안 기억한다.
+    // 판정 창이 1~3프레임뿐이라 사람이 정확히 맞추기 어렵기 때문.
+    private void RequestParry()
+    {
+        _parryBuffered = true;
+        _parryRequestTime = Time.time;
+        TickParryBuffer();
+    }
+
+    private void TickParryBuffer()
+    {
+        if (!_parryBuffered)
         {
-            Debug.Log("[PlayerAttackTest] 패링 실패 (판정 창이 아님)");
+            return;
         }
 
-        return false;
+        if (TryParry())
+        {
+            _parryBuffered = false;
+            return;
+        }
+
+        if (Time.time - _parryRequestTime <= _parryBuffer)
+        {
+            return;
+        }
+
+        _parryBuffered = false;
+        Debug.Log("[PlayerAttackTest] 패링 실패 (판정 창이 아님)");
     }
 
     // 서 있는 방향이 아니라 "보고 있는 방향"으로 공격한다.
