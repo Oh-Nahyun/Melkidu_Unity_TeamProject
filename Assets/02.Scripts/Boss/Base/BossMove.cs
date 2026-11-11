@@ -19,6 +19,22 @@ public class BossMove : MonoBehaviour
 
     public bool Clockwise => _clockwise;
 
+    /// <summary>
+    /// 플레이어까지의 수평 거리. 플레이어가 없으면 무한대
+    /// </summary>
+    public float DistanceToPlayer
+    {
+        get
+        {
+            if (_player == null) return float.PositiveInfinity;
+
+            Vector3 direction = _player.position - transform.position;
+            direction.y = 0f;
+
+            return direction.magnitude;
+        }
+    }
+
     [Header("돌진 속도")]
     [SerializeField] private float _dashSpeed = 10f;
 
