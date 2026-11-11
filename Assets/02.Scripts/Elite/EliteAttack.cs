@@ -5,42 +5,51 @@ using UnityEngine;
 // 엘리트의 공격 판정.
 // attack_1~7 클립에 심은 애니메이션 이벤트(AnimEvent_HitOn / AnimEvent_HitOff)가 판정 창을 열고 닫는다.
 // Animator 와 같은 오브젝트(엘리트 루트)에 있어야 이벤트를 받을 수 있다.
+[RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
 {
+    public enum AttackShape
+    {
+        Unset = 0,
+        ForwardCircle = 1,
+        AroundSelf = 2,
+        Projectile = 3,
+    }
+
     [Serializable]
     public class AttackData
     {
         [Tooltip("Animator 상태 이름 (Attack1 ~ Attack7)")]
         public string StateName = "Attack1";
 
+        [Tooltip("공격 형태. Unset 이면 실행 시 기획 기본값을 적용한다.")]
+        public AttackShape Shape = AttackShape.Unset;
+
         [Tooltip("한 번 맞았을 때 들어가는 데미지")]
         public float Damage = 25f;
 
-        [Tooltip("정면으로 띄우는 판정 중심 거리")]
+        [Tooltip("정면으로 띄우는 판정 중심 거리. Projectile 은 검기 생성 위치.")]
         public float Distance = 1.8f;
 
-        [Tooltip("판정 구 반지름")]
+        [Tooltip("판정 구 반지름. Projectile 은 검기 폭의 절반.")]
         public float Radius = 1.6f;
 
         [Tooltip("판정 중심 높이")]
         public float Height = 1.1f;
 
-        [Tooltip("패링 가능한 공격인지 (빨간 예고)")]
+        [Tooltip("검기 속도 (m/s)")]
+        public float ProjectileSpeed = 13f;
+
+        [Tooltip("검기가 날아가는 거리 (m). 예고 표시 길이도 같다.")]
+        public float ProjectileRange = 6f;
+
+        [Tooltip("패링 가능한 공격인지 (금색 예고 / 빨간 예고)")]
         public bool Parryable = true;
     }
 
     [Header("공격 데이터 (Attack1 ~ Attack7 순서)")]
     [SerializeField]
-    private AttackData[] _attacks =
-    {
-        new AttackData { StateName = "Attack1" },
-        new AttackData { StateName = "Attack2" },
-        new AttackData { StateName = "Attack3" },
-        new AttackData { StateName = "Attack4" },
-        new AttackData { StateName = "Attack5" },
-        new AttackData { StateName = "Attack6" },
-        new AttackData { StateName = "Attack7" },
-    };
+    private AttackData[] _attacks = EliteAttackDefaults.CreateDefaults();
 
     [Header("판정")]
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
@@ -48,6 +57,7 @@ public class EliteAttack : MonoBehaviour
 
     private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
 
+    private EliteRig _rig;
     private Animator _animator;
     private AttackData _current;
     private int _attackStateHash;
@@ -56,14 +66,31 @@ public class EliteAttack : MonoBehaviour
 
     public AttackData Current => _current;
     public bool IsHitWindowOpen => _hitWindowOpen;
-
-    // 패링 가능한 공격이 지금 판정 창 안에 있는지.
-    // 이미 패링된 공격은 창이 열려 있어도 다시 패링되지 않는다.
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
+
+    public AttackData GetAttack(int index)
+    {
+        if (_attacks == null || index < 0 || index >= _attacks.Length)
+        {
+            return null;
+        }
+
+        return _attacks[index];
+    }
+
+    [ContextMenu("기획 기본값 적용 (공격 범위)")]
+    private void ApplyDesignDefaults()
+    {
+        _attacks = EliteAttackDefaults.CreateDefaults();
+        Debug.Log("[EliteAttack] 공격 범위를 기획 기본값으로 바꿨습니다. 프리팹을 저장하세요.", this);
+    }
 
     private void Awake()
     {
-        _animator = GetComponent<Animator>();
+        _rig = GetComponent<EliteRig>();
+        _animator = _rig.Animator;
+
+        EliteAttackDefaults.ApplyMissingDefaults(_attacks, this);
 
         if (_attacks != null)
         {
@@ -86,7 +113,6 @@ public class EliteAttack : MonoBehaviour
 
     private void Update()
     {
-        // HitOff 이벤트가 누락되거나 공격이 피격으로 끊겨도 창이 남지 않게 한다.
         if (!_hitWindowOpen || _animator == null)
         {
             return;
@@ -103,7 +129,6 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    // 애니메이션 이벤트: 판정 창 시작. (패링 창이 열린다)
     public void AnimEvent_HitOn()
     {
         AttackData attack = ResolveAttack(out int stateHash);
@@ -117,10 +142,24 @@ public class EliteAttack : MonoBehaviour
         _attackStateHash = stateHash;
         _hitWindowOpen = true;
         _parriedThisWindow = false;
+
+        if (attack.Shape == AttackShape.Projectile)
+        {
+            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack);
+            _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
+        }
+
+        if (_rig.Telegraph != null)
+        {
+            _rig.Telegraph.Impact();
+        }
+
+        if (_rig.WeaponGlow != null)
+        {
+            _rig.WeaponGlow.Flash();
+        }
     }
 
-    // 애니메이션 이벤트: 판정 창 종료 = 타격 순간.
-    // 창이 열린 뒤 패링당하지 않았을 때만 데미지가 들어간다.
     public void AnimEvent_HitOff()
     {
         if (!_hitWindowOpen)
@@ -136,10 +175,9 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        DealDamage(attack);
+        EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
     }
 
-    // 플레이어가 패링에 성공했을 때 EliteParryable 이 호출한다. 이번 공격은 무효가 된다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
@@ -148,7 +186,6 @@ public class EliteAttack : MonoBehaviour
     private AttackData ResolveAttack(out int stateHash)
     {
         stateHash = 0;
-
         if (_animator == null)
         {
             return null;
@@ -161,7 +198,6 @@ public class EliteAttack : MonoBehaviour
             return attack;
         }
 
-        // 전환 중이라 아직 현재 상태가 이전 상태일 수 있다.
         if (_animator.IsInTransition(0))
         {
             AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
@@ -175,28 +211,6 @@ public class EliteAttack : MonoBehaviour
         return null;
     }
 
-    private void DealDamage(AttackData attack)
-    {
-        Vector3 center = transform.position + Vector3.up * attack.Height + transform.forward * attack.Distance;
-
-        Collider[] hits = Physics.OverlapSphere(
-            center, attack.Radius, _targetMask, QueryTriggerInteraction.Ignore);
-
-        var damaged = new List<IDamageable>(hits.Length);
-
-        foreach (Collider hit in hits)
-        {
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable == null || damaged.Contains(damageable))
-            {
-                continue;
-            }
-
-            damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, transform.forward, false));
-        }
-    }
-
     private void OnDrawGizmosSelected()
     {
         AttackData attack = _current;
@@ -205,12 +219,6 @@ public class EliteAttack : MonoBehaviour
             attack = _attacks[0];
         }
 
-        if (attack == null)
-        {
-            return;
-        }
-
-        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.7f);
-        Gizmos.DrawWireSphere(transform.position + Vector3.up * attack.Height + transform.forward * attack.Distance, attack.Radius);
+        EliteAttackHitbox.DrawGizmos(transform, attack);
     }
 }
