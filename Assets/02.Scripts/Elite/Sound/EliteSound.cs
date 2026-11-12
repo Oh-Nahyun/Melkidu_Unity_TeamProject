@@ -1,0 +1,135 @@
+using UnityEngine;
+
+// 엘리트가 내는 효과음을 재생한다.
+// 공격 휘두르기·충격음은 EliteAttack.AttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
+// 그로기와 사망은 이벤트를 구독해서 스스로 재생한다. 발소리는 SoundEmitter 와 애니메이션 이벤트가 담당한다.
+[RequireComponent(typeof(EliteRig))]
+public class EliteSound : MonoBehaviour
+{
+    [Header("공격 예고")]
+    [Tooltip("패링 가능한(붉은) 공격의 예고음. 일반 예고음과 반드시 다른 큐여야 한다.")]
+    [SerializeField] private SoundCue _redAttackWarningCue;
+
+    [Tooltip("패링 불가 공격의 예고음.")]
+    [SerializeField] private SoundCue _attackWarningCue;
+
+    [Header("검기")]
+    [Tooltip("검기가 날아가는 동안 따라다니는 반복 소리. 검기가 사라지면 함께 멈춘다.")]
+    [SerializeField] private SoundCue _swordWaveFlyCue;
+
+    [Header("피격·그로기")]
+    [Tooltip("피격 모션이 재생될 때의 신음. 패링 경직에서도 재생된다.")]
+    [SerializeField] private SoundCue _hitReactionCue;
+
+    [SerializeField] private SoundCue _groggyEnterCue;
+
+    [SerializeField] private SoundCue _groggyRecoverCue;
+
+    [Header("격노·사망")]
+    [SerializeField] private SoundCue _rageRoarCue;
+
+    [Tooltip("격노 이후 계속 따라다니는 반복 소리. 사망하거나 비활성화되면 멈춘다.")]
+    [SerializeField] private SoundCue _rageAuraLoopCue;
+
+    [SerializeField] private SoundCue _deathCue;
+
+    private EliteRig _rig;
+    private ParryStack _parryStack;
+    private SoundHandle _rageAuraHandle;
+
+    private void Awake()
+    {
+        _rig = GetComponent<EliteRig>();
+        _parryStack = GetComponent<ParryStack>();
+    }
+
+    private void OnEnable()
+    {
+        _rig.Died += OnDied;
+
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged += OnGroggyChanged;
+        }
+    }
+
+    private void OnDisable()
+    {
+        _rig.Died -= OnDied;
+
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged -= OnGroggyChanged;
+        }
+
+        _rageAuraHandle.Stop();
+    }
+
+    // 공격 예고가 시작될 때. 패링 가능 여부에 따라 다른 소리를 낸다.
+    public void PlayAttackWarning(EliteAttack.AttackData attack)
+    {
+        if (attack == null)
+            return;
+
+        Play(attack.Parryable ? _redAttackWarningCue : _attackWarningCue, transform.position);
+    }
+
+    // 공격 판정이 열리는 순간(AnimEvent_HitOn). 휘두르기 소리는 몸에서, 충격음은 판정 중심에서 낸다.
+    public void PlayAttackHit(EliteAttack.AttackData attack)
+    {
+        if (attack == null)
+            return;
+
+        Play(attack.SwingCue, transform.position);
+        Play(attack.ImpactCue, transform.position + transform.forward * attack.Distance);
+    }
+
+    // 검기를 따라다니는 비행음을 낸다.
+    public void PlaySwordWave(Transform wave)
+    {
+        if (wave == null || _swordWaveFlyCue == null || SoundManager.Instance == null)
+            return;
+
+        SoundManager.Instance.Play(_swordWaveFlyCue, wave);
+    }
+
+    public void PlayHitReaction()
+    {
+        Play(_hitReactionCue, transform.position);
+    }
+
+    // 격노 진입. 포효를 내고 반복 오라 소리를 시작한다.
+    public void StartRage()
+    {
+        Play(_rageRoarCue, transform.position);
+
+        if (_rageAuraLoopCue == null || SoundManager.Instance == null)
+            return;
+
+        _rageAuraHandle.Stop();
+        _rageAuraHandle = SoundManager.Instance.Play(_rageAuraLoopCue, transform);
+    }
+
+    private void OnGroggyChanged(bool isGroggy)
+    {
+        if (_rig.IsDead)
+            return;
+
+        Play(isGroggy ? _groggyEnterCue : _groggyRecoverCue, transform.position);
+    }
+
+    private void OnDied()
+    {
+        _rageAuraHandle.Stop();
+        Play(_deathCue, transform.position);
+    }
+
+    // 비어 있는 큐는 조용히 건너뛴다. 공격마다 충격음이 없는 경우가 많아서 경고를 남기지 않는다.
+    private static void Play(SoundCue cue, Vector3 position)
+    {
+        if (cue == null || SoundManager.Instance == null)
+            return;
+
+        SoundManager.Instance.Play(cue, position);
+    }
+}

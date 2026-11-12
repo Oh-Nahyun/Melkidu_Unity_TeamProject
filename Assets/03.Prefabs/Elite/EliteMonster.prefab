@@ -1752,7 +1752,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2434636309965768634}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.16731107, y: -0.7577243, z: -0.01925957, w: 0.6304682}
+  m_LocalRotation: {x: 0.16731106, y: -0.7577243, z: -0.019259568, w: 0.6304682}
   m_LocalPosition: {x: 0.099618144, y: 0.04626293, z: -0.15443479}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4102,6 +4102,9 @@ GameObject:
   - component: {fileID: 2731635159728925512}
   - component: {fileID: 6672558607993872714}
   - component: {fileID: 8420517475278064573}
+  - component: {fileID: 3322944530454682480}
+  - component: {fileID: 4663147747857216298}
+  - component: {fileID: 7212041151980012178}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4141,7 +4144,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6337125014899320754}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
+  m_Avatar: {fileID: 9000000, guid: 3f796e4e0f35a8140bd510cbb0030369, type: 3}
   m_Controller: {fileID: 9100000, guid: 38c8bdcfcea7b6d45acafe521efc6c17, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
@@ -4259,6 +4262,10 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
+    ImpactCue: {fileID: 0}
   - StateName: Attack2
     Shape: 2
     Damage: 25
@@ -4268,6 +4275,10 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
+    ImpactCue: {fileID: 0}
   - StateName: Attack3
     Shape: 1
     Damage: 25
@@ -4277,6 +4288,10 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
   - StateName: Attack4
     Shape: 3
     Damage: 25
@@ -4286,15 +4301,23 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
+    ImpactCue: {fileID: 0}
   - StateName: Attack5
     Shape: 1
     Damage: 25
-    Distance: 1.8
+    Distance: 5
     Radius: 1.6
     Height: 1.1
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 4
+    MaxUseDistance: 6.2
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 0}
   - StateName: Attack6
     Shape: 1
     Damage: 25
@@ -4304,6 +4327,10 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
+    ImpactCue: {fileID: 0}
   - StateName: Attack7
     Shape: 2
     Damage: 25
@@ -4313,6 +4340,10 @@ MonoBehaviour:
     ProjectileSpeed: 13
     ProjectileRange: 6
     Parryable: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
+    ImpactCue: {fileID: 0}
   _targetMask:
     serializedVersion: 2
     m_Bits: 256
@@ -4397,6 +4428,7 @@ MonoBehaviour:
   _pulseDuration: 0.18
   _lingerAfterHit: 0.35
   _fadeDuration: 0.2
+  _comboHideDuration: 0.15
   _shader: {fileID: 0}
 --- !u!114 &6672558607993872714
 MonoBehaviour:
@@ -4431,6 +4463,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0035bff6918d5741b6332970b5f8b41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRig
+--- !u!114 &3322944530454682480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2b7d1f872cd3314ba7378b55d5c6ac3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteTurn
+  _turnThreshold: 45
+  _clipTurnAngle: 83
+  _turnTimeout: 2
+  _turnCooldown: 0.2
+--- !u!114 &4663147747857216298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15f9b7e862e469947ad0736a1613ed0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEmitter
+  _cues:
+  - {fileID: 11400000, guid: 8ada86ceadfe25846a6cc3896e9deb6a, type: 2}
+--- !u!114 &7212041151980012178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9f2df0def1982b4dbf623fecdd4007a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteSound
+  _redAttackWarningCue: {fileID: 11400000, guid: 5a6535da96050e54a835708b61977256, type: 2}
+  _attackWarningCue: {fileID: 11400000, guid: 00c325bfb0bde254684dd24e02c7daf2, type: 2}
+  _swordWaveFlyCue: {fileID: 11400000, guid: 09c646a3730b9f64589526088dcadf80, type: 2}
+  _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
+  _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
+  _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
+  _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
+  _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
+  _deathCue: {fileID: 11400000, guid: 1e87afe2bb8b7bd49a43e531f773027f, type: 2}
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
