@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 엘리트의 피격 / 체력 / 사망 처리.
@@ -31,6 +32,10 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     public float Health => _health;
     public float MaxHealth => _maxHealth;
 
+    // 데미지가 들어간 직후 알린다. 피격 모션 쿨타임과 상관없이 맞을 때마다 발생하고, 치명타도 사망 처리 전에 발생한다.
+    // 피격 이펙트(EliteHitEffect)가 구독한다.
+    public event Action<DamageInfo> Damaged;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
@@ -46,6 +51,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         }
 
         _health = Mathf.Max(0f, _health - damageInfo.Damage);
+        Damaged?.Invoke(damageInfo);
 
         if (_health <= 0f)
         {

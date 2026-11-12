@@ -4106,6 +4106,7 @@ GameObject:
   - component: {fileID: 4663147747857216298}
   - component: {fileID: 7212041151980012178}
   - component: {fileID: 6192854984421613205}
+  - component: {fileID: 2074339139147095635}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4530,6 +4531,23 @@ MonoBehaviour:
   _targetRenderers: []
   _burnMaterial: {fileID: 2100000, guid: f4067fff13a5fd443a8cfcbf00a5cf8b, type: 2}
   _duration: 2
+--- !u!114 &2074339139147095635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f63ae7d487b2c7b4ea4d66eef2b333b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteHitEffect
+  _hitEffectPrefab: {fileID: 114089105213038067, guid: fa7a98dff192db44b818e395d7052630, type: 3}
+  _dualBladeHitEffectPrefab: {fileID: 7315754480187597162, guid: 431e7243e1b8f984c9627614db9a6c97, type: 3}
+  _flashMaterial: {fileID: 2100000, guid: 1e3375b120634a749b2eb4a2d2ec0de8, type: 2}
+  _flashDuration: 0.08
+  _targets: []
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
