@@ -8,8 +8,13 @@ public class NormalMonsterAnimation : MonoBehaviour
     // NormalMonsterAC의 파라미터 이름과 같아야 한다.
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeathHash = Animator.StringToHash("Death");
+    private static readonly int KnockbackHash = Animator.StringToHash("Knockback");
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int TurnHash = Animator.StringToHash("Turn");
+
+    // NormalMonsterAC Base Layer의 넉백 상태 이름과 같아야 한다.
+    private const string KnockbackStateName = "NormalMonster_Knockback";
+    private static readonly int KnockbackStateHash = Animator.StringToHash(KnockbackStateName);
 
     // 디버그 표시용. NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
     private static readonly string[] DebugStateNames =
@@ -17,6 +22,7 @@ public class NormalMonsterAnimation : MonoBehaviour
         "Locomotion",
         "NormalMonster_Hit",
         "NormalMonster_Death",
+        KnockbackStateName,
     };
 
     private static readonly int[] DebugStateHashes = CreateStateHashes(DebugStateNames);
@@ -62,14 +68,27 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 피격 애니메이션을 재생한다.
+    // 넉백 중에는 걸지 않는다. 걸어 두면 트리거가 남아 있다가 넉백이 끝난 직후 피격 모션이 재생된다.
     public void PlayHit()
     {
+        if (IsKnockbackPlaying())
+            return;
+
         _animator.SetTrigger(HitHash);
     }
 
     public void PlayDeath()
     {
         _animator.SetTrigger(DeathHash);
+    }
+
+    // 넉백 애니메이션을 재생한다. 제자리 모션이므로 뒤로 밀리는 이동은 호출하는 쪽이 처리한다.
+    // 넉백 중에 다시 호출하면 처음부터 재생한다.
+    public void PlayKnockback()
+    {
+        // 같은 프레임에 먼저 걸린 Hit 트리거가 넉백 뒤에 재생되지 않게 지운다.
+        _animator.ResetTrigger(HitHash);
+        _animator.SetTrigger(KnockbackHash);
     }
 
     // 이동 속도를 Locomotion 블렌드에 반영한다. 0 = Idle, 0.5 = Walk, 1 = Run.
@@ -84,6 +103,19 @@ public class NormalMonsterAnimation : MonoBehaviour
     public void SetTurn(float turn, float dampTime = DefaultDampTime)
     {
         SetFloat(TurnHash, Mathf.Clamp(turn, -1f, 1f), dampTime);
+    }
+
+    // 넉백을 요청했거나(트리거 대기 중), 넉백 상태이거나, 넉백 상태로 전환 중이면 true.
+    private bool IsKnockbackPlaying()
+    {
+        if (_animator.GetBool(KnockbackHash))
+            return true;
+
+        if (_animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).shortNameHash == KnockbackStateHash)
+            return true;
+
+        return _animator.IsInTransition(BaseLayerIndex)
+            && _animator.GetNextAnimatorStateInfo(BaseLayerIndex).shortNameHash == KnockbackStateHash;
     }
 
     private void SetFloat(int parameterHash, float value, float dampTime)
