@@ -9,18 +9,46 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int TurnTypeHash = Animator.StringToHash("TurnType");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int ComboIndexHash = Animator.StringToHash("ComboIndex");
+    private static readonly int DashXHash = Animator.StringToHash("DashX");
+    private static readonly int DashYHash = Animator.StringToHash("DashY");
+    private static readonly int DashHash = Animator.StringToHash("Dash");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
 
     [SerializeField] private float _runBlendValue = 1f;
     [SerializeField] private float _animationDampTime = 0.1f;
+    [SerializeField] private float _modelReturnSpeed = 360f;
 
     private Animator _animator;
+    private Transform _modelTransform;
+    private Quaternion _modelBaseRotation;
+    private bool _isReturningModel;
+    private const int BaseLayerIndex = 0;
+    private const float ForwardClipAngle = 0f;
+    private const float BackwardClipAngle = 180f;
 
     private void Awake()
     {
         _animator = GetComponentInChildren<Animator>();
+        _modelTransform = _animator.transform;
+        _modelBaseRotation = _modelTransform.localRotation;
+    }
+
+    private void Update()
+    {
+        if (!_isReturningModel) return;
+
+        _modelTransform.localRotation = Quaternion.RotateTowards(
+            _modelTransform.localRotation,
+            _modelBaseRotation,
+            _modelReturnSpeed * Time.deltaTime
+        );
+
+        if (_modelTransform.localRotation == _modelBaseRotation)
+        {
+            _isReturningModel = false;
+        }
     }
 
     public void SetLocomotionAnimation(Vector2 input, bool isRunning, bool isMoving)
@@ -42,5 +70,40 @@ public class PlayerAnimation : MonoBehaviour
     {
         _animator.SetInteger(ComboIndexHash, attackComboIndex);
         _animator.SetTrigger(AttackHash);
+    }
+
+    public void PlayDashAnimation(Vector2 direction)
+    {
+        _animator.SetFloat(DashXHash, direction.x);
+        _animator.SetFloat(DashYHash, direction.y);
+        _animator.SetTrigger(DashHash);
+
+        _isReturningModel = false;
+        _modelTransform.localRotation = _modelBaseRotation * Quaternion.Euler(0f, GetDashModelYaw(direction), 0f);
+    }
+
+    public void ReturnModelRotation()
+    {
+        _isReturningModel = true;
+    }
+
+    // 대각선 대시는 재생 클립(앞/뒤) 축과 대시 방향의 차이만큼 모델을 돌린다
+    private float GetDashModelYaw(Vector2 direction)
+    {
+        if (Mathf.Approximately(direction.y, 0f)) return 0f;
+
+        float dashAngle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+        float clipAngle = direction.y > 0f ? ForwardClipAngle : BackwardClipAngle;
+
+        return Mathf.DeltaAngle(clipAngle, dashAngle);
+    }
+
+    public bool IsPlayingTag(int tagHash)
+    {
+        AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
+            ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
+            : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
+
+        return stateInfo.tagHash == tagHash;
     }
 }

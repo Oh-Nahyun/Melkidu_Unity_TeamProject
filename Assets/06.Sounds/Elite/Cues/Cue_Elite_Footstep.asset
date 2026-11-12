@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Elite_Footstep
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: d4bd5d534336847409f6971341ef8550, type: 3}
+  - {fileID: 8300000, guid: e291157425cb7ec49aa1dd2adcdbe5f5, type: 3}
+  - {fileID: 8300000, guid: 4a46c32b0e15cf34a954c0dd09277117, type: 3}
+  - {fileID: 8300000, guid: 58d58fd8d55a33a478830d4b9d752b4b, type: 3}
+  - {fileID: 8300000, guid: 21076e9ca3245b3479852d63e73c1f6d, type: 3}
+  - {fileID: 8300000, guid: 6a4808338018a0d4787955e4c29d244a, type: 3}
+  - {fileID: 8300000, guid: b634d17ccea5aa749b87a48681122b88, type: 3}
+  - {fileID: 8300000, guid: d7b9a33c1a41230438311a7957d6c402, type: 3}
+  - {fileID: 8300000, guid: 58b5f320e8e563441b3abbe91b42a70d, type: 3}
+  - {fileID: 8300000, guid: 4d8c3e4ba40fcb149891763062244929, type: 3}
+  _category: 3
+  _volume: 0.6
+  _pitchRange: {x: 0.9, y: 1.1}
+  _spatialBlend: 1
+  _minDistance: 2
+  _maxDistance: 25
+  _priority: 160
+  _maxInstances: 2
+  _cooldown: 0.12
+  _loop: 0
