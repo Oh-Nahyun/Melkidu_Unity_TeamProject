@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c156b855df98f36458626c4d12f6f7f4, type: 3}
+  m_Name: EliteAttackSet
+  m_EditorClassIdentifier: Assembly-CSharp::EliteAttackSet
+  _attacks:
+  - StateName: Attack1
+    Shape: 1
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
+    ImpactCue: {fileID: 0}
+  - StateName: Attack2
+    Shape: 2
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
+    ImpactCue: {fileID: 0}
+  - StateName: Attack3
+    Shape: 1
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+  - StateName: Attack4
+    Shape: 3
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
+    ImpactCue: {fileID: 0}
+  - StateName: Attack5
+    Shape: 1
+    Damage: 25
+    Distance: 5
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 4
+    MaxUseDistance: 6.2
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 0}
+  - StateName: Attack6
+    Shape: 1
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
+    ImpactCue: {fileID: 0}
+  - StateName: Attack7
+    Shape: 2
+    Damage: 25
+    Distance: 1.8
+    Radius: 1.6
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 1
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3
+    SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
+    ImpactCue: {fileID: 0}

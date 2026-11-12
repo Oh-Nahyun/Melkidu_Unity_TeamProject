@@ -46,8 +46,14 @@ public class EliteAttack : MonoBehaviour
         [Tooltip("검기가 날아가는 거리 (m). 예고 표시 길이도 같다.")]
         public float ProjectileRange = 6f;
 
-        [Tooltip("패링 가능한 공격인지 (금색 예고 / 빨간 예고)")]
+        [Tooltip("패링 가능한 공격인지. 체크하면 빨간 예고(패링 가능), 해제하면 보라 예고(패링 불가, 회피해야 함)")]
         public bool Parryable = true;
+
+        [Tooltip("일반 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
+        public bool UseInNormal = true;
+
+        [Tooltip("격노 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
+        public bool UseInRage = true;
 
         [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최소 거리 (m)")]
         public float MinUseDistance = 0f;
@@ -62,15 +68,18 @@ public class EliteAttack : MonoBehaviour
         public SoundCue ImpactCue;
     }
 
-    [Header("공격 데이터 (Attack1 ~ Attack7 순서)")]
-    [SerializeField]
-    private AttackData[] _attacks = EliteAttackDefaults.CreateDefaults();
+    [Header("공격 데이터")]
+    [Tooltip("공격 목록과 일반/격노 공격 풀, 패링 가능 여부를 담은 에셋 (EliteAttackSet)")]
+    [SerializeField] private EliteAttackSet _attackSet;
 
     [Header("판정")]
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
     [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
 
     private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
+
+    // 공격 인덱스별 애니메이터 상태(트리거) 해시. StateName 에서 한 번만 만든다.
+    private int[] _stateHashes = Array.Empty<int>();
 
     private EliteRig _rig;
     private Animator _animator;
@@ -84,25 +93,19 @@ public class EliteAttack : MonoBehaviour
     private bool _attackCancelled;
 
     public AttackData Current => _current;
-    public int AttackCount => _attacks != null ? _attacks.Length : 0;
+    public int AttackCount => _attackSet != null ? _attackSet.Count : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
 
     public AttackData GetAttack(int index)
     {
-        if (_attacks == null || index < 0 || index >= _attacks.Length)
-        {
-            return null;
-        }
-
-        return _attacks[index];
+        return _attackSet != null ? _attackSet.Get(index) : null;
     }
 
-    [ContextMenu("기획 기본값 적용 (공격 범위)")]
-    private void ApplyDesignDefaults()
+    // 공격을 시작할 때 넣는 애니메이터 트리거 해시. 트리거 이름은 상태 이름(StateName)과 같다.
+    public int GetStateHash(int index)
     {
-        _attacks = EliteAttackDefaults.CreateDefaults();
-        Debug.Log("[EliteAttack] 공격 범위를 기획 기본값으로 바꿨습니다. 프리팹을 저장하세요.", this);
+        return index >= 0 && index < _stateHashes.Length ? _stateHashes[index] : 0;
     }
 
     private void Awake()
@@ -110,19 +113,22 @@ public class EliteAttack : MonoBehaviour
         _rig = GetComponent<EliteRig>();
         _animator = _rig.Animator;
 
-        EliteAttackDefaults.ApplyMissingDefaults(_attacks, this);
-
-        if (_attacks != null)
+        if (_attackSet == null)
         {
-            foreach (AttackData attack in _attacks)
-            {
-                if (attack == null || string.IsNullOrEmpty(attack.StateName))
-                {
-                    continue;
-                }
+            Debug.LogError("[EliteAttack] 공격 데이터(EliteAttackSet)가 지정되지 않았습니다.", this);
+        }
 
-                _attackByState[Animator.StringToHash(attack.StateName)] = attack;
+        _stateHashes = new int[AttackCount];
+        for (int i = 0; i < _stateHashes.Length; i++)
+        {
+            AttackData attack = GetAttack(i);
+            if (attack == null || string.IsNullOrEmpty(attack.StateName))
+            {
+                continue;
             }
+
+            _stateHashes[i] = Animator.StringToHash(attack.StateName);
+            _attackByState[_stateHashes[i]] = attack;
         }
 
         if (_animator == null)
@@ -289,11 +295,7 @@ public class EliteAttack : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        AttackData attack = _current;
-        if (attack == null && _attacks != null && _attacks.Length > 0)
-        {
-            attack = _attacks[0];
-        }
+        AttackData attack = _current ?? GetAttack(0);
 
         EliteAttackHitbox.DrawGizmos(transform, attack);
     }

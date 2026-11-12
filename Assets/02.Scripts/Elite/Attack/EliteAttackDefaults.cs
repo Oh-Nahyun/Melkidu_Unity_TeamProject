@@ -1,6 +1,4 @@
-using UnityEngine;
-
-// EliteAttack 의 7개 공격 형태 기획 기본값을 생성하고 관리하는 유틸리티 클래스.
+// EliteAttackSet 의 공격 기획 기본값(Attack1 ~ Attack7)을 만드는 유틸리티 클래스. 새 EliteAttackSet 에셋의 초기값과 '기획 기본값 적용' 메뉴에서 쓴다.
 public static class EliteAttackDefaults
 {
     // 기획서 기준 공격 범위 기본값.
@@ -87,35 +85,5 @@ public static class EliteAttackDefaults
                 Height = 1f,
             },
         };
-    }
-
-    // 프리팹에 공격 범위가 저장되어 있지 않은 경우(Shape == Unset) 실행 시 기본값을 채운다.
-    public static void ApplyMissingDefaults(EliteAttack.AttackData[] attacks, Object context = null)
-    {
-        if (attacks == null || attacks.Length == 0)
-        {
-            return;
-        }
-
-        EliteAttack.AttackData[] defaults = CreateDefaults();
-        bool applied = false;
-
-        for (int i = 0; i < attacks.Length && i < defaults.Length; i++)
-        {
-            if (attacks[i] == null || attacks[i].Shape != EliteAttack.AttackShape.Unset)
-            {
-                continue;
-            }
-
-            attacks[i] = defaults[i];
-            applied = true;
-        }
-
-        if (applied)
-        {
-            Debug.LogWarning(
-                "[EliteAttack] 공격 범위가 기획 기본값으로 저장되어 있지 않아 실행 중 기본값을 적용했습니다. " +
-                "EliteAttack 우클릭 → '기획 기본값 적용 (공격 범위)' 실행 후 프리팹을 저장하세요.", context);
-        }
     }
 }
