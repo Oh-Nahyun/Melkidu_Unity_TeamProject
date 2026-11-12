@@ -1,0 +1,37 @@
+name: Slack notify on main merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  notify:
+    # 머지 없이 닫힌 PR은 제외
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Slack message
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          payload=$(jq -n \
+            --arg title "$PR_TITLE" \
+            --arg number "$PR_NUMBER" \
+            --arg url "$PR_URL" \
+            --arg author "$PR_AUTHOR" \
+            --arg branch "$HEAD_BRANCH" \
+            'def esc: gsub("&";"&amp;") | gsub("<";"&lt;") | gsub(">";"&gt;");
+             {text: (
+               ":white_check_mark: *main 머지 완료*\n"
+               + "*PR:* <\($url)|#\($number) \($title | esc)>\n"
+               + "*작성자:* \($author | esc)\n"
+               + "*브랜치:* `\($branch | esc)` → `main`\n\n"
+               + "<@U0BSFGV9EF4> <@U0BSC9P21N1> <@U0BSG3LG4F4> <@U0BSC7VUKHB> main 최신화 해주시고 브랜치에 반영 부탁드립니다!"
+             )}')
+          curl --fail -sS -X POST -H 'Content-type: application/json' --data "$payload" "$SLACK_WEBHOOK_URL"
