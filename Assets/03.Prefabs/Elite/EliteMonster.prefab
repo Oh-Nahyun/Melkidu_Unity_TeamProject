@@ -4243,6 +4243,8 @@ MonoBehaviour:
   _rageTelegraphMultiplier: 0.75
   _parryRecoveryTime: 0.8
   _rageSpeedMultiplier: 1.25
+  _rageDuration: 10
+  _canRageAgain: 1
 --- !u!114 &1913223565635578056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4315,6 +4317,7 @@ MonoBehaviour:
   _bodyMaterial: {fileID: 2100000, guid: 8cd81c26955b2ea4d964e1ebb3b34f33, type: 2}
   _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
   _blendMaterial: {fileID: 2100000, guid: e45878d495863b64ea91ab98f3ee7fb5, type: 2}
+  _revertDuration: 1.5
   _targets: []
 --- !u!114 &2731635159728925512
 MonoBehaviour:

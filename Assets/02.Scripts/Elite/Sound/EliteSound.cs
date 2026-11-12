@@ -123,6 +123,12 @@ public class EliteSound : MonoBehaviour
         _rageAuraHandle = SoundManager.Instance.Play(_rageAuraLoopCue, transform);
     }
 
+    // 격노가 풀리면 격노 오라 루프 소리를 끈다.
+    public void StopRage()
+    {
+        _rageAuraHandle.Stop();
+    }
+
     private void OnGroggyChanged(bool isGroggy)
     {
         if (_rig.IsDead)
