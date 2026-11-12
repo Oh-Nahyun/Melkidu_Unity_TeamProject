@@ -14114,6 +14114,7 @@ GameObject:
   - component: {fileID: 5253193930516033372}
   - component: {fileID: 3439538092097755493}
   - component: {fileID: 3267308074314484585}
+  - component: {fileID: 7362756975873424845}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14196,7 +14197,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 1262f69eb660d204d8ed99138157d60f, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -14245,7 +14246,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
   _afterSpawnWaitTime: 5
-  _phase1Patterns: []
+  _phase1Patterns:
+  - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
   _phase2Patterns: []
 --- !u!114 &3439538092097755493
 MonoBehaviour:
@@ -14304,6 +14306,26 @@ MonoBehaviour:
   _probeActiveSpeed: 4
   _fadeOutTime: 0.15
   _fadeInTime: 1.2
+--- !u!114 &7362756975873424845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 162a2d8f43ddde249909d6816a37e81e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossComboAttackPattern
+  _patternData: {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  _minComboCount: 1
+  _maxComboCount: 5
+  _nextAttackTiming: 0.85
+  _lastAttackEndTiming: 0.95
+  _maxAttackWaitTime: 5
+  _lookAtPlayerWhileAttacking: 1
+  _returnToIdleDuration: 0.25
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0

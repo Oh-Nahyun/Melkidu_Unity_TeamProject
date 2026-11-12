@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246d75ab6530865428162309d872aef0, type: 3}
+  m_Name: BossPattern_ComboAttack
+  m_EditorClassIdentifier: Assembly-CSharp::BossPatternDataSO
+  PatternName: "\uC815\uC9C0 + \uC5F0\uC18D \uACF5\uACA9"
+  Damage: 10
+  Cooldown: 5
+  MinDistance: 0
+  MaxDistance: 6
+  Weight: 1
+  Animation: {fileID: 0}
