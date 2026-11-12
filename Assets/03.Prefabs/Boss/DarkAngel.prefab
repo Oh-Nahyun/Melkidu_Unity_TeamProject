@@ -14117,6 +14117,7 @@ GameObject:
   - component: {fileID: 7362756975873424845}
   - component: {fileID: 39690419609193170}
   - component: {fileID: 3910649129283835146}
+  - component: {fileID: 2611025075938154757}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14251,6 +14252,7 @@ MonoBehaviour:
   _phaseTransitionDuration: 3
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   _phase2Patterns: []
   _bodyCollider: {fileID: 3910649129283835146}
   _hitSound: {fileID: 0}
@@ -14369,6 +14371,21 @@ CapsuleCollider:
   m_Height: 1.9
   m_Direction: 1
   m_Center: {x: 0, y: 0.95, z: 0}
+--- !u!114 &2611025075938154757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9511d66eae34f224fa14a4605a2daf6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossDashComboPattern
+  _patternData: {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  _lookAtPlayerWhileAttacking: 0
+  _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0

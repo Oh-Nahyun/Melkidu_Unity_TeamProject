@@ -82,8 +82,6 @@ public class BossMove : MonoBehaviour
 
     private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
 
-    private static readonly int UseDashHash = Animator.StringToHash("UseDash");
-
     private void Awake()
     {
         // _player = FindAnyObjectByType<Player>();
@@ -92,6 +90,14 @@ public class BossMove : MonoBehaviour
 
     public void Stop()
     {
+        // 회피(점프) 도중 멈추면 공중에 떠 있지 않도록 시작 높이로 내려놓는다
+        if (_isDodging)
+        {
+            Vector3 position = transform.position;
+            position.y = _dodgeStartPosition.y;
+            transform.position = position;
+        }
+
         _isDodging = false;
         _animator.SetBool(CanChaseHash, false);
     }
@@ -154,7 +160,6 @@ public class BossMove : MonoBehaviour
         transform.position += direction / distance * step;
 
         LookAtPlayer();
-        _animator.SetTrigger(UseDashHash);
 
         return false;
     }
