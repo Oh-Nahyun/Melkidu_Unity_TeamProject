@@ -8,13 +8,21 @@ public class EliteDeathDissolve : MonoBehaviour
     private static readonly int MainTextureId = Shader.PropertyToID("_MainTexture");
     private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
     private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int SpecColorId = Shader.PropertyToID("_SpecColor");
+    private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+    private static readonly int BumpScaleId = Shader.PropertyToID("_BumpScale");
+    private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
+    private static readonly int SpecGlossMapId = Shader.PropertyToID("_SpecGlossMap");
+    private const string NormalMapKeyword = "_NORMALMAP";
+    private const string SpecGlossMapKeyword = "_METALLICSPECGLOSSMAP";
     private const float VisibleCutoff = 1f;
     private const float DissolvedCutoff = 0f;
 
     [Tooltip("비워두면 자식의 모든 Renderer를 대상으로 사용한다.")]
     [SerializeField] private Renderer[] _targetRenderers;
 
-    [Tooltip("DissolveShader의 Burn 머티리얼")]
+    [Tooltip("디졸브 머티리얼. 스페큘러까지 원본과 같게 보이려면 Elite/DissolveLit 셰이더 머티리얼(M_EliteDissolveLit)을 쓴다. DissolveShader의 Burn 머티리얼은 스페큘러가 없어 격노(세트4) 색이 어두워진다.")]
     [SerializeField] private Material _burnMaterial;
 
     [Tooltip("완전히 사라질 때까지 걸리는 시간(초)")]
@@ -113,11 +121,7 @@ public class EliteDeathDissolve : MonoBehaviour
                     hideFlags = HideFlags.DontSave,
                 };
 
-                Texture mainTexture = GetMainTexture(originalMaterials[j]);
-                if (mainTexture != null)
-                {
-                    burnMaterial.SetTexture(MainTextureId, mainTexture);
-                }
+                CopySurfaceProperties(originalMaterials[j], burnMaterial);
 
                 _runtimeBurnMaterials[i][j] = burnMaterial;
                 burnMaterials[j] = burnMaterial;
@@ -156,6 +160,79 @@ public class EliteDeathDissolve : MonoBehaviour
         targetRenderer.GetPropertyBlock(_propertyBlock);
         _propertyBlock.SetFloat(CutoffId, cutoff);
         targetRenderer.SetPropertyBlock(_propertyBlock);
+    }
+
+    // 원본 머티리얼의 표면 속성을 디졸브 머티리얼로 옮긴다.
+    // DissolveShader 의 Burn 머티리얼은 메인 텍스처만 받는다.
+    // Elite/DissolveLit 머티리얼은 스페큘러·스무스니스·노멀까지 받아서 원본과 같은 질감으로 디졸브한다.
+    private static void CopySurfaceProperties(Material source, Material target)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        Texture mainTexture = GetMainTexture(source);
+        if (mainTexture != null)
+        {
+            if (target.HasProperty(MainTextureId))
+            {
+                target.SetTexture(MainTextureId, mainTexture);
+            }
+
+            if (target.HasProperty(BaseMapId))
+            {
+                target.SetTexture(BaseMapId, mainTexture);
+            }
+        }
+
+        // Elite/DissolveLit 만 가진 속성이다. 없으면 Burn 머티리얼이므로 여기까지만 한다.
+        if (!target.HasProperty(SpecGlossMapId))
+        {
+            return;
+        }
+
+        CopyColor(source, target, BaseColorId);
+        CopyColor(source, target, SpecColorId);
+        CopyFloat(source, target, SmoothnessId);
+        CopyFloat(source, target, BumpScaleId);
+
+        // 맵이 있을 때만 키워드를 켠다. 키워드는 런타임에 바꿔도 되도록 셰이더가 multi_compile 로 선언했다.
+        Texture bumpMap = source.HasProperty(BumpMapId) ? source.GetTexture(BumpMapId) : null;
+        target.SetTexture(BumpMapId, bumpMap);
+        SetKeyword(target, NormalMapKeyword, bumpMap != null);
+
+        Texture specGlossMap = source.HasProperty(SpecGlossMapId) ? source.GetTexture(SpecGlossMapId) : null;
+        target.SetTexture(SpecGlossMapId, specGlossMap);
+        SetKeyword(target, SpecGlossMapKeyword, specGlossMap != null);
+    }
+
+    private static void SetKeyword(Material material, string keyword, bool enabled)
+    {
+        if (enabled)
+        {
+            material.EnableKeyword(keyword);
+        }
+        else
+        {
+            material.DisableKeyword(keyword);
+        }
+    }
+
+    private static void CopyColor(Material source, Material target, int propertyId)
+    {
+        if (source.HasProperty(propertyId) && target.HasProperty(propertyId))
+        {
+            target.SetColor(propertyId, source.GetColor(propertyId));
+        }
+    }
+
+    private static void CopyFloat(Material source, Material target, int propertyId)
+    {
+        if (source.HasProperty(propertyId) && target.HasProperty(propertyId))
+        {
+            target.SetFloat(propertyId, source.GetFloat(propertyId));
+        }
     }
 
     private static Texture GetMainTexture(Material material)

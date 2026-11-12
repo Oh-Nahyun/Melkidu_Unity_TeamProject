@@ -4241,6 +4241,7 @@ MonoBehaviour:
   _telegraphDuration: 0.4
   _telegraphCancelRange: 4
   _rageTelegraphMultiplier: 0.75
+  _parryRecoveryTime: 0.8
   _rageSpeedMultiplier: 1.25
 --- !u!114 &1913223565635578056
 MonoBehaviour:
@@ -4362,7 +4363,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
   _maxHealth: 300
-  _hitReactionCooldown: 0.35
   _corpseLayer: 14
 --- !u!114 &7970878621073773715
 MonoBehaviour:
@@ -4465,6 +4465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0035bff6918d5741b6332970b5f8b41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRig
+  _interruptBlendDuration: 0.1
 --- !u!114 &3322944530454682480
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4529,7 +4530,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDeathDissolve
   _targetRenderers: []
-  _burnMaterial: {fileID: 2100000, guid: f4067fff13a5fd443a8cfcbf00a5cf8b, type: 2}
+  _burnMaterial: {fileID: 2100000, guid: 4fd67ca4b7c04c246824727013442fdb, type: 2}
   _duration: 2
 --- !u!114 &2074339139147095635
 MonoBehaviour:
