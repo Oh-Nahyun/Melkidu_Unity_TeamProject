@@ -9,6 +9,8 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeathHash = Animator.StringToHash("Death");
     private static readonly int KnockbackHash = Animator.StringToHash("Knockback");
+    private static readonly int ParryHash = Animator.StringToHash("Parry");
+    private static readonly int GroggyHash = Animator.StringToHash("Groggy");
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int TurnHash = Animator.StringToHash("Turn");
 
@@ -23,6 +25,9 @@ public class NormalMonsterAnimation : MonoBehaviour
         "NormalMonster_Hit",
         "NormalMonster_Death",
         KnockbackStateName,
+        "NormalMonster_Punch2",
+        "NormalMonster_Punch2_Reverse",
+        "NormalMonster_Idle1",
     };
 
     private static readonly int[] DebugStateHashes = CreateStateHashes(DebugStateNames);
@@ -89,6 +94,24 @@ public class NormalMonsterAnimation : MonoBehaviour
         // 같은 프레임에 먼저 걸린 Hit 트리거가 넉백 뒤에 재생되지 않게 지운다.
         _animator.ResetTrigger(HitHash);
         _animator.SetTrigger(KnockbackHash);
+    }
+
+    // 패링당한 애니메이션을 재생한다.
+    // Base Layer는 Punch2를 이벤트 지점부터 역재생하고, 동시에 Parry Layer가 넉백으로 크로스페이드한다.
+    // Punch2 중에만 Base Layer가 반응한다. 역재생 뒤 상태는 SetGroggy로 넣은 값에 따라 정해진다.
+    public void PlayParried()
+    {
+        // 같은 프레임에 먼저 걸린 Hit 트리거가 패링 뒤에 재생되지 않게 지운다.
+        _animator.ResetTrigger(HitHash);
+        _animator.SetTrigger(ParryHash);
+    }
+
+    // 그로기 여부를 반영한다. true인 동안 역재생이 끝나면 Idle1을 반복하고, false가 되면 Locomotion으로 돌아간다.
+    // ParryStack.GroggyChanged를 받는 쪽이 호출한다.
+    // 역재생이 끝나는 순간의 값으로 Idle1·Locomotion이 갈리므로 PlayParried와 같은 프레임에 넣는다.
+    public void SetGroggy(bool isGroggy)
+    {
+        _animator.SetBool(GroggyHash, isGroggy);
     }
 
     // 이동 속도를 Locomotion 블렌드에 반영한다. 0 = Idle, 0.5 = Walk, 1 = Run.
