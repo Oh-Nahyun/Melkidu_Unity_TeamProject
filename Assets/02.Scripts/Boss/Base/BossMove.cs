@@ -90,6 +90,12 @@ public class BossMove : MonoBehaviour
         _animator = GetComponent<Animator>();
     }
 
+    public void Stop()
+    {
+        _isDodging = false;
+        _animator.SetBool(CanChaseHash, false);
+    }
+
     public void Walk()
     {
         if (_player == null) return;
@@ -118,8 +124,10 @@ public class BossMove : MonoBehaviour
         transform.position += moveDirection * _moveSpeed * Time.deltaTime;
     }
 
-    private void LookAtPlayer()
+    public void LookAtPlayer()
     {
+        if (_player == null) return;
+
         Vector3 direction = _player.position - transform.position;
         direction.y = 0f;
 
