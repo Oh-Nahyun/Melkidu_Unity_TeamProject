@@ -1,0 +1,569 @@
+{
+ "scale": "스프라이트는 디자인 크기의 2배 (Screen/ 은 1배). 플레이어 HUD는 1080p 기준 1.5배로 배치",
+ "blade_angle_deg": 45,
+ "files": {
+  "Player/HUD_PlayerScorch.png": {
+   "px": [
+    992,
+    144
+   ],
+   "design_px": [
+    496.0,
+    72.0
+   ],
+   "note": "HP+스테미나 뒤 그을음. 바 시작 x=34, 바 묶음은 세로 가운데"
+  },
+  "Player/HUD_HpTrack.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "빈 칸 + 위아래 헤어라인"
+  },
+  "Player/HUD_HpFill.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "왼쪽 진한/오른쪽 밝은 빨강 고정 그라데이션. Image Filled Horizontal"
+  },
+  "Player/HUD_HpChip.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "깎인 만큼 잠깐 남는 연한 빨강"
+  },
+  "Player/HUD_HpGuard.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "가드로 막아 회색으로 남는 부분"
+  },
+  "Player/HUD_HpEdgeGlow.png": {
+   "px": [
+    44,
+    40
+   ],
+   "design_px": [
+    22.0,
+    20.0
+   ],
+   "note": "체력 끝에 붙는 작은 빛"
+  },
+  "Player/HUD_HpGlint.png": {
+   "px": [
+    180,
+    60
+   ],
+   "design_px": [
+    90.0,
+    30.0
+   ],
+   "note": "표면을 지나가는 반짝임 (약 3초마다)"
+  },
+  "Player/HUD_HpFlow_1.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "액체 흐름 결 1. 가로로 끊김 없이 이어짐. 속도 +0.045 바너비/초 (음수=왼쪽)"
+  },
+  "Player/HUD_HpFlow_2.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "액체 흐름 결 2. 가로로 끊김 없이 이어짐. 속도 +0.085 바너비/초 (음수=왼쪽)"
+  },
+  "Player/HUD_HpFlow_3.png": {
+   "px": [
+    840,
+    14
+   ],
+   "design_px": [
+    420.0,
+    7.0
+   ],
+   "note": "액체 흐름 결 3. 가로로 끊김 없이 이어짐. 속도 -0.060 바너비/초 (음수=왼쪽)"
+  },
+  "Player/HUD_StaminaTrack.png": {
+   "px": [
+    600,
+    8
+   ],
+   "design_px": [
+    300.0,
+    4.0
+   ],
+   "note": ""
+  },
+  "Player/HUD_StaminaFill.png": {
+   "px": [
+    600,
+    8
+   ],
+   "design_px": [
+    300.0,
+    4.0
+   ],
+   "note": "청록 고정 그라데이션. HP 바 아래 5px, 같은 왼쪽 시작점"
+  },
+  "Player/HUD_StaminaEdgeGlow.png": {
+   "px": [
+    28,
+    24
+   ],
+   "design_px": [
+    14.0,
+    12.0
+   ],
+   "note": ""
+  },
+  "Player/HUD_StaminaFlash.png": {
+   "px": [
+    680,
+    44
+   ],
+   "design_px": [
+    340.0,
+    22.0
+   ],
+   "note": "가드 브레이크 번쩍임"
+  },
+  "Player/Gauge/HUD_GaugePlate.png": {
+   "px": [
+    300,
+    300
+   ],
+   "design_px": [
+    150.0,
+    150.0
+   ],
+   "note": "검 뒤 반투명 원판"
+  },
+  "Player/Gauge/HUD_Blade_Ink.png": {
+   "px": [
+    34,
+    252
+   ],
+   "design_px": [
+    17.0,
+    126.0
+   ],
+   "note": "무기 실루엣(먹색). 피벗=가드 중심",
+   "pivot": [
+    0.5,
+    0.25
+   ]
+  },
+  "Player/Gauge/HUD_Blade_Fill_Charge.png": {
+   "px": [
+    34,
+    180
+   ],
+   "design_px": [
+    17.0,
+    90.0
+   ],
+   "note": "충전(파랑). 칼날 부분만 잘림 → Image Filled Vertical(Bottom)",
+   "in_ink_y_range": [
+    0.2656,
+    0.9688
+   ]
+  },
+  "Player/Gauge/HUD_Blade_Fill_Dual.png": {
+   "px": [
+    34,
+    180
+   ],
+   "design_px": [
+    17.0,
+    90.0
+   ],
+   "note": "쌍검(빨강). 같은 방식"
+  },
+  "Player/Gauge/HUD_Blade_Aura.png": {
+   "px": [
+    34,
+    252
+   ],
+   "design_px": [
+    17.0,
+    126.0
+   ],
+   "note": "칼 주변 오라. 흰색이라 Image 색으로 파랑/빨강 지정"
+  },
+  "Player/Gauge/HUD_Blade_Edge.png": {
+   "px": [
+    34,
+    252
+   ],
+   "design_px": [
+    17.0,
+    126.0
+   ],
+   "note": "칼날 테두리 빛(가득·전환 때)"
+  },
+  "Player/Gauge/HUD_Blade_Flow.png": {
+   "px": [
+    34,
+    180
+   ],
+   "design_px": [
+    17.0,
+    90.0
+   ],
+   "note": "칼날을 따라 흐르는 결. 세로로 이어짐"
+  },
+  "Player/Gauge/HUD_Key_Dim.png": {
+   "px": [
+    64,
+    30
+   ],
+   "design_px": [
+    32.0,
+    15.0
+   ],
+   "note": "Tab 키캡 평소"
+  },
+  "Player/Gauge/HUD_Key_Lit.png": {
+   "px": [
+    64,
+    30
+   ],
+   "design_px": [
+    32.0,
+    15.0
+   ],
+   "note": "Tab 키캡 전환 가능"
+  },
+  "Player/Gauge/HUD_Key_Glow.png": {
+   "px": [
+    104,
+    70
+   ],
+   "design_px": [
+    52.0,
+    35.0
+   ],
+   "note": "키캡에 붙는 빛"
+  },
+  "Player/Gauge/HUD_Key_Halo.png": {
+   "px": [
+    152,
+    118
+   ],
+   "design_px": [
+    76.0,
+    59.0
+   ],
+   "note": "키캡 바깥 넓은 빛"
+  },
+  "_Reference/HUD_Gauge_Full_45deg.png": {
+   "px": [
+    300,
+    320
+   ],
+   "design_px": [
+    150.0,
+    160.0
+   ],
+   "note": "배치 참고용 (가득 상태). 게임에 쓰지 않음"
+  },
+  "Screen/HUD_Border_Hit.png": {
+   "px": [
+    1920,
+    1080
+   ],
+   "design_px": [
+    960.0,
+    540.0
+   ],
+   "note": "일반 피격. 최대 불투명도 0.62, 0.3초",
+   "px_note": "1x 화면 크기"
+  },
+  "Screen/HUD_Border_RedHit.png": {
+   "px": [
+    1920,
+    1080
+   ],
+   "design_px": [
+    960.0,
+    540.0
+   ],
+   "note": "붉은 공격 피격. 최대 0.72, 0.5초",
+   "px_note": "1x 화면 크기"
+  },
+  "Screen/HUD_Border_RedRim.png": {
+   "px": [
+    1920,
+    1080
+   ],
+   "design_px": [
+    960.0,
+    540.0
+   ],
+   "note": "붉은 공격 안쪽 번짐. 최대 0.40",
+   "px_note": "1x 화면 크기"
+  },
+  "Screen/HUD_Border_LowHp.png": {
+   "px": [
+    1920,
+    1080
+   ],
+   "design_px": [
+    960.0,
+    540.0
+   ],
+   "note": "저체력. 불투명도 0.38~0.62 심장박동(1.25초)",
+   "px_note": "1x 화면 크기"
+  },
+  "Screen/HUD_Border_Dual.png": {
+   "px": [
+    1920,
+    1080
+   ],
+   "design_px": [
+    960.0,
+    540.0
+   ],
+   "note": "쌍검 중 가장자리 붉은 빛. 0.55",
+   "px_note": "1x 화면 크기"
+  },
+  "Elite/HUD_EliteScorch.png": {
+   "px": [
+    1200,
+    88
+   ],
+   "design_px": [
+    600.0,
+    44.0
+   ],
+   "note": "화면 위 엘리트 바 뒤 그을음"
+  },
+  "Elite/HUD_EliteTrack.png": {
+   "px": [
+    1040,
+    18
+   ],
+   "design_px": [
+    520.0,
+    9.0
+   ],
+   "note": ""
+  },
+  "Elite/HUD_EliteFill.png": {
+   "px": [
+    1040,
+    18
+   ],
+   "design_px": [
+    520.0,
+    9.0
+   ],
+   "note": "Image Filled Horizontal"
+  },
+  "Elite/HUD_EliteChip.png": {
+   "px": [
+    1040,
+    18
+   ],
+   "design_px": [
+    520.0,
+    9.0
+   ],
+   "note": ""
+  },
+  "Elite/HUD_EliteEdgeGlow.png": {
+   "px": [
+    52,
+    48
+   ],
+   "design_px": [
+    26.0,
+    24.0
+   ],
+   "note": ""
+  },
+  "Elite/HUD_Diamond_Off.png": {
+   "px": [
+    44,
+    44
+   ],
+   "design_px": [
+    22.0,
+    22.0
+   ],
+   "note": "그로기 포인트 빈 칸"
+  },
+  "Elite/HUD_Diamond_On.png": {
+   "px": [
+    44,
+    44
+   ],
+   "design_px": [
+    22.0,
+    22.0
+   ],
+   "note": "그로기 포인트 찬 칸(금)"
+  },
+  "Elite/HUD_Diamond_Glow.png": {
+   "px": [
+    112,
+    112
+   ],
+   "design_px": [
+    56.0,
+    56.0
+   ],
+   "note": ""
+  },
+  "Elite/HUD_Diamond_Burst.png": {
+   "px": [
+    280,
+    280
+   ],
+   "design_px": [
+    140.0,
+    140.0
+   ],
+   "note": "패링으로 칸이 찰 때 번쩍임"
+  },
+  "Elite/HUD_Groggy_Ring.png": {
+   "px": [
+    480,
+    160
+   ],
+   "design_px": [
+    240.0,
+    80.0
+   ],
+   "note": "그로기 중 마름모 주변 금빛"
+  },
+  "Wave/HUD_WaveScorch.png": {
+   "px": [
+    280,
+    80
+   ],
+   "design_px": [
+    140.0,
+    40.0
+   ],
+   "note": "웨이브 점 2개 뒤 그을음"
+  },
+  "Wave/HUD_WaveDot_Done.png": {
+   "px": [
+    38,
+    38
+   ],
+   "design_px": [
+    19.0,
+    19.0
+   ],
+   "note": "끝난 웨이브"
+  },
+  "Wave/HUD_WaveDot_Now.png": {
+   "px": [
+    38,
+    38
+   ],
+   "design_px": [
+    19.0,
+    19.0
+   ],
+   "note": "진행 중"
+  },
+  "Wave/HUD_WaveDot_Next.png": {
+   "px": [
+    38,
+    38
+   ],
+   "design_px": [
+    19.0,
+    19.0
+   ],
+   "note": "남은 웨이브"
+  },
+  "Wave/HUD_WaveDot_Glow.png": {
+   "px": [
+    108,
+    108
+   ],
+   "design_px": [
+    54.0,
+    54.0
+   ],
+   "note": ""
+  },
+  "Wave/HUD_WaveMark_Scorch.png": {
+   "px": [
+    1040,
+    160
+   ],
+   "design_px": [
+    520.0,
+    80.0
+   ],
+   "note": "웨이브 시작 표시 뒤 그을음"
+  },
+  "Wave/HUD_WaveMark_II.png": {
+   "px": [
+    166,
+    192
+   ],
+   "design_px": [
+    83.0,
+    96.0
+   ],
+   "note": "2웨이브 시작 숫자"
+  },
+  "Wave/HUD_WaveMark_I.png": {
+   "px": [
+    113,
+    192
+   ],
+   "design_px": [
+    56.5,
+    96.0
+   ],
+   "note": "필요할 때만"
+  },
+  "Common/HUD_EmberGlow.png": {
+   "px": [
+    128,
+    128
+   ],
+   "design_px": [
+    64.0,
+    64.0
+   ],
+   "note": "타들어가는 연출용 불씨 빛"
+  }
+ }
+}
