@@ -126903,8 +126903,15 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 0.4
-    functionName: 
+  - time: 0.32
+    functionName: OnParryWindowBegin
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.48000002
+    functionName: OnParryWindowEnd
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

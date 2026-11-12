@@ -426,6 +426,8 @@ GameObject:
   - component: {fileID: 499246374566818211}
   - component: {fileID: 2468140370137906959}
   - component: {fileID: 1644131792632142987}
+  - component: {fileID: 9172259307572774424}
+  - component: {fileID: 5684572210082547136}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Untagged
@@ -525,6 +527,33 @@ MonoBehaviour:
   _turnSpeed: 120
   _fullTurnAngle: 45
   _deadZoneAngle: 5
+--- !u!114 &9172259307572774424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParryStack
+  _threshold: 1
+  _groggyDuration: 3
+  _resistDuration: 0
+--- !u!114 &5684572210082547136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0b3ff07464c1b4a91b6ca6f97282da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterParry
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1630,6 +1659,7 @@ GameObject:
   - component: {fileID: 8915847218656733037}
   - component: {fileID: 5672770000339080396}
   - component: {fileID: 48334881434486941}
+  - component: {fileID: 4515013826210470252}
   m_Layer: 9
   m_Name: Demon
   m_TagString: Untagged
@@ -1691,6 +1721,19 @@ MonoBehaviour:
   _targetRenderer: {fileID: 8233965789050915322}
   _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
+--- !u!114 &4515013826210470252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8138184168916925911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef1281094ad53904888013f1a4ff658d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAnimationEventRelay
+  _parry: {fileID: 5684572210082547136}
 --- !u!1 &8236420322028918507
 GameObject:
   m_ObjectHideFlags: 0

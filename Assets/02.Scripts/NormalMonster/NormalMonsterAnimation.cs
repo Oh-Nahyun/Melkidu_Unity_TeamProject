@@ -9,25 +9,40 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeathHash = Animator.StringToHash("Death");
     private static readonly int KnockbackHash = Animator.StringToHash("Knockback");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int ParryHash = Animator.StringToHash("Parry");
     private static readonly int GroggyHash = Animator.StringToHash("Groggy");
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int TurnHash = Animator.StringToHash("Turn");
 
-    // NormalMonsterAC Base Layer의 넉백 상태 이름과 같아야 한다.
+    // NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
+    private const string LocomotionStateName = "Locomotion";
     private const string KnockbackStateName = "NormalMonster_Knockback";
+    private const string AttackStateName = "NormalMonster_Punch2";
+    private const string ParriedStateName = "NormalMonster_Punch2_Reverse";
+    private const string GroggyStateName = "NormalMonster_Idle1";
+
+    private static readonly int LocomotionStateHash = Animator.StringToHash(LocomotionStateName);
     private static readonly int KnockbackStateHash = Animator.StringToHash(KnockbackStateName);
+
+    // Hit·Knockback 전환이 없는 상태. 이 상태에서 트리거를 걸면 남아 있다가 상태가 끝난 뒤 늦게 재생된다.
+    private static readonly int[] ReactionLockedStateHashes =
+    {
+        Animator.StringToHash(AttackStateName),
+        Animator.StringToHash(ParriedStateName),
+        Animator.StringToHash(GroggyStateName),
+    };
 
     // 디버그 표시용. NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
     private static readonly string[] DebugStateNames =
     {
-        "Locomotion",
+        LocomotionStateName,
         "NormalMonster_Hit",
         "NormalMonster_Death",
         KnockbackStateName,
-        "NormalMonster_Punch2",
-        "NormalMonster_Punch2_Reverse",
-        "NormalMonster_Idle1",
+        AttackStateName,
+        ParriedStateName,
+        GroggyStateName,
     };
 
     private static readonly int[] DebugStateHashes = CreateStateHashes(DebugStateNames);
@@ -73,10 +88,11 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 피격 애니메이션을 재생한다.
-    // 넉백 중에는 걸지 않는다. 걸어 두면 트리거가 남아 있다가 넉백이 끝난 직후 피격 모션이 재생된다.
+    // 넉백·공격·패링 반응·그로기 중에는 걸지 않는다. 이 상태들에는 Hit 전환이 없어서
+    // 트리거가 남아 있다가 상태가 끝난 직후 피격 모션이 재생되기 때문이다. 피해 처리는 호출하는 쪽에서 그대로 한다.
     public void PlayHit()
     {
-        if (IsKnockbackPlaying())
+        if (IsKnockbackPlaying() || IsReactionLocked())
             return;
 
         _animator.SetTrigger(HitHash);
@@ -88,12 +104,26 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 넉백 애니메이션을 재생한다. 제자리 모션이므로 뒤로 밀리는 이동은 호출하는 쪽이 처리한다.
-    // 넉백 중에 다시 호출하면 처음부터 재생한다.
+    // 넉백 중에 다시 호출하면 처음부터 재생한다. 공격·패링 반응·그로기 중에는 PlayHit과 같은 이유로 걸지 않는다.
     public void PlayKnockback()
     {
+        if (IsReactionLocked())
+            return;
+
         // 같은 프레임에 먼저 걸린 Hit 트리거가 넉백 뒤에 재생되지 않게 지운다.
         _animator.ResetTrigger(HitHash);
         _animator.SetTrigger(KnockbackHash);
+    }
+
+    // 공격(Punch2) 애니메이션을 재생한다. Locomotion에서만 시작하며, 시작하지 못하면 false를 돌려준다.
+    // 패링 가능 구간은 Punch2 애니메이션 이벤트가 NormalMonsterParry에 알린다.
+    public bool PlayAttack()
+    {
+        if (!IsOnlyInState(LocomotionStateHash) || HasPendingActionTrigger())
+            return false;
+
+        _animator.SetTrigger(AttackHash);
+        return true;
     }
 
     // 패링당한 애니메이션을 재생한다.
@@ -131,14 +161,48 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 넉백을 요청했거나(트리거 대기 중), 넉백 상태이거나, 넉백 상태로 전환 중이면 true.
     private bool IsKnockbackPlaying()
     {
-        if (_animator.GetBool(KnockbackHash))
+        return _animator.GetBool(KnockbackHash) || IsInOrEnteringState(KnockbackStateHash);
+    }
+
+    // 공격·패링 반응·그로기를 요청했거나, 그 상태이거나, 그 상태로 전환 중이면 true.
+    private bool IsReactionLocked()
+    {
+        if (_animator.GetBool(AttackHash) || _animator.GetBool(ParryHash) || _animator.GetBool(GroggyHash))
             return true;
 
-        if (_animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).shortNameHash == KnockbackStateHash)
+        for (int i = 0; i < ReactionLockedStateHashes.Length; i++)
+        {
+            if (IsInOrEnteringState(ReactionLockedStateHashes[i]))
+                return true;
+        }
+
+        return false;
+    }
+
+    // Base Layer에서 아직 처리되지 않은 행동 트리거가 있으면 true.
+    private bool HasPendingActionTrigger()
+    {
+        return _animator.GetBool(AttackHash)
+            || _animator.GetBool(HitHash)
+            || _animator.GetBool(KnockbackHash)
+            || _animator.GetBool(DeathHash);
+    }
+
+    // 현재 상태가 stateHash이거나 stateHash로 전환 중이면 true.
+    private bool IsInOrEnteringState(int stateHash)
+    {
+        if (_animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).shortNameHash == stateHash)
             return true;
 
         return _animator.IsInTransition(BaseLayerIndex)
-            && _animator.GetNextAnimatorStateInfo(BaseLayerIndex).shortNameHash == KnockbackStateHash;
+            && _animator.GetNextAnimatorStateInfo(BaseLayerIndex).shortNameHash == stateHash;
+    }
+
+    // 전환 중이 아니고 현재 상태가 stateHash이면 true.
+    private bool IsOnlyInState(int stateHash)
+    {
+        return !_animator.IsInTransition(BaseLayerIndex)
+            && _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).shortNameHash == stateHash;
     }
 
     private void SetFloat(int parameterHash, float value, float dampTime)
