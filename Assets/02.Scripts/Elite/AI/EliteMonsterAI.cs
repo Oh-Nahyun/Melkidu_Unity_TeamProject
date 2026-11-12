@@ -96,18 +96,6 @@ public class EliteMonsterAI : MonoBehaviour
         if (_state == State.Groggy) { _motor.StopMoving(); return; }
         if (_state == State.Rage) { if (_rageController.TickRage()) _state = State.Chase; return; }
 
-        if (_rageController.IsPlayingHitReaction())
-        {
-            _motor.StopMoving();
-            if (_state == State.Telegraph || _state == State.Attack)
-            {
-                _rig.CancelEffects();
-                _state = State.Approach;
-                _attackSelector.SetCooldown(_attackCooldown);
-            }
-            return;
-        }
-
         if (!_targetFinder.HasTarget)
         {
             _state = State.Idle;
@@ -130,6 +118,9 @@ public class EliteMonsterAI : MonoBehaviour
         _rig.CancelEffects();
         _state = State.Dead;
         _motor.StopMoving();
+
+        // Groggy 값이 남아 있으면 Any State 전환이 사망 모션을 덮어쓴다.
+        _rageController.OnGroggyEnd();
         enabled = false;
     }
 
@@ -219,6 +210,8 @@ public class EliteMonsterAI : MonoBehaviour
             _state = State.Groggy;
             return;
         }
+
+        _rageController.OnGroggyEnd();
 
         if (_state != State.Groggy) return;
 

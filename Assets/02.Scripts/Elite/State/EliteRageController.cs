@@ -4,8 +4,7 @@ using UnityEngine;
 public class EliteRageController
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
-    private static readonly int Hit1Hash = Animator.StringToHash("Hit1");
-    private static readonly int Hit2Hash = Animator.StringToHash("Hit2");
+    private static readonly int GroggyHash = Animator.StringToHash("Groggy");
     private static readonly int RageHash = Animator.StringToHash("Rage");
 
     private readonly EliteRig _rig;
@@ -23,28 +22,7 @@ public class EliteRageController
         _rageSpeedMultiplier = rageSpeedMultiplier;
     }
 
-    public bool IsPlayingHitReaction()
-    {
-        if (_rig.Animator == null)
-        {
-            return false;
-        }
-
-        AnimatorStateInfo stateInfo = _rig.Animator.GetCurrentAnimatorStateInfo(0);
-        if (stateInfo.shortNameHash == Hit1Hash || stateInfo.shortNameHash == Hit2Hash)
-        {
-            return true;
-        }
-
-        if (_rig.Animator.IsInTransition(0))
-        {
-            AnimatorStateInfo nextInfo = _rig.Animator.GetNextAnimatorStateInfo(0);
-            return nextInfo.shortNameHash == Hit1Hash || nextInfo.shortNameHash == Hit2Hash;
-        }
-
-        return false;
-    }
-
+    // 그로기 진입. 그로기가 끝날 때까지 Groggy 상태 모션을 유지한다.
     public void OnGroggyStart()
     {
         _rig.CancelEffects();
@@ -52,9 +30,16 @@ public class EliteRageController
 
         if (_rig.Animator != null)
         {
-            _rig.Animator.ResetTrigger(Hit1Hash);
-            _rig.Animator.ResetTrigger(Hit2Hash);
-            _rig.Animator.SetTrigger(Hit2Hash);
+            _rig.Animator.SetBool(GroggyHash, true);
+        }
+    }
+
+    // 그로기 해제 또는 사망. Groggy 상태에서 빠져나오게 한다.
+    public void OnGroggyEnd()
+    {
+        if (_rig.Animator != null)
+        {
+            _rig.Animator.SetBool(GroggyHash, false);
         }
     }
 

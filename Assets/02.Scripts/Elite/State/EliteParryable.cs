@@ -42,12 +42,7 @@ public class EliteParryable : MonoBehaviour, IParryable
         _rig.Attack.NotifyParried();
 
         // 그로기는 ParryStack 이 GroggyChanged 로 알리고 EliteMonsterAI 가 처리한다.
-        // 경직은 여기서 피격 모션을 재생한다.
-        if (result == ParryResult.Staggered && _rig.Damageable != null)
-        {
-            _rig.Damageable.PlayHitReaction();
-        }
-
+        // 그로기 직전 단계(Staggered)에서도 피격 모션으로 전환하지 않는다. 연출 세기는 반환값으로 플레이어가 정한다.
         return result;
     }
 }
