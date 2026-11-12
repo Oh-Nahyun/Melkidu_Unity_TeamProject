@@ -2,6 +2,7 @@
 // 프로젝트가 Linear 색 공간이라 반투명 UI가 Gamma 공간에서 만든 시안보다 연하고 뿌옇게 합성된다.
 // 어두운 반투명 이미지가 시안과 같은 진하기로 보이도록 알파를 1 - (1 - a)^_AlphaGamma 로 다시 맞춘다(1이면 보정 없음).
 // RectMask2D·Mask를 지원한다.
+// 전역값 _HudDesaturate(0~1): 스테이지 클리어 때 HUD가 잿빛으로 식는 연출. UI_HudCalm이 넣어 준다.
 Shader "HUD/UI Default"
 {
     Properties
@@ -88,6 +89,7 @@ Shader "HUD/UI Default"
             float _UIMaskSoftnessY;
             float _Intensity;
             float _AlphaGamma;
+            float _HudDesaturate;
 
             v2f vert(appdata_t v)
             {
@@ -113,6 +115,9 @@ Shader "HUD/UI Default"
             {
                 half4 color = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
                 color.a = 1 - pow(1 - saturate(color.a * _Intensity), _AlphaGamma);
+
+                float hudGray = dot(color.rgb, float3(0.299, 0.587, 0.114));
+                color.rgb = lerp(color.rgb, hudGray * float3(0.95, 0.97, 1.02), _HudDesaturate);
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);

@@ -2,6 +2,7 @@
 // 일반 UI는 반투명 합성만 되므로, 빛을 더하는(Additive) 합성으로 시안처럼 밝게 보이게 한다.
 // Image의 색 알파로 세기를 조절한다. RectMask2D·Mask를 지원한다.
 // _AlphaGamma: 1보다 크면 알파를 1/_AlphaGamma 제곱해 빛을 넓힌다. 크게 올리면 빛이 원판처럼 뭉치므로 기본은 1(보정 없음).
+// 전역값 _HudDesaturate(0~1): 스테이지 클리어 때 HUD가 잿빛으로 식는 연출. UI_HudCalm이 넣어 준다.
 Shader "HUD/UI Additive"
 {
     Properties
@@ -88,6 +89,7 @@ Shader "HUD/UI Additive"
             float _UIMaskSoftnessY;
             float _Intensity;
             float _AlphaGamma;
+            float _HudDesaturate;
 
             v2f vert(appdata_t v)
             {
@@ -113,6 +115,9 @@ Shader "HUD/UI Additive"
             {
                 half4 color = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
                 color.a = pow(saturate(color.a * _Intensity), 1.0 / max(_AlphaGamma, 1e-3));
+
+                float hudGray = dot(color.rgb, float3(0.299, 0.587, 0.114));
+                color.rgb = lerp(color.rgb, hudGray * float3(0.95, 0.97, 1.02), _HudDesaturate);
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);

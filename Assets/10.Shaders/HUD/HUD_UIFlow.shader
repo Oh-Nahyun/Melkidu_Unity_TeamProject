@@ -2,6 +2,7 @@
 // 스프라이트 색(고정 그라데이션) 위에 끊김 없이 이어지는 결 텍스처 3장을 서로 다른 속도로 흘려 밝기를 바꾸고,
 // 표면을 지나가는 반짝임을 더한다. RectMask2D·Mask를 지원한다.
 // Linear 색 공간 보정: 반투명 가장자리가 시안(sRGB 합성)처럼 보이도록 알파를 다시 맞춘다(_AlphaGamma 1이면 끔).
+// 전역값 _HudDesaturate(0~1): 스테이지 클리어 때 HUD가 잿빛으로 식는 연출. UI_HudCalm이 넣어 준다.
 Shader "HUD/UI Flow"
 {
     Properties
@@ -117,6 +118,7 @@ Shader "HUD/UI Flow"
             float _GlintPeriod;
             float _GlintWidth;
             float _AlphaGamma;
+            float _HudDesaturate;
 
             v2f vert(appdata_t v)
             {
@@ -163,6 +165,9 @@ Shader "HUD/UI Flow"
                 color.rgb += _GlintColor.rgb * (_GlintStrength * exp(-glintDist * glintDist));
 
                 color.a = 1 - pow(1 - saturate(color.a), _AlphaGamma);
+
+                float hudGray = dot(color.rgb, float3(0.299, 0.587, 0.114));
+                color.rgb = lerp(color.rgb, hudGray * float3(0.95, 0.97, 1.02), _HudDesaturate);
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);
