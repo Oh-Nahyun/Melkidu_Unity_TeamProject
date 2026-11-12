@@ -79,6 +79,10 @@ public class EliteAttack : MonoBehaviour
     private bool _hitWindowOpen;
     private bool _parriedThisWindow;
 
+    // 패링으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
+    // 크로스페이드 중에는 끊긴 클립의 이벤트가 아직 발생할 수 있다.
+    private bool _attackCancelled;
+
     public AttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
@@ -145,8 +149,19 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
+    // 새 공격 애니메이션을 시작할 때 호출한다. 이전 공격이 패링으로 끊겼던 기록을 지운다.
+    public void BeginAttack()
+    {
+        _attackCancelled = false;
+    }
+
     public void AnimEvent_HitOn()
     {
+        if (_attackCancelled)
+        {
+            return;
+        }
+
         AttackData attack = ResolveAttack(out int stateHash);
         if (attack == null)
         {
@@ -199,9 +214,12 @@ public class EliteAttack : MonoBehaviour
         EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
     }
 
+    // 패링당했다. 이번 공격은 데미지 없이 끝나고, 판정 창을 닫아 같은 공격이 다시 패링되지 않게 한다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+        _hitWindowOpen = false;
+        _attackCancelled = true;
     }
 
     // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
