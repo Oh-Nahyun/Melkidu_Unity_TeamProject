@@ -23,6 +23,8 @@ public class EliteRig : MonoBehaviour
     public EliteTelegraph Telegraph { get; private set; }
     public EliteWeaponGlow WeaponGlow { get; private set; }
     public EliteMaterialSwapper MaterialSwapper { get; private set; }
+    public EliteTurn Turn { get; private set; }
+    public EliteSound Sound { get; private set; }
 
     public bool IsDead { get; private set; }
 
@@ -41,6 +43,8 @@ public class EliteRig : MonoBehaviour
         Telegraph = GetComponent<EliteTelegraph>();
         WeaponGlow = GetComponent<EliteWeaponGlow>();
         MaterialSwapper = GetComponent<EliteMaterialSwapper>();
+        Turn = GetComponent<EliteTurn>();
+        Sound = GetComponent<EliteSound>();
     }
 
     private void OnDestroy()
@@ -75,6 +79,11 @@ public class EliteRig : MonoBehaviour
         {
             WeaponGlow.Off();
         }
+
+        if (Turn != null)
+        {
+            Turn.CancelTurn();
+        }
     }
 
     // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 발광은 꺼진다.
@@ -88,6 +97,11 @@ public class EliteRig : MonoBehaviour
         if (WeaponGlow != null)
         {
             WeaponGlow.Off();
+        }
+
+        if (Turn != null)
+        {
+            Turn.CancelTurn();
         }
     }
 
@@ -104,6 +118,12 @@ public class EliteRig : MonoBehaviour
 
         wave.Destroyed += OnSwordWaveDestroyed;
         _swordWaves.Add(wave);
+
+        if (Sound != null)
+        {
+            Sound.PlaySwordWave(wave.transform);
+        }
+
         return wave;
     }
 
