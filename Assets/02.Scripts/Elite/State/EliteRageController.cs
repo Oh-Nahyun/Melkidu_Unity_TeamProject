@@ -43,6 +43,7 @@ public class EliteRageController
         }
     }
 
+    // 격노 시작. 표효 모션을 재생하고, 표효가 끝날 때까지 무적이다.
     public void EnterRage()
     {
         _hasRaged = true;
@@ -52,6 +53,7 @@ public class EliteRageController
         _rig.CancelEffects();
         _rig.Motor.StopMoving();
         _rig.Motor.SetSpeedMultiplier(_rageSpeedMultiplier);
+        _rig.SetInvulnerable(true);
 
         // 색은 바로 바꾸지 않고, 표효 모션이 진행되는 동안 TickRage 에서 세트1 → 세트4 로 서서히 바꾼다.
         if (_rig.MaterialSwapper != null)
@@ -138,9 +140,11 @@ public class EliteRageController
         }
     }
 
-    // 표효가 끝나면(또는 표효 모션을 못 찾으면) 세트4 머티리얼로 마무리한다.
+    // 표효가 끝나면(또는 표효 모션을 못 찾으면) 무적을 풀고 세트4 머티리얼로 마무리한다.
     private void FinishRageVisual()
     {
+        _rig.SetInvulnerable(false);
+
         if (_rig.MaterialSwapper != null)
         {
             _rig.MaterialSwapper.CompleteSet4Transition();

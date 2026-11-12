@@ -34,6 +34,9 @@ public class EliteRig : MonoBehaviour
 
     public bool IsDead { get; private set; }
 
+    // 무적 상태. 격노 표효 중에 켜지며, 이때는 데미지를 받지 않는다.
+    public bool IsInvulnerable { get; private set; }
+
     // 사망 시 한 번 호출된다. EliteMonsterAI 가 상태 전환에 쓴다.
     public event Action Died;
 
@@ -74,6 +77,12 @@ public class EliteRig : MonoBehaviour
         CancelEffects();
         ClearSwordWaves();
         Died?.Invoke();
+    }
+
+    // 무적 상태를 켜고 끈다. 격노 표효 시작/끝에서 EliteRageController 가 호출한다.
+    public void SetInvulnerable(bool invulnerable)
+    {
+        IsInvulnerable = invulnerable;
     }
 
     // 패링으로 진행 중인 공격을 즉시 끊는다. 연출, 검기, 공격 소리를 멈추고 구독자에게 알린다.
