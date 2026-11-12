@@ -88,6 +88,9 @@ public static class HudPrefabBuilder
         AnimatorController pointController = BuildPointController();
         AnimatorController waveController = BuildWaveController();
 
+        // Controller를 디스크에 먼저 저장해 두어야 프리팹이 참조를 제대로 잡는다
+        AssetDatabase.SaveAssets();
+
         GameObject border = BuildScreenBorder(borderController);
         GameObject vitals = BuildPlayerVitals(barController);
         GameObject gauge = BuildGauge(gaugeController);
@@ -874,11 +877,31 @@ public static class HudPrefabBuilder
         scaler.matchWidthOrHeight = CanvasMatch;
 
         foreach (GameObject child in children)
-            PrefabUtility.InstantiatePrefab(child, root.transform);
+        {
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(child, root.transform);
+
+            // 중첩 프리팹에 의도치 않은 덮어쓰기(예: Animator Controller가 비는 것)가 남지 않게 원본 값으로 되돌린다
+            PrefabUtility.RevertPrefabInstance(instance, InteractionMode.AutomatedAction);
+            RestoreControllers(instance);
+        }
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabRoot}/HUD_Canvas.prefab");
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    // 중첩 인스턴스의 Animator Controller가 비어 있으면 원본 프리팹의 Controller로 다시 채운다
+    private static void RestoreControllers(GameObject instance)
+    {
+        foreach (Animator animator in instance.GetComponentsInChildren<Animator>(true))
+        {
+            if (animator.runtimeAnimatorController != null)
+                continue;
+
+            Animator source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(animator);
+            if (source != null)
+                animator.runtimeAnimatorController = source.runtimeAnimatorController;
+        }
     }
 
     // ---------------- 테스트용 ----------------
@@ -888,6 +911,7 @@ public static class HudPrefabBuilder
     {
         var root = new GameObject("HUD_TestRig");
         var canvasInstance = (GameObject)PrefabUtility.InstantiatePrefab(canvasPrefab, root.transform);
+        RestoreControllers(canvasInstance);
         UI_HudDummyTester dummy = root.AddComponent<UI_HudDummyTester>();
         WireTester(dummy, canvasInstance);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabRoot}/HUD_TestRig.prefab");
@@ -1131,13 +1155,30 @@ public static class HudPrefabBuilder
         return CreateOrReplace(clip, $"{AnimationRoot}/{name}.anim");
     }
 
+    // 이미 있으면 지우지 않고 비워서 다시 쓴다.
+    // 지우고 새로 만들면 열려 있는 씬의 프리팹 인스턴스가 Controller를 잃어(None) "Animator is not playing" 경고가 난다.
     private static AnimatorController CreateController(string name)
     {
         string path = $"{AnimationRoot}/{name}.controller";
-        if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null)
-            AssetDatabase.DeleteAsset(path);
+        AnimatorController existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+        if (existing == null)
+            return AnimatorController.CreateAnimatorControllerAtPath(path);
 
-        return AnimatorController.CreateAnimatorControllerAtPath(path);
+        for (int i = existing.layers.Length - 1; i > 0; i--)
+            existing.RemoveLayer(i);
+
+        AnimatorStateMachine machine = existing.layers[0].stateMachine;
+        foreach (ChildAnimatorState child in machine.states)
+            machine.RemoveState(child.state);
+
+        foreach (AnimatorStateTransition transition in machine.anyStateTransitions)
+            machine.RemoveAnyStateTransition(transition);
+
+        foreach (AnimatorControllerParameter parameter in existing.parameters)
+            existing.RemoveParameter(parameter);
+
+        EditorUtility.SetDirty(existing);
+        return existing;
     }
 
     private static AnimatorStateMachine AddLayer(AnimatorController controller, string name)
