@@ -1,0 +1,85 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// 화면 위 웨이브 표시(점) + 웨이브 시작 때 잠깐 뜨는 숫자.
+// 웨이브가 하나뿐이면 아무것도 보이지 않는다.
+public class UI_WaveIndicator : MonoBehaviour
+{
+    private static readonly int AdvanceHash = Animator.StringToHash("Advance");
+    private static readonly int ShowMarkHash = Animator.StringToHash("ShowMark");
+
+    // HUD 스프라이트는 화면 크기의 2배로 제작했다
+    private const float SpriteScale = 2f;
+
+    [Tooltip("웨이브 점들의 부모. 웨이브가 하나면 숨긴다")]
+    [SerializeField]
+    private GameObject _dotsRoot;
+
+    [Tooltip("왼쪽부터 순서대로")]
+    [SerializeField]
+    private Image[] _dots;
+
+    [Tooltip("진행 중인 점 뒤의 빛. 점과 같은 부모 아래에 둔다")]
+    [SerializeField]
+    private RectTransform _currentGlow;
+
+    [SerializeField]
+    private Sprite _doneSprite;
+
+    [SerializeField]
+    private Sprite _currentSprite;
+
+    [SerializeField]
+    private Sprite _nextSprite;
+
+    [Tooltip("웨이브 시작 숫자 이미지")]
+    [SerializeField]
+    private Image _markNumeral;
+
+    [Tooltip("웨이브 번호(0부터) 순서의 숫자 스프라이트. 0번(첫 웨이브)은 띄우지 않는다")]
+    [SerializeField]
+    private Sprite[] _markSprites;
+
+    [SerializeField]
+    private Animator _animator;
+
+    // index: 지금 웨이브(0부터), total: 전체 웨이브 수
+    public void SetWave(int index, int total)
+    {
+        bool isShown = total > 1;
+        if (_dotsRoot != null)
+            _dotsRoot.SetActive(isShown);
+
+        if (!isShown || _dots == null)
+            return;
+
+        int current = Mathf.Clamp(index, 0, total - 1);
+        for (int i = 0; i < _dots.Length; i++)
+        {
+            Image dot = _dots[i];
+            if (dot == null)
+                continue;
+
+            dot.gameObject.SetActive(i < total);
+            dot.sprite = i < current ? _doneSprite : i == current ? _currentSprite : _nextSprite;
+        }
+
+        if (_currentGlow != null && current < _dots.Length && _dots[current] != null)
+            _currentGlow.anchoredPosition = _dots[current].rectTransform.anchoredPosition;
+
+        if (current == 0 || _animator == null)
+            return;
+
+        _animator.SetTrigger(AdvanceHash);
+        if (_markNumeral == null || _markSprites == null || current >= _markSprites.Length)
+            return;
+
+        Sprite numeral = _markSprites[current];
+        if (numeral == null)
+            return;
+
+        _markNumeral.sprite = numeral;
+        _markNumeral.rectTransform.sizeDelta = numeral.rect.size / SpriteScale;
+        _animator.SetTrigger(ShowMarkHash);
+    }
+}
