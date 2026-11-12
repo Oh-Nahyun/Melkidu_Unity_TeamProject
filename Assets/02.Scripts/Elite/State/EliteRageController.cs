@@ -53,9 +53,10 @@ public class EliteRageController
         _rig.Motor.StopMoving();
         _rig.Motor.SetSpeedMultiplier(_rageSpeedMultiplier);
 
+        // 색은 바로 바꾸지 않고, 표효 모션이 진행되는 동안 TickRage 에서 세트1 → 세트4 로 서서히 바꾼다.
         if (_rig.MaterialSwapper != null)
         {
-            _rig.MaterialSwapper.ApplySet4();
+            _rig.MaterialSwapper.BeginSet4Transition();
         }
 
         if (_rig.Sound != null)
@@ -76,6 +77,7 @@ public class EliteRageController
 
         if (_rig.Animator == null)
         {
+            FinishRageVisual();
             return true;
         }
 
@@ -89,18 +91,59 @@ public class EliteRageController
             }
             else if (Time.time - _rageEnterTime > 1f)
             {
+                FinishRageVisual();
                 return true;
             }
 
             return false;
         }
 
+        UpdateRageBlend();
+
         if (!_rig.Animator.IsInTransition(0) &&
             _rig.Animator.GetCurrentAnimatorStateInfo(0).shortNameHash == LocomotionHash)
         {
+            FinishRageVisual();
             return true;
         }
 
         return false;
+    }
+
+    // 표효(Rage) 모션의 진행도(0~1)만큼 세트4 로 바꾼다. 모션 시작에서 끝까지 색이 서서히 바뀐다.
+    // Rage 로 들어가는 전환 중이면 다음 상태, 그 뒤로는 현재 상태가 Rage 다.
+    private void UpdateRageBlend()
+    {
+        if (_rig.MaterialSwapper == null)
+        {
+            return;
+        }
+
+        Animator animator = _rig.Animator;
+        AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
+
+        if (current.shortNameHash == RageHash)
+        {
+            _rig.MaterialSwapper.SetSet4Blend(current.normalizedTime);
+            return;
+        }
+
+        if (animator.IsInTransition(0))
+        {
+            AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
+            if (next.shortNameHash == RageHash)
+            {
+                _rig.MaterialSwapper.SetSet4Blend(next.normalizedTime);
+            }
+        }
+    }
+
+    // 표효가 끝나면(또는 표효 모션을 못 찾으면) 세트4 머티리얼로 마무리한다.
+    private void FinishRageVisual()
+    {
+        if (_rig.MaterialSwapper != null)
+        {
+            _rig.MaterialSwapper.CompleteSet4Transition();
+        }
     }
 }
