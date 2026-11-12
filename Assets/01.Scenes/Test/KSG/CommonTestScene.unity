@@ -351,6 +351,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1644131792632142987, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
+      propertyPath: _target
+      value: 
+      objectReference: {fileID: 1094892440}
     - target: {fileID: 2495099891558863980, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
       propertyPath: m_Name
       value: NormalMonster
@@ -1166,7 +1170,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.26666668
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 798f71b33046fd04d8ef77c6d4c1e76c, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: ca36e1f38680f594bb9ca8b7f66a41cc, type: 2}
   m_BuildHeightMesh: 0
 --- !u!1 &2050413458
 GameObject:
@@ -1280,6 +1284,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2050413458}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &5406425467839918575
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6897947645165083271, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8876553439238641030, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
+      propertyPath: m_Name
+      value: MonsterPool
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1290,3 +1351,4 @@ SceneRoots:
   - {fileID: 2014785449}
   - {fileID: 452568725}
   - {fileID: 1651794660}
+  - {fileID: 5406425467839918575}
