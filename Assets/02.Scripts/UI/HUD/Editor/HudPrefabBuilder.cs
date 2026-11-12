@@ -371,7 +371,19 @@ public static class HudPrefabBuilder
     private const float EliteEmberRightX = 640f;
     private const int EliteGroggyPointCount = 3;
 
-    // 엘리트 바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치(왼쪽부터 타서 사라짐). 그로기는 레이어 1.
+    // 처치: 바가 타서 사라지는 구간(초)과 불티
+    private const float EliteBurnStart = 0.1f;
+    private const float EliteBurnEnd = 1.5f;
+    private const int EliteSparkCount = 9;
+    private const float EliteSparkSize = 12f;
+    private const float EliteSparkY = 58f;
+    private const float EliteSparkRise = 34f;
+    private const float EliteSparkLeftX = 90f;
+    private const float EliteSparkRightX = 590f;
+    private const float EliteNoiseScale = 90f;
+    private const string BurnNoiseSprite = "Common/HUD_BurnNoise.png";
+
+    // 엘리트 바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치(오른쪽부터 불타 사라짐, 불티). 그로기는 레이어 1.
     private static AnimatorController BuildEliteController()
     {
         var hidden = new AnimationClip();
@@ -380,6 +392,8 @@ public static class HudPrefabBuilder
         Padding(hidden, "Reveal/HpBar/BarReveal", 0f, 0f, EliteBarWidth);
         TextAlpha(hidden, "Reveal/Name", 0f, 0f);
         Embers(hidden, 0f);
+        Burn(hidden, 0f);
+        SparkAlpha(hidden, "Sparks", EliteSparkCount, 0f);
         for (int i = 0; i < EliteGroggyPointCount; i++)
             GroupAlpha(hidden, $"Reveal/Points/Point{i}", 0f, 0f);
 
@@ -397,6 +411,8 @@ public static class HudPrefabBuilder
         Alpha(enter, "EmberL", 0f, 0f, 0.05f, 1f, 0.45f, 1f, 0.6f, 0f);
         Alpha(enter, "EmberR", 0f, 0f, 0.05f, 1f, 0.45f, 1f, 0.6f, 0f);
         TextAlpha(enter, "Reveal/Name", 0f, 0f, 0.25f, 0f, 0.85f, 1f);
+        Burn(enter, 0f);
+        SparkAlpha(enter, "Sparks", EliteSparkCount, 0f);
         for (int i = 0; i < EliteGroggyPointCount; i++)
         {
             float start = 0.95f + 0.15f * i;
@@ -411,21 +427,22 @@ public static class HudPrefabBuilder
         Padding(idle, "Reveal/HpBar/BarReveal", 0f, 0f, 0f);
         TextAlpha(idle, "Reveal/Name", 0f, 1f);
         Embers(idle, 0f);
+        Burn(idle, 0f);
+        SparkAlpha(idle, "Sparks", EliteSparkCount, 0f);
         for (int i = 0; i < EliteGroggyPointCount; i++)
             GroupAlpha(idle, $"Reveal/Points/Point{i}", 0f, 1f);
 
         idle = SaveClip(idle, "HUD_Elite_Idle", false);
 
-        const float burnStart = 0.15f;
-        const float burnEnd = 1.25f;
+        // 처치: 오른쪽 끝부터 노이즈를 따라 불타 들어가고(UI_BurnAway), 불꽃 테두리를 따라 불티가 튀어 오른다
         var exit = new AnimationClip();
-        GroupAlpha(exit, "", 0f, 1f, 1.2f, 1f, 1.3f, 0f);
-        Curve(exit, "Reveal", typeof(RectMask2D), "m_Padding.x", 0f, 0f, burnStart, 0f, burnEnd, EliteWidth);
-        Curve(exit, "Reveal", typeof(RectMask2D), "m_Padding.z", 0f, 0f);
+        Padding(exit, "Reveal", 0f, 0f, 0f);
         Padding(exit, "Reveal/HpBar/BarReveal", 0f, 0f, 0f);
-        Curve(exit, "EmberL", typeof(RectTransform), "m_AnchoredPosition.x", 0f, EliteEmberLeftX, burnStart, EliteEmberLeftX, burnEnd, EliteWidth);
-        Alpha(exit, "EmberL", 0f, 0f, burnStart, 1f, 1.15f, 1f, 1.3f, 0f);
-        Alpha(exit, "EmberR", 0f, 0f);
+        BurnProgress(exit, "", EliteBurnStart, EliteBurnEnd);
+        Embers(exit, 0f);
+        float lastSpark = BurnSparks(exit, "Sparks", EliteSparkCount, EliteSparkLeftX, EliteSparkRightX,
+            EliteSparkY, EliteSparkRise, EliteWidth, EliteBurnStart, EliteBurnEnd);
+        GroupAlpha(exit, "", 0f, 1f, lastSpark, 1f, lastSpark + 0.05f, 0f);
         TextAlpha(exit, "Reveal/Name", 0f, 1f);
         for (int i = 0; i < EliteGroggyPointCount; i++)
             GroupAlpha(exit, $"Reveal/Points/Point{i}", 0f, 1f);
@@ -475,6 +492,86 @@ public static class HudPrefabBuilder
         return controller;
     }
 
+    private static void Burn(AnimationClip clip, float progress)
+    {
+        Curve(clip, "", typeof(UI_BurnAway), "_progress", 0f, progress);
+    }
+
+    private static void SparkAlpha(AnimationClip clip, string root, int count, float alpha)
+    {
+        for (int i = 0; i < count; i++)
+            Alpha(clip, $"{root}/Spark{i}", 0f, alpha);
+    }
+
+    // 오른쪽부터 왼쪽으로 고르게 놓인 불티 위치(불꽃이 지나가는 순서)
+    private static float SparkX(int index, int count, float left, float right)
+    {
+        return Mathf.Lerp(right, left, (index + 0.5f) / count);
+    }
+
+    // 타는 진행도: start에서 0 → end에서 1 (사이를 일정한 속도로)
+    private static void BurnProgress(AnimationClip clip, string path, float start, float end)
+    {
+        float quarter = (end - start) * 0.25f;
+        Curve(clip, path, typeof(UI_BurnAway), "_progress", 0f, 0f, start, 0f,
+            start + quarter, 0.25f, start + quarter * 2f, 0.5f, start + quarter * 3f, 0.75f, end, 1f);
+    }
+
+    // 불꽃 테두리가 각 불티 위치를 지나는 시각에 불티가 튀어 오르고 사라진다. 마지막 불티가 사라지는 시각을 돌려준다
+    private static float BurnSparks(AnimationClip clip, string root, int count, float left, float right,
+        float y, float rise, float areaWidth, float burnStart, float burnEnd)
+    {
+        const float sparkLife = 0.6f;
+        const float sparkDrift = 6f;
+        float last = burnEnd;
+        for (int i = 0; i < count; i++)
+        {
+            string path = $"{root}/Spark{i}";
+            float x = SparkX(i, count, left, right);
+            float t = burnStart + BurnFrontProgress(x / areaWidth) * (burnEnd - burnStart);
+            float drift = i % 2 == 0 ? sparkDrift : -sparkDrift;
+            Alpha(clip, path, 0f, 0f, t, 0f, t + 0.04f, 1f, t + sparkLife * 0.45f, 0.75f, t + sparkLife, 0f);
+            Curve(clip, path, typeof(RectTransform), "m_AnchoredPosition.y", 0f, -y, t, -y, t + sparkLife, -y + rise);
+            Curve(clip, path, typeof(RectTransform), "m_AnchoredPosition.x", 0f, x, t, x, t + sparkLife, x + drift);
+            last = Mathf.Max(last, t + sparkLife);
+        }
+
+        return last;
+    }
+
+    // 불티 이미지들(불타는 연출에서 제외되는 부모 아래)
+    private static RectTransform AddSparks(RectTransform parent, int count, float left, float right, float y, float size)
+    {
+        RectTransform sparks = CreateRect("Sparks", parent);
+        Stretch(sparks);
+        for (int i = 0; i < count; i++)
+        {
+            Image spark = ImageTopLeftCentered(sparks, $"Spark{i}", "Common/HUD_EmberGlow.png", SparkX(i, count, left, right), y, _additiveMaterial, 0f);
+            spark.rectTransform.sizeDelta = new Vector2(size, size);
+        }
+
+        return sparks;
+    }
+
+    private static UI_BurnAway AddBurn(RectTransform target, RectTransform exclude, float noiseScale)
+    {
+        UI_BurnAway burn = target.gameObject.AddComponent<UI_BurnAway>();
+        Wire(burn, "_burnArea", target);
+        Wire(burn, "_exclude", exclude);
+        Wire(burn, "_noise", LoadTexture(BurnNoiseSprite));
+        var serialized = new SerializedObject(burn);
+        serialized.FindProperty("_noiseScale").floatValue = noiseScale;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        return burn;
+    }
+
+    // HUD_Burn.cginc와 같은 식: field = (1 - u) * 0.8 + noise * 0.35, threshold = -0.2 + 1.25 * progress (노이즈는 평균 0.5로 본다)
+    private static float BurnFrontProgress(float u)
+    {
+        float field = (1f - u) * 0.8f + 0.5f * 0.35f;
+        return Mathf.Clamp01((field + 0.2f) / 1.25f);
+    }
+
     private static void Embers(AnimationClip clip, float alpha)
     {
         Alpha(clip, "EmberL", 0f, alpha);
@@ -520,7 +617,18 @@ public static class HudPrefabBuilder
     // 웨이브 표시 기준 치수
     private const float WaveMarkHalfWidth = 290f;
     private const float WaveMarkY = -146f;
-    private const float WaveMarkDrift = 10f;
+    private const float WaveMarkWidth = WaveMarkHalfWidth * 2f;
+
+    // 웨이브 숫자: 잠깐 머문 뒤 불타서 사라진다
+    private const float WaveMarkHoldEnd = 1.55f;
+    private const float WaveMarkBurnTime = 1.1f;
+    private const int WaveSparkCount = 7;
+    private const float WaveSparkSize = 12f;
+    private const float WaveSparkY = 64f;
+    private const float WaveSparkRise = 40f;
+    private const float WaveSparkLeftX = 150f;
+    private const float WaveSparkRightX = 430f;
+    private const float WaveMarkNoiseScale = 70f;
 
     // 웨이브: 지금 점 빛 펄스(레이어 0), 웨이브 시작 숫자(레이어 1)
     private static AnimatorController BuildWaveController()
@@ -542,16 +650,21 @@ public static class HudPrefabBuilder
         Curve(markHidden, "Mark", typeof(RectTransform), "m_AnchoredPosition.y", 0f, WaveMarkY);
         Padding(markHidden, "Mark/Reveal", 0f, WaveMarkHalfWidth, WaveMarkHalfWidth);
         Alpha(markHidden, "Mark/Reveal/Numeral", 0f, 0f);
+        Curve(markHidden, "Mark", typeof(UI_BurnAway), "_progress", 0f, 0f);
+        SparkAlpha(markHidden, "Mark/Sparks", WaveSparkCount, 0f);
         markHidden = SaveClip(markHidden, "HUD_Wave_MarkHidden", false);
 
-        const float holdEnd = 1.55f;
-        const float fadeEnd = 2.15f;
+        // 가운데에서 양옆으로 타들어가며 나타남 → 머묾 → 오른쪽 끝부터 불타서 사라짐(UI_BurnAway, 불티)
+        float burnEnd = WaveMarkHoldEnd + WaveMarkBurnTime;
         var markShow = new AnimationClip();
-        GroupAlpha(markShow, "Mark", 0f, 1f, holdEnd, 1f, fadeEnd, 0f);
-        Curve(markShow, "Mark", typeof(RectTransform), "m_AnchoredPosition.y", 0f, WaveMarkY, holdEnd, WaveMarkY, fadeEnd, WaveMarkY - WaveMarkDrift);
+        Curve(markShow, "Mark", typeof(RectTransform), "m_AnchoredPosition.y", 0f, WaveMarkY);
         Curve(markShow, "Mark/Reveal", typeof(RectMask2D), "m_Padding.x", 0f, WaveMarkHalfWidth, 0.45f, 0f);
         Curve(markShow, "Mark/Reveal", typeof(RectMask2D), "m_Padding.z", 0f, WaveMarkHalfWidth, 0.45f, 0f);
         Alpha(markShow, "Mark/Reveal/Numeral", 0f, 0f, 0.25f, 0f, 0.6f, 1f);
+        BurnProgress(markShow, "Mark", WaveMarkHoldEnd, burnEnd);
+        float lastWaveSpark = BurnSparks(markShow, "Mark/Sparks", WaveSparkCount, WaveSparkLeftX, WaveSparkRightX,
+            WaveSparkY, WaveSparkRise, WaveMarkWidth, WaveMarkHoldEnd, burnEnd);
+        GroupAlpha(markShow, "Mark", 0f, 1f, lastWaveSpark, 1f, lastWaveSpark + 0.05f, 0f);
         markShow = SaveClip(markShow, "HUD_Wave_MarkShow", false);
 
         AnimatorController controller = CreateController("HUD_WaveIndicator");
@@ -787,6 +900,9 @@ public static class HudPrefabBuilder
         ImageTopLeftCentered(root, "EmberL", "Common/HUD_EmberGlow.png", EliteHalfWidth, EliteEmberY, _additiveMaterial, 0f);
         ImageTopLeftCentered(root, "EmberR", "Common/HUD_EmberGlow.png", EliteHalfWidth, EliteEmberY, _additiveMaterial, 0f);
 
+        RectTransform sparks = AddSparks(root, EliteSparkCount, EliteSparkLeftX, EliteSparkRightX, EliteSparkY, EliteSparkSize);
+        AddBurn(root, sparks, EliteNoiseScale);
+
         Animator animator = AddAnimator(root, eliteController);
         UI_EliteBar eliteBar = root.gameObject.AddComponent<UI_EliteBar>();
         Wire(eliteBar, "_hpBar", hpBar);
@@ -848,6 +964,8 @@ public static class HudPrefabBuilder
         markMask.softness = new Vector2Int(16, 0);
         ImageTopLeft(markReveal, "Scorch", "Wave/HUD_WaveMark_Scorch.png", 30f, 20f);
         Image numeral = ImageTopLeftCentered(markReveal, "Numeral", "Wave/HUD_WaveMark_II.png", 290f, 64f, null, 0f);
+        RectTransform markSparks = AddSparks(mark, WaveSparkCount, WaveSparkLeftX, WaveSparkRightX, WaveSparkY, WaveSparkSize);
+        AddBurn(mark, markSparks, WaveMarkNoiseScale);
 
         Animator animator = AddAnimator(root, controller);
         UI_WaveIndicator indicator = root.gameObject.AddComponent<UI_WaveIndicator>();

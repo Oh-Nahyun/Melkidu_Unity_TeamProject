@@ -49,8 +49,8 @@ MonoBehaviour:
   _staminaBar: {fileID: 3666647814691601632}
   _gauge: {fileID: 8753357263693062139}
   _screenBorder: {fileID: 5012761832052363408}
-  _eliteBar: {fileID: 520255067871048200}
-  _waveIndicator: {fileID: 5288936348773984895}
+  _eliteBar: {fileID: 8633576722228352195}
+  _waveIndicator: {fileID: 6113143380566562856}
   _normalHitDamage: 0.12
   _redHitDamage: 0.2
   _minHp: 0.05
@@ -164,17 +164,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
---- !u!114 &520255067871048200 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2894070743314624427, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
-  m_PrefabInstance: {fileID: 3391667072874487203}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f09221b61644f84eb23939a179c6836, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UI_EliteBar
 --- !u!114 &1663947500839643426 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4036940865097217153, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
@@ -208,9 +197,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e35eedba77ce33d4e9d531636775af89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_ScreenBorder
---- !u!114 &5288936348773984895 stripped
+--- !u!114 &6113143380566562856 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7383524792902727644, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
+  m_CorrespondingSourceObject: {fileID: 8919274332058928523, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
   m_PrefabInstance: {fileID: 3391667072874487203}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -224,6 +213,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5408638608238969784, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
   m_PrefabInstance: {fileID: 3391667072874487203}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8633576722228352195 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6395462708569966944, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}
+  m_PrefabInstance: {fileID: 3391667072874487203}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f09221b61644f84eb23939a179c6836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_EliteBar
 --- !u!114 &8753357263693062139 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6227267956251820632, guid: eef571420b1add74a8dc1d8b434ec0b4, type: 3}

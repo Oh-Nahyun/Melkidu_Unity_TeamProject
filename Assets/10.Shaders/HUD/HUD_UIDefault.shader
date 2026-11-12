@@ -3,6 +3,7 @@
 // 어두운 반투명 이미지가 시안과 같은 진하기로 보이도록 알파를 1 - (1 - a)^_AlphaGamma 로 다시 맞춘다(1이면 보정 없음).
 // RectMask2D·Mask를 지원한다.
 // 전역값 _HudDesaturate(0~1): 스테이지 클리어 때 HUD가 잿빛으로 식는 연출. UI_HudCalm이 넣어 준다.
+// _Burn*: UI_BurnAway가 이 HUD 묶음만 복제한 머티리얼에 넣는 타서 사라지는 연출 값(HUD_Burn.cginc). 기본값이면 아무 효과 없음.
 Shader "HUD/UI Default"
 {
     Properties
@@ -11,6 +12,13 @@ Shader "HUD/UI Default"
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Intensity ("Intensity", Float) = 1
         _AlphaGamma ("Alpha Gamma (Linear 보정, 1 = 끔)", Float) = 2.2
+
+        [HideInInspector] [NoScaleOffset] _BurnNoise ("Burn Noise", 2D) = "gray" {}
+        [HideInInspector] _BurnProgress ("Burn Progress", Float) = 0
+        [HideInInspector] _BurnRect ("Burn Rect (screen px)", Vector) = (0, 0, 1, 1)
+        [HideInInspector] _BurnNoiseScale ("Burn Noise Scale (px)", Float) = 90
+        [HideInInspector] _BurnWidth ("Burn Edge Width", Float) = 0.07
+        [HideInInspector] _BurnEdgeColor ("Burn Edge Color", Color) = (1, 0.5, 0.15, 1)
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -58,6 +66,7 @@ Shader "HUD/UI Default"
 
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
+            #include "HUD_Burn.cginc"
 
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
@@ -77,6 +86,7 @@ Shader "HUD/UI Default"
                 float2 texcoord : TEXCOORD0;
                 float4 worldPosition : TEXCOORD1;
                 half4 mask : TEXCOORD2;
+                float4 screenPos : TEXCOORD3;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -106,6 +116,7 @@ Shader "HUD/UI Default"
                 OUT.mask = half4(v.vertex.xy * 2 - clampedRect.xy - clampedRect.zw,
                     0.25 / (0.25 * half2(_UIMaskSoftnessX, _UIMaskSoftnessY) + abs(pixelSize.xy)));
 
+                OUT.screenPos = ComputeScreenPos(vPosition);
                 OUT.texcoord = TRANSFORM_TEX(v.texcoord, _MainTex);
                 OUT.color = v.color * _Color;
                 return OUT;
@@ -118,6 +129,7 @@ Shader "HUD/UI Default"
 
                 float hudGray = dot(color.rgb, float3(0.299, 0.587, 0.114));
                 color.rgb = lerp(color.rgb, hudGray * float3(0.95, 0.97, 1.02), _HudDesaturate);
+                ApplyHudBurn(color, IN.screenPos, 1.0);
 
                 #ifdef UNITY_UI_CLIP_RECT
                 half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(IN.mask.xy)) * IN.mask.zw);
