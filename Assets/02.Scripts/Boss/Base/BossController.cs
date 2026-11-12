@@ -2,16 +2,29 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(BossHealth))]
 public class BossController : MonoBehaviour
 {
     [Header("스폰 후 대기 시간")]
     [SerializeField] private float _afterSpawnWaitTime = 5f;
+
+    [Header("페이즈 전환 연출 시간")]
+    [SerializeField] private float _phaseTransitionDuration = 3f;
 
     [Header("1페이즈 패턴 목록")]
     [SerializeField] private BossPatternDataSO[] _phase1Patterns;
 
     [Header("2페이즈 패턴 목록")]
     [SerializeField] private BossPatternDataSO[] _phase2Patterns;
+
+    [Header("몸통 피격 판정 콜라이더")]
+    [SerializeField] private Collider _bodyCollider;
+
+    [Header("피격 효과음")]
+    [SerializeField] private SoundCue _hitSound;
+
+    [Header("사망 효과음")]
+    [SerializeField] private SoundCue _deathSound;
 
     /// <summary>
     /// 보스 상태 머신 클래스
@@ -29,6 +42,11 @@ public class BossController : MonoBehaviour
     private BossMove _bossMove;
 
     /// <summary>
+    /// 보스 체력 클래스
+    /// </summary>
+    private BossHealth _bossHealth;
+
+    /// <summary>
     /// 보스 현재 페이즈
     /// </summary>
     private BossPhase _currentPhase = BossPhase.Phase1;
@@ -37,6 +55,11 @@ public class BossController : MonoBehaviour
     /// 보스 스폰 시 실행되는 코루틴
     /// </summary>
     private Coroutine _spawnCoroutine;
+
+    /// <summary>
+    /// 페이즈 전환 연출 중 실행되는 코루틴
+    /// </summary>
+    private Coroutine _phaseTransitionCoroutine;
 
     /// <summary>
     /// 실행 중인 패턴 코루틴
@@ -54,27 +77,32 @@ public class BossController : MonoBehaviour
     /// </summary>
     private BossPatternBase _currentPattern;
 
+    /// <summary>
+    /// 보스 애니메이터
+    /// </summary>
+    private Animator _animator;
+
+    /// <summary>
+    /// 보스 애니메이터 파라미터
+    /// </summary>
+    private static readonly int DieHash = Animator.StringToHash("Die");
+
     private void Awake()
     {
         _bossMove = GetComponent<BossMove>();
+        _bossHealth = GetComponent<BossHealth>();
+        _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
         _patternSelector = new BossPatternSelector(_phase1Patterns, _phase2Patterns);
 
         CollectPatterns();
     }
 
-    /// <summary>
-    /// 보스에 붙은 패턴 컴포넌트를 모아 설정 SO를 키로 등록한다
-    /// </summary>
     private void CollectPatterns()
     {
         foreach (BossPatternBase pattern in GetComponentsInChildren<BossPatternBase>(true))
         {
-            if (pattern.PatternData == null)
-            {
-                Debug.LogWarning($"{pattern.name}의 패턴 설정 데이터가 비어 있습니다.", pattern);
-                continue;
-            }
+            if (pattern.PatternData == null) continue;
 
             _patterns[pattern.PatternData] = pattern;
         }
@@ -83,6 +111,9 @@ public class BossController : MonoBehaviour
     private void OnEnable()
     {
         _stateMachine.StateChanged += HandleStateChanged;
+        _bossHealth.PhaseThresholdReached += HandlePhaseThresholdReached;
+        _bossHealth.Died += HandleDied;
+        _bossHealth.Damaged += HandleDamaged;
 
         if (_stateMachine.CurrentState == BossState.Spawn)
         {
@@ -93,8 +124,12 @@ public class BossController : MonoBehaviour
     private void OnDisable()
     {
         _stateMachine.StateChanged -= HandleStateChanged;
+        _bossHealth.PhaseThresholdReached -= HandlePhaseThresholdReached;
+        _bossHealth.Died -= HandleDied;
+        _bossHealth.Damaged -= HandleDamaged;
 
         StopSpawn();
+        StopPhaseTransition();
         StopPattern();
     }
 
@@ -143,16 +178,71 @@ public class BossController : MonoBehaviour
             StopPattern();
         }
 
+        if (previous == BossState.PhaseTransition)
+        {
+            StopPhaseTransition();
+        }
+
+        _bossHealth.SetInvulnerable(next == BossState.Spawn || next == BossState.PhaseTransition);
+
         if (next == BossState.PhaseTransition)
         {
             _currentPhase = BossPhase.Phase2;
             _patternSelector.ResetPatternData();
+            StartPhaseTransition();
         }
+
+        if (next == BossState.Dead)
+        {
+            PlayDeath();
+        }
+    }
+
+    private void HandleDamaged(DamageInfo damageInfo)
+    {
+        PlaySound(_hitSound, damageInfo.HitPoint);
+    }
+
+
+    private void PlayDeath()
+    {
+        _bossMove.Stop();
+        _animator.SetTrigger(DieHash);
+
+        if (_bodyCollider != null)
+        {
+            _bodyCollider.enabled = false;
+        }
+
+        gameObject.layer = Layers.Corpse;
+
+        PlaySound(_deathSound, transform.position);
+    }
+
+    private void PlaySound(SoundCue cue, Vector3 position)
+    {
+        if (cue == null || SoundManager.Instance == null) return;
+
+        SoundManager.Instance.Play(cue, position);
+    }
+
+    private void HandlePhaseThresholdReached()
+    {
+        if (_currentPhase != BossPhase.Phase1) return;
+
+        _stateMachine.ChangeState(BossState.PhaseTransition);
+    }
+
+    private void HandleDied()
+    {
+        _stateMachine.ChangeState(BossState.Dead);
     }
 
     private void Spawn()
     {
         // TODO : 등장 연출
+
+        _bossHealth.SetInvulnerable(true);
 
         StopSpawn();
         _spawnCoroutine = StartCoroutine(WaitSecondsCoroutine());
@@ -172,6 +262,32 @@ public class BossController : MonoBehaviour
 
         StopCoroutine(_spawnCoroutine);
         _spawnCoroutine = null;
+    }
+
+    private void StartPhaseTransition()
+    {
+        // TODO : 무기 교체 등 페이즈 전환 연출
+
+        _bossMove.Stop();
+
+        StopPhaseTransition();
+        _phaseTransitionCoroutine = StartCoroutine(PhaseTransitionCoroutine());
+    }
+
+    private IEnumerator PhaseTransitionCoroutine()
+    {
+        yield return new WaitForSeconds(_phaseTransitionDuration);
+
+        _phaseTransitionCoroutine = null;
+        _stateMachine.ChangeState(BossState.Combat);
+    }
+
+    private void StopPhaseTransition()
+    {
+        if (_phaseTransitionCoroutine == null) return;
+
+        StopCoroutine(_phaseTransitionCoroutine);
+        _phaseTransitionCoroutine = null;
     }
 
     private void Combat()

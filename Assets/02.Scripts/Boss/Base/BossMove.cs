@@ -19,22 +19,6 @@ public class BossMove : MonoBehaviour
 
     public bool Clockwise => _clockwise;
 
-    /// <summary>
-    /// 플레이어까지의 수평 거리. 플레이어가 없으면 무한대
-    /// </summary>
-    public float DistanceToPlayer
-    {
-        get
-        {
-            if (_player == null) return float.PositiveInfinity;
-
-            Vector3 direction = _player.position - transform.position;
-            direction.y = 0f;
-
-            return direction.magnitude;
-        }
-    }
-
     [Header("돌진 속도")]
     [SerializeField] private float _dashSpeed = 10f;
 
@@ -49,6 +33,22 @@ public class BossMove : MonoBehaviour
 
     [Header("회피 점프 높이")]
     [SerializeField] private float _dodgeJumpHeight = 1f;
+
+    /// <summary>
+    /// 보스로부터 플레이어까지의 수평 거리
+    /// </summary>
+    public float DistanceToPlayer
+    {
+        get
+        {
+            if (_player == null) return float.PositiveInfinity;
+
+            Vector3 direction = _player.position - transform.position;
+            direction.y = 0f;
+
+            return direction.magnitude;
+        }
+    }
 
     /// <summary>
     /// 회피 진행 중인지 확인용 변수
@@ -76,7 +76,7 @@ public class BossMove : MonoBehaviour
     private Animator _animator;
 
     /// <summary>
-    /// 보스 애니메이터 파라미터
+    /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
     private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
 
