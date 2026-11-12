@@ -425,6 +425,7 @@ GameObject:
   - component: {fileID: 5026468446662671107}
   - component: {fileID: 499246374566818211}
   - component: {fileID: 2468140370137906959}
+  - component: {fileID: 1644131792632142987}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Untagged
@@ -508,6 +509,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6237c7e0aa4b4d4b9e1f4bde9510e8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterHealth
+--- !u!114 &1644131792632142987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efe30d244961bcc4099b5249970bb51e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterFacing
+  _target: {fileID: 0}
+  _turnSpeed: 120
+  _fullTurnAngle: 45
+  _deadZoneAngle: 5
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
