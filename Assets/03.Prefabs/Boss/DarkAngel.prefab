@@ -4804,6 +4804,7 @@ Transform:
   - {fileID: 672957274000470515}
   - {fileID: 3226199730760252236}
   - {fileID: 8775698721185989482}
+  - {fileID: 4888533128705893520}
   m_Father: {fileID: 2979595246309540517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2504008331078805925
@@ -9145,6 +9146,38 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.9386864, y: -0.079450384, z: 0.0000008791685}
     m_Extent: {x: 0.034056574, y: 0.07283199, z: 0.22239336}
   m_DirtyAABB: 0
+--- !u!1 &5161105662283482249
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4888533128705893520}
+  m_Layer: 9
+  m_Name: WeaponSocket_R
+  m_TagString: Untagged
+  m_Icon: {fileID: -5442936267250999957, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4888533128705893520
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161105662283482249}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1139541881917060055}
+  m_Father: {fileID: 1529288122340973401}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5395691419102765843
 GameObject:
   m_ObjectHideFlags: 0
@@ -10508,8 +10541,7 @@ Transform:
   m_LocalPosition: {x: -0.000000085830685, y: -0.0000001001358, z: -0.000000038146972}
   m_LocalScale: {x: 1, y: 1, z: 0.99999994}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1139541881917060055}
+  m_Children: []
   m_Father: {fileID: 9011206237531172663}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5651006912270819698
@@ -13762,12 +13794,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7301249503985657400}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.14835232, y: -0.019954888, z: -0.8628107, w: 0.48285735}
-  m_LocalPosition: {x: 0.0684, y: -0.0233, z: 0.0004}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0.14835273, y: -0.01995417, z: -0.8628104, w: 0.48285767}
+  m_LocalPosition: {x: 0.0683996, y: -0.023299638, z: 0.0004002563}
+  m_LocalScale: {x: 1.0000032, y: 1.0000004, z: 1.0000008}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4747281085352742110}
+  m_Father: {fileID: 4888533128705893520}
   m_LocalEulerAnglesHint: {x: -10.236, y: 13.919, z: -122.787}
 --- !u!33 &3029462905267834153
 MeshFilter:
@@ -14082,6 +14114,7 @@ GameObject:
   - component: {fileID: 5253193930516033372}
   - component: {fileID: 3439538092097755493}
   - component: {fileID: 3267308074314484585}
+  - component: {fileID: 7362756975873424845}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14160,11 +14193,11 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7501496545614125209}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
+  m_Avatar: {fileID: 9000000, guid: 9b5e454e04d36634594b62b4c04a89a1, type: 3}
   m_Controller: {fileID: 9100000, guid: 1262f69eb660d204d8ed99138157d60f, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -14213,6 +14246,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
   _afterSpawnWaitTime: 5
+  _phase1Patterns:
+  - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  _phase2Patterns: []
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14270,6 +14306,26 @@ MonoBehaviour:
   _probeActiveSpeed: 4
   _fadeOutTime: 0.15
   _fadeInTime: 1.2
+--- !u!114 &7362756975873424845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 162a2d8f43ddde249909d6816a37e81e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossComboAttackPattern
+  _patternData: {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  _minComboCount: 1
+  _maxComboCount: 5
+  _nextAttackTiming: 0.85
+  _lastAttackEndTiming: 0.95
+  _maxAttackWaitTime: 5
+  _lookAtPlayerWhileAttacking: 1
+  _returnToIdleDuration: 0.25
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
