@@ -11,6 +11,12 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class EliteRig : MonoBehaviour
 {
+    private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
+
+    [Header("공격 중단")]
+    [Tooltip("패링으로 공격이 끊길 때 Idle(Locomotion)으로 돌아가는 크로스페이드 시간(초). 너무 짧으면 자세가 튄다.")]
+    [SerializeField] private float _interruptBlendDuration = 0.1f;
+
     private readonly List<EliteSwordWave> _swordWaves = new List<EliteSwordWave>();
 
     public Animator Animator { get; private set; }
@@ -30,6 +36,9 @@ public class EliteRig : MonoBehaviour
 
     // 사망 시 한 번 호출된다. EliteMonsterAI 가 상태 전환에 쓴다.
     public event Action Died;
+
+    // 패링으로 공격이 끊겼을 때 한 번 호출된다. EliteMonsterAI 가 상태 전환에 쓴다.
+    public event Action AttackInterrupted;
 
     private void Awake()
     {
@@ -65,6 +74,32 @@ public class EliteRig : MonoBehaviour
         CancelEffects();
         ClearSwordWaves();
         Died?.Invoke();
+    }
+
+    // 패링으로 진행 중인 공격을 즉시 끊는다. 연출, 검기, 공격 소리를 멈추고 구독자에게 알린다.
+    // returnToIdle 이 true 면 짧게 크로스페이드해서 Idle 로 돌아간다. 그로기로 넘어가는 패링은 false 로 부른다(그로기 모션이 이어받는다).
+    public void InterruptAttack(bool returnToIdle)
+    {
+        if (IsDead)
+        {
+            return;
+        }
+
+        CancelEffects();
+        ClearSwordWaves();
+        Motor.StopMoving();
+
+        if (Sound != null)
+        {
+            Sound.StopAttackSounds();
+        }
+
+        if (returnToIdle && Animator != null)
+        {
+            Animator.CrossFadeInFixedTime(LocomotionHash, _interruptBlendDuration);
+        }
+
+        AttackInterrupted?.Invoke();
     }
 
     // 예고/발광을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.

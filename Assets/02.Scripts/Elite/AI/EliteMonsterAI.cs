@@ -42,6 +42,10 @@ public class EliteMonsterAI : MonoBehaviour
     [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
     [SerializeField] private float _rageTelegraphMultiplier = 0.75f;
 
+    [Header("패링")]
+    [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
+    [SerializeField] private float _parryRecoveryTime = 0.8f;
+
     [Header("격노")]
     [Tooltip("첫 그로기 이후 세트4로 각성할 때의 이동 속도 배율.")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
@@ -74,6 +78,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_parryStack != null) _parryStack.GroggyChanged += OnGroggyChanged;
         _rig.Died += OnDied;
+        _rig.AttackInterrupted += OnAttackInterrupted;
     }
 
     private void Start()
@@ -85,7 +90,11 @@ public class EliteMonsterAI : MonoBehaviour
     private void OnDestroy()
     {
         if (_parryStack != null) _parryStack.GroggyChanged -= OnGroggyChanged;
-        if (_rig != null) _rig.Died -= OnDied;
+        if (_rig != null)
+        {
+            _rig.Died -= OnDied;
+            _rig.AttackInterrupted -= OnAttackInterrupted;
+        }
     }
 
     private void Update()
@@ -95,18 +104,6 @@ public class EliteMonsterAI : MonoBehaviour
         if (_state == State.Dead) return;
         if (_state == State.Groggy) { _motor.StopMoving(); return; }
         if (_state == State.Rage) { if (_rageController.TickRage()) _state = State.Chase; return; }
-
-        if (_rageController.IsPlayingHitReaction())
-        {
-            _motor.StopMoving();
-            if (_state == State.Telegraph || _state == State.Attack)
-            {
-                _rig.CancelEffects();
-                _state = State.Approach;
-                _attackSelector.SetCooldown(_attackCooldown);
-            }
-            return;
-        }
 
         if (!_targetFinder.HasTarget)
         {
@@ -130,7 +127,19 @@ public class EliteMonsterAI : MonoBehaviour
         _rig.CancelEffects();
         _state = State.Dead;
         _motor.StopMoving();
+
+        // Groggy 값이 남아 있으면 Any State 전환이 사망 모션을 덮어쓴다.
+        _rageController.OnGroggyEnd();
         enabled = false;
+    }
+
+    // 패링으로 공격이 끊겼다. 그로기 패링이면 이미 Groggy 상태라 건드리지 않는다.
+    private void OnAttackInterrupted()
+    {
+        if (_state != State.Telegraph && _state != State.Attack) return;
+
+        _state = State.Approach;
+        _attackSelector.SetCooldown(_parryRecoveryTime);
     }
 
     private void TickIdle()
@@ -219,6 +228,8 @@ public class EliteMonsterAI : MonoBehaviour
             _state = State.Groggy;
             return;
         }
+
+        _rageController.OnGroggyEnd();
 
         if (_state != State.Groggy) return;
 

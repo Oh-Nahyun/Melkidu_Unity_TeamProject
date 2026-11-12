@@ -4105,6 +4105,8 @@ GameObject:
   - component: {fileID: 3322944530454682480}
   - component: {fileID: 4663147747857216298}
   - component: {fileID: 7212041151980012178}
+  - component: {fileID: 6192854984421613205}
+  - component: {fileID: 2074339139147095635}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4239,6 +4241,7 @@ MonoBehaviour:
   _telegraphDuration: 0.4
   _telegraphCancelRange: 4
   _rageTelegraphMultiplier: 0.75
+  _parryRecoveryTime: 0.8
   _rageSpeedMultiplier: 1.25
 --- !u!114 &1913223565635578056
 MonoBehaviour:
@@ -4360,7 +4363,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
   _maxHealth: 300
-  _hitReactionCooldown: 0.35
   _corpseLayer: 14
 --- !u!114 &7970878621073773715
 MonoBehaviour:
@@ -4463,6 +4465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0035bff6918d5741b6332970b5f8b41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRig
+  _interruptBlendDuration: 0.1
 --- !u!114 &3322944530454682480
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4514,6 +4517,38 @@ MonoBehaviour:
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
   _deathCue: {fileID: 11400000, guid: 1e87afe2bb8b7bd49a43e531f773027f, type: 2}
+--- !u!114 &6192854984421613205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b16712975a8820742881371dfbde0253, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteDeathDissolve
+  _targetRenderers: []
+  _burnMaterial: {fileID: 2100000, guid: 4fd67ca4b7c04c246824727013442fdb, type: 2}
+  _duration: 2
+--- !u!114 &2074339139147095635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f63ae7d487b2c7b4ea4d66eef2b333b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteHitEffect
+  _hitEffectPrefab: {fileID: 114089105213038067, guid: fa7a98dff192db44b818e395d7052630, type: 3}
+  _dualBladeHitEffectPrefab: {fileID: 7315754480187597162, guid: 431e7243e1b8f984c9627614db9a6c97, type: 3}
+  _flashMaterial: {fileID: 2100000, guid: 1e3375b120634a749b2eb4a2d2ec0de8, type: 2}
+  _flashDuration: 0.08
+  _targets: []
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
