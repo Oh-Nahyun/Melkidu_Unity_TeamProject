@@ -26,7 +26,7 @@ public class EnemyDissolve : MonoBehaviour
     private MaterialPropertyBlock _propertyBlock;
     private Coroutine _dissolveRoutine;
 
-    // 디졸브가 끝나 비활성화되기 직전에 한 번 호출된다. 오브젝트 풀 반환에 쓴다.
+    // 디졸브가 끝나 비활성화된 직후에 한 번 호출된다. MonsterPool이 구독해 풀 반환에 쓴다.
     public event Action Dissolved;
 
     private void Awake()
@@ -82,10 +82,13 @@ public class EnemyDissolve : MonoBehaviour
         // 2. 비활성화 전에 핸들을 비워 OnDisable에서 실행 중인 자기 자신을 멈추지 않게 한다.
         _dissolveRoutine = null;
 
-        Dissolved?.Invoke();
-
+        // 3. 먼저 비활성화한 뒤 알린다. 알림을 받은 풀이 같은 프레임에 이 몬스터를 다시 꺼내도
+        //    뒤늦은 SetActive(false)가 방금 스폰된 몬스터를 꺼 버리지 않는다.
+        //    비활성화해도 지금 실행 중인 코루틴 코드는 다음 yield까지 계속 실행된다.
         GameObject target = _deactivateTarget != null ? _deactivateTarget : gameObject;
         target.SetActive(false);
+
+        Dissolved?.Invoke();
     }
 
     private void SetCutoff(float cutoff)

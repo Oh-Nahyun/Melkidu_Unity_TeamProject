@@ -107,6 +107,12 @@ public class EliteAttackSelector
     public void StartAttack()
     {
         ResetAttackTriggers();
+
+        if (_rig.Attack != null)
+        {
+            _rig.Attack.BeginAttack();
+        }
+
         _rig.Animator.SetTrigger(AttackHashes[_telegraphIndex]);
 
         _attackEnterTime = Time.time;
