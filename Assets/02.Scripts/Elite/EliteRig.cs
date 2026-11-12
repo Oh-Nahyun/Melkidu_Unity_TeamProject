@@ -31,6 +31,7 @@ public class EliteRig : MonoBehaviour
     public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
+    public EliteRageAura RageAura { get; private set; }
 
     public bool IsDead { get; private set; }
 
@@ -57,6 +58,7 @@ public class EliteRig : MonoBehaviour
         MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
+        RageAura = GetComponent<EliteRageAura>();
     }
 
     private void OnDestroy()
@@ -76,6 +78,7 @@ public class EliteRig : MonoBehaviour
         IsDead = true;
         CancelEffects();
         ClearSwordWaves();
+        StopAttackVfx();
         Died?.Invoke();
     }
 
@@ -96,6 +99,7 @@ public class EliteRig : MonoBehaviour
 
         CancelEffects();
         ClearSwordWaves();
+        StopAttackVfx();
         Motor.StopMoving();
 
         if (Sound != null)
@@ -146,6 +150,15 @@ public class EliteRig : MonoBehaviour
         if (Turn != null)
         {
             Turn.CancelTurn();
+        }
+    }
+
+    // 재생 중인 공격 효과(빔 등)를 끈다. 공격이 끊기거나 사망할 때 쓴다.
+    private void StopAttackVfx()
+    {
+        if (Attack != null)
+        {
+            Attack.StopActiveVfx();
         }
     }
 

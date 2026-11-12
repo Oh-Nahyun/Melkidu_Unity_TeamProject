@@ -89,6 +89,12 @@ public class EliteTelegraph : MonoBehaviour
         EliteAttack.AttackShape shape = attack.Shape == EliteAttack.AttackShape.Unset
             ? EliteAttack.AttackShape.ForwardCircle
             : attack.Shape;
+
+        // 빔(Line)은 투사체와 같은 레인으로 그린다.
+        if (EliteAttackHitbox.IsLane(attack))
+        {
+            shape = EliteAttack.AttackShape.Projectile;
+        }
         float distance = shape == EliteAttack.AttackShape.AroundSelf ? 0f : attack.Distance;
         float radius = Mathf.Max(0.1f, attack.Radius);
         float length = Mathf.Max(0.5f, attack.ProjectileRange);

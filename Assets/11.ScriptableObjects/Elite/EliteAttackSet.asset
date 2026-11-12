@@ -28,6 +28,13 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 0}
+    VfxSource: 0
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack2
     Shape: 2
     Damage: 25
@@ -43,6 +50,13 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 0}
+    VfxSource: 0
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack3
     Shape: 1
     Damage: 25
@@ -58,6 +72,13 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
     ImpactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+    ElementVfx: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
+    VfxSource: 0
+    VfxDuration: 1.5
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack4
     Shape: 3
     Damage: 25
@@ -73,6 +94,13 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 0}
+    VfxSource: 0
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack5
     Shape: 1
     Damage: 25
@@ -88,6 +116,13 @@ MonoBehaviour:
     MaxUseDistance: 6.2
     SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 8719263370430895187, guid: c7ebe9341e13e2e448481a1a5b7a89bf, type: 3}
+    VfxSource: 0
+    VfxDuration: 1.5
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack6
     Shape: 1
     Damage: 25
@@ -103,6 +138,13 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 0}
+    VfxSource: 0
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
   - StateName: Attack7
     Shape: 2
     Damage: 25
@@ -118,3 +160,76 @@ MonoBehaviour:
     MaxUseDistance: 3
     SwingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
     ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 0}
+    VfxSource: 0
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
+  - StateName: Attack8
+    Shape: 3
+    Damage: 25
+    Distance: 0.6
+    Radius: 0.8
+    Height: 0.3
+    ProjectileSpeed: 16
+    ProjectileRange: 10
+    Parryable: 0
+    UseInNormal: 0
+    UseInRage: 1
+    MinUseDistance: 3
+    MaxUseDistance: 9
+    SwingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
+    ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 1859788161857157337, guid: 8c4a61e68fcbe594bb98a889a5e2f1de, type: 3}
+    VfxSource: 2
+    VfxDuration: 1
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 2748903383225329118, guid: 1b20ddc6768dbba409e3f2a891c43ef2, type: 3}
+    ProjectileHitVfx: {fileID: 4205106322830315077, guid: c3e084fe7f2622843a30f9871b1c01ca, type: 3}
+    ProjectilePierce: 0
+  - StateName: Attack9
+    Shape: 4
+    Damage: 30
+    Distance: 1
+    Radius: 0.8
+    Height: 1.1
+    ProjectileSpeed: 13
+    ProjectileRange: 9
+    Parryable: 0
+    UseInNormal: 0
+    UseInRage: 1
+    MinUseDistance: 2.5
+    MaxUseDistance: 8
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 0}
+    ElementVfx: {fileID: 4258341324361696382, guid: 883df2f9d10f2c445b7684e06a25c0ae, type: 3}
+    VfxSource: 3
+    VfxDuration: 0.8
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1
+  - StateName: Attack10
+    Shape: 2
+    Damage: 35
+    Distance: 0
+    Radius: 3.5
+    Height: 1
+    ProjectileSpeed: 13
+    ProjectileRange: 6
+    Parryable: 1
+    UseInNormal: 0
+    UseInRage: 1
+    MinUseDistance: 0
+    MaxUseDistance: 3.5
+    SwingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+    ImpactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+    ElementVfx: {fileID: 8719263370430895187, guid: c7ebe9341e13e2e448481a1a5b7a89bf, type: 3}
+    VfxSource: 1
+    VfxDuration: 1.5
+    VfxRadiusMultiplier: 1
+    ProjectileVisual: {fileID: 0}
+    ProjectileHitVfx: {fileID: 0}
+    ProjectilePierce: 1

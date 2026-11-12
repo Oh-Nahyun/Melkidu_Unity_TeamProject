@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 엘리트 몬스터의 그로기 모션 처리와 세트4 격노(Rage) 전환·해제를 관리하는 클래스.
-// 흐름: 그로기 종료 → 표효(무적, 색이 세트1 → 세트4 로 서서히 바뀜) → 격노 유지 → 일정 시간 뒤 해제(색이 세트1 로 서서히 돌아감).
+// 흐름: 그로기 종료 → 표효(무적, 색이 세트1 → 세트4 로 서서히 바뀜) → 격노 유지(땅 속성 오라) → 일정 시간 뒤 해제(오라가 꺼지고 색이 세트1 로 서서히 돌아감).
 public class EliteRageController
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
@@ -178,6 +178,12 @@ public class EliteRageController
         {
             _rig.MaterialSwapper.CompleteSet4Transition();
         }
+
+        // 표효 중에는 색 변화가 보이도록 오라를 두르지 않고, 격노가 시작될 때 켠다.
+        if (_rig.RageAura != null)
+        {
+            _rig.RageAura.Play();
+        }
     }
 
     // 격노 해제. 이동 속도와 색을 원래대로 돌린다. 공격 풀과 예고 시간은 IsRaging 을 보고 일반 상태로 돌아간다.
@@ -194,6 +200,11 @@ public class EliteRageController
         if (_rig.Sound != null)
         {
             _rig.Sound.StopRage();
+        }
+
+        if (_rig.RageAura != null)
+        {
+            _rig.RageAura.Stop();
         }
     }
 }

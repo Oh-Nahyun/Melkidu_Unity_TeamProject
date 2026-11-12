@@ -12,8 +12,7 @@ public static class EliteAttackHitbox
             return;
         }
 
-        Vector3 center = GetHitCenter(origin, attack);
-        Collider[] hits = Physics.OverlapSphere(center, attack.Radius, targetMask, QueryTriggerInteraction.Ignore);
+        Collider[] hits = Overlap(origin, attack, targetMask);
         var damaged = new List<IDamageable>(hits.Length);
 
         foreach (Collider hit in hits)
@@ -27,6 +26,36 @@ public static class EliteAttackHitbox
             damaged.Add(damageable);
             damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, origin.forward, false));
         }
+    }
+
+    // 빔(Line)은 레인 전체를 캡슐로, 나머지는 판정 중심의 구로 검사한다.
+    private static Collider[] Overlap(Transform origin, EliteAttack.AttackData attack, LayerMask targetMask)
+    {
+        if (attack.Shape == EliteAttack.AttackShape.Line)
+        {
+            Vector3 start = GetProjectileOrigin(origin, attack);
+            Vector3 end = GetAttackEnd(origin, attack);
+            return Physics.OverlapCapsule(start, end, attack.Radius, targetMask, QueryTriggerInteraction.Ignore);
+        }
+
+        return Physics.OverlapSphere(GetHitCenter(origin, attack), attack.Radius, targetMask, QueryTriggerInteraction.Ignore);
+    }
+
+    // 공격이 향하는 끝점. 투사체·빔은 레인 끝, 나머지는 판정 중심에서 정면으로 조금 나간 점(효과 방향용)이다.
+    public static Vector3 GetAttackEnd(Transform origin, EliteAttack.AttackData attack)
+    {
+        if (IsLane(attack))
+        {
+            return GetProjectileOrigin(origin, attack) + origin.forward * attack.ProjectileRange;
+        }
+
+        return GetHitCenter(origin, attack) + origin.forward;
+    }
+
+    // 정면으로 뻗는 레인 모양 공격(투사체, 빔)인지. 예고 표시와 기즈모를 레인으로 그린다.
+    public static bool IsLane(EliteAttack.AttackData attack)
+    {
+        return attack.Shape == EliteAttack.AttackShape.Projectile || attack.Shape == EliteAttack.AttackShape.Line;
     }
 
     public static Vector3 GetHitCenter(Transform origin, EliteAttack.AttackData attack)
@@ -62,6 +91,7 @@ public static class EliteAttackHitbox
                 break;
 
             case EliteAttack.AttackShape.Projectile:
+            case EliteAttack.AttackShape.Line:
                 DrawProjectileGizmo(origin, attack);
                 break;
 

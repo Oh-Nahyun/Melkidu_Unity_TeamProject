@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// HorizontalAttack(Attack4) 의 검기.
-// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 검기가 날아가면서 닿은 대상을 한 번씩 공격한다.
-// 메시와 재질을 런타임에 만들기 때문에 프리팹/에셋 작업이 필요 없다.
+// 엘리트의 투사체 (HorizontalAttack 의 검기, 돌 투사체 등).
+// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 날아가면서 닿은 대상을 한 번씩 공격한다.
+// 공격 데이터에 외형 프리팹(ProjectileVisual)이 없으면 검기 메시와 재질을 런타임에 만든다.
 public class EliteSwordWave : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     private const int Segments = 10;
+
+    // 명중 효과(일반 파티클)를 지우기까지의 시간(초).
+    private const float HitVfxLifetime = 2f;
 
     private readonly List<IDamageable> _damaged = new List<IDamageable>();
 
@@ -21,6 +24,9 @@ public class EliteSwordWave : MonoBehaviour
     private LayerMask _targetMask;
     private LayerMask _obstacleMask;
     private Vector3 _direction;
+    private GameObject _hitVfx;
+    private bool _pierce;
+    private bool _initialized;
 
     private Mesh _mesh;
     private Material _material;
@@ -61,8 +67,19 @@ public class EliteSwordWave : MonoBehaviour
             ? new Color(1f, 0.78f, 0.3f, 1f)
             : new Color(1f, 0.24f, 0.18f, 1f);
         _direction = transform.forward;
+        _hitVfx = attack.ProjectileHitVfx;
+        _pierce = attack.ProjectilePierce;
 
-        CreateVisual(attack);
+        if (attack.ProjectileVisual != null)
+        {
+            Instantiate(attack.ProjectileVisual, transform);
+        }
+        else
+        {
+            CreateVisual(attack);
+        }
+
+        _initialized = true;
     }
 
     private void OnDestroy()
@@ -82,7 +99,7 @@ public class EliteSwordWave : MonoBehaviour
 
     private void Update()
     {
-        if (_material == null)
+        if (!_initialized)
         {
             return;
         }
@@ -97,17 +114,29 @@ public class EliteSwordWave : MonoBehaviour
         // 벽에 닿으면 사라진다. (바닥/환경 레이어만 검사한다)
         if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            Destroy(gameObject);
+            Finish();
             return;
         }
 
-        TryDamage();
+        if (TryDamage() && !_pierce)
+        {
+            Finish();
+            return;
+        }
+
         UpdateVisual();
 
         if (_traveled >= _range)
         {
-            Destroy(gameObject);
+            Finish();
         }
+    }
+
+    // 벽·대상에 맞거나 사거리 끝에 닿아 사라진다. 명중 효과가 있으면 그 자리에 띄운다.
+    private void Finish()
+    {
+        EliteVfx.SpawnParticle(_hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime);
+        Destroy(gameObject);
     }
 
     private void CreateVisual(EliteAttack.AttackData attack)
@@ -116,8 +145,7 @@ public class EliteSwordWave : MonoBehaviour
 
         if (shader == null)
         {
-            Debug.LogWarning("[EliteSwordWave] URP Unlit 셰이더를 찾지 못해 검기를 만들 수 없습니다.", this);
-            Destroy(gameObject);
+            Debug.LogWarning("[EliteSwordWave] URP Unlit 셰이더를 찾지 못해 검기를 그릴 수 없습니다. 판정만 날아간다.", this);
             return;
         }
 
@@ -138,10 +166,12 @@ public class EliteSwordWave : MonoBehaviour
         transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height), _radius);
     }
 
-    private void TryDamage()
+    // 닿은 대상에게 한 번씩 데미지를 준다. 이번 프레임에 새로 맞힌 대상이 있으면 true.
+    private bool TryDamage()
     {
         Collider[] hits = Physics.OverlapSphere(
             transform.position, _radius, _targetMask, QueryTriggerInteraction.Ignore);
+        bool hitAny = false;
 
         foreach (Collider hit in hits)
         {
@@ -153,11 +183,19 @@ public class EliteSwordWave : MonoBehaviour
 
             _damaged.Add(damageable);
             damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false));
+            hitAny = true;
         }
+
+        return hitAny;
     }
 
     private void UpdateVisual()
     {
+        if (_material == null)
+        {
+            return;
+        }
+
         // 날아가는 끝부분에서 서서히 사라진다.
         float fadeRange = Mathf.Max(0.1f, _range * 0.2f);
         float alpha = Mathf.Clamp01((_range - _traveled) / fadeRange);
