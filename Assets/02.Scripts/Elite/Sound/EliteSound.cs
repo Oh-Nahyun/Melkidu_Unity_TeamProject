@@ -37,6 +37,11 @@ public class EliteSound : MonoBehaviour
     private ParryStack _parryStack;
     private SoundHandle _rageAuraHandle;
 
+    // 패링으로 공격을 끊을 때 바로 멈출 수 있도록 공격 소리의 핸들을 기억한다.
+    private SoundHandle _attackWarningHandle;
+    private SoundHandle _attackSwingHandle;
+    private SoundHandle _attackImpactHandle;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
@@ -71,7 +76,7 @@ public class EliteSound : MonoBehaviour
         if (attack == null)
             return;
 
-        Play(attack.Parryable ? _redAttackWarningCue : _attackWarningCue, transform.position);
+        _attackWarningHandle = Play(attack.Parryable ? _redAttackWarningCue : _attackWarningCue, transform.position);
     }
 
     // 공격 판정이 열리는 순간(AnimEvent_HitOn). 휘두르기 소리는 몸에서, 충격음은 판정 중심에서 낸다.
@@ -80,8 +85,16 @@ public class EliteSound : MonoBehaviour
         if (attack == null)
             return;
 
-        Play(attack.SwingCue, transform.position);
-        Play(attack.ImpactCue, transform.position + transform.forward * attack.Distance);
+        _attackSwingHandle = Play(attack.SwingCue, transform.position);
+        _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * attack.Distance);
+    }
+
+    // 공격 예고음·휘두르기·충격음을 바로 멈춘다. 패링으로 공격이 끊길 때 쓴다.
+    public void StopAttackSounds()
+    {
+        _attackWarningHandle.Stop();
+        _attackSwingHandle.Stop();
+        _attackImpactHandle.Stop();
     }
 
     // 검기를 따라다니는 비행음을 낸다.
@@ -125,11 +138,11 @@ public class EliteSound : MonoBehaviour
     }
 
     // 비어 있는 큐는 조용히 건너뛴다. 공격마다 충격음이 없는 경우가 많아서 경고를 남기지 않는다.
-    private static void Play(SoundCue cue, Vector3 position)
+    private static SoundHandle Play(SoundCue cue, Vector3 position)
     {
         if (cue == null || SoundManager.Instance == null)
-            return;
+            return SoundHandle.None;
 
-        SoundManager.Instance.Play(cue, position);
+        return SoundManager.Instance.Play(cue, position);
     }
 }
