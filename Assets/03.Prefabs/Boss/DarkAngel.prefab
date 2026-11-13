@@ -14254,6 +14254,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   _phase2Patterns: []
+  _minIntervalTime: 1
+  _maxIntervalTime: 2.5
+  _dodgeTriggerDistance: 2
+  _dodgeChance: 0.7
   _bodyCollider: {fileID: 3910649129283835146}
   _hitSound: {fileID: 0}
   _deathSound: {fileID: 0}
@@ -14275,7 +14279,6 @@ MonoBehaviour:
   _orbitRadius: 5
   _clockwise: 1
   _dashSpeed: 10
-  _dashStopDistance: 1.5
   _dodgeDistance: 4
   _dodgeDuration: 0.5
   _dodgeJumpHeight: 1
@@ -14327,6 +14330,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossComboAttackPattern
   _patternData: {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  _approachStopDistance: 1.5
+  _maxApproachTime: 2
   _minComboCount: 1
   _maxComboCount: 5
   _nextAttackTiming: 0.85
@@ -14384,6 +14389,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossDashComboPattern
   _patternData: {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  _dashStopDistance: 3
   _lookAtPlayerWhileAttacking: 0
   _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127

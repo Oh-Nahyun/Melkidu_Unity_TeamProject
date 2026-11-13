@@ -20,11 +20,13 @@ public class BossMove : MonoBehaviour
 
     public bool Clockwise => _clockwise;
 
+    public void SetWalkDirection(bool clockwise)
+    {
+        _clockwise = clockwise;
+    }
+
     [Header("돌진 속도")]
     [SerializeField] private float _dashSpeed = 10f;
-
-    [Header("돌진 정지 거리")]
-    [SerializeField] private float _dashStopDistance = 1.5f;
 
     [Header("회피 거리")]
     [SerializeField] private float _dodgeDistance = 4f;
@@ -147,7 +149,7 @@ public class BossMove : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
     }
 
-    public bool Dash()
+    public bool Dash(float stopDistance)
     {
         if (_player == null) return true;
 
@@ -155,16 +157,18 @@ public class BossMove : MonoBehaviour
         direction.y = 0f;
 
         float distance = direction.magnitude;
+        float remainingDistance = distance - stopDistance;
 
-        if (distance <= _dashStopDistance) return true;
+        if (remainingDistance <= 0f) return true;
 
-        float step = Mathf.Min(_dashSpeed * Time.deltaTime, distance - _dashStopDistance);
+        float step = _dashSpeed * Time.deltaTime;
+        bool hasArrived = step >= remainingDistance;
 
-        transform.position += direction / distance * step;
+        transform.position += direction / distance * Mathf.Min(step, remainingDistance);
 
         LookAtPlayer();
 
-        return false;
+        return hasArrived;
     }
 
     public bool Dodge()
