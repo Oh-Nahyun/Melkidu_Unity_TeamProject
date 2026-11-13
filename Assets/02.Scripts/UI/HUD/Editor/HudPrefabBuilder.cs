@@ -708,19 +708,37 @@ public static class HudPrefabBuilder
     private const float WaveSparkRightX = 430f;
     private const float WaveMarkNoiseScale = 70f;
 
-    // 웨이브: 지금 점 빛 펄스(레이어 0), 웨이브 시작 숫자(레이어 1)
+    // 웨이브 점: 스테이지가 클리어되면 웨이브 숫자와 같은 방식으로 불타서 사라진다
+    private const float WaveDotsWidth = 200f;
+    private const float WaveDotsBurnStart = 0.1f;
+    private const float WaveDotsBurnEnd = 1.2f;
+    private const int WaveDotsSparkCount = 5;
+    private const float WaveDotsSparkSize = 12f;
+    private const float WaveDotsSparkY = 39f;
+    private const float WaveDotsSparkRise = 34f;
+    private const float WaveDotsSparkLeftX = 50f;
+    private const float WaveDotsSparkRightX = 150f;
+    private const float WaveDotsNoiseScale = 40f;
+
+    // 웨이브 점: 다음 스테이지에서 다시 나타날 때 웨이브 숫자처럼 가운데에서 양옆으로 그을린 자국이 번지며 드러난다
+    private const float WaveDotsHalfWidth = WaveDotsWidth * 0.5f;
+    private const float WaveDotsRevealTime = 0.45f;
+    private const float WaveDotsPointFadeStart = 0.25f;
+    private const float WaveDotsPointFadeEnd = 0.6f;
+
+    // 웨이브: 지금 점 빛 펄스(레이어 0), 웨이브 시작 숫자(레이어 1), 클리어 때 점이 불타서 사라짐(레이어 2)
     private static AnimatorController BuildWaveController()
     {
         var idle = new AnimationClip();
-        Alpha(idle, "Dots/CurrentGlow", 0f, 0.5f);
-        Curve(idle, "Dots/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
-        Curve(idle, "Dots/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1f);
+        Alpha(idle, "Dots/Reveal/Points/CurrentGlow", 0f, 0.5f);
+        Curve(idle, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
+        Curve(idle, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1f);
         idle = SaveClip(idle, "HUD_Wave_Idle", false);
 
         var advance = new AnimationClip();
-        Alpha(advance, "Dots/CurrentGlow", 0f, 1f, 0.8f, 0.5f);
-        Curve(advance, "Dots/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1.6f, 0.8f, 1f);
-        Curve(advance, "Dots/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1.6f, 0.8f, 1f);
+        Alpha(advance, "Dots/Reveal/Points/CurrentGlow", 0f, 1f, 0.8f, 0.5f);
+        Curve(advance, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1.6f, 0.8f, 1f);
+        Curve(advance, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1.6f, 0.8f, 1f);
         advance = SaveClip(advance, "HUD_Wave_Advance", false);
 
         var markHidden = new AnimationClip();
@@ -745,9 +763,43 @@ public static class HudPrefabBuilder
         GroupAlpha(markShow, "Mark", 0f, 1f, lastWaveSpark, 1f, lastWaveSpark + 0.05f, 0f);
         markShow = SaveClip(markShow, "HUD_Wave_MarkShow", false);
 
+        var dotsShown = new AnimationClip();
+        GroupAlpha(dotsShown, "Dots", 0f, 1f);
+        Padding(dotsShown, "Dots/Reveal", 0f, 0f, 0f);
+        GroupAlpha(dotsShown, "Dots/Reveal/Points", 0f, 1f);
+        Curve(dotsShown, "Dots", typeof(UI_BurnAway), "_progress", 0f, 0f);
+        SparkAlpha(dotsShown, "Dots/Sparks", WaveDotsSparkCount, 0f);
+        dotsShown = SaveClip(dotsShown, "HUD_Wave_DotsShown", false);
+
+        // 오른쪽 끝부터 불타서 사라짐(UI_BurnAway, 불티) — 웨이브 숫자·엘리트 바와 같은 연출
+        var dotsBurn = new AnimationClip();
+        BurnProgress(dotsBurn, "Dots", WaveDotsBurnStart, WaveDotsBurnEnd);
+        float lastDotsSpark = BurnSparks(dotsBurn, "Dots/Sparks", WaveDotsSparkCount, WaveDotsSparkLeftX, WaveDotsSparkRightX,
+            WaveDotsSparkY, WaveDotsSparkRise, WaveDotsWidth, WaveDotsBurnStart, WaveDotsBurnEnd);
+        GroupAlpha(dotsBurn, "Dots", 0f, 1f, lastDotsSpark, 1f, lastDotsSpark + 0.05f, 0f);
+        dotsBurn = SaveClip(dotsBurn, "HUD_Wave_DotsBurn", false);
+
+        var dotsGone = new AnimationClip();
+        GroupAlpha(dotsGone, "Dots", 0f, 0f);
+        Curve(dotsGone, "Dots", typeof(UI_BurnAway), "_progress", 0f, 1f);
+        SparkAlpha(dotsGone, "Dots/Sparks", WaveDotsSparkCount, 0f);
+        dotsGone = SaveClip(dotsGone, "HUD_Wave_DotsGone", false);
+
+        // 가운데에서 양옆으로 타들어가며 드러남(그을린 자국) → 점이 떠오름 — 웨이브 숫자가 나타나는 연출과 같다
+        var dotsAppear = new AnimationClip();
+        GroupAlpha(dotsAppear, "Dots", 0f, 1f);
+        Curve(dotsAppear, "Dots", typeof(UI_BurnAway), "_progress", 0f, 0f);
+        SparkAlpha(dotsAppear, "Dots/Sparks", WaveDotsSparkCount, 0f);
+        Curve(dotsAppear, "Dots/Reveal", typeof(RectMask2D), "m_Padding.x", 0f, WaveDotsHalfWidth, WaveDotsRevealTime, 0f);
+        Curve(dotsAppear, "Dots/Reveal", typeof(RectMask2D), "m_Padding.z", 0f, WaveDotsHalfWidth, WaveDotsRevealTime, 0f);
+        GroupAlpha(dotsAppear, "Dots/Reveal/Points", 0f, 0f, WaveDotsPointFadeStart, 0f, WaveDotsPointFadeEnd, 1f);
+        dotsAppear = SaveClip(dotsAppear, "HUD_Wave_DotsAppear", false);
+
         AnimatorController controller = CreateController("HUD_WaveIndicator");
         controller.AddParameter("Advance", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("ShowMark", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("BurnOut", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Restore", AnimatorControllerParameterType.Trigger);
 
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         AnimatorState idleState = AddState(machine, "Idle", idle);
@@ -762,6 +814,19 @@ public static class HudPrefabBuilder
         markMachine.defaultState = hiddenState;
         Transition(hiddenState, showState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "ShowMark");
         ExitTransition(showState, hiddenState, 0f);
+
+        AnimatorStateMachine dotsMachine = AddLayer(controller, "Dots");
+        AnimatorState dotsShownState = AddState(dotsMachine, "Shown", dotsShown);
+        AnimatorState dotsBurnState = AddState(dotsMachine, "Burn", dotsBurn);
+        AnimatorState dotsGoneState = AddState(dotsMachine, "Gone", dotsGone);
+        AnimatorState dotsAppearState = AddState(dotsMachine, "Appear", dotsAppear);
+        dotsMachine.defaultState = dotsShownState;
+        Transition(dotsShownState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "BurnOut");
+        ExitTransition(dotsBurnState, dotsGoneState, 0f);
+        Transition(dotsBurnState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Restore");
+        Transition(dotsGoneState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Restore");
+        ExitTransition(dotsAppearState, dotsShownState, 0f);
+        Transition(dotsAppearState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "BurnOut");
         return controller;
     }
 
@@ -1150,10 +1215,22 @@ public static class HudPrefabBuilder
 
         RectTransform dots = CreateRect("Dots", root);
         Stretch(dots);
-        ImageTopLeft(dots, "Scorch", "Wave/HUD_WaveScorch.png", 30f, 20f);
-        Image glow = ImageTopLeftCentered(dots, "CurrentGlow", "Wave/HUD_WaveDot_Glow.png", 80f, 39f, _additiveMaterial, 0.5f);
-        Image dot0 = ImageTopLeftCentered(dots, "Dot0", "Wave/HUD_WaveDot_Now.png", 80f, 39f, null, 1f);
-        Image dot1 = ImageTopLeftCentered(dots, "Dot1", "Wave/HUD_WaveDot_Next.png", 120f, 39f, null, 1f);
+        RectTransform dotsReveal = CreateRect("Reveal", dots);
+        Stretch(dotsReveal);
+        RectMask2D dotsMask = dotsReveal.gameObject.AddComponent<RectMask2D>();
+        dotsMask.softness = new Vector2Int(12, 0);
+        ImageTopLeft(dotsReveal, "Scorch", "Wave/HUD_WaveScorch.png", 30f, 20f);
+        RectTransform points = CreateRect("Points", dotsReveal);
+        Stretch(points);
+        CanvasGroup pointsGroup = points.gameObject.AddComponent<CanvasGroup>();
+        pointsGroup.blocksRaycasts = false;
+        Image glow = ImageTopLeftCentered(points, "CurrentGlow", "Wave/HUD_WaveDot_Glow.png", 80f, 39f, _additiveMaterial, 0.5f);
+        Image dot0 = ImageTopLeftCentered(points, "Dot0", "Wave/HUD_WaveDot_Now.png", 80f, 39f, null, 1f);
+        Image dot1 = ImageTopLeftCentered(points, "Dot1", "Wave/HUD_WaveDot_Next.png", 120f, 39f, null, 1f);
+        CanvasGroup dotsGroup = dots.gameObject.AddComponent<CanvasGroup>();
+        dotsGroup.blocksRaycasts = false;
+        RectTransform dotsSparks = AddSparks(dots, WaveDotsSparkCount, WaveDotsSparkLeftX, WaveDotsSparkRightX, WaveDotsSparkY, WaveDotsSparkSize);
+        AddBurn(dots, dotsSparks, WaveDotsNoiseScale);
 
         RectTransform mark = CreateRect("Mark", root);
         PlaceAnchored(mark, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(580f, 120f));

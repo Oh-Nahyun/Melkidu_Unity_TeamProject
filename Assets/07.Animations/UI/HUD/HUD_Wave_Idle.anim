@@ -31,7 +31,7 @@ AnimationClip:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    path: Dots/CurrentGlow
+    path: Dots/Reveal/Points/CurrentGlow
   m_FloatCurves:
   - serializedVersion: 2
     curve:
@@ -50,7 +50,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_Color.a
-    path: Dots/CurrentGlow
+    path: Dots/Reveal/Points/CurrentGlow
     classID: 114
     script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
     flags: 16
@@ -101,7 +101,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_Color.a
-    path: Dots/CurrentGlow
+    path: Dots/Reveal/Points/CurrentGlow
     classID: 114
     script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
     flags: 16
@@ -122,7 +122,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalScale.x
-    path: Dots/CurrentGlow
+    path: Dots/Reveal/Points/CurrentGlow
     classID: 224
     script: {fileID: 0}
     flags: 16
@@ -143,7 +143,7 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalScale.y
-    path: Dots/CurrentGlow
+    path: Dots/Reveal/Points/CurrentGlow
     classID: 224
     script: {fileID: 0}
     flags: 16

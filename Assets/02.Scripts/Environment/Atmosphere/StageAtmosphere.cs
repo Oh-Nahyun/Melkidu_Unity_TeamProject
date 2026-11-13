@@ -3,6 +3,7 @@ using UnityEngine.Rendering;
 
 // 스테이지의 하늘·달빛·안개·후처리를 전투 프리셋(붉은 밤)과 클리어 프리셋(고요한 밤) 사이에서 섞는다.
 // 섞는 비율(_skyBlend 등)은 Timeline(TL_StageClear)이 움직이고, 이 스크립트는 그 값을 씬에 넣기만 한다.
+// 핏빛 번짐(_bloodSpread)은 하늘에서 달을 중심으로 반경 안쪽만 전투 하늘로 그린다(보스 등장, TL_BossEntry).
 // 씬의 원래 설정(스카이박스·안개·주변광·조명·반사)은 실행 중에만 바꾸고, 꺼질 때 되돌린다.
 public class StageAtmosphere : MonoBehaviour
 {
@@ -11,11 +12,23 @@ public class StageAtmosphere : MonoBehaviour
     private static readonly int CloudDarkColorId = Shader.PropertyToID("_CloudDarkColor");
     private static readonly int CloudLitColorId = Shader.PropertyToID("_CloudLitColor");
     private static readonly int CloudCoverageId = Shader.PropertyToID("_CloudCoverage");
+    private static readonly int CloudHorizonLitId = Shader.PropertyToID("_CloudHorizonLit");
     private static readonly int MoonDirId = Shader.PropertyToID("_MoonDir");
     private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
     private static readonly int MoonIntensityId = Shader.PropertyToID("_MoonIntensity");
     private static readonly int HaloStrengthId = Shader.PropertyToID("_HaloStrength");
     private static readonly int StarStrengthId = Shader.PropertyToID("_StarStrength");
+    private static readonly int BloodSpreadId = Shader.PropertyToID("_BloodSpread");
+    private static readonly int BloodZenithColorId = Shader.PropertyToID("_BloodZenithColor");
+    private static readonly int BloodHorizonColorId = Shader.PropertyToID("_BloodHorizonColor");
+    private static readonly int BloodMoonColorId = Shader.PropertyToID("_BloodMoonColor");
+    private static readonly int BloodMoonIntensityId = Shader.PropertyToID("_BloodMoonIntensity");
+    private static readonly int BloodHaloStrengthId = Shader.PropertyToID("_BloodHaloStrength");
+    private static readonly int BloodStarStrengthId = Shader.PropertyToID("_BloodStarStrength");
+    private static readonly int BloodCloudCoverageId = Shader.PropertyToID("_BloodCloudCoverage");
+    private static readonly int BloodCloudDarkColorId = Shader.PropertyToID("_BloodCloudDarkColor");
+    private static readonly int BloodCloudLitColorId = Shader.PropertyToID("_BloodCloudLitColor");
+    private static readonly int BloodCloudHorizonLitId = Shader.PropertyToID("_BloodCloudHorizonLit");
 
     // 하늘 비율 중 달 색이 바뀌는 구간: 붉은 안개가 조금 걷힌 뒤 바뀌기 시작해 끝나기 전에 다 바뀐다
     private const float MoonChangeStart = 0.15f;
@@ -100,6 +113,11 @@ public class StageAtmosphere : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField]
     private float _beatWeight;
+
+    [Tooltip("하늘에서 달을 중심으로 전투 하늘(핏빛)이 번진 정도. 0 = 없음, 1 = 하늘 전체")]
+    [Range(0f, 1f)]
+    [SerializeField]
+    private float _bloodSpread;
 
     private Material _skyInstance;
     private SceneSnapshot _snapshot;
@@ -220,11 +238,30 @@ public class StageAtmosphere : MonoBehaviour
         _skyInstance.SetColor(CloudDarkColorId, Color.Lerp(a.CloudDarkColor, b.CloudDarkColor, _skyBlend));
         _skyInstance.SetColor(CloudLitColorId, Color.Lerp(a.CloudLitColor, b.CloudLitColor, moonT));
         _skyInstance.SetFloat(CloudCoverageId, Mathf.Lerp(a.CloudCoverage, b.CloudCoverage, _skyBlend));
+        _skyInstance.SetFloat(CloudHorizonLitId, Mathf.Lerp(a.CloudHorizonLit, b.CloudHorizonLit, _skyBlend));
         _skyInstance.SetColor(MoonColorId, Color.Lerp(a.MoonColor, b.MoonColor, moonT));
         _skyInstance.SetFloat(MoonIntensityId, Mathf.Lerp(a.MoonIntensity, b.MoonIntensity, moonT));
         _skyInstance.SetFloat(HaloStrengthId, Mathf.Lerp(a.HaloStrength, b.HaloStrength, moonT));
         _skyInstance.SetFloat(StarStrengthId, Mathf.Lerp(a.StarStrength, b.StarStrength, starT));
         _skyInstance.SetVector(MoonDirId, MoonDirection());
+        ApplyBloodSpread();
+    }
+
+    // 번진 안쪽은 전투 프리셋 값 그대로 그린다
+    private void ApplyBloodSpread()
+    {
+        AtmosphereState a = _combatState;
+        _skyInstance.SetFloat(BloodSpreadId, _bloodSpread);
+        _skyInstance.SetColor(BloodZenithColorId, a.ZenithColor);
+        _skyInstance.SetColor(BloodHorizonColorId, a.HorizonColor);
+        _skyInstance.SetColor(BloodMoonColorId, a.MoonColor);
+        _skyInstance.SetFloat(BloodMoonIntensityId, a.MoonIntensity);
+        _skyInstance.SetFloat(BloodHaloStrengthId, a.HaloStrength);
+        _skyInstance.SetFloat(BloodStarStrengthId, a.StarStrength);
+        _skyInstance.SetFloat(BloodCloudCoverageId, a.CloudCoverage);
+        _skyInstance.SetColor(BloodCloudDarkColorId, a.CloudDarkColor);
+        _skyInstance.SetColor(BloodCloudLitColorId, a.CloudLitColor);
+        _skyInstance.SetFloat(BloodCloudHorizonLitId, a.CloudHorizonLit);
     }
 
     private void ApplyLight()

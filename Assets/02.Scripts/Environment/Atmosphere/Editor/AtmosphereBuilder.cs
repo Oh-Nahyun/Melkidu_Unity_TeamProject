@@ -39,6 +39,17 @@ public static class AtmosphereBuilder
     // 처음 보는 방향 기준으로 달을 왼쪽 위에 둔다
     private const float MoonYawFromView = -22f;
 
+    // 달 크기(라디안)와 달무리 크기: 하늘에서 혼자 고고하게 빛나도록 조금 크게
+    private const float MoonRadius = 0.06f;
+    private const float MoonHaloSize = 0.5f;
+
+    // 보스 등장에서 핏빛이 달에서부터 번지기 시작해 하늘을 다 덮는 시각(초)
+    private const float BossSpreadStart = 1f;
+    private const float BossSpreadEnd = 4.6f;
+
+    // 보스 등장에서 하늘을 다 덮은 뒤, 덮인 아래의 하늘 비율을 전투로 바꾸는 시각(초)
+    private const float BossSpreadSettle = 4.7f;
+
     // Volume 우선순위: 씬 기본 Volume(0) 위에 전투 → 클리어 → 처치 순간 순서로 덮는다
     private const float CombatPriority = 50f;
     private const float CalmPriority = 51f;
@@ -71,9 +82,9 @@ public static class AtmosphereBuilder
         GameObject firePrefab = BuildTorchFire(mats);
         AssetDatabase.SaveAssets();
 
-        Dictionary<string, AnimationClip> clips = BuildClips();
-        TimelineAsset timeline = BuildTimeline(clips, out List<AnimationTrack> tracks);
-        BuildRig(mats, states, timeline, tracks);
+        TimelineAsset clearTimeline = BuildTimeline("TL_StageClear", BuildClips(), out List<AnimationTrack> clearTracks);
+        TimelineAsset bossTimeline = BuildTimeline("TL_BossEntry", BuildBossEntryClips(), out List<AnimationTrack> bossTracks);
+        BuildRig(mats, states, clearTimeline, bossTimeline, clearTracks.Concat(bossTracks).ToList());
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -207,6 +218,8 @@ public static class AtmosphereBuilder
     {
         Material sky = LoadOrCreateMaterial("MAT_NightSky", SkyShader);
         sky.SetTexture("_CloudTex", tex.Cloud);
+        sky.SetFloat("_MoonSize", MoonRadius);
+        sky.SetFloat("_HaloSize", MoonHaloSize);
 
         Materials m = new Materials
         {
@@ -259,8 +272,8 @@ public static class AtmosphereBuilder
             ColorAdjustments c = p.Add<ColorAdjustments>();
             c.postExposure.Override(0.5f);
             c.contrast.Override(6f);
-            c.colorFilter.Override(new Color(1f, 0.8f, 0.76f));
-            c.saturation.Override(-25f);
+            c.colorFilter.Override(new Color(1f, 0.88f, 0.86f));
+            c.saturation.Override(-15f);
             Vignette v = p.Add<Vignette>();
             v.intensity.Override(0.3f);
             v.smoothness.Override(0.5f);
@@ -281,25 +294,27 @@ public static class AtmosphereBuilder
 
         States s = new States
         {
+            // 전투 밤: 위는 짙은 남보라, 지평선 쪽 구름이 주홍빛으로 불타고, 달은 밝은 호박빛으로 고고히 빛난다
             Combat = BuildState("ATM_Combat_RedNight", combatProfile, new StateValues
             {
-                Zenith = new Color(0.03f, 0.008f, 0.012f),
-                Horizon = new Color(0.42f, 0.07f, 0.045f),
-                CloudDark = new Color(0.06f, 0.012f, 0.016f),
-                CloudLit = new Color(0.55f, 0.1f, 0.06f),
-                CloudCoverage = 0.42f,
-                Moon = new Color(0.8f, 0.17f, 0.08f),
-                MoonIntensity = 1f,
-                Halo = 0.35f,
-                Stars = 0f,
-                Light = new Color(1f, 0.5f, 0.4f),
+                Zenith = new Color(0.035f, 0.025f, 0.075f),
+                Horizon = new Color(0.5f, 0.12f, 0.08f),
+                CloudDark = new Color(0.09f, 0.04f, 0.09f),
+                CloudLit = new Color(1f, 0.36f, 0.12f),
+                CloudHorizonLit = 0.9f,
+                CloudCoverage = 0.44f,
+                Moon = new Color(1f, 0.64f, 0.32f),
+                MoonIntensity = 2.4f,
+                Halo = 0.45f,
+                Stars = 0.25f,
+                Light = new Color(1f, 0.58f, 0.45f),
                 LightIntensity = 1.6f,
-                AmbientSky = new Color(0.68f, 0.3f, 0.27f),
-                AmbientEquator = new Color(0.46f, 0.19f, 0.16f),
-                AmbientGround = new Color(0.2f, 0.08f, 0.07f),
+                AmbientSky = new Color(0.46f, 0.26f, 0.34f),
+                AmbientEquator = new Color(0.34f, 0.16f, 0.15f),
+                AmbientGround = new Color(0.13f, 0.06f, 0.06f),
                 Reflection = 0.2f,
-                Fog = new Color(0.26f, 0.05f, 0.04f),
-                FogDensity = 0.004f,
+                Fog = new Color(0.2f, 0.07f, 0.09f),
+                FogDensity = 0.0035f,
             }),
             Blue = BuildState("ATM_Calm_BlueMoon", blueProfile, CalmValues(new Color(0.7f, 0.86f, 1f), 1.8f, new Color(0.7f, 0.86f, 1f), 0.45f, new Color(0.55f, 0.68f, 1f))),
             Gold = BuildState("ATM_Calm_GoldMoon", goldProfile, CalmValues(new Color(1f, 0.8f, 0.22f), 1.25f, new Color(1f, 0.82f, 0.4f), 0.18f, new Color(0.72f, 0.74f, 0.85f))),
@@ -341,6 +356,7 @@ public static class AtmosphereBuilder
             Horizon = new Color(0.05f, 0.085f, 0.16f),
             CloudDark = new Color(0.025f, 0.035f, 0.07f),
             CloudLit = cloudLit,
+            CloudHorizonLit = 0.15f,
             CloudCoverage = 0.6f,
             Moon = moon,
             MoonIntensity = moonIntensity,
@@ -383,6 +399,7 @@ public static class AtmosphereBuilder
         so.FindProperty("_horizonColor").colorValue = v.Horizon;
         so.FindProperty("_cloudDarkColor").colorValue = v.CloudDark;
         so.FindProperty("_cloudLitColor").colorValue = v.CloudLit;
+        so.FindProperty("_cloudHorizonLit").floatValue = v.CloudHorizonLit;
         so.FindProperty("_cloudCoverage").floatValue = v.CloudCoverage;
         so.FindProperty("_moonColor").colorValue = v.Moon;
         so.FindProperty("_moonIntensity").floatValue = v.MoonIntensity;
@@ -639,7 +656,8 @@ public static class AtmosphereBuilder
                 Field<UI_HudCalm>("_desaturate", 0f, 0f, 0.4f, 0.7f, 1.2f, 0.7f, 3.5f, 0f),
                 Field<UI_HudCalm>("_alpha", 0f, 1f)),
             ["하늘"] = Clip("ANIM_Clear_Sky",
-                Field<StageAtmosphere>("_skyBlend", 0f, 0f, 0.5f, 0f, 4.5f, 1f)),
+                Field<StageAtmosphere>("_skyBlend", 0f, 0f, 0.5f, 0f, 4.5f, 1f),
+                Field<StageAtmosphere>("_bloodSpread", 0f, 0f)),
             ["달빛·주변광"] = Clip("ANIM_Clear_Light",
                 Field<StageAtmosphere>("_lightBlend", 0f, 0f, 0.8f, 0f, 4f, 1f)),
             ["안개"] = Clip("ANIM_Clear_Fog",
@@ -654,6 +672,49 @@ public static class AtmosphereBuilder
                 Emission("Particles/GroundMist", 0f, 0f, 3f, 0f, 6f, 6f)),
         };
         return clips;
+    }
+
+    // 보스 등장: 클리어의 반대. 핏빛이 달에서부터 멈추지 않고 하늘 전체로 번진다(1~4.6초). 달이 가장 먼저 물든다.
+    // 땅(달빛·안개·후처리)은 하늘보다 조금 늦게 따라 물든다. 먼지·안개가 걷히며 불씨가 다시 날린다.
+    // 하늘을 다 덮은 뒤(4.7초) 덮인 아래의 하늘 비율을 전투(0)로 바꿔 둔다 → 화면은 그대로이고,
+    // 다음 클리어 Timeline이 0초에 번짐을 0으로 돌려도 같은 전투 하늘이 이어진다.
+    private static Dictionary<string, AnimationClip> BuildBossEntryClips()
+    {
+        Dictionary<string, AnimationClip> clips = new Dictionary<string, AnimationClip>
+        {
+            ["시간"] = Clip("ANIM_Boss_Time",
+                Field<StageClearSequence>("_timeScale", 0f, 1f)),
+            ["HUD"] = Clip("ANIM_Boss_Hud",
+                Field<UI_HudCalm>("_desaturate", 0f, 0f),
+                Field<UI_HudCalm>("_alpha", 0f, 1f)),
+            ["하늘"] = Clip("ANIM_Boss_Sky",
+                Field<StageAtmosphere>("_skyBlend", 0f, 1f, BossSpreadSettle, 1f, BossSpreadSettle + 0.05f, 0f),
+                new CurveEntry(EditorCurveBinding.FloatCurve(string.Empty, typeof(StageAtmosphere), "_bloodSpread"), BloodSpreadCurve())),
+            ["달빛·주변광"] = Clip("ANIM_Boss_Light",
+                Field<StageAtmosphere>("_lightBlend", 0f, 1f, 2.4f, 1f, 4.8f, 0f)),
+            ["안개"] = Clip("ANIM_Boss_Fog",
+                Field<StageAtmosphere>("_fogBlend", 0f, 1f, 2.6f, 1f, 5f, 0f)),
+            ["후처리"] = Clip("ANIM_Boss_Post",
+                Field<StageAtmosphere>("_postBlend", 0f, 1f, 2.4f, 1f, 5f, 0f),
+                Field<StageAtmosphere>("_beatWeight", 0f, 0f)),
+            ["입자"] = Clip("ANIM_Boss_Particles",
+                Emission("Particles/Embers", 0f, 0f, 3.6f, 0f, 4.8f, 60f),
+                Emission("Particles/Ash", 0f, 0f),
+                Emission("Particles/Dust", 0f, 14f, 2f, 0f),
+                Emission("Particles/GroundMist", 0f, 6f, 3f, 0f)),
+        };
+        return clips;
+    }
+
+    // 번짐은 달에서 바로 빠르게 출발해 점점 느려지며 하늘을 다 덮는다(시작에서 머뭇거리지 않게 처음 접선을 세운다)
+    private static AnimationCurve BloodSpreadCurve()
+    {
+        float startSlope = 2f / (BossSpreadEnd - BossSpreadStart);
+        return new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 0f),
+            new Keyframe(BossSpreadStart, 0f, 0f, startSlope),
+            new Keyframe(BossSpreadEnd, 1f, 0f, 0f),
+            new Keyframe(Duration, 1f, 0f, 0f));
     }
 
     private static CurveEntry Field<T>(string field, params float[] timeValue) where T : Component
@@ -696,9 +757,9 @@ public static class AtmosphereBuilder
         return existing;
     }
 
-    private static TimelineAsset BuildTimeline(Dictionary<string, AnimationClip> clips, out List<AnimationTrack> tracks)
+    private static TimelineAsset BuildTimeline(string name, Dictionary<string, AnimationClip> clips, out List<AnimationTrack> tracks)
     {
-        string path = $"{AnimDir}/TL_StageClear.playable";
+        string path = $"{AnimDir}/{name}.playable";
         TimelineAsset timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
         if (timeline == null)
         {
@@ -728,7 +789,7 @@ public static class AtmosphereBuilder
 
     // ---------------- 연출 리그 프리팹 ----------------
 
-    private static void BuildRig(Materials m, States s, TimelineAsset timeline, List<AnimationTrack> tracks)
+    private static void BuildRig(Materials m, States s, TimelineAsset clearTimeline, TimelineAsset bossTimeline, List<AnimationTrack> tracks)
     {
         GameObject root = new GameObject(RigName);
         Animator animator = root.AddComponent<Animator>();
@@ -736,7 +797,7 @@ public static class AtmosphereBuilder
         PlayableDirector director = root.AddComponent<PlayableDirector>();
         StageAtmosphere atmosphere = root.AddComponent<StageAtmosphere>();
         StageClearSequence sequence = root.AddComponent<StageClearSequence>();
-        root.AddComponent<UI_HudCalm>();
+        UI_HudCalm hudCalm = root.AddComponent<UI_HudCalm>();
 
         Transform volumes = new GameObject("Volumes").transform;
         volumes.SetParent(root.transform, false);
@@ -749,7 +810,8 @@ public static class AtmosphereBuilder
         particles.SetParent(root.transform, false);
         BuildAtmosphereParticles(particles, m);
 
-        director.playableAsset = timeline;
+        // 두 Timeline 트랙을 모두 같은 Animator에 묶어 두고, 재생할 때 StageClearSequence가 Timeline만 바꿔 끼운다
+        director.playableAsset = clearTimeline;
         director.playOnAwake = false;
         director.extrapolationMode = DirectorWrapMode.Hold;
         director.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
@@ -768,6 +830,9 @@ public static class AtmosphereBuilder
 
         SerializedObject seq = new SerializedObject(sequence);
         seq.FindProperty("_director").objectReferenceValue = director;
+        seq.FindProperty("_clearTimeline").objectReferenceValue = clearTimeline;
+        seq.FindProperty("_bossEntryTimeline").objectReferenceValue = bossTimeline;
+        seq.FindProperty("_hudCalm").objectReferenceValue = hudCalm;
         seq.ApplyModifiedPropertiesWithoutUndo();
 
         PrefabUtility.SaveAsPrefabAsset(root, RigPrefabPath);
@@ -926,6 +991,7 @@ public static class AtmosphereBuilder
         public Color Horizon;
         public Color CloudDark;
         public Color CloudLit;
+        public float CloudHorizonLit;
         public float CloudCoverage;
         public Color Moon;
         public float MoonIntensity;

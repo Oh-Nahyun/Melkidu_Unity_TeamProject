@@ -21,6 +21,11 @@ public class AtmosphereState : ScriptableObject
     [SerializeField]
     private Color _cloudLitColor = new Color(0.7f, 0.86f, 1f);
 
+    [Tooltip("지평선 쪽 구름이 아래에서 빛을 받는 정도(전투 밤의 불타는 구름)")]
+    [Range(0f, 2f)]
+    [SerializeField]
+    private float _cloudHorizonLit = 0.15f;
+
     [Tooltip("높을수록 구름이 적다")]
     [Range(0f, 1f)]
     [SerializeField]
@@ -76,6 +81,7 @@ public class AtmosphereState : ScriptableObject
     public Color HorizonColor => _horizonColor;
     public Color CloudDarkColor => _cloudDarkColor;
     public Color CloudLitColor => _cloudLitColor;
+    public float CloudHorizonLit => _cloudHorizonLit;
     public float CloudCoverage => _cloudCoverage;
     public Color MoonColor => _moonColor;
     public float MoonIntensity => _moonIntensity;

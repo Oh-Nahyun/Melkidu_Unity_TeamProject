@@ -29,21 +29,37 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BloodCloudCoverage: 0.44
+    - _BloodCloudHorizonLit: 0.9
+    - _BloodEdgeStrength: 0.35
+    - _BloodHaloStrength: 0.45
+    - _BloodMoonIntensity: 2.4
+    - _BloodNoise: 0.14
+    - _BloodSoftness: 0.35
+    - _BloodSpread: 0
+    - _BloodStarStrength: 0.25
     - _CloudCoverage: 0.55
+    - _CloudHorizonLit: 0.15
     - _CloudOpacity: 0.85
     - _CloudScale: 0.18
     - _CloudSharpness: 3
     - _GradientPower: 0.7
     - _GroundDarken: 0.6
-    - _HaloSize: 0.4
+    - _HaloSize: 0.5
     - _HaloStrength: 0.5
     - _HorizonHeight: 0.45
     - _MoonIntensity: 1.6
-    - _MoonSize: 0.045
+    - _MoonSize: 0.06
     - _StarAmount: 0.08
     - _StarDensity: 140
     - _StarStrength: 1
     m_Colors:
+    - _BloodCloudDarkColor: {r: 0.089999996, g: 0.04, b: 0.089999996, a: 1}
+    - _BloodCloudLitColor: {r: 1, g: 0.35999998, b: 0.11999995, a: 1}
+    - _BloodEdgeColor: {r: 0.54999995, g: 0.079999976, b: 0.04, a: 1}
+    - _BloodHorizonColor: {r: 0.5, g: 0.11999995, b: 0.079999976, a: 1}
+    - _BloodMoonColor: {r: 1, g: 0.6399999, b: 0.31999996, a: 1}
+    - _BloodZenithColor: {r: 0.035, g: 0.025, b: 0.07499998, a: 1}
     - _CloudDarkColor: {r: 0.025, g: 0.035, b: 0.06999998, a: 1}
     - _CloudLitColor: {r: 0.7, g: 0.86, b: 1, a: 1}
     - _CloudSpeed: {r: 0.004, g: 0.0015, b: 0, a: 0}

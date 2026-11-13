@@ -3,10 +3,13 @@ using UnityEngine.UI;
 
 // 화면 위 웨이브 표시(점) + 웨이브 시작 때 잠깐 뜨는 숫자.
 // 웨이브가 하나뿐이면 아무것도 보이지 않는다.
+// 스테이지가 클리어되면 BurnOut()으로 점이 불타서 사라지고, 다음 SetWave()에서 다시 나타난다.
 public class UI_WaveIndicator : MonoBehaviour
 {
     private static readonly int AdvanceHash = Animator.StringToHash("Advance");
     private static readonly int ShowMarkHash = Animator.StringToHash("ShowMark");
+    private static readonly int BurnOutHash = Animator.StringToHash("BurnOut");
+    private static readonly int RestoreHash = Animator.StringToHash("Restore");
 
     // HUD 스프라이트는 화면 크기의 2배로 제작했다
     private const float SpriteScale = 2f;
@@ -43,9 +46,24 @@ public class UI_WaveIndicator : MonoBehaviour
     [SerializeField]
     private Animator _animator;
 
+    private bool _isBurnedOut;
+
+    // 스테이지 클리어·보스 등장 때 웨이브 점을 불태워 없앤다. 이미 없앴으면 아무것도 하지 않는다
+    public void BurnOut()
+    {
+        if (_isBurnedOut || _animator == null)
+            return;
+
+        _isBurnedOut = true;
+        _animator.ResetTrigger(RestoreHash);
+        _animator.SetTrigger(BurnOutHash);
+    }
+
     // index: 지금 웨이브(0부터), total: 전체 웨이브 수
     public void SetWave(int index, int total)
     {
+        Restore();
+
         bool isShown = total > 1;
         if (_dotsRoot != null)
             _dotsRoot.SetActive(isShown);
@@ -81,5 +99,16 @@ public class UI_WaveIndicator : MonoBehaviour
         _markNumeral.sprite = numeral;
         _markNumeral.rectTransform.sizeDelta = numeral.rect.size / SpriteScale;
         _animator.SetTrigger(ShowMarkHash);
+    }
+
+    // 불타서 없어진 점을 다시 보이게 한다(다음 스테이지 시작)
+    public void Restore()
+    {
+        if (!_isBurnedOut || _animator == null)
+            return;
+
+        _isBurnedOut = false;
+        _animator.ResetTrigger(BurnOutHash);
+        _animator.SetTrigger(RestoreHash);
     }
 }

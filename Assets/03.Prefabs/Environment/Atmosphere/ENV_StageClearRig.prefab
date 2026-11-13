@@ -14764,19 +14764,33 @@ PlayableDirector:
   m_DirectorUpdateMode: 2
   m_InitialTime: 0
   m_SceneBindings:
-  - key: {fileID: 7560380407813584956, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: 8933319956691281855, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: -6723436240019183228, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: 8480330286423039891, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: -5893515963696077788, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: 5193136921848984188, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: 1739726019392835651, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: -7779478805791494957, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: 1905046347352337408, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: -3684818844147002933, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: -8104093218816673574, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: 4861824168421515074, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
     value: {fileID: 1165199955914538707}
-  - key: {fileID: -895127502116440968, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  - key: {fileID: -6110188367265569570, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 2644795226272521038, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 38787973955377672, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: -6628954147478284543, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 1829471802709844992, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 5883127856095926906, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 723944733066735853, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+    value: {fileID: 1165199955914538707}
+  - key: {fileID: 2704892015366210916, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
     value: {fileID: 1165199955914538707}
   m_ExposedReferences:
     m_References: []
@@ -14811,6 +14825,7 @@ MonoBehaviour:
   _fogBlend: 0
   _postBlend: 0
   _beatWeight: 0
+  _bloodSpread: 0
 --- !u!114 &3976049643266956978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14824,6 +14839,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageClearSequence
   _director: {fileID: 3677251042076163150}
+  _clearTimeline: {fileID: 11400000, guid: 67081722861e5e140a5a5b40e2b70e4e, type: 2}
+  _bossEntryTimeline: {fileID: 11400000, guid: f9181c36d11873846be04efb1a68d6ff, type: 2}
+  _hudCalm: {fileID: 765861761544864260}
   _useTestKeys: 1
   _timeScale: 1
 --- !u!114 &765861761544864260
