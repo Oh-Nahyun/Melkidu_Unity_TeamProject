@@ -82,6 +82,8 @@ public class BossMove : MonoBehaviour
     private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
 
     private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
+    private static readonly int UseDodgeHash = Animator.StringToHash("UseDodge");
+    private static readonly int IsDodgingHash = Animator.StringToHash("IsDodging");
 
     private void Awake()
     {
@@ -91,7 +93,6 @@ public class BossMove : MonoBehaviour
 
     public void Stop()
     {
-        // 회피(점프) 도중 멈추면 공중에 떠 있지 않도록 시작 높이로 내려놓는다
         if (_isDodging)
         {
             Vector3 position = transform.position;
@@ -101,6 +102,7 @@ public class BossMove : MonoBehaviour
 
         _isDodging = false;
         _animator.SetBool(CanChaseHash, false);
+        _animator.SetBool(IsDodgingHash, false);
     }
 
     public void Walk()
@@ -186,6 +188,7 @@ public class BossMove : MonoBehaviour
         if (progress < 1f) return false;
 
         _isDodging = false;
+        _animator.SetBool(IsDodgingHash, false);
         return true;
     }
 
@@ -210,5 +213,8 @@ public class BossMove : MonoBehaviour
         _dodgeEndPosition = transform.position + awayDirection.normalized * _dodgeDistance;
         _dodgeElapsedTime = 0f;
         _isDodging = true;
+
+        _animator.SetTrigger(UseDodgeHash);
+        _animator.SetBool(IsDodgingHash, true);
     }
 }
