@@ -2,6 +2,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(PlayerCamera))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("기본 이동 설정값")]
@@ -24,7 +25,7 @@ public class PlayerMovement : MonoBehaviour
 
     // 컴포넌트
     private CharacterController _characterController;
-    private Transform _cameraTransform;
+    private PlayerCamera _playerCamera;
     private PlayerAnimation _playerAnimation;
 
     // 움직임 관련 값
@@ -43,13 +44,13 @@ public class PlayerMovement : MonoBehaviour
     {
         _characterController = GetComponent<CharacterController>();
         _playerAnimation = GetComponent<PlayerAnimation>();
-        _cameraTransform = Camera.main.transform;
+        _playerCamera = GetComponent<PlayerCamera>();
     }
 
     public void Move(Vector2 moveInput, bool isRunning)
     {
         // 1. 플레이어 이동 입력 및 방향 설정
-        Vector3 direction = GetCameraRelativeDirection(moveInput);
+        Vector3 direction = _playerCamera.GetRelativeDirection(moveInput);
 
         // 2. 회전: 이동 중 카메라 방향으로 회전
         _isMoving = moveInput.sqrMagnitude > MoveInputThreshold;
@@ -82,8 +83,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void BeginAttackRotation()
     {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        _attackTargetRotation = Quaternion.LookRotation(forward);
+        _attackTargetRotation = _playerCamera.ForwardRotation;
         _attackRotationRemaining = _attackRotationDuration;
     }
 
@@ -91,14 +91,6 @@ public class PlayerMovement : MonoBehaviour
     {
         deltaPosition.y = 0f;
         _characterController.Move(deltaPosition);
-    }
-
-    private Vector3 GetCameraRelativeDirection(Vector2 input)
-    {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        Vector3 right = FlattenDirection(_cameraTransform.right);
-
-        return forward * input.y + right * input.x;
     }
 
     private void ApplyGravity()
@@ -114,17 +106,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void RotateToCameraForward()
     {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        var targetRotation = Quaternion.LookRotation(forward); // 해당 방향을 바라보는 회전값
-
         transform.rotation =
-            Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
-    }
-
-    private static Vector3 FlattenDirection(Vector3 direction)
-    {
-        direction.y = 0f;
-        return direction.normalized;
+            Quaternion.RotateTowards(transform.rotation, _playerCamera.ForwardRotation, _rotationSpeed * Time.deltaTime);
     }
 
     // 공격 시작 직후 짧은 시간 동안 목표 방향으로 빠르게 회전

@@ -1,10 +1,12 @@
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(PlayerCamera))]
 public class PlayerDash : MonoBehaviour
 {
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
+    private PlayerCamera _playerCamera;
 
     private bool _hasEnteredDash;
     private Vector3 _dashWorldDirection;
@@ -12,20 +14,23 @@ public class PlayerDash : MonoBehaviour
     // 상수
     private const float MoveInputThreshold = 0.01f;
     private static readonly int DashTagHash = Animator.StringToHash("Dash");
-    private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
-
-    public bool CanStartDash => _playerAnimation.IsPlayingTag(LocomotionTagHash);
+    // private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
+    // private static readonly int TurnTagHash = Animator.StringToHash("Turn");
+    //
+    // public bool CanStartDash => _playerAnimation.IsPlayingTag(LocomotionTagHash)
+    //     || _playerAnimation.IsPlayingTag(TurnTagHash);
 
     private void Awake()
     {
         _playerAnimation = GetComponent<PlayerAnimation>();
+        _playerCamera = GetComponent<PlayerCamera>();
     }
 
     public void StartDash(Vector2 moveInput)
     {
         Vector2 direction = GetDashDirection(moveInput);
 
-        _dashWorldDirection = transform.TransformDirection(new Vector3(direction.x, 0f, direction.y));
+        _dashWorldDirection = _playerCamera.GetRelativeDirection(direction);
         _playerAnimation.PlayDashAnimation(direction);
         _hasEnteredDash = false;
     }

@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(PlayerCombat))]
 [RequireComponent(typeof(PlayerDash))]
+[RequireComponent(typeof(PlayerTurn))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -11,6 +12,7 @@ public class PlayerController : MonoBehaviour
     private PlayerMovement _playerMovement;
     private PlayerCombat _playerCombat;
     private PlayerDash _playerDash;
+    private PlayerTurn _playerTurn;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -22,6 +24,7 @@ public class PlayerController : MonoBehaviour
         _playerMovement = GetComponent<PlayerMovement>();
         _playerCombat = GetComponent<PlayerCombat>();
         _playerDash = GetComponent<PlayerDash>();
+        _playerTurn = GetComponent<PlayerTurn>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -58,7 +61,6 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
     }
 
-    // 대시·공격 중에 누른 공격 입력은 무시한다 (Locomotion에서 누른 것만 공격·차지 판단)
     private void OnAttackDown()
     {
         if (_playerStateMachine.CurrentState != PlayerState.Locomotion) return;
@@ -95,8 +97,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnDashDown()
     {
-        if (!_playerDash.CanStartDash) return;
-
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
 
@@ -127,6 +127,9 @@ public class PlayerController : MonoBehaviour
     {
         switch (playerState)
         {
+            case PlayerState.Locomotion:
+                _playerTurn.StopTurn();
+                break;
             case PlayerState.Charge:
                 _playerCombat.EndCharge();
                 break;
@@ -156,8 +159,8 @@ public class PlayerController : MonoBehaviour
                 _playerMovement.BeginAttackRotation();
                 break;
             case PlayerState.Dash:
-                // 대시는 공격 판단·차지를 취소한다. 키를 계속 누르고 있어도 대시 후 차지로 다시 들어가지 않는다
                 _playerCombat.EndAttackPress();
+                _playerMovement.BeginAttackRotation();
                 _playerDash.StartDash(_playerInputReader.MoveInput);
                 break;
         }
@@ -207,6 +210,8 @@ public class PlayerController : MonoBehaviour
         {
             _playerMovement.Move(_playerInputReader.MoveInput, _playerInputReader.IsRunHeld);
         }
+
+        _playerTurn.UpdateTurn(_playerMovement.IsMoving);
 
         if (_playerCombat.IsDecisionTimeOver) _playerStateMachine.TryChangeState(PlayerState.Charge);
     }

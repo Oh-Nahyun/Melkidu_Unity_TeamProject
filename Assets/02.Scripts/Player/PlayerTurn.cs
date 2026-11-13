@@ -9,38 +9,39 @@ public enum TurnType
     Right180 = 4
 }
 
-[RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(PlayerCamera))]
 public class PlayerTurn : MonoBehaviour
 {
     [Header("Turn 설정값")]
     [SerializeField] private float _turn90Threshold = 60f;      // 이 각도 이상 벌어지면 90도 Turn
     [SerializeField] private float _turn180Threshold = 135f;    // 이 각도 이상 벌어지면 180도 Turn
 
-    private Transform _cameraTransform;
-    private PlayerMovement _playerMovement;
+    private PlayerCamera _playerCamera;
     private PlayerAnimation _playerAnimation;
-    private PlayerCombat _playerCombat;
 
     private void Awake()
     {
-        _cameraTransform = Camera.main.transform;
-        _playerMovement = GetComponent<PlayerMovement>();
+        _playerCamera = GetComponent<PlayerCamera>();
         _playerAnimation = GetComponent<PlayerAnimation>();
-        _playerCombat = GetComponent<PlayerCombat>();
     }
 
-    private void Update()
+    public void UpdateTurn(bool isMoving)
     {
-        if (_playerMovement.IsMoving)
+        if (isMoving)
         {
-            _playerAnimation.PlayTurnAnimation(TurnType.None);
+            StopTurn();
             return;
         }
 
         TurnType turnType = SelectTurnType(GetAngleToCamera());
 
         _playerAnimation.PlayTurnAnimation(turnType);
+    }
+
+    public void StopTurn()
+    {
+        _playerAnimation.PlayTurnAnimation(TurnType.None);
     }
 
     private TurnType SelectTurnType(float angle)
@@ -66,6 +67,6 @@ public class PlayerTurn : MonoBehaviour
     // 몸이 바라보는 방향에서 카메라 방향까지의 각도 (-180 ~ 180, 양수면 오른쪽)
     private float GetAngleToCamera()
     {
-        return Mathf.DeltaAngle(transform.eulerAngles.y, _cameraTransform.eulerAngles.y);
+        return Mathf.DeltaAngle(transform.eulerAngles.y, _playerCamera.YawAngle);
     }
 }
