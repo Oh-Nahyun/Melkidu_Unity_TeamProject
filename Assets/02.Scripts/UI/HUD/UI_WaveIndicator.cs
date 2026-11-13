@@ -59,6 +59,17 @@ public class UI_WaveIndicator : MonoBehaviour
         _animator.SetTrigger(BurnOutHash);
     }
 
+    // 불타서 없어진 점을 다시 보이게 한다(다음 스테이지 시작)
+    public void Restore()
+    {
+        if (!_isBurnedOut || _animator == null)
+            return;
+
+        _isBurnedOut = false;
+        _animator.ResetTrigger(BurnOutHash);
+        _animator.SetTrigger(RestoreHash);
+    }
+
     // index: 지금 웨이브(0부터), total: 전체 웨이브 수
     public void SetWave(int index, int total)
     {
@@ -99,16 +110,5 @@ public class UI_WaveIndicator : MonoBehaviour
         _markNumeral.sprite = numeral;
         _markNumeral.rectTransform.sizeDelta = numeral.rect.size / SpriteScale;
         _animator.SetTrigger(ShowMarkHash);
-    }
-
-    // 불타서 없어진 점을 다시 보이게 한다(다음 스테이지 시작)
-    public void Restore()
-    {
-        if (!_isBurnedOut || _animator == null)
-            return;
-
-        _isBurnedOut = false;
-        _animator.ResetTrigger(BurnOutHash);
-        _animator.SetTrigger(RestoreHash);
     }
 }

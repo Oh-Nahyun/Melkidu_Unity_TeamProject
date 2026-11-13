@@ -250,18 +250,18 @@ public class StageAtmosphere : MonoBehaviour
     // 번진 안쪽은 전투 프리셋 값 그대로 그린다
     private void ApplyBloodSpread()
     {
-        AtmosphereState a = _combatState;
+        AtmosphereState combat = _combatState;
         _skyInstance.SetFloat(BloodSpreadId, _bloodSpread);
-        _skyInstance.SetColor(BloodZenithColorId, a.ZenithColor);
-        _skyInstance.SetColor(BloodHorizonColorId, a.HorizonColor);
-        _skyInstance.SetColor(BloodMoonColorId, a.MoonColor);
-        _skyInstance.SetFloat(BloodMoonIntensityId, a.MoonIntensity);
-        _skyInstance.SetFloat(BloodHaloStrengthId, a.HaloStrength);
-        _skyInstance.SetFloat(BloodStarStrengthId, a.StarStrength);
-        _skyInstance.SetFloat(BloodCloudCoverageId, a.CloudCoverage);
-        _skyInstance.SetColor(BloodCloudDarkColorId, a.CloudDarkColor);
-        _skyInstance.SetColor(BloodCloudLitColorId, a.CloudLitColor);
-        _skyInstance.SetFloat(BloodCloudHorizonLitId, a.CloudHorizonLit);
+        _skyInstance.SetColor(BloodZenithColorId, combat.ZenithColor);
+        _skyInstance.SetColor(BloodHorizonColorId, combat.HorizonColor);
+        _skyInstance.SetColor(BloodMoonColorId, combat.MoonColor);
+        _skyInstance.SetFloat(BloodMoonIntensityId, combat.MoonIntensity);
+        _skyInstance.SetFloat(BloodHaloStrengthId, combat.HaloStrength);
+        _skyInstance.SetFloat(BloodStarStrengthId, combat.StarStrength);
+        _skyInstance.SetFloat(BloodCloudCoverageId, combat.CloudCoverage);
+        _skyInstance.SetColor(BloodCloudDarkColorId, combat.CloudDarkColor);
+        _skyInstance.SetColor(BloodCloudLitColorId, combat.CloudLitColor);
+        _skyInstance.SetFloat(BloodCloudHorizonLitId, combat.CloudHorizonLit);
     }
 
     private void ApplyLight()
@@ -338,7 +338,7 @@ public class StageAtmosphere : MonoBehaviour
 
         public static SceneSnapshot Capture(Light moonLight, Light[] silenced, ReflectionProbe[] probes)
         {
-            SceneSnapshot s = new SceneSnapshot
+            var s = new SceneSnapshot
             {
                 _skybox = RenderSettings.skybox,
                 _fog = RenderSettings.fog,
