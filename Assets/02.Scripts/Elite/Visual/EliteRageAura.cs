@@ -2,12 +2,16 @@ using PixPlays.ElementalVFX;
 using UnityEngine;
 
 // 격노 중 몸에 두르는 땅 속성 오라 (PixPlays EarthAura).
-// 표효가 끝나 격노가 시작되면 켜고, 격노가 풀리거나 사망하면 끈다. EliteRageController 가 호출한다.
+// 표효가 시작될 때 크기 0 으로 켜고, 표효 진행도에 맞춰 SetAppear 로 서서히 키운다. 격노가 풀리거나 사망하면 끈다.
+// EliteRageController 가 호출한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteRageAura : MonoBehaviour
 {
     // 격노 시간이 바뀌어도 효과가 스스로 꺼지지 않도록 넉넉한 시간으로 재생하고, 끌 때는 직접 Stop 한다.
     private const float PersistentDuration = 3600f;
+
+    // 크기 0 인 행렬을 피하기 위한 최소 등장 정도.
+    private const float MinAppear = 0.001f;
 
     [Tooltip("격노 중 몸에 붙일 오라 효과 (EarthAura)")]
     [SerializeField] private GameObject _auraPrefab;
@@ -20,6 +24,8 @@ public class EliteRageAura : MonoBehaviour
 
     private EliteRig _rig;
     private BaseVfx _current;
+    private Transform _currentTransform;
+    private Vector3 _fullScale = Vector3.one;
 
     private void Awake()
     {
@@ -38,7 +44,8 @@ public class EliteRageAura : MonoBehaviour
     }
 
     // 오라를 켠다. 이미 켜져 있으면 무시한다. 엘리트의 자식으로 붙여 따라다니게 한다.
-    public void Play()
+    // appear 는 처음 크기(0 = 보이지 않음, 1 = 다 자람). 표효와 함께 서서히 나타나게 할 때 0 으로 켠다.
+    public void Play(float appear = 1f)
     {
         if (_current != null || _auraPrefab == null)
         {
@@ -57,6 +64,22 @@ public class EliteRageAura : MonoBehaviour
 
         Vector3 position = instance.transform.position;
         _current.Play(new VfxData(position, position + transform.forward, PersistentDuration, _radius));
+
+        // 효과가 Play 에서 반경(_radius)에 맞춰 정한 크기를 다 자란 크기로 기억하고, 그 크기에 등장 정도를 곱한다.
+        _currentTransform = instance.transform;
+        _fullScale = _currentTransform.localScale;
+        SetAppear(appear);
+    }
+
+    // 오라가 나타난 정도. 0 = 보이지 않음, 1 = 다 자람. 오라 파티클이 계층 스케일을 따르므로 중심에서 퍼지며 커진다.
+    public void SetAppear(float appear)
+    {
+        if (_currentTransform == null)
+        {
+            return;
+        }
+
+        _currentTransform.localScale = _fullScale * Mathf.Max(MinAppear, Mathf.Clamp01(appear));
     }
 
     // 오라를 끈다. 효과가 서서히 사라진 뒤 스스로 지워진다.
@@ -69,5 +92,6 @@ public class EliteRageAura : MonoBehaviour
 
         _current.Stop();
         _current = null;
+        _currentTransform = null;
     }
 }

@@ -83,6 +83,12 @@ public class EliteRageController
             _rig.Sound.StartRage();
         }
 
+        // 오라는 표효 시작과 함께 보이지 않는 크기로 켜고, 표효 진행도에 맞춰 서서히 키운다.
+        if (_rig.RageAura != null)
+        {
+            _rig.RageAura.Play(0f);
+        }
+
         if (_rig.Animator != null)
         {
             _rig.Animator.ResetTrigger(RageHash);
@@ -139,21 +145,16 @@ public class EliteRageController
         }
     }
 
-    // 표효(Rage) 모션의 진행도(0~1)만큼 세트4 로 바꾼다. 모션 시작에서 끝까지 색이 서서히 바뀐다.
+    // 표효(Rage) 모션의 진행도(0~1)만큼 세트4 로 바꾸고 오라를 키운다. 모션 시작에서 끝까지 색과 오라가 서서히 바뀐다.
     // Rage 로 들어가는 전환 중이면 다음 상태, 그 뒤로는 현재 상태가 Rage 다.
     private void UpdateRoarBlend()
     {
-        if (_rig.MaterialSwapper == null)
-        {
-            return;
-        }
-
         Animator animator = _rig.Animator;
         AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
 
         if (current.shortNameHash == RageHash)
         {
-            _rig.MaterialSwapper.SetSet4Blend(current.normalizedTime);
+            SetRoarProgress(current.normalizedTime);
             return;
         }
 
@@ -162,8 +163,22 @@ public class EliteRageController
             AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
             if (next.shortNameHash == RageHash)
             {
-                _rig.MaterialSwapper.SetSet4Blend(next.normalizedTime);
+                SetRoarProgress(next.normalizedTime);
             }
+        }
+    }
+
+    // 표효 진행도(0~1)만큼 색을 세트4 로 바꾸고 오라를 키운다.
+    private void SetRoarProgress(float progress)
+    {
+        if (_rig.MaterialSwapper != null)
+        {
+            _rig.MaterialSwapper.SetSet4Blend(progress);
+        }
+
+        if (_rig.RageAura != null)
+        {
+            _rig.RageAura.SetAppear(progress);
         }
     }
 
@@ -179,10 +194,10 @@ public class EliteRageController
             _rig.MaterialSwapper.CompleteSet4Transition();
         }
 
-        // 표효 중에는 색 변화가 보이도록 오라를 두르지 않고, 격노가 시작될 때 켠다.
+        // 표효 모션을 못 찾았을 때도 오라가 다 자란 모습으로 끝나게 한다.
         if (_rig.RageAura != null)
         {
-            _rig.RageAura.Play();
+            _rig.RageAura.SetAppear(1f);
         }
     }
 
