@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class BossMove : MonoBehaviour
@@ -84,7 +85,7 @@ public class BossMove : MonoBehaviour
 
     private void Awake()
     {
-        // _player = FindAnyObjectByType<Player>();
+        _player = GameObject.FindWithTag("Player").transform;
         _animator = GetComponent<Animator>();
     }
 
