@@ -1,77 +1,54 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(PlayerCamera))]
 public class PlayerDash : MonoBehaviour
 {
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
+    private PlayerCamera _playerCamera;
 
-    // Input System
-    private InputAction _dashAction;
-    private InputAction _moveAction;
-
-    private bool _isDashing;
     private bool _hasEnteredDash;
     private Vector3 _dashWorldDirection;
-    public bool IsDashing => _isDashing;
 
     // 상수
     private const float MoveInputThreshold = 0.01f;
     private static readonly int DashTagHash = Animator.StringToHash("Dash");
-    private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
+    // private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
+    // private static readonly int TurnTagHash = Animator.StringToHash("Turn");
+    //
+    // public bool CanStartDash => _playerAnimation.IsPlayingTag(LocomotionTagHash)
+    //     || _playerAnimation.IsPlayingTag(TurnTagHash);
 
     private void Awake()
     {
-        _dashAction = InputSystem.actions.FindAction("Player/Dash");
-        _moveAction = InputSystem.actions.FindAction("Player/Move");
         _playerAnimation = GetComponent<PlayerAnimation>();
+        _playerCamera = GetComponent<PlayerCamera>();
     }
 
-    private void OnEnable()
+    public void StartDash(Vector2 moveInput)
     {
-        _dashAction.performed += OnDashPerformed;
+        Vector2 direction = GetDashDirection(moveInput);
+
+        _dashWorldDirection = _playerCamera.GetRelativeDirection(direction);
+        _playerAnimation.PlayDashAnimation(direction);
+        _hasEnteredDash = false;
     }
 
-    private void OnDisable()
+    public bool CheckDashFinished()
     {
-        _dashAction.performed -= OnDashPerformed;
-    }
-
-    private void Update()
-    {
-        if (!_isDashing) return;
-
         if (_playerAnimation.IsPlayingTag(DashTagHash))
         {
             _hasEnteredDash = true;
-            return;
+            return false;
         }
 
-        if (_hasEnteredDash)
-        {
-            _isDashing = false;
-            _playerAnimation.ReturnModelRotation();
-        }
+        return _hasEnteredDash;
     }
 
-    private void OnDashPerformed(InputAction.CallbackContext context)
+    public void EndDash()
     {
-        Dash();
-    }
-
-    private void Dash()
-    {
-        if (_isDashing || !_playerAnimation.IsPlayingTag(LocomotionTagHash)) return;
-
-        StartDash(GetDashDirection());
-    }
-
-    private void StartDash(Vector2 direction)
-    {
-        _dashWorldDirection = transform.TransformDirection(new Vector3(direction.x, 0f, direction.y));
-        _playerAnimation.PlayDashAnimation(direction);
-        _isDashing = true;
-        _hasEnteredDash = false;
+        _playerAnimation.ReturnModelRotation();
     }
 
     // 루트모션 이동 거리는 유지하고 방향만 대시 방향으로 바꾼다
@@ -81,12 +58,10 @@ public class PlayerDash : MonoBehaviour
         return _dashWorldDirection * deltaPosition.magnitude;
     }
 
-    private Vector2 GetDashDirection()
+    private static Vector2 GetDashDirection(Vector2 moveInput)
     {
-        Vector2 input = _moveAction.ReadValue<Vector2>();
+        if (moveInput.sqrMagnitude <= MoveInputThreshold) return Vector2.up;
 
-        if (input.sqrMagnitude <= MoveInputThreshold) return Vector2.up;
-
-        return input.normalized;
+        return moveInput.normalized;
     }
 }
