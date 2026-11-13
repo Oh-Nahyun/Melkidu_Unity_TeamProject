@@ -25,6 +25,7 @@ public static class HudPrefabBuilder
     private const string EliteDefaultName = "엘리트 이름";
     private const string BossDefaultName = "보스 이름";
     private const string BossDefaultTitle = "보스 칭호";
+    private const string HpHealSprite = "Player/HUD_HpHeal.png";
 
     // HUD 스프라이트는 화면 크기의 2배로 제작했다
     private const float SpriteScale = 2f;
@@ -162,8 +163,23 @@ public static class HudPrefabBuilder
             0f, 0f, 0.03f, 2.2f, 0.06f, -2.2f, 0.09f, 1.6f, 0.12f, -1.2f, 0.18f, 0.6f, 0.25f, 0f);
         shake = SaveClip(shake, "HUD_Bar_Shake", false);
 
+        // 회복(레이어 1): 회복 미리보기가 떠서 머물다 사라지고, 차오르는 동안 끝빛이 커진다.
+        // UI_ResourceBar의 _healDelay(0.18초)·_healDuration(0.55초)과 시간을 맞춘다. 미리보기가 없는 바(스테미나·엘리트)는 끝빛만 쓴다
+        var healOff = new AnimationClip();
+        Alpha(healOff, "Heal", 0f, 0f);
+        Curve(healOff, "EdgeGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
+        Curve(healOff, "EdgeGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1f);
+        healOff = SaveClip(healOff, "HUD_Bar_HealOff", false);
+
+        var heal = new AnimationClip();
+        Alpha(heal, "Heal", 0f, 0f, 0.08f, 0.6f, 0.7f, 0.6f, 1.05f, 0f);
+        Curve(heal, "EdgeGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f, 0.18f, 1f, 0.26f, 1.7f, 0.66f, 1.7f, 0.76f, 2.1f, 1f, 1f);
+        Curve(heal, "EdgeGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1f, 0.18f, 1f, 0.26f, 1.7f, 0.66f, 1.7f, 0.76f, 2.1f, 1f, 1f);
+        heal = SaveClip(heal, "HUD_Bar_Heal", false);
+
         AnimatorController controller = CreateController("HUD_Bar");
         controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Heal", AnimatorControllerParameterType.Trigger);
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         AnimatorState idleState = AddState(machine, "Idle", idle);
         AnimatorState shakeState = AddState(machine, "Shake", shake);
@@ -171,6 +187,14 @@ public static class HudPrefabBuilder
         Transition(idleState, shakeState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Hit");
         Transition(shakeState, shakeState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Hit");
         ExitTransition(shakeState, idleState, 0f);
+
+        AnimatorStateMachine healMachine = AddLayer(controller, "Heal");
+        AnimatorState healOffState = AddState(healMachine, "Off", healOff);
+        AnimatorState healState = AddState(healMachine, "Heal", heal);
+        healMachine.defaultState = healOffState;
+        Transition(healOffState, healState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Heal");
+        Transition(healState, healState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Heal");
+        ExitTransition(healState, healOffState, 0f);
         return controller;
     }
 
@@ -769,8 +793,9 @@ public static class HudPrefabBuilder
 
         RectTransform hpRoot = CreateRect("HpBar", root);
         PlaceBottomLeft(hpRoot, 52f, 67f, 420f, 7f);
-        BuildBarContents(hpRoot, hpRoot, "Player/HUD_HpTrack.png", "Player/HUD_HpGuard.png", "Player/HUD_HpChip.png",
+        UI_ResourceBar hpBar = BuildBarContents(hpRoot, hpRoot, "Player/HUD_HpTrack.png", "Player/HUD_HpGuard.png", "Player/HUD_HpChip.png",
             "Player/HUD_HpFill.png", "Player/HUD_HpEdgeGlow.png", _hpFlowMaterial, barController);
+        AddHealPreview(hpBar, HpHealSprite);
 
         RectTransform staminaRoot = CreateRect("StaminaBar", root);
         PlaceBottomLeft(staminaRoot, 52f, 58f, 300f, 4f);
@@ -778,6 +803,45 @@ public static class HudPrefabBuilder
             "Player/HUD_StaminaFill.png", "Player/HUD_StaminaEdgeGlow.png", null, barController);
 
         return SavePrefab(root, "HUD_PlayerVitals");
+    }
+
+    // 회복될 만큼 먼저 보여 주는 호박색 구간. 채움(Fill) 바로 아래에 깔고, 보이고 사라지는 건 바 Animator의 회복 클립이 맡는다
+    private static void AddHealPreview(UI_ResourceBar bar, string sprite)
+    {
+        EnsureSpriteImport(SpriteRoot + sprite);
+        Transform fill = null;
+        foreach (Transform child in bar.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == "Fill")
+                fill = child;
+        }
+
+        if (fill == null)
+            return;
+
+        Image heal = ImageStretch(fill.parent, "Heal", sprite, null, 0f);
+        SetFilled(heal, Image.FillMethod.Horizontal, (int)Image.OriginHorizontal.Left);
+        heal.fillAmount = 0f;
+        heal.transform.SetSiblingIndex(fill.GetSiblingIndex());
+        Wire(bar, "_healPreview", heal);
+    }
+
+    // 새로 넣은 PNG가 기본 텍스처로 들어오면 스프라이트로 바꾼다(기존 HUD 이미지와 같은 설정)
+    private static void EnsureSpriteImport(string path)
+    {
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null || importer.textureType == TextureImporterType.Sprite)
+            return;
+
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = false;
+        TextureImporterSettings settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteGenerateFallbackPhysicsShape = false;
+        importer.SetTextureSettings(settings);
+        importer.SaveAndReimport();
     }
 
     private static UI_ResourceBar BuildBarContents(RectTransform barRoot, Transform contentParent, string track, string guard,
