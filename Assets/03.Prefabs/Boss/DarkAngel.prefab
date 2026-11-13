@@ -14115,6 +14115,9 @@ GameObject:
   - component: {fileID: 3439538092097755493}
   - component: {fileID: 3267308074314484585}
   - component: {fileID: 7362756975873424845}
+  - component: {fileID: 39690419609193170}
+  - component: {fileID: 3910649129283835146}
+  - component: {fileID: 2611025075938154757}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14229,7 +14232,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -14246,9 +14249,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
   _afterSpawnWaitTime: 5
+  _phaseTransitionDuration: 3
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   _phase2Patterns: []
+  _bodyCollider: {fileID: 3910649129283835146}
+  _hitSound: {fileID: 0}
+  _deathSound: {fileID: 0}
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14326,6 +14334,58 @@ MonoBehaviour:
   _maxAttackWaitTime: 5
   _lookAtPlayerWhileAttacking: 1
   _returnToIdleDuration: 0.25
+--- !u!114 &39690419609193170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001aa43d67ec2b648be3d3ba53ca976f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
+  _maxHealth: 1000
+  _phaseTransitionHealthRatio: 0.5
+--- !u!136 &3910649129283835146
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.35
+  m_Height: 1.9
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.95, z: 0}
+--- !u!114 &2611025075938154757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9511d66eae34f224fa14a4605a2daf6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossDashComboPattern
+  _patternData: {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  _lookAtPlayerWhileAttacking: 0
+  _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0

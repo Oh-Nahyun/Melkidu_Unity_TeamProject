@@ -6,10 +6,10 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("최소 연속 공격 횟수")]
     [SerializeField, Min(1)] private int _minComboCount = 1;
 
-    [Header("최대 연속 공격 횟수 (애니메이터 공격 상태 수를 넘지 않는다)")]
+    [Header("최대 연속 공격 횟수")]
     [SerializeField, Min(1)] private int _maxComboCount = 5;
 
-    [Header("다음 공격으로 넘어가는 시점 (현재 공격 애니메이션 진행률 0~1)")]
+    [Header("다음 공격으로 넘어가는 시점")]
     [SerializeField, Range(0f, 1f)] private float _nextAttackTiming = 0.85f;
 
     [Header("마지막 공격이 끝났다고 보는 시점")]
