@@ -29,6 +29,7 @@ public class PlayerAttackTest : MonoBehaviour
     private static readonly int EnemyMask = 1 << Layers.Enemy;
 
     private Transform _cameraTransform;
+    private PlayerScreenFlashTest _screenFlash;
     private float _nextAttackTime;
 
     private bool _parryBuffered;
@@ -43,6 +44,8 @@ public class PlayerAttackTest : MonoBehaviour
 
     private void Awake()
     {
+        _screenFlash = GetComponent<PlayerScreenFlashTest>();
+
         if (Camera.main != null)
         {
             _cameraTransform = Camera.main.transform;
@@ -152,6 +155,12 @@ public class PlayerAttackTest : MonoBehaviour
             ParryResult result = parryable.OnParried(new ParryContext(gameObject, hit.bounds.center, false));
 
             // Debug.Log($"[PlayerAttackTest] 패링 성공 → {result}");
+
+            if (_screenFlash != null)
+            {
+                _screenFlash.FlashParry();
+            }
+
             return true;
         }
 

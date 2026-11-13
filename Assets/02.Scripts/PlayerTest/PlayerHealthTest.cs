@@ -26,6 +26,7 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
     private ParryStack _eliteParry;
     private PlayerAttackTest _playerAttack;
     private PlayerDashTest _dash;
+    private PlayerScreenFlashTest _screenFlash;
 
     // 마지막으로 표시한 값. 실제로 바뀔 때만 문자열을 만든다.
     private int _shownPlayerHealth = int.MinValue;
@@ -47,6 +48,7 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
     {
         _health = _maxHealth;
         _dash = GetComponent<PlayerDashTest>();
+        _screenFlash = GetComponent<PlayerScreenFlashTest>();
     }
 
     private void Start()
@@ -90,6 +92,12 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
         }
 
         _health = Mathf.Max(0f, _health - damageInfo.Damage);
+
+        if (_screenFlash != null)
+        {
+            _screenFlash.FlashHit();
+        }
+
         // Debug.Log($"[PlayerHealthTest] 피격 -{damageInfo.Damage:0} → HP {_health:0}/{_maxHealth:0}");
     }
 
