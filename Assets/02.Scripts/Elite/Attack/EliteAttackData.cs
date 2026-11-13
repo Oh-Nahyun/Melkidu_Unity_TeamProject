@@ -71,6 +71,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
     [SerializeField] private float _vfxRadiusMultiplier = 1f;
 
+    [Tooltip("효과 프리팹 전체의 크기 배율. 효과 프리팹은 사람 크기 기준이라 엘리트 덩치와 바닥 예고 범위에 맞게 키울 때 쓴다. 장판형 효과는 반지름에, 빔은 굵기에, 시전·투사체·명중 효과는 전체 크기에 곱한다. 판정 범위는 바뀌지 않는다.")]
+    [SerializeField] private float _vfxScale = 1f;
+
     [Tooltip("투사체 공격에서 기본 검기 대신 날아갈 외형 프리팹 (StonebulletProjectile 등). 비우면 검기를 그린다.")]
     [SerializeField] private GameObject _projectileVisual;
 
@@ -106,6 +109,7 @@ public class EliteAttackData : ScriptableObject
     public EliteAttack.VfxAnchor VfxSource => _vfxSource;
     public float VfxDuration => _vfxDuration;
     public float VfxRadiusMultiplier => _vfxRadiusMultiplier;
+    public float VfxScale => _vfxScale;
     public GameObject ProjectileVisual => _projectileVisual;
     public GameObject ProjectileHitVfx => _projectileHitVfx;
     public bool ProjectilePierce => _projectilePierce;

@@ -324,13 +324,17 @@ public class EliteAttack : MonoBehaviour
         Transform anchor = GetAnchor(attack.VfxSource);
         Vector3 source = anchor != null ? anchor.position : GetGroundSource(attack);
         Vector3 target = EliteAttackHitbox.GetAttackEnd(transform, attack);
-        float radius = attack.Radius * attack.VfxRadiusMultiplier;
+
+        // 장판형 효과는 이 반지름으로 크기가 정해지므로 전체 크기 배율(VfxScale)도 여기에 곱한다.
+        // 빔·시전 효과처럼 반지름을 따르지 않는 효과는 EliteVfx 가 인스턴스를 직접 키운다.
+        float radius = attack.Radius * attack.VfxRadiusMultiplier * attack.VfxScale;
 
         VfxData data = anchor != null
             ? new VfxData(anchor, target, attack.VfxDuration, radius)
             : new VfxData(source, target, attack.VfxDuration, radius);
 
-        BaseVfx vfx = EliteVfx.Spawn(attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration);
+        BaseVfx vfx = EliteVfx.Spawn(
+            attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration, attack.VfxScale);
         if (vfx != null)
         {
             _activeVfx = vfx;

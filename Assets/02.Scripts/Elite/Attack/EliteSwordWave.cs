@@ -25,6 +25,9 @@ public class EliteSwordWave : MonoBehaviour
     private LayerMask _obstacleMask;
     private Vector3 _direction;
     private GameObject _hitVfx;
+
+    // 외형·명중 효과 프리팹의 크기 배율(EliteAttackData.VfxScale). 판정 반지름과는 별개다.
+    private float _vfxScale = 1f;
     private bool _pierce;
     private bool _ignoresDashInvincibility;
     private bool _initialized;
@@ -69,12 +72,20 @@ public class EliteSwordWave : MonoBehaviour
             : new Color(1f, 0.78f, 0.3f, 1f);
         _direction = transform.forward;
         _hitVfx = attack.ProjectileHitVfx;
+        _vfxScale = attack.VfxScale;
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
 
         if (attack.ProjectileVisual != null)
         {
-            Instantiate(attack.ProjectileVisual, transform);
+            GameObject visual = Instantiate(attack.ProjectileVisual, transform);
+
+            // 프리팹에 저장된 위치 오프셋을 지워 외형을 판정 위치에 맞춘다(StonebulletProjectile 은 2.8m 어긋나 있다).
+            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            EliteVfx.ApplyScale(visual, _vfxScale);
+
+            // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
+            EliteVfx.Activate(visual);
         }
         else
         {
@@ -137,7 +148,8 @@ public class EliteSwordWave : MonoBehaviour
     // 벽·대상에 맞거나 사거리 끝에 닿아 사라진다. 명중 효과가 있으면 그 자리에 띄운다.
     private void Finish()
     {
-        EliteVfx.SpawnParticle(_hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime);
+        EliteVfx.SpawnParticle(
+            _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
         Destroy(gameObject);
     }
 
