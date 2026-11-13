@@ -64,27 +64,31 @@ rem ---------------------------------------------------------------
 rem [4/5] 솔루션 파일 확인 (pre-commit 검사에 필요)
 rem ---------------------------------------------------------------
 echo [4/5] 솔루션 파일 확인
-if exist "3d-team06.sln" goto :sln_ok
-echo   3d-team06.sln 파일이 없습니다.
+rem Rider는 .sln, Visual Studio 2026은 .slnx만 만든다. .sln을 먼저 찾는다 (pre-commit과 같은 순서)
+set SOLUTION=3d-team06.sln
+if exist "%SOLUTION%" goto :sln_ok
+set SOLUTION=3d-team06.slnx
+if exist "%SOLUTION%" goto :sln_ok
+echo   3d-team06.sln / 3d-team06.slnx 파일이 없습니다.
 echo   유니티에서 이 프로젝트를 열고 Edit - Preferences - External Tools 에서
 echo   Regenerate project files 를 누른 뒤 이 파일을 다시 실행하세요.
 echo   이 파일이 없으면 커밋할 때 코딩 컨벤션 검사가 실패합니다.
 goto :done
 :sln_ok
-echo   3d-team06.sln 확인 완료
+echo   %SOLUTION% 확인 완료
 echo.
 
 rem ---------------------------------------------------------------
 rem [5/5] 코딩 컨벤션 자동 적용 (Assets/02.Scripts 만 대상)
 rem ---------------------------------------------------------------
 echo [5/5] 코딩 컨벤션 적용 중... 처음에는 1~2분 걸릴 수 있습니다.
-dotnet format 3d-team06.sln --include Assets/02.Scripts/ --severity warn
+dotnet format %SOLUTION% --include Assets/02.Scripts/ --severity warn
 echo.
 echo   자동으로 고쳐진 파일:
 git status --short -- Assets/02.Scripts
 echo.
 echo   남은 규칙 위반 확인 - 이름 규칙 등은 자동으로 고쳐지지 않으니 직접 수정하세요.
-dotnet format 3d-team06.sln --include Assets/02.Scripts/ --severity warn --verify-no-changes
+dotnet format %SOLUTION% --include Assets/02.Scripts/ --severity warn --verify-no-changes
 if errorlevel 1 goto :format_left
 echo   남은 위반 없음. 바로 커밋할 수 있습니다.
 goto :done

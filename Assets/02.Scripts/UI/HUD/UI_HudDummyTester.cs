@@ -117,8 +117,8 @@ public class UI_HudDummyTester : MonoBehaviour
     private float _lastStaminaUseTime = float.NegativeInfinity;
     private float _charge;
     private float _dualRemaining;
-    private readonly TopBarState _elite = new TopBarState();
-    private readonly TopBarState _boss = new TopBarState();
+    private readonly UI_TopBarState _elite = new UI_TopBarState();
+    private readonly UI_TopBarState _boss = new UI_TopBarState();
     private int _waveIndex;
 
     private void Start()
@@ -247,7 +247,7 @@ public class UI_HudDummyTester : MonoBehaviour
         HitBar(_bossBar, _boss, isDual ? _bossDualHitDamage : _bossHitDamage);
     }
 
-    private static void HitBar(UI_EliteBar bar, TopBarState state, float damage)
+    private static void HitBar(UI_EliteBar bar, UI_TopBarState state, float damage)
     {
         if (bar == null || !bar.IsShown)
             return;
@@ -300,7 +300,7 @@ public class UI_HudDummyTester : MonoBehaviour
     }
 
     // ParryStack.Add()와 같은 순서로 이벤트를 흉내 낸다: 누적 → (가득 차면) 0으로 초기화 → 그로기
-    private void ParryBar(UI_EliteBar bar, TopBarState state, int threshold)
+    private void ParryBar(UI_EliteBar bar, UI_TopBarState state, int threshold)
     {
         if (bar == null || !bar.IsShown || state.IsGroggy)
             return;
@@ -323,7 +323,7 @@ public class UI_HudDummyTester : MonoBehaviour
         TickGroggy(_bossBar, _boss);
     }
 
-    private static void TickGroggy(UI_EliteBar bar, TopBarState state)
+    private static void TickGroggy(UI_EliteBar bar, UI_TopBarState state)
     {
         if (!state.IsGroggy || Time.time < state.GroggyEndTime)
             return;
@@ -334,7 +334,7 @@ public class UI_HudDummyTester : MonoBehaviour
     }
 
     // 엘리트와 보스 바는 같은 자리에 뜨므로, 하나를 띄우면 다른 하나는 내린다
-    private static void Toggle(UI_EliteBar bar, TopBarState state, string displayName, int threshold, string title, UI_EliteBar other)
+    private static void Toggle(UI_EliteBar bar, UI_TopBarState state, string displayName, int threshold, string title, UI_EliteBar other)
     {
         if (bar == null)
             return;
@@ -367,7 +367,7 @@ public class UI_HudDummyTester : MonoBehaviour
     }
 
     // 화면 위 체력바 하나의 더미 상태(엘리트·보스 각각)
-    private sealed class TopBarState
+    private sealed class UI_TopBarState
     {
         public float Hp = 1f;
         public int Stack;

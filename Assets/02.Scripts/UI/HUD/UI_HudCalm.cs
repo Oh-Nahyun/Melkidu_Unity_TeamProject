@@ -34,18 +34,6 @@ public class UI_HudCalm : MonoBehaviour
             _canvasGroup = _hudCanvas.gameObject.AddComponent<CanvasGroup>();
     }
 
-    public void BurnOutWave()
-    {
-        if (_waveIndicator != null)
-            _waveIndicator.BurnOut();
-    }
-
-    public void RestoreWave()
-    {
-        if (_waveIndicator != null)
-            _waveIndicator.Restore();
-    }
-
     private void LateUpdate()
     {
         if (_canvasGroup != null)
@@ -59,5 +47,19 @@ public class UI_HudCalm : MonoBehaviour
         Shader.SetGlobalFloat(HudDesaturateId, 0f);
         if (_canvasGroup != null)
             _canvasGroup.alpha = 1f;
+    }
+
+    // 스테이지 클리어·보스 등장: 웨이브 표시를 불태워 없앤다
+    public void BurnOutWave()
+    {
+        if (_waveIndicator != null)
+            _waveIndicator.BurnOut();
+    }
+
+    // 다음 스테이지 시작: 없앤 웨이브 표시를 다시 보이게 한다
+    public void RestoreWave()
+    {
+        if (_waveIndicator != null)
+            _waveIndicator.Restore();
     }
 }
