@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Attack06_ThreeCombo
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack6
-  _shape: 1
+  _shape: 5
   _damage: 25
   _distance: 1.8
   _radius: 1.6
@@ -21,6 +21,7 @@ MonoBehaviour:
   _projectileSpeed: 13
   _projectileRange: 6
   _parryable: 1
+  _isHeavy: 0
   _useInNormal: 1
   _useInRage: 1
   _minUseDistance: 0
@@ -31,6 +32,7 @@ MonoBehaviour:
   _vfxSource: 0
   _vfxDuration: 1
   _vfxRadiusMultiplier: 1
+  _vfxScale: 1
   _projectileVisual: {fileID: 0}
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
