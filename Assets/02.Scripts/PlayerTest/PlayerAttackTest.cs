@@ -20,6 +20,9 @@ public class PlayerAttackTest : MonoBehaviour
     [Tooltip("패링 입력을 기억하는 시간(초). 예고를 보고 미리 눌러도 판정 창에서 성공한다.")]
     [SerializeField] private float _parryBuffer = 0.25f;
 
+    [Tooltip("모든 강 공격(빨간 예고)에도 패링 버퍼를 적용할지. 끄면 강 공격은 판정 창이 열린 뒤에 누른 패링만 성공한다.")]
+    [SerializeField] private bool _bufferHeavyAttacks;
+
     [Tooltip("자동 패링을 플레이 중에 켜고 끄는 키")]
     [SerializeField] private Key _autoParryToggleKey = Key.F;
 
@@ -50,7 +53,7 @@ public class PlayerAttackTest : MonoBehaviour
     {
         ToggleAutoParryByKey();
 
-        if (_autoParry && TryParry())
+        if (_autoParry && TryParry(false))
         {
             _parryBuffered = false;
         }
@@ -126,7 +129,8 @@ public class PlayerAttackTest : MonoBehaviour
         }
     }
 
-    private bool TryParry()
+    // fromBuffer: 판정 창이 열리기 전에 눌러 둔 패링(패링 버퍼)인지. 강 공격은 _bufferHeavyAttacks 가 꺼져 있으면 버퍼로 패링되지 않는다.
+    private bool TryParry(bool fromBuffer)
     {
         Vector3 center = transform.position + Vector3.up * _hitHeight;
 
@@ -136,6 +140,11 @@ public class PlayerAttackTest : MonoBehaviour
         {
             IParryable parryable = hit.GetComponentInParent<IParryable>();
             if (parryable == null || !parryable.IsParryableAttackActive)
+            {
+                continue;
+            }
+
+            if (fromBuffer && !_bufferHeavyAttacks && parryable.IsHeavyAttackActive)
             {
                 continue;
             }
@@ -151,11 +160,17 @@ public class PlayerAttackTest : MonoBehaviour
 
     // 예고를 보고 누른 패링을 바로 판정하지 않고 _parryBuffer 동안 기억한다.
     // 판정 창이 1~3프레임뿐이라 사람이 정확히 맞추기 어렵기 때문.
+    // 누른 순간 판정 창이 열려 있으면 바로 패링한다(강 공격도 성공). 아니면 버퍼에 넣는다.
     private void RequestParry()
     {
+        if (TryParry(false))
+        {
+            _parryBuffered = false;
+            return;
+        }
+
         _parryBuffered = true;
         _parryRequestTime = Time.time;
-        TickParryBuffer();
     }
 
     private void TickParryBuffer()
@@ -165,7 +180,7 @@ public class PlayerAttackTest : MonoBehaviour
             return;
         }
 
-        if (TryParry())
+        if (TryParry(true))
         {
             _parryBuffered = false;
             return;

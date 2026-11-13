@@ -1018,6 +1018,7 @@ GameObject:
   - component: {fileID: 1094892442}
   - component: {fileID: 1094892444}
   - component: {fileID: 1094892443}
+  - component: {fileID: 1094892445}
   m_Layer: 8
   m_Name: PlayerDummy
   m_TagString: Untagged
@@ -1160,6 +1161,7 @@ MonoBehaviour:
   _attackCooldown: 0.35
   _parryRadius: 3.5
   _parryBuffer: 0.25
+  _bufferHeavyAttacks: 0
   _autoParryToggleKey: 20
 --- !u!114 &1094892444
 MonoBehaviour:
@@ -1178,6 +1180,23 @@ MonoBehaviour:
   _eliteHealthText: {fileID: 559811689}
   _parryText: {fileID: 2122835630}
   _autoParryText: {fileID: 13946920}
+--- !u!114 &1094892445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094892436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e942cba13f8acce4fb8529668926b677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDashTest
+  _dashKey: 1
+  _dashDistance: 4
+  _dashDuration: 0.2
+  _invincibleDuration: 0.3
+  _dashCooldown: 0.6
 --- !u!1 &1129118181
 GameObject:
   m_ObjectHideFlags: 0

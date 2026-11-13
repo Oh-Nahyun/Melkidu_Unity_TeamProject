@@ -25,6 +25,7 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
     private EliteDamageable _elite;
     private ParryStack _eliteParry;
     private PlayerAttackTest _playerAttack;
+    private PlayerDashTest _dash;
 
     // 마지막으로 표시한 값. 실제로 바뀔 때만 문자열을 만든다.
     private int _shownPlayerHealth = int.MinValue;
@@ -45,6 +46,7 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
     private void Awake()
     {
         _health = _maxHealth;
+        _dash = GetComponent<PlayerDashTest>();
     }
 
     private void Start()
@@ -73,6 +75,18 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
         if (IsDead)
         {
             return;
+        }
+
+        // 대시 무적 중이면 피한다. 강 공격(대시 무적 불가)은 무적 중에도 맞는다.
+        if (_dash != null && _dash.IsInvincible)
+        {
+            if (!damageInfo.IgnoresDashInvincibility)
+            {
+                Debug.Log("[PlayerHealthTest] 대시 무적으로 회피");
+                return;
+            }
+
+            Debug.Log("[PlayerHealthTest] 강 공격은 대시 무적으로 피할 수 없다");
         }
 
         _health = Mathf.Max(0f, _health - damageInfo.Damage);
