@@ -102,6 +102,11 @@ public class EliteRig : MonoBehaviour
         StopAttackVfx();
         Motor.StopMoving();
 
+        if (Attack != null)
+        {
+            Attack.CancelAttack();
+        }
+
         if (Sound != null)
         {
             Sound.StopAttackSounds();

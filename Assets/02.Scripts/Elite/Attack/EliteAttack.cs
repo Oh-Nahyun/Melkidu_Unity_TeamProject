@@ -72,7 +72,7 @@ public class EliteAttack : MonoBehaviour
     // 지금 재생 중인 땅 속성 효과(빔 등). 공격이 끊기거나 사망하면 같이 끈다.
     private BaseVfx _activeVfx;
 
-    // 패링으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
+    // 그로기 진입 등으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 아직 발생할 수 있다.
     private bool _attackCancelled;
 
@@ -289,10 +289,17 @@ public class EliteAttack : MonoBehaviour
         return center;
     }
 
-    // 패링당했다. 이번 공격은 데미지 없이 끝나고, 판정 창을 닫아 같은 공격이 다시 패링되지 않게 한다.
+    // 패링당했다. 이번 타격은 데미지 없이 끝나고, 판정 창을 닫아 같은 타격이 다시 패링되지 않게 한다.
+    // 콤보의 다음 타격은 그대로 이어진다(다음 AnimEvent_HitOn 에서 새 판정 창이 열리고 다시 패링할 수 있다).
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+        _hitWindowOpen = false;
+    }
+
+    // 공격이 끊겼다(그로기 진입 등). 다음 공격이 시작될 때까지 남은 타격 이벤트를 모두 무시한다. EliteRig 가 호출한다.
+    public void CancelAttack()
+    {
         _hitWindowOpen = false;
         _attackCancelled = true;
     }
