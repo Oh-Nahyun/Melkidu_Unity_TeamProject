@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 엘리트가 내는 효과음을 재생한다.
-// 공격 휘두르기·충격음은 EliteAttack.AttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
+// 공격 휘두르기·충격음은 EliteAttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
 // 그로기와 사망은 이벤트를 구독해서 스스로 재생한다. 발소리는 SoundEmitter 와 애니메이션 이벤트가 담당한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteSound : MonoBehaviour
@@ -71,7 +71,7 @@ public class EliteSound : MonoBehaviour
     }
 
     // 공격 예고가 시작될 때. 패링 가능 여부에 따라 다른 소리를 낸다.
-    public void PlayAttackWarning(EliteAttack.AttackData attack)
+    public void PlayAttackWarning(EliteAttackData attack)
     {
         if (attack == null)
             return;
@@ -80,7 +80,7 @@ public class EliteSound : MonoBehaviour
     }
 
     // 공격 판정이 열리는 순간(AnimEvent_HitOn). 휘두르기 소리는 몸에서, 충격음은 판정 중심에서 낸다.
-    public void PlayAttackHit(EliteAttack.AttackData attack)
+    public void PlayAttackHit(EliteAttackData attack)
     {
         if (attack == null)
             return;

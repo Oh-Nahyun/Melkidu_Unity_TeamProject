@@ -5,7 +5,7 @@ using UnityEngine;
 //       공격은 플레이어와의 거리가 각 공격의 사용 거리(Min/MaxUseDistance) 안에 있는 것 중에서 고른다.
 //       원거리 공격을 쓸 수 있는 거리면 추격 중에도 멈춰서 공격한다.
 //       패링 누적 3회 → Groggy → (그로기 종료 시) Rage(표효 중 무적, 세트4 각성) → 다시 추격 → 격노 지속 시간이 지나면 일반 상태로 복귀
-//       공격은 EliteAttackSet 의 일반/격노 공격 풀(UseInNormal / UseInRage) 중 지금 상태의 풀에서 고른다.
+//       공격은 EliteAttackData 에셋의 일반/격노 공격 풀(UseInNormal / UseInRage) 중 지금 상태의 풀에서 고른다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
 {

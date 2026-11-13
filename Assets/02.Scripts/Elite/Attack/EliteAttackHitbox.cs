@@ -5,7 +5,7 @@ using UnityEngine;
 public static class EliteAttackHitbox
 {
     // 공격 판정 범위 내 대상들에게 데미지를 입힌다.
-    public static void DealDamage(Transform origin, EliteAttack.AttackData attack, LayerMask targetMask)
+    public static void DealDamage(Transform origin, EliteAttackData attack, LayerMask targetMask)
     {
         if (attack == null || attack.Shape == EliteAttack.AttackShape.Projectile)
         {
@@ -29,7 +29,7 @@ public static class EliteAttackHitbox
     }
 
     // 빔(Line)은 레인 전체를 캡슐로, 나머지는 판정 중심의 구로 검사한다.
-    private static Collider[] Overlap(Transform origin, EliteAttack.AttackData attack, LayerMask targetMask)
+    private static Collider[] Overlap(Transform origin, EliteAttackData attack, LayerMask targetMask)
     {
         if (attack.Shape == EliteAttack.AttackShape.Line)
         {
@@ -42,7 +42,7 @@ public static class EliteAttackHitbox
     }
 
     // 공격이 향하는 끝점. 투사체·빔은 레인 끝, 나머지는 판정 중심에서 정면으로 조금 나간 점(효과 방향용)이다.
-    public static Vector3 GetAttackEnd(Transform origin, EliteAttack.AttackData attack)
+    public static Vector3 GetAttackEnd(Transform origin, EliteAttackData attack)
     {
         if (IsLane(attack))
         {
@@ -53,12 +53,12 @@ public static class EliteAttackHitbox
     }
 
     // 정면으로 뻗는 레인 모양 공격(투사체, 빔)인지. 예고 표시와 기즈모를 레인으로 그린다.
-    public static bool IsLane(EliteAttack.AttackData attack)
+    public static bool IsLane(EliteAttackData attack)
     {
         return attack.Shape == EliteAttack.AttackShape.Projectile || attack.Shape == EliteAttack.AttackShape.Line;
     }
 
-    public static Vector3 GetHitCenter(Transform origin, EliteAttack.AttackData attack)
+    public static Vector3 GetHitCenter(Transform origin, EliteAttackData attack)
     {
         Vector3 center = origin.position + Vector3.up * attack.Height;
 
@@ -70,12 +70,12 @@ public static class EliteAttackHitbox
         return center + origin.forward * attack.Distance;
     }
 
-    public static Vector3 GetProjectileOrigin(Transform origin, EliteAttack.AttackData attack)
+    public static Vector3 GetProjectileOrigin(Transform origin, EliteAttackData attack)
     {
         return origin.position + Vector3.up * attack.Height + origin.forward * attack.Distance;
     }
 
-    public static void DrawGizmos(Transform origin, EliteAttack.AttackData attack)
+    public static void DrawGizmos(Transform origin, EliteAttackData attack)
     {
         if (attack == null)
         {
@@ -101,7 +101,7 @@ public static class EliteAttackHitbox
         }
     }
 
-    private static void DrawProjectileGizmo(Transform origin, EliteAttack.AttackData attack)
+    private static void DrawProjectileGizmo(Transform origin, EliteAttackData attack)
     {
         Vector3 start = GetProjectileOrigin(origin, attack);
         Vector3 end = start + origin.forward * attack.ProjectileRange;

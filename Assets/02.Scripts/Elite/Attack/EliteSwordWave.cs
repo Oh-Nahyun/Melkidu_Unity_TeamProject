@@ -38,7 +38,7 @@ public class EliteSwordWave : MonoBehaviour
 
     // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteRig 하나뿐이다.
     public static EliteSwordWave Spawn(
-        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
         if (attack == null)
         {
@@ -55,7 +55,7 @@ public class EliteSwordWave : MonoBehaviour
         return wave;
     }
 
-    private void Initialize(EliteAttack.AttackData attack, LayerMask targetMask)
+    private void Initialize(EliteAttackData attack, LayerMask targetMask)
     {
         _damage = attack.Damage;
         _speed = Mathf.Max(1f, attack.ProjectileSpeed);
@@ -139,7 +139,7 @@ public class EliteSwordWave : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private void CreateVisual(EliteAttack.AttackData attack)
+    private void CreateVisual(EliteAttackData attack)
     {
         var shader = Shader.Find("Universal Render Pipeline/Unlit");
 

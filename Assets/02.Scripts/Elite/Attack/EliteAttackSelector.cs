@@ -16,7 +16,7 @@ public class EliteAttackSelector
     // 거리 조건에 맞는 공격 인덱스. 고를 때마다 다시 채우며, 매번 새로 할당하지 않도록 재사용한다.
     private readonly List<int> _candidates = new List<int>();
 
-    private EliteAttack.AttackData _telegraphAttack;
+    private EliteAttackData _telegraphAttack;
     private int _lastAttackIndex = -1;
     private int _telegraphIndex;
     private float _nextAttackTime;
@@ -66,7 +66,7 @@ public class EliteAttackSelector
         _rig.Motor.StopMoving();
         _rig.Motor.SnapFacePosition(targetPosition);
 
-        EliteAttack.AttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
+        EliteAttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
         _telegraphAttack = attack;
 
         if (_rig.Telegraph != null && attack != null && _telegraphDurationCurrent > 0f)
@@ -172,7 +172,7 @@ public class EliteAttackSelector
 
         for (int i = 0; i < count; i++)
         {
-            EliteAttack.AttackData attack = _rig.Attack.GetAttack(i);
+            EliteAttackData attack = _rig.Attack.GetAttack(i);
             if (!IsInPool(attack, isRaging) || (i == _lastAttackIndex && poolSize > 1))
                 continue;
 
@@ -183,7 +183,7 @@ public class EliteAttackSelector
         }
     }
 
-    private static bool IsInPool(EliteAttack.AttackData attack, bool isRaging)
+    private static bool IsInPool(EliteAttackData attack, bool isRaging)
     {
         return attack != null && (isRaging ? attack.UseInRage : attack.UseInNormal);
     }

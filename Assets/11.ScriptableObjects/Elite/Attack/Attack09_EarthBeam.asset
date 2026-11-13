@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d9952330cfc1d344866371f8941f999, type: 3}
+  m_Name: Attack09_EarthBeam
+  m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
+  _stateName: Attack9
+  _shape: 4
+  _damage: 30
+  _distance: 1
+  _radius: 0.8
+  _height: 1.1
+  _projectileSpeed: 13
+  _projectileRange: 9
+  _parryable: 0
+  _useInNormal: 0
+  _useInRage: 1
+  _minUseDistance: 2.5
+  _maxUseDistance: 8
+  _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+  _impactCue: {fileID: 0}
+  _elementVfx: {fileID: 4258341324361696382, guid: 883df2f9d10f2c445b7684e06a25c0ae, type: 3}
+  _vfxSource: 3
+  _vfxDuration: 0.8
+  _vfxRadiusMultiplier: 1
+  _projectileVisual: {fileID: 0}
+  _projectileHitVfx: {fileID: 0}
+  _projectilePierce: 1

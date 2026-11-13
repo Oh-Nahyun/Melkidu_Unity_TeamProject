@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 엘리트 공격 예고(텔레그래프).
-// 실제 판정(EliteAttack.AttackData)과 같은 위치/크기의 도형을 지면에 그린다.
+// 실제 판정(EliteAttackData)과 같은 위치/크기의 도형을 지면에 그린다.
 // 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
 public class EliteTelegraph : MonoBehaviour
 {
@@ -73,7 +73,7 @@ public class EliteTelegraph : MonoBehaviour
 
     public bool IsShowing => _visible;
 
-    public void Begin(EliteAttack.AttackData attack, float chargeDuration)
+    public void Begin(EliteAttackData attack, float chargeDuration)
     {
         if (attack == null)
         {

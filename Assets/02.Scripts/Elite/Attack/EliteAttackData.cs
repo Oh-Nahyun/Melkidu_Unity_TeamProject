@@ -1,0 +1,102 @@
+using UnityEngine;
+
+// 엘리트 공격 하나의 설정 (판정 범위, 데미지, 패링 가능 여부, 일반/격노 공격 풀, 땅 속성 효과).
+// 공격마다 에셋 하나를 만들어 11.ScriptableObjects/Elite/Attack 폴더에 두면 EliteAttack 이 자동으로 목록에 넣는다.
+// StateName 으로 애니메이터의 Attacks 상태(Attack1 ~ AttackN)와 트리거에 연결된다.
+[CreateAssetMenu(fileName = "EliteAttack", menuName = "Scriptable Objects/EliteAttackData")]
+public class EliteAttackData : ScriptableObject
+{
+    [Header("애니메이션")]
+    [Tooltip("Animator 상태 이름이자 트리거 이름 (Attack1 ~ Attack10)")]
+    [SerializeField] private string _stateName = "Attack1";
+
+    [Header("판정")]
+    [Tooltip("공격 형태")]
+    [SerializeField] private EliteAttack.AttackShape _shape = EliteAttack.AttackShape.ForwardCircle;
+
+    [Tooltip("한 번 맞았을 때 들어가는 데미지")]
+    [SerializeField] private float _damage = 25f;
+
+    [Tooltip("정면으로 띄우는 판정 중심 거리. 투사체·빔은 시작 위치.")]
+    [SerializeField] private float _distance = 1.8f;
+
+    [Tooltip("판정 구 반지름. 투사체·빔은 폭의 절반.")]
+    [SerializeField] private float _radius = 1.6f;
+
+    [Tooltip("판정 중심 높이")]
+    [SerializeField] private float _height = 1.1f;
+
+    [Tooltip("투사체 속도 (m/s)")]
+    [SerializeField] private float _projectileSpeed = 13f;
+
+    [Tooltip("투사체·빔이 닿는 거리 (m). 예고 표시 길이도 같다.")]
+    [SerializeField] private float _projectileRange = 6f;
+
+    [Header("패링 / 공격 풀")]
+    [Tooltip("패링 가능한 공격인지. 체크하면 빨간 예고(패링 가능), 해제하면 보라 예고(패링 불가, 회피해야 함)")]
+    [SerializeField] private bool _parryable = true;
+
+    [Tooltip("일반 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
+    [SerializeField] private bool _useInNormal = true;
+
+    [Tooltip("격노 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
+    [SerializeField] private bool _useInRage = true;
+
+    [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최소 거리 (m)")]
+    [SerializeField] private float _minUseDistance;
+
+    [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최대 거리 (m). 예고 중 플레이어가 이보다 멀어지면 취소 기준도 늘어난다.")]
+    [SerializeField] private float _maxUseDistance = 3f;
+
+    [Header("소리")]
+    [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
+    [SerializeField] private SoundCue _swingCue;
+
+    [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
+    [SerializeField] private SoundCue _impactCue;
+
+    [Header("땅 속성 효과")]
+    [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹. PixPlays 효과(EarthBlast, EarthSlamSpikesAoeVFX, EarthBeam 등)나 일반 파티클 프리팹. 비우면 효과 없이 공격한다.")]
+    [SerializeField] private GameObject _elementVfx;
+
+    [Tooltip("효과가 시작되는 위치. 투사체 공격은 LeftHand / WeaponTip 이면 그 위치에서 던진다.")]
+    [SerializeField] private EliteAttack.VfxAnchor _vfxSource = EliteAttack.VfxAnchor.HitCenter;
+
+    [Tooltip("효과 재생 시간(초). 빔은 빔이 유지되는 시간이다.")]
+    [SerializeField] private float _vfxDuration = 1f;
+
+    [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
+    [SerializeField] private float _vfxRadiusMultiplier = 1f;
+
+    [Tooltip("투사체 공격에서 기본 검기 대신 날아갈 외형 프리팹 (StonebulletProjectile 등). 비우면 검기를 그린다.")]
+    [SerializeField] private GameObject _projectileVisual;
+
+    [Tooltip("투사체가 대상·벽에 맞거나 사거리 끝에 닿았을 때 재생할 효과 (StonebulletHit 등)")]
+    [SerializeField] private GameObject _projectileHitVfx;
+
+    [Tooltip("투사체가 대상을 뚫고 계속 날아가는지. 해제하면 처음 맞힌 대상에서 멈춘다.")]
+    [SerializeField] private bool _projectilePierce = true;
+
+    public string StateName => _stateName;
+    public EliteAttack.AttackShape Shape => _shape;
+    public float Damage => _damage;
+    public float Distance => _distance;
+    public float Radius => _radius;
+    public float Height => _height;
+    public float ProjectileSpeed => _projectileSpeed;
+    public float ProjectileRange => _projectileRange;
+    public bool Parryable => _parryable;
+    public bool UseInNormal => _useInNormal;
+    public bool UseInRage => _useInRage;
+    public float MinUseDistance => _minUseDistance;
+    public float MaxUseDistance => _maxUseDistance;
+    public SoundCue SwingCue => _swingCue;
+    public SoundCue ImpactCue => _impactCue;
+    public GameObject ElementVfx => _elementVfx;
+    public EliteAttack.VfxAnchor VfxSource => _vfxSource;
+    public float VfxDuration => _vfxDuration;
+    public float VfxRadiusMultiplier => _vfxRadiusMultiplier;
+    public GameObject ProjectileVisual => _projectileVisual;
+    public GameObject ProjectileHitVfx => _projectileHitVfx;
+    public bool ProjectilePierce => _projectilePierce;
+}

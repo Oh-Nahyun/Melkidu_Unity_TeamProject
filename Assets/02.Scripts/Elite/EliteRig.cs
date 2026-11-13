@@ -164,7 +164,7 @@ public class EliteRig : MonoBehaviour
 
     // 검기를 띄우고, 사망/정리 때 함께 지울 수 있도록 추적한다.
     public EliteSwordWave SpawnSwordWave(
-        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
         var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask);
 
