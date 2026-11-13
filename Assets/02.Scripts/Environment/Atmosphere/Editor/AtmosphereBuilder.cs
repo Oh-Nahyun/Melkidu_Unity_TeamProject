@@ -406,15 +406,8 @@ public static class AtmosphereBuilder
 
     private static GameObject BuildTorchFire(Materials m)
     {
-        GameObject lightTemplate = new GameObject("FX_TorchLight");
-        Light templateLight = lightTemplate.AddComponent<Light>();
-        templateLight.type = LightType.Point;
-        templateLight.color = new Color(1f, 0.55f, 0.25f);
-        templateLight.range = 9f;
-        templateLight.intensity = 1f;
-        templateLight.shadows = LightShadows.None;
-        GameObject lightPrefab = PrefabUtility.SaveAsPrefabAsset(lightTemplate, $"{PrefabDir}/FX_TorchLight.prefab");
-        Object.DestroyImmediate(lightTemplate);
+        // 예전 방식(파티클에 붙인 빛)은 이 프로젝트에서 빛이 켜지지 않아 실제 Point Light로 바꿨다. 남은 옛 프리팹은 지운다
+        AssetDatabase.DeleteAsset($"{PrefabDir}/FX_TorchLight.prefab");
 
         GameObject root = new GameObject(FireName);
 
@@ -462,26 +455,16 @@ public static class AtmosphereBuilder
         SizeOverLife(smoke, 0.6f, 1.1f, 1.6f);
         ColorOverLife(smoke, Color.white, Color.white, Color.white, 0.15f, 0.5f, 0.6f);
 
-        // 불빛 깜빡임: 1개짜리 보이지 않는 파티클에 빛을 붙이고 세기를 무작위로 바꾼다(코드 없이 횃불마다 따로 깜빡임)
-        ParticleSystem flicker = AddParticle(root, "LightFlicker", null, false, 2);
-        main = flicker.main;
-        main.startLifetime = 0.1f;
-        main.startSpeed = 0f;
-        main.startSize = 1f;
-        SetRate(flicker, 20f);
-        ParticleSystem.ShapeModule flickerShape = flicker.shape;
-        flickerShape.enabled = false;
-        flicker.GetComponent<ParticleSystemRenderer>().enabled = false;
-        ParticleSystem.LightsModule lights = flicker.lights;
-        lights.enabled = true;
-        lights.light = lightPrefab.GetComponent<Light>();
-        lights.ratio = 1f;
-        lights.maxLights = 1;
-        lights.useParticleColor = false;
-        lights.sizeAffectsRange = false;
-        lights.alphaAffectsIntensity = false;
-        lights.intensity = new ParticleSystem.MinMaxCurve(4.5f, 6.5f);
-        lights.range = new ParticleSystem.MinMaxCurve(0.92f, 1f);
+        // 불빛: 주변 벽·바닥을 비추는 Point Light (그림자 없음)
+        GameObject glow = new GameObject("Glow");
+        glow.transform.SetParent(root.transform, false);
+        glow.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+        Light glowLight = glow.AddComponent<Light>();
+        glowLight.type = LightType.Point;
+        glowLight.color = new Color(1f, 0.55f, 0.25f);
+        glowLight.range = 7f;
+        glowLight.intensity = 3f;
+        glowLight.shadows = LightShadows.None;
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, FirePrefabPath);
         Object.DestroyImmediate(root);
