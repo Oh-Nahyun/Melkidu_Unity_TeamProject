@@ -41,6 +41,10 @@ public class EliteAttackShowcase : MonoBehaviour
     private GUIStyle _labelStyle;
     private string _label = string.Empty;
 
+    // 시연 카메라(EliteShowcaseCamera)가 순서를 정하고 이름을 띄울 때 읽는다.
+    public int AttackIndex => _attackIndex;
+    public string Label => _label;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();

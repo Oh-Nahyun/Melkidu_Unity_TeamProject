@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// 엘리트 공격 시연 씬 전용 카메라. 엘리트 한 마리를 가까이에서 크게 보여준다.
+// - A / D 또는 ← / → : 이전 / 다음 공격(엘리트)으로 전환
+// - 마우스 드래그(왼쪽 또는 오른쪽 버튼) : 엘리트 주위를 돌며 원하는 각도에서 보기
+// - 마우스 휠 : 줌 인 / 줌 아웃
+// 씬의 EliteAttackShowcase 를 공격 번호 순으로 모아 차례로 보여준다. Main Camera 에 붙인다.
+[RequireComponent(typeof(Camera))]
+public class EliteShowcaseCamera : MonoBehaviour
+{
+    // 화면 왼쪽 위 안내 글자 영역(픽셀).
+    private const float GuiMargin = 10f;
+    private const float GuiWidth = 520f;
+    private const float GuiLineHeight = 24f;
+
+    // 마우스 휠 한 칸(Windows 기준 120)을 1 로 맞추는 값.
+    private const float ScrollNotch = 120f;
+
+    [Header("시작")]
+    [Tooltip("처음 보여줄 공격 번호 (0 = Attack01)")]
+    [SerializeField] private int _startIndex;
+
+    [Header("궤도")]
+    [Tooltip("바라보는 점의 높이 (엘리트 발밑 기준, m). 엘리트는 약 5.5m 다.")]
+    [SerializeField] private float _pivotHeight = 3f;
+
+    [Tooltip("처음 거리 (m)")]
+    [SerializeField] private float _distance = 9f;
+
+    [SerializeField] private float _minDistance = 4f;
+    [SerializeField] private float _maxDistance = 30f;
+
+    [Tooltip("처음 내려다보는 각도 (도)")]
+    [SerializeField] private float _pitch = 12f;
+
+    [SerializeField] private float _minPitch = -10f;
+    [SerializeField] private float _maxPitch = 80f;
+
+    [Header("조작")]
+    [Tooltip("마우스 이동 1픽셀당 회전 각도 (도)")]
+    [SerializeField] private float _rotateSensitivity = 0.2f;
+
+    [Tooltip("휠 한 칸당 거리 변화 (m)")]
+    [SerializeField] private float _zoomStep = 1.5f;
+
+    [Tooltip("다른 엘리트로 넘어갈 때 카메라가 따라가는 빠르기. 클수록 빠르다.")]
+    [SerializeField] private float _followSharpness = 8f;
+
+    [Tooltip("켜면 버튼을 누르지 않고 마우스를 움직이기만 해도 회전한다.")]
+    [SerializeField] private bool _rotateWithoutButton;
+
+    private readonly List<EliteAttackShowcase> _targets = new List<EliteAttackShowcase>();
+
+    private int _index;
+    private float _yaw;
+    private Vector3 _pivot;
+    private GUIStyle _guiStyle;
+
+    private void Start()
+    {
+        _targets.AddRange(FindObjectsByType<EliteAttackShowcase>(FindObjectsSortMode.None));
+        _targets.Sort((a, b) => a.AttackIndex.CompareTo(b.AttackIndex));
+
+        if (_targets.Count == 0)
+        {
+            Debug.LogWarning("[EliteShowcaseCamera] 씬에 EliteAttackShowcase 가 없습니다.", this);
+            enabled = false;
+            return;
+        }
+
+        _index = Mathf.Clamp(_startIndex, 0, _targets.Count - 1);
+
+        // 엘리트 정면에서 바라보며 시작한다.
+        Transform target = _targets[_index].transform;
+        _yaw = Quaternion.LookRotation(-target.forward).eulerAngles.y;
+        _pivot = GetPivot(target);
+        ApplyTransform();
+    }
+
+    private void Update()
+    {
+        HandleSwitch();
+        HandleRotate();
+        HandleZoom();
+    }
+
+    private void LateUpdate()
+    {
+        Vector3 targetPivot = GetPivot(_targets[_index].transform);
+        float t = 1f - Mathf.Exp(-_followSharpness * Time.deltaTime);
+        _pivot = Vector3.Lerp(_pivot, targetPivot, t);
+        ApplyTransform();
+    }
+
+    private void HandleSwitch()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+            return;
+
+        if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+        {
+            _index = (_index - 1 + _targets.Count) % _targets.Count;
+        }
+        else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+        {
+            _index = (_index + 1) % _targets.Count;
+        }
+    }
+
+    private void HandleRotate()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+            return;
+
+        bool dragging = mouse.leftButton.isPressed || mouse.rightButton.isPressed;
+        if (!_rotateWithoutButton && !dragging)
+            return;
+
+        Vector2 delta = mouse.delta.ReadValue();
+        _yaw += delta.x * _rotateSensitivity;
+        _pitch = Mathf.Clamp(_pitch - delta.y * _rotateSensitivity, _minPitch, _maxPitch);
+    }
+
+    private void HandleZoom()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+            return;
+
+        float scroll = mouse.scroll.ReadValue().y / ScrollNotch;
+        if (Mathf.Approximately(scroll, 0f))
+            return;
+
+        _distance = Mathf.Clamp(_distance - scroll * _zoomStep, _minDistance, _maxDistance);
+    }
+
+    private Vector3 GetPivot(Transform target)
+    {
+        return target.position + Vector3.up * _pivotHeight;
+    }
+
+    private void ApplyTransform()
+    {
+        var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+        transform.SetPositionAndRotation(_pivot - rotation * Vector3.forward * _distance, rotation);
+    }
+
+    private void OnGUI()
+    {
+        if (_targets.Count == 0)
+            return;
+
+        _guiStyle ??= new GUIStyle(GUI.skin.label)
+        {
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = Color.white },
+        };
+
+        EliteAttackShowcase current = _targets[_index];
+        string title = string.IsNullOrEmpty(current.Label) ? current.name : current.Label;
+
+        GUI.Label(new Rect(GuiMargin, GuiMargin, GuiWidth, GuiLineHeight), $"[{_index + 1}/{_targets.Count}] {title}", _guiStyle);
+        GUI.Label(new Rect(GuiMargin, GuiMargin + GuiLineHeight, GuiWidth, GuiLineHeight), "A/D, ←/→: 공격 전환   마우스 드래그: 회전   휠: 줌", _guiStyle);
+    }
+}

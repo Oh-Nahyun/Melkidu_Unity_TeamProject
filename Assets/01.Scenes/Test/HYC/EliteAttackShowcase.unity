@@ -883,6 +883,7 @@ GameObject:
   - component: {fileID: 955947079}
   - component: {fileID: 955947078}
   - component: {fileID: 955947077}
+  - component: {fileID: 955947080}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -964,6 +965,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &955947080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 955947076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e42d9bfe02aa315439a3d6bcb60d8000, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteShowcaseCamera
+  _startIndex: 0
+  _pivotHeight: 3
+  _distance: 9
+  _minDistance: 4
+  _maxDistance: 30
+  _pitch: 12
+  _minPitch: -10
+  _maxPitch: 80
+  _rotateSensitivity: 0.2
+  _zoomStep: 1.5
+  _followSharpness: 8
+  _rotateWithoutButton: 0
 --- !u!1001 &1022234024
 PrefabInstance:
   m_ObjectHideFlags: 0
