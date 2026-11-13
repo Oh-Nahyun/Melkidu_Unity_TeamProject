@@ -6,17 +6,6 @@ public class EliteAttackSelector
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
 
-    private static readonly int[] AttackHashes =
-    {
-        Animator.StringToHash("Attack1"),
-        Animator.StringToHash("Attack2"),
-        Animator.StringToHash("Attack3"),
-        Animator.StringToHash("Attack4"),
-        Animator.StringToHash("Attack5"),
-        Animator.StringToHash("Attack6"),
-        Animator.StringToHash("Attack7"),
-    };
-
     private readonly EliteRig _rig;
     private readonly float _attackCooldown;
     private readonly float _attackEntryTimeout;
@@ -25,9 +14,9 @@ public class EliteAttackSelector
     private readonly float _rageTelegraphMultiplier;
 
     // 거리 조건에 맞는 공격 인덱스. 고를 때마다 다시 채우며, 매번 새로 할당하지 않도록 재사용한다.
-    private readonly List<int> _candidates = new List<int>(AttackHashes.Length);
+    private readonly List<int> _candidates = new List<int>();
 
-    private EliteAttack.AttackData _telegraphAttack;
+    private EliteAttackData _telegraphAttack;
     private int _lastAttackIndex = -1;
     private int _telegraphIndex;
     private float _nextAttackTime;
@@ -54,30 +43,30 @@ public class EliteAttackSelector
         _rageTelegraphMultiplier = rageTelegraphMultiplier;
     }
 
-    // 지금 거리에서 고를 수 있는 공격이 있는지. 직전에 쓴 공격은 연달아 고르지 않으므로 후보에서 뺀다.
-    public bool HasUsableAttack(float distance)
+    // 지금 상태(일반/격노)의 공격 풀에서 지금 거리로 고를 수 있는 공격이 있는지.
+    public bool HasUsableAttack(float distance, bool isRaging)
     {
-        CollectCandidates(distance);
+        CollectCandidates(distance, isRaging);
         return _candidates.Count > 0;
     }
 
-    // 거리에 맞는 공격을 골라 예고를 시작한다. 고를 공격이 없으면 false 를 돌려준다.
-    public bool TryStartTelegraph(bool hasRaged, Vector3 targetPosition, float distance)
+    // 지금 상태(일반/격노)의 공격 풀에서 거리에 맞는 공격을 무작위로 골라 예고를 시작한다. 고를 공격이 없으면 false 를 돌려준다.
+    public bool TryStartTelegraph(bool isRaging, Vector3 targetPosition, float distance)
     {
-        CollectCandidates(distance);
+        CollectCandidates(distance, isRaging);
         if (_candidates.Count == 0)
             return false;
 
         _telegraphIndex = _candidates[Random.Range(0, _candidates.Count)];
         _lastAttackIndex = _telegraphIndex;
 
-        float multiplier = hasRaged ? _rageTelegraphMultiplier : 1f;
+        float multiplier = isRaging ? _rageTelegraphMultiplier : 1f;
         _telegraphDurationCurrent = Mathf.Max(0f, _telegraphDuration) * multiplier;
 
         _rig.Motor.StopMoving();
         _rig.Motor.SnapFacePosition(targetPosition);
 
-        EliteAttack.AttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
+        EliteAttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
         _telegraphAttack = attack;
 
         if (_rig.Telegraph != null && attack != null && _telegraphDurationCurrent > 0f)
@@ -87,7 +76,7 @@ public class EliteAttackSelector
 
         if (_rig.WeaponGlow != null)
         {
-            _rig.WeaponGlow.Charge(attack == null || attack.Parryable);
+            _rig.WeaponGlow.Charge(attack != null && attack.UsesDangerWarning);
         }
 
         if (_rig.Sound != null)
@@ -113,7 +102,7 @@ public class EliteAttackSelector
             _rig.Attack.BeginAttack();
         }
 
-        _rig.Animator.SetTrigger(AttackHashes[_telegraphIndex]);
+        _rig.Animator.SetTrigger(_rig.Attack.GetStateHash(_telegraphIndex));
 
         _attackEnterTime = Time.time;
         _attackEntered = false;
@@ -166,17 +155,25 @@ public class EliteAttackSelector
         _nextAttackTime = Time.time + duration;
     }
 
-    // 플레이어 거리가 공격의 사용 거리 안에 있고, 직전에 쓴 공격이 아닌 것만 후보로 모은다.
-    // 원거리에서 쓸 수 있는 공격이 직전 공격 하나뿐이면 후보가 비어, AI 는 다가가서 근접 공격을 고른다.
-    private void CollectCandidates(float distance)
+    // 지금 상태의 공격 풀(UseInNormal / UseInRage 체크)에 들어 있고, 플레이어 거리가 사용 거리 안인 공격만 후보로 모은다.
+    // 직전에 쓴 공격은 연달아 고르지 않는다. 원거리에서 쓸 수 있는 공격이 직전 공격 하나뿐이면 후보가 비어, AI 는 다가가서 근접 공격을 고른다.
+    // 단, 풀에 공격이 하나뿐이면 같은 공격을 계속 쓴다(빼면 영영 공격하지 못한다).
+    private void CollectCandidates(float distance, bool isRaging)
     {
         _candidates.Clear();
 
-        int count = _rig.Attack != null ? Mathf.Min(_rig.Attack.AttackCount, AttackHashes.Length) : 0;
+        int count = _rig.Attack != null ? _rig.Attack.AttackCount : 0;
+        int poolSize = 0;
         for (int i = 0; i < count; i++)
         {
-            EliteAttack.AttackData attack = _rig.Attack.GetAttack(i);
-            if (attack == null || i == _lastAttackIndex)
+            if (IsInPool(_rig.Attack.GetAttack(i), isRaging))
+                poolSize++;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            EliteAttackData attack = _rig.Attack.GetAttack(i);
+            if (!IsInPool(attack, isRaging) || (i == _lastAttackIndex && poolSize > 1))
                 continue;
 
             if (distance < attack.MinUseDistance || distance > attack.MaxUseDistance)
@@ -186,11 +183,21 @@ public class EliteAttackSelector
         }
     }
 
+    private static bool IsInPool(EliteAttackData attack, bool isRaging)
+    {
+        return attack != null && (isRaging ? attack.UseInRage : attack.UseInNormal);
+    }
+
     private void ResetAttackTriggers()
     {
-        for (int i = 0; i < AttackHashes.Length; i++)
+        int count = _rig.Attack != null ? _rig.Attack.AttackCount : 0;
+        for (int i = 0; i < count; i++)
         {
-            _rig.Animator.ResetTrigger(AttackHashes[i]);
+            int stateHash = _rig.Attack.GetStateHash(i);
+            if (stateHash != 0)
+            {
+                _rig.Animator.ResetTrigger(stateHash);
+            }
         }
     }
 }

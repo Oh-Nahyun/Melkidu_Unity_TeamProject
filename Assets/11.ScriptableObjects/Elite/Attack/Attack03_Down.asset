@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d9952330cfc1d344866371f8941f999, type: 3}
+  m_Name: Attack03_Down
+  m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
+  _stateName: Attack3
+  _shape: 1
+  _damage: 25
+  _distance: 1.8
+  _radius: 1.6
+  _height: 1.1
+  _projectileSpeed: 13
+  _projectileRange: 6
+  _parryable: 1
+  _isHeavy: 0
+  _useInNormal: 1
+  _useInRage: 1
+  _minUseDistance: 0
+  _maxUseDistance: 3
+  _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+  _impactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+  _elementVfx: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
+  _vfxSource: 0
+  _vfxDuration: 1.5
+  _vfxRadiusMultiplier: 1
+  _vfxScale: 2.5
+  _projectileVisual: {fileID: 0}
+  _projectileHitVfx: {fileID: 0}
+  _projectilePierce: 1

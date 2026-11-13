@@ -31,8 +31,12 @@ public class EliteRig : MonoBehaviour
     public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
+    public EliteRageAura RageAura { get; private set; }
 
     public bool IsDead { get; private set; }
+
+    // 무적 상태. 격노 표효 중에 켜지며, 이때는 데미지를 받지 않는다.
+    public bool IsInvulnerable { get; private set; }
 
     // 사망 시 한 번 호출된다. EliteMonsterAI 가 상태 전환에 쓴다.
     public event Action Died;
@@ -54,6 +58,7 @@ public class EliteRig : MonoBehaviour
         MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
+        RageAura = GetComponent<EliteRageAura>();
     }
 
     private void OnDestroy()
@@ -73,7 +78,14 @@ public class EliteRig : MonoBehaviour
         IsDead = true;
         CancelEffects();
         ClearSwordWaves();
+        StopAttackVfx();
         Died?.Invoke();
+    }
+
+    // 무적 상태를 켜고 끈다. 격노 표효 시작/끝에서 EliteRageController 가 호출한다.
+    public void SetInvulnerable(bool invulnerable)
+    {
+        IsInvulnerable = invulnerable;
     }
 
     // 패링으로 진행 중인 공격을 즉시 끊는다. 연출, 검기, 공격 소리를 멈추고 구독자에게 알린다.
@@ -87,7 +99,13 @@ public class EliteRig : MonoBehaviour
 
         CancelEffects();
         ClearSwordWaves();
+        StopAttackVfx();
         Motor.StopMoving();
+
+        if (Attack != null)
+        {
+            Attack.CancelAttack();
+        }
 
         if (Sound != null)
         {
@@ -140,9 +158,18 @@ public class EliteRig : MonoBehaviour
         }
     }
 
+    // 재생 중인 공격 효과(빔 등)를 끈다. 공격이 끊기거나 사망할 때 쓴다.
+    private void StopAttackVfx()
+    {
+        if (Attack != null)
+        {
+            Attack.StopActiveVfx();
+        }
+    }
+
     // 검기를 띄우고, 사망/정리 때 함께 지울 수 있도록 추적한다.
     public EliteSwordWave SpawnSwordWave(
-        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
         var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask);
 

@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using PixPlays.ElementalVFX;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 엘리트의 공격 판정.
-// attack_1~7 클립에 심은 애니메이션 이벤트(AnimEvent_HitOn / AnimEvent_HitOff)가 판정 창을 열고 닫는다.
+// 공격 클립에 심은 애니메이션 이벤트(AnimEvent_HitOn / AnimEvent_HitOff)가 판정 창을 열고 닫는다.
+// 공격 목록은 11.ScriptableObjects/Elite/Attack 폴더의 EliteAttackData 에셋으로 자동으로 채워진다(EliteAttackDataCollector).
 // Animator 와 같은 오브젝트(엘리트 루트)에 있어야 이벤트를 받을 수 있다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
@@ -17,78 +20,98 @@ public class EliteAttack : MonoBehaviour
         ForwardCircle = 1,
         AroundSelf = 2,
         Projectile = 3,
+
+        // 정면으로 뻗는 직선(빔). Distance 에서 시작해 ProjectileRange 길이, Radius 반폭의 캡슐로 판정한다.
+        Line = 4,
+
+        // 낫 궤적. 판정 창 동안 낫이 실제로 지나간 자리에 있는 대상이 그 순간 맞는다(EliteWeaponTrace).
+        // Distance / Radius / Height 는 쓰지 않고, 바닥 예고도 그리지 않는다.
+        WeaponTrace = 5,
     }
 
-    [Serializable]
-    public class AttackData
+    // 땅 속성 효과와 손에서 던지는 투사체가 시작되는 위치.
+    public enum VfxAnchor
     {
-        [Tooltip("Animator 상태 이름 (Attack1 ~ Attack7)")]
-        public string StateName = "Attack1";
+        // 판정 중심 바로 아래 지면. 범위 공격(AroundSelf 는 엘리트 발밑).
+        HitCenter = 0,
 
-        [Tooltip("공격 형태. Unset 이면 실행 시 기획 기본값을 적용한다.")]
-        public AttackShape Shape = AttackShape.Unset;
+        // 엘리트 발밑.
+        Self = 1,
 
-        [Tooltip("한 번 맞았을 때 들어가는 데미지")]
-        public float Damage = 25f;
+        // 왼손 무기 소켓. 무기를 쥔 오른손 대신 왼손으로 시전하는 공격에 쓴다.
+        LeftHand = 2,
 
-        [Tooltip("정면으로 띄우는 판정 중심 거리. Projectile 은 검기 생성 위치.")]
-        public float Distance = 1.8f;
-
-        [Tooltip("판정 구 반지름. Projectile 은 검기 폭의 절반.")]
-        public float Radius = 1.6f;
-
-        [Tooltip("판정 중심 높이")]
-        public float Height = 1.1f;
-
-        [Tooltip("검기 속도 (m/s)")]
-        public float ProjectileSpeed = 13f;
-
-        [Tooltip("검기가 날아가는 거리 (m). 예고 표시 길이도 같다.")]
-        public float ProjectileRange = 6f;
-
-        [Tooltip("패링 가능한 공격인지 (금색 예고 / 빨간 예고)")]
-        public bool Parryable = true;
-
-        [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최소 거리 (m)")]
-        public float MinUseDistance = 0f;
-
-        [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최대 거리 (m). 예고 중 플레이어가 이보다 멀어지면 취소 기준도 늘어난다.")]
-        public float MaxUseDistance = 3f;
-
-        [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
-        public SoundCue SwingCue;
-
-        [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
-        public SoundCue ImpactCue;
+        // 무기(낫) 자루 끝.
+        WeaponTip = 3,
     }
 
-    [Header("공격 데이터 (Attack1 ~ Attack7 순서)")]
-    [SerializeField]
-    private AttackData[] _attacks = EliteAttackDefaults.CreateDefaults();
+    [Header("공격 데이터")]
+    [Tooltip("공격 데이터(EliteAttackData) 목록. 11.ScriptableObjects/Elite/Attack 폴더의 에셋이 이름 순으로 자동으로 들어간다. 직접 고치지 않는다.")]
+    [SerializeField] private EliteAttackData[] _attacks = Array.Empty<EliteAttackData>();
 
     [Header("판정")]
     [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
     [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
 
-    private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
+    [Header("효과 기준점")]
+    [Tooltip("왼손 시전 위치 (hand_l/weapon_l). VfxSource 가 LeftHand 인 공격이 쓴다.")]
+    [SerializeField] private Transform _leftHandAnchor;
+
+    [Tooltip("무기 끝 위치 (weapon_r/Scythe/WeaponTip). VfxSource 가 WeaponTip 인 공격이 쓴다.")]
+    [FormerlySerializedAs("_swordTipAnchor")]
+    [SerializeField] private Transform _weaponTipAnchor;
+
+    [Header("낫 궤적 판정")]
+    [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
+    [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
+
+    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다.")]
+    [SerializeField] private float _traceRadius = 0.5f;
+
+    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다.")]
+    [SerializeField] private float _traceMaxHeight = 5f;
+
+    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다.")]
+    [SerializeField] private float _traceGroundMargin = 0.5f;
+
+    private readonly Dictionary<int, EliteAttackData> _attackByState = new Dictionary<int, EliteAttackData>();
+
+    // 공격 인덱스별 애니메이터 상태(트리거) 해시. StateName 에서 한 번만 만든다.
+    private int[] _stateHashes = Array.Empty<int>();
 
     private EliteRig _rig;
     private Animator _animator;
-    private AttackData _current;
+    private EliteAttackData _current;
     private int _attackStateHash;
     private bool _hitWindowOpen;
     private bool _parriedThisWindow;
 
-    // 패링으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
+    // 낫 궤적 판정. 판정 창이 열려 있는 동안 LateUpdate 에서 낫이 지나간 자리를 검사한다.
+    private EliteWeaponTrace _trace;
+
+    // 이번 판정 창에서 낫이 이미 대상에 닿았는지. 맞은 뒤에는 같은 타격을 패링할 수 없다.
+    private bool _traceHitLanded;
+
+    // 지금 재생 중인 땅 속성 효과(빔 등). 공격이 끊기거나 사망하면 같이 끈다.
+    private BaseVfx _activeVfx;
+
+    // 그로기 진입 등으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 아직 발생할 수 있다.
     private bool _attackCancelled;
 
-    public AttackData Current => _current;
+    public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
-    public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
+    public bool IsParryableAttack => _hitWindowOpen
+        && _current != null
+        && _current.Parryable
+        && !_parriedThisWindow
+        && !_traceHitLanded;
 
-    public AttackData GetAttack(int index)
+    // 지금 패링 판정 창이 열린 공격이 강 공격(빨간 예고)인지. 플레이어가 패링 버퍼 적용 여부를 정할 때 읽는다.
+    public bool IsHeavyAttack => IsParryableAttack && _current.IsHeavy;
+
+    public EliteAttackData GetAttack(int index)
     {
         if (_attacks == null || index < 0 || index >= _attacks.Length)
         {
@@ -98,11 +121,10 @@ public class EliteAttack : MonoBehaviour
         return _attacks[index];
     }
 
-    [ContextMenu("기획 기본값 적용 (공격 범위)")]
-    private void ApplyDesignDefaults()
+    // 공격을 시작할 때 넣는 애니메이터 트리거 해시. 트리거 이름은 상태 이름(StateName)과 같다.
+    public int GetStateHash(int index)
     {
-        _attacks = EliteAttackDefaults.CreateDefaults();
-        Debug.Log("[EliteAttack] 공격 범위를 기획 기본값으로 바꿨습니다. 프리팹을 저장하세요.", this);
+        return index >= 0 && index < _stateHashes.Length ? _stateHashes[index] : 0;
     }
 
     private void Awake()
@@ -110,25 +132,39 @@ public class EliteAttack : MonoBehaviour
         _rig = GetComponent<EliteRig>();
         _animator = _rig.Animator;
 
-        EliteAttackDefaults.ApplyMissingDefaults(_attacks, this);
-
-        if (_attacks != null)
+        if (AttackCount == 0)
         {
-            foreach (AttackData attack in _attacks)
-            {
-                if (attack == null || string.IsNullOrEmpty(attack.StateName))
-                {
-                    continue;
-                }
+            Debug.LogError("[EliteAttack] 공격 데이터(EliteAttackData)가 없습니다. 메뉴 Tools > Elite > 공격 데이터 목록 새로고침을 실행하세요.", this);
+        }
 
-                _attackByState[Animator.StringToHash(attack.StateName)] = attack;
+        _stateHashes = new int[AttackCount];
+        for (int i = 0; i < _stateHashes.Length; i++)
+        {
+            EliteAttackData attack = GetAttack(i);
+            if (attack == null || string.IsNullOrEmpty(attack.StateName))
+            {
+                continue;
             }
+
+            _stateHashes[i] = Animator.StringToHash(attack.StateName);
+            _attackByState[_stateHashes[i]] = attack;
         }
 
         if (_animator == null)
         {
             Debug.LogError("[EliteAttack] 같은 오브젝트에 Animator 가 없습니다.", this);
         }
+
+        _trace = new EliteWeaponTrace(transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin);
+        if (!_trace.IsUsable && HasWeaponTraceAttack())
+        {
+            Debug.LogError("[EliteAttack] 낫 궤적 공격이 있는데 궤적 기준점(Trace Points)이 비어 있습니다. 궤적 공격은 데미지를 주지 못합니다.", this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        _trace?.End();
     }
 
     private void Update()
@@ -146,6 +182,33 @@ public class EliteAttack : MonoBehaviour
         if (_animator.GetCurrentAnimatorStateInfo(0).shortNameHash != _attackStateHash)
         {
             _hitWindowOpen = false;
+            _trace.End();
+        }
+    }
+
+    // 낫 궤적은 애니메이터가 뼈대를 움직인 뒤에 검사해야 이번 프레임의 낫 위치를 읽는다.
+    private void LateUpdate()
+    {
+        if (!_trace.IsActive)
+        {
+            return;
+        }
+
+        if (_rig.IsDead)
+        {
+            _trace.End();
+            return;
+        }
+
+        if (_trace.Tick())
+        {
+            _traceHitLanded = true;
+        }
+
+        // AnimEvent_HitOff 로 창이 닫힌 프레임까지 검사한 뒤 끝낸다.
+        if (!_hitWindowOpen)
+        {
+            _trace.End();
         }
     }
 
@@ -162,7 +225,7 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        AttackData attack = ResolveAttack(out int stateHash);
+        EliteAttackData attack = ResolveAttack(out int stateHash);
         if (attack == null)
         {
             Debug.LogWarning("[EliteAttack] 현재 애니메이터 상태에 해당하는 공격 데이터가 없습니다.", this);
@@ -173,12 +236,18 @@ public class EliteAttack : MonoBehaviour
         _attackStateHash = stateHash;
         _hitWindowOpen = true;
         _parriedThisWindow = false;
+        _traceHitLanded = false;
 
         if (attack.Shape == AttackShape.Projectile)
         {
-            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack);
-            _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
+            SpawnProjectile(attack);
         }
+        else if (attack.Shape == AttackShape.WeaponTrace)
+        {
+            _trace.Begin(attack, _targetMask);
+        }
+
+        PlayElementVfx(attack);
 
         if (_rig.Telegraph != null)
         {
@@ -203,7 +272,7 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        AttackData attack = _current;
+        EliteAttackData attack = _current;
         _hitWindowOpen = false;
 
         if (attack == null || _parriedThisWindow)
@@ -211,15 +280,123 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
+        // 투사체와 낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서는 건너뛴다(DealDamage 가 거른다).
+        // 낫 궤적은 이번 프레임의 마지막 구간까지 LateUpdate 에서 검사한 뒤 끝난다.
         EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
     }
 
-    // 패링당했다. 이번 공격은 데미지 없이 끝나고, 판정 창을 닫아 같은 공격이 다시 패링되지 않게 한다.
+    // 공격이 끊기거나 사망했을 때 재생 중인 땅 속성 효과(빔 등)를 끈다. EliteRig 가 호출한다.
+    public void StopActiveVfx()
+    {
+        if (_activeVfx != null)
+        {
+            _activeVfx.Stop();
+        }
+
+        _activeVfx = null;
+    }
+
+    // 투사체를 띄운다. 손·무기 끝에서 던지는 공격은 그 위치에서 예고 레인 끝을 향해 날린다.
+    private void SpawnProjectile(EliteAttackData attack)
+    {
+        Transform anchor = GetAnchor(attack.VfxSource);
+        if (anchor == null)
+        {
+            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack);
+            _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
+            return;
+        }
+
+        Vector3 direction = EliteAttackHitbox.GetAttackEnd(transform, attack) - anchor.position;
+        Quaternion rotation = direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction) : transform.rotation;
+        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask);
+    }
+
+    // 공격 데이터에 지정한 땅 속성 효과를 시작 위치에서 판정 방향(빔은 레인 끝)으로 재생한다.
+    // 손·무기 끝에서 시작하는 효과는 기준점을 따라가도록 Transform 을 넘긴다(빔이 무기를 따라 움직인다).
+    private void PlayElementVfx(EliteAttackData attack)
+    {
+        if (attack.ElementVfx == null)
+        {
+            return;
+        }
+
+        Transform anchor = GetAnchor(attack.VfxSource);
+        Vector3 source = anchor != null ? anchor.position : GetGroundSource(attack);
+        Vector3 target = EliteAttackHitbox.GetAttackEnd(transform, attack);
+
+        // 장판형 효과는 이 반지름으로 크기가 정해지므로 전체 크기 배율(VfxScale)도 여기에 곱한다.
+        // 빔·시전 효과처럼 반지름을 따르지 않는 효과는 EliteVfx 가 인스턴스를 직접 키운다.
+        float radius = attack.Radius * attack.VfxRadiusMultiplier * attack.VfxScale;
+
+        VfxData data = anchor != null
+            ? new VfxData(anchor, target, attack.VfxDuration, radius)
+            : new VfxData(source, target, attack.VfxDuration, radius);
+
+        BaseVfx vfx = EliteVfx.Spawn(
+            attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration, attack.VfxScale);
+        if (vfx != null)
+        {
+            _activeVfx = vfx;
+        }
+    }
+
+    // 손·무기 끝 기준점. 지면에서 시작하는 효과이거나 기준점이 비어 있으면 null.
+    private Transform GetAnchor(VfxAnchor anchor)
+    {
+        switch (anchor)
+        {
+            case VfxAnchor.LeftHand:
+                return _leftHandAnchor;
+            case VfxAnchor.WeaponTip:
+                return _weaponTipAnchor;
+            default:
+                return null;
+        }
+    }
+
+    // 지면에서 시작하는 효과 위치. Self 는 발밑, 그 밖에는 판정 중심 바로 아래 지면.
+    private Vector3 GetGroundSource(EliteAttackData attack)
+    {
+        if (attack.VfxSource == VfxAnchor.Self)
+        {
+            return transform.position;
+        }
+
+        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack);
+        center.y = transform.position.y;
+        return center;
+    }
+
+    // 패링당했다. 이번 타격은 데미지 없이 끝나고, 판정 창을 닫아 같은 타격이 다시 패링되지 않게 한다.
+    // 콤보의 다음 타격은 그대로 이어진다(다음 AnimEvent_HitOn 에서 새 판정 창이 열리고 다시 패링할 수 있다).
     public void NotifyParried()
     {
         _parriedThisWindow = true;
         _hitWindowOpen = false;
+        _trace.End();
+    }
+
+    // 공격이 끊겼다(그로기 진입 등). 다음 공격이 시작될 때까지 남은 타격 이벤트를 모두 무시한다. EliteRig 가 호출한다.
+    public void CancelAttack()
+    {
+        _hitWindowOpen = false;
         _attackCancelled = true;
+        _trace.End();
+    }
+
+    private bool HasWeaponTraceAttack()
+    {
+        for (int i = 0; i < AttackCount; i++)
+        {
+            EliteAttackData attack = GetAttack(i);
+            if (attack != null && attack.Shape == AttackShape.WeaponTrace)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
@@ -259,7 +436,7 @@ public class EliteAttack : MonoBehaviour
         return nextHitTime == float.MaxValue ? 0f : (nextHitTime - now) / playbackSpeed;
     }
 
-    private AttackData ResolveAttack(out int stateHash)
+    private EliteAttackData ResolveAttack(out int stateHash)
     {
         stateHash = 0;
         if (_animator == null)
@@ -268,7 +445,7 @@ public class EliteAttack : MonoBehaviour
         }
 
         AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
-        if (_attackByState.TryGetValue(current.shortNameHash, out AttackData attack))
+        if (_attackByState.TryGetValue(current.shortNameHash, out EliteAttackData attack))
         {
             stateHash = current.shortNameHash;
             return attack;
@@ -289,12 +466,10 @@ public class EliteAttack : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        AttackData attack = _current;
-        if (attack == null && _attacks != null && _attacks.Length > 0)
-        {
-            attack = _attacks[0];
-        }
+        // UnityEngine.Object 에는 ?? 대신 Unity 의 null 비교를 쓴다.
+        EliteAttackData attack = _current != null ? _current : GetAttack(0);
 
         EliteAttackHitbox.DrawGizmos(transform, attack);
+        EliteAttackHitbox.DrawTraceGizmos(_tracePoints, _traceRadius);
     }
 }
