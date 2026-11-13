@@ -4292,10 +4292,10 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
-  m_Acceleration: 8
+  m_Speed: 5
+  m_Acceleration: 16
   avoidancePriority: 50
-  m_AngularSpeed: 180
+  m_AngularSpeed: 360
   m_StoppingDistance: 2
   m_AutoTraverseOffMeshLink: 0
   m_AutoBraking: 1
@@ -4358,13 +4358,13 @@ MonoBehaviour:
   _loseRange: 20
   _targetSearchInterval: 1
   _attackRange: 2.5
-  _facingAngle: 25
-  _attackCooldown: 1
+  _facingAngle: 35
+  _attackCooldown: 0.5
   _attackEntryTimeout: 2
-  _telegraphDuration: 0.4
+  _telegraphDuration: 0.3
   _telegraphCancelRange: 4
   _rageTelegraphMultiplier: 0.75
-  _parryRecoveryTime: 0.8
+  _parryRecoveryTime: 0.5
   _rageSpeedMultiplier: 1.25
   _rageDuration: 10
   _canRageAgain: 1

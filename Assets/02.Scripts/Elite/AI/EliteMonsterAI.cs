@@ -30,14 +30,14 @@ public class EliteMonsterAI : MonoBehaviour
     [Header("공격")]
     [SerializeField] private float _attackRange = 2.5f;
     [Tooltip("이 각도 안에 플레이어가 들어와야 공격을 시작한다.")]
-    [SerializeField] private float _facingAngle = 25f;
-    [SerializeField] private float _attackCooldown = 1f;
+    [SerializeField] private float _facingAngle = 35f;
+    [SerializeField] private float _attackCooldown = 0.5f;
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
 
     [Header("공격 예고")]
     [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
-    [SerializeField] private float _telegraphDuration = 0.4f;
+    [SerializeField] private float _telegraphDuration = 0.3f;
     [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다.")]
     [SerializeField] private float _telegraphCancelRange = 4f;
     [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
@@ -45,7 +45,7 @@ public class EliteMonsterAI : MonoBehaviour
 
     [Header("패링")]
     [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
-    [SerializeField] private float _parryRecoveryTime = 0.8f;
+    [SerializeField] private float _parryRecoveryTime = 0.5f;
 
     [Header("격노")]
     [Tooltip("격노(세트4 각성) 중 이동 속도 배율.")]
