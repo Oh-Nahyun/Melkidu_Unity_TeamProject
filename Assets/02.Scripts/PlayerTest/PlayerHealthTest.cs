@@ -82,15 +82,15 @@ public class PlayerHealthTest : MonoBehaviour, IDamageable
         {
             if (!damageInfo.IgnoresDashInvincibility)
             {
-                Debug.Log("[PlayerHealthTest] 대시 무적으로 회피");
+                // Debug.Log("[PlayerHealthTest] 대시 무적으로 회피");
                 return;
             }
 
-            Debug.Log("[PlayerHealthTest] 강 공격은 대시 무적으로 피할 수 없다");
+            // Debug.Log("[PlayerHealthTest] 강 공격은 대시 무적으로 피할 수 없다");
         }
 
         _health = Mathf.Max(0f, _health - damageInfo.Damage);
-        Debug.Log($"[PlayerHealthTest] 피격 -{damageInfo.Damage:0} → HP {_health:0}/{_maxHealth:0}");
+        // Debug.Log($"[PlayerHealthTest] 피격 -{damageInfo.Damage:0} → HP {_health:0}/{_maxHealth:0}");
     }
 
     private void RefreshHud()

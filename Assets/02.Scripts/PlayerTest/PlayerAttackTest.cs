@@ -91,7 +91,7 @@ public class PlayerAttackTest : MonoBehaviour
         }
 
         _autoParry = !_autoParry;
-        Debug.Log($"[PlayerAttackTest] 자동 패링 {(_autoParry ? "ON" : "OFF")}");
+        // Debug.Log($"[PlayerAttackTest] 자동 패링 {(_autoParry ? "ON" : "OFF")}");
     }
 
     private void TryAttack()
@@ -125,7 +125,7 @@ public class PlayerAttackTest : MonoBehaviour
 
         if (!hitAny)
         {
-            Debug.Log("[PlayerAttackTest] 빗나감 (사거리 확인)");
+            // Debug.Log("[PlayerAttackTest] 빗나감 (사거리 확인)");
         }
     }
 
@@ -151,7 +151,7 @@ public class PlayerAttackTest : MonoBehaviour
 
             ParryResult result = parryable.OnParried(new ParryContext(gameObject, hit.bounds.center, false));
 
-            Debug.Log($"[PlayerAttackTest] 패링 성공 → {result}");
+            // Debug.Log($"[PlayerAttackTest] 패링 성공 → {result}");
             return true;
         }
 
@@ -192,7 +192,7 @@ public class PlayerAttackTest : MonoBehaviour
         }
 
         _parryBuffered = false;
-        Debug.Log("[PlayerAttackTest] 패링 실패 (판정 창이 아님)");
+        // Debug.Log("[PlayerAttackTest] 패링 실패 (판정 창이 아님)");
     }
 
     // 서 있는 방향이 아니라 "보고 있는 방향"으로 공격한다.

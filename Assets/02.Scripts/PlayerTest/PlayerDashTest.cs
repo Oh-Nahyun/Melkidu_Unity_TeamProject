@@ -55,7 +55,7 @@ public class PlayerDashTest : MonoBehaviour
         var forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
         _dashDirection = forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.forward;
         _dashStartTime = Time.time;
-        Debug.Log("[PlayerDashTest] 대시");
+        // Debug.Log("[PlayerDashTest] 대시");
     }
 
     private bool IsDashKeyPressed()
