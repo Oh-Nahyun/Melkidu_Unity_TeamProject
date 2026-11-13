@@ -76,7 +76,7 @@ public class PlayerInputReader : MonoBehaviour
 
     private static InputAction GetFindAction(string actionPath)
     {
-        return InputSystem.actions.FindAction(actionPath);
+        return InputSystem.actions.FindAction(actionPath, throwIfNotFound: true);
     }
 
     private void OnAttackDown(InputAction.CallbackContext context)
