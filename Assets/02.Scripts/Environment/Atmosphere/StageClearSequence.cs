@@ -89,8 +89,7 @@ public class StageClearSequence : MonoBehaviour
 
         IsCleared = false;
         StopDrivingTimeScale();
-        if (_hudCalm != null)
-            _hudCalm.RestoreWave();
+        RestoreWave();
 
         // 클리어 Timeline의 0초 값(전투 상태)을 한 번 적용하고 멈춰 둔다
         PlayFromStart(_clearTimeline);
@@ -132,6 +131,12 @@ public class StageClearSequence : MonoBehaviour
     {
         if (_hudCalm != null)
             _hudCalm.BurnOutWave();
+    }
+
+    private void RestoreWave()
+    {
+        if (_hudCalm != null)
+            _hudCalm.RestoreWave();
     }
 
     private void StopDrivingTimeScale()

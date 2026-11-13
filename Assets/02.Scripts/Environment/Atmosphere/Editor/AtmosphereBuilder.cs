@@ -47,8 +47,12 @@ public static class AtmosphereBuilder
     private const float BossSpreadStart = 1f;
     private const float BossSpreadEnd = 4.6f;
 
-    // 보스 등장에서 하늘을 다 덮은 뒤, 덮인 아래의 하늘 비율을 전투로 바꾸는 시각(초)
+    // 보스 등장에서 하늘을 다 덮은 뒤, 덮인 아래의 하늘 비율을 전투로 바꾸는 시각(초)과 바꾸는 데 걸리는 시간
     private const float BossSpreadSettle = 4.7f;
+    private const float BossSkySwapTime = 0.05f;
+
+    // 번짐이 달에서 출발하는 첫 속도: 고르게 번질 때의 몇 배로 시작할지(클수록 처음에 빠르고 끝에서 느리다)
+    private const float BloodSpreadStartSpeed = 2f;
 
     // Volume 우선순위: 씬 기본 Volume(0) 위에 전투 → 클리어 → 처치 순간 순서로 덮는다
     private const float CombatPriority = 50f;
@@ -101,14 +105,14 @@ public static class AtmosphereBuilder
             return;
         }
 
-        GameObject old = GameObject.Find(RigName);
+        var old = GameObject.Find(RigName);
         if (old != null)
             Undo.DestroyObjectImmediate(old);
 
-        GameObject rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         Undo.RegisterCreatedObjectUndo(rig, "클리어 연출 배치");
 
-        List<Light> directional = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+        var directional = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(l => l.type == LightType.Directional && !l.transform.IsChildOf(rig.transform))
             .OrderByDescending(l => l.intensity)
             .ToList();
@@ -117,7 +121,7 @@ public static class AtmosphereBuilder
         Canvas hud = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .FirstOrDefault(c => c.name == HudCanvasName);
 
-        SerializedObject atmosphere = new SerializedObject(rig.GetComponent<StageAtmosphere>());
+        var atmosphere = new SerializedObject(rig.GetComponent<StageAtmosphere>());
         atmosphere.FindProperty("_moonLight").objectReferenceValue = directional.FirstOrDefault();
         SetArray(atmosphere.FindProperty("_silencedLights"), directional.Skip(1).Cast<Object>().ToArray());
         SetArray(atmosphere.FindProperty("_reflectionProbes"), probes.Cast<Object>().ToArray());
@@ -127,7 +131,7 @@ public static class AtmosphereBuilder
             atmosphere.FindProperty("_moonAzimuth").floatValue = viewCamera.transform.eulerAngles.y + MoonYawFromView;
         atmosphere.ApplyModifiedProperties();
 
-        SerializedObject calm = new SerializedObject(rig.GetComponent<UI_HudCalm>());
+        var calm = new SerializedObject(rig.GetComponent<UI_HudCalm>());
         calm.FindProperty("_hudCanvas").objectReferenceValue = hud;
         calm.ApplyModifiedProperties();
 
@@ -162,7 +166,7 @@ public static class AtmosphereBuilder
             if (type.Prefix == null)
                 type = DefaultTorch;
 
-            GameObject fire = (GameObject)PrefabUtility.InstantiatePrefab(firePrefab, torch);
+            var fire = (GameObject)PrefabUtility.InstantiatePrefab(firePrefab, torch);
             Undo.RegisterCreatedObjectUndo(fire, "횃불 불꽃 배치");
             fire.name = FireName;
             fire.transform.SetPositionAndRotation(
@@ -185,7 +189,7 @@ public static class AtmosphereBuilder
 
     private static Textures ConfigureTextures()
     {
-        Textures t = new Textures
+        var t = new Textures
         {
             Cloud = ConfigureTexture($"{ImageDir}/ENV_CloudNoise.png", true, TextureWrapMode.Repeat),
             Flame = ConfigureTexture($"{ImageDir}/FX_FlameSheet.png", false, TextureWrapMode.Clamp),
@@ -197,7 +201,7 @@ public static class AtmosphereBuilder
 
     private static Texture2D ConfigureTexture(string path, bool isData, TextureWrapMode wrap)
     {
-        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null)
         {
             Debug.LogError($"[AtmosphereBuilder] 텍스처가 없습니다: {path}");
@@ -221,7 +225,7 @@ public static class AtmosphereBuilder
         sky.SetFloat("_MoonSize", MoonRadius);
         sky.SetFloat("_HaloSize", MoonHaloSize);
 
-        Materials m = new Materials
+        var m = new Materials
         {
             Sky = sky,
             Flame = ParticleMaterial("MAT_FX_Flame", AdditiveShader, tex.Flame, 1.4f, 0.15f),
@@ -248,7 +252,7 @@ public static class AtmosphereBuilder
     private static Material LoadOrCreateMaterial(string name, string shaderName)
     {
         string path = $"{MaterialDir}/{name}.mat";
-        Shader shader = Shader.Find(shaderName);
+        var shader = Shader.Find(shaderName);
         if (shader == null)
             Debug.LogError($"[AtmosphereBuilder] 셰이더를 찾지 못했습니다: {shaderName}");
 
@@ -292,7 +296,7 @@ public static class AtmosphereBuilder
             c.contrast.Override(10f);
         });
 
-        States s = new States
+        var s = new States
         {
             // 전투 밤: 위는 짙은 남보라, 지평선 쪽 구름이 주홍빛으로 불타고, 달은 밝은 호박빛으로 고고히 빛난다
             Combat = BuildState("ATM_Combat_RedNight", combatProfile, new StateValues
@@ -394,7 +398,7 @@ public static class AtmosphereBuilder
     private static AtmosphereState BuildState(string name, VolumeProfile profile, StateValues v)
     {
         AtmosphereState state = LoadOrCreate<AtmosphereState>($"{DataDir}/{name}.asset");
-        SerializedObject so = new SerializedObject(state);
+        var so = new SerializedObject(state);
         so.FindProperty("_zenithColor").colorValue = v.Zenith;
         so.FindProperty("_horizonColor").colorValue = v.Horizon;
         so.FindProperty("_cloudDarkColor").colorValue = v.CloudDark;
@@ -426,7 +430,7 @@ public static class AtmosphereBuilder
         // 예전 방식(파티클에 붙인 빛)은 이 프로젝트에서 빛이 켜지지 않아 실제 Point Light로 바꿨다. 남은 옛 프리팹은 지운다
         AssetDatabase.DeleteAsset($"{PrefabDir}/FX_TorchLight.prefab");
 
-        GameObject root = new GameObject(FireName);
+        var root = new GameObject(FireName);
 
         ParticleSystem flame = AddParticle(root, "Flame", m.Flame, false, 40);
         ParticleSystem.MainModule main = flame.main;
@@ -473,7 +477,7 @@ public static class AtmosphereBuilder
         ColorOverLife(smoke, Color.white, Color.white, Color.white, 0.15f, 0.5f, 0.6f);
 
         // 불빛: 주변 벽·바닥을 비추는 Point Light (그림자 없음)
-        GameObject glow = new GameObject("Glow");
+        var glow = new GameObject("Glow");
         glow.transform.SetParent(root.transform, false);
         glow.transform.localPosition = new Vector3(0f, 0.25f, 0f);
         Light glowLight = glow.AddComponent<Light>();
@@ -550,7 +554,7 @@ public static class AtmosphereBuilder
 
     private static ParticleSystem AddParticle(GameObject parent, string name, Material material, bool worldSpace, int maxParticles)
     {
-        GameObject go = new GameObject(name);
+        var go = new GameObject(name);
         go.transform.SetParent(parent.transform, false);
         ParticleSystem ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -602,7 +606,7 @@ public static class AtmosphereBuilder
     {
         ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
         size.enabled = true;
-        AnimationCurve curve = new AnimationCurve(new Keyframe(0f, start), new Keyframe(0.35f, mid), new Keyframe(1f, end));
+        var curve = new AnimationCurve(new Keyframe(0f, start), new Keyframe(0.35f, mid), new Keyframe(1f, end));
         size.size = new ParticleSystem.MinMaxCurve(Mathf.Max(start, Mathf.Max(mid, end)), Normalize(curve));
     }
 
@@ -618,7 +622,7 @@ public static class AtmosphereBuilder
     {
         ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
         col.enabled = true;
-        Gradient g = new Gradient();
+        var g = new Gradient();
         g.SetKeys(
             new[] { new GradientColorKey(start, 0f), new GradientColorKey(mid, 0.5f), new GradientColorKey(end, 1f) },
             new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(peakAlpha, fadeIn), new GradientAlphaKey(peakAlpha, fadeOutStart), new GradientAlphaKey(0f, 1f) });
@@ -647,7 +651,7 @@ public static class AtmosphereBuilder
 
     private static Dictionary<string, AnimationClip> BuildClips()
     {
-        Dictionary<string, AnimationClip> clips = new Dictionary<string, AnimationClip>
+        var clips = new Dictionary<string, AnimationClip>
         {
             ["시간"] = Clip("ANIM_Clear_Time",
                 Field<StageClearSequence>("_timeScale", 0f, 0.3f, 0.45f, 0.3f, 0.8f, 1f)),
@@ -680,7 +684,7 @@ public static class AtmosphereBuilder
     // 다음 클리어 Timeline이 0초에 번짐을 0으로 돌려도 같은 전투 하늘이 이어진다.
     private static Dictionary<string, AnimationClip> BuildBossEntryClips()
     {
-        Dictionary<string, AnimationClip> clips = new Dictionary<string, AnimationClip>
+        var clips = new Dictionary<string, AnimationClip>
         {
             ["시간"] = Clip("ANIM_Boss_Time",
                 Field<StageClearSequence>("_timeScale", 0f, 1f)),
@@ -688,8 +692,8 @@ public static class AtmosphereBuilder
                 Field<UI_HudCalm>("_desaturate", 0f, 0f),
                 Field<UI_HudCalm>("_alpha", 0f, 1f)),
             ["하늘"] = Clip("ANIM_Boss_Sky",
-                Field<StageAtmosphere>("_skyBlend", 0f, 1f, BossSpreadSettle, 1f, BossSpreadSettle + 0.05f, 0f),
-                new CurveEntry(EditorCurveBinding.FloatCurve(string.Empty, typeof(StageAtmosphere), "_bloodSpread"), BloodSpreadCurve())),
+                Field<StageAtmosphere>("_skyBlend", 0f, 1f, BossSpreadSettle, 1f, BossSpreadSettle + BossSkySwapTime, 0f),
+                FieldCurve<StageAtmosphere>("_bloodSpread", BloodSpreadCurve())),
             ["달빛·주변광"] = Clip("ANIM_Boss_Light",
                 Field<StageAtmosphere>("_lightBlend", 0f, 1f, 2.4f, 1f, 4.8f, 0f)),
             ["안개"] = Clip("ANIM_Boss_Fog",
@@ -709,7 +713,7 @@ public static class AtmosphereBuilder
     // 번짐은 달에서 바로 빠르게 출발해 점점 느려지며 하늘을 다 덮는다(시작에서 머뭇거리지 않게 처음 접선을 세운다)
     private static AnimationCurve BloodSpreadCurve()
     {
-        float startSlope = 2f / (BossSpreadEnd - BossSpreadStart);
+        float startSlope = BloodSpreadStartSpeed / (BossSpreadEnd - BossSpreadStart);
         return new AnimationCurve(
             new Keyframe(0f, 0f, 0f, 0f),
             new Keyframe(BossSpreadStart, 0f, 0f, startSlope),
@@ -719,7 +723,13 @@ public static class AtmosphereBuilder
 
     private static CurveEntry Field<T>(string field, params float[] timeValue) where T : Component
     {
-        return new CurveEntry(EditorCurveBinding.FloatCurve(string.Empty, typeof(T), field), Ease(timeValue));
+        return FieldCurve<T>(field, Ease(timeValue));
+    }
+
+    // 직접 만든 곡선을 컴포넌트 필드에 건다(키 사이를 부드럽게 잇는 Ease로 표현할 수 없는 곡선용)
+    private static CurveEntry FieldCurve<T>(string field, AnimationCurve curve) where T : Component
+    {
+        return new CurveEntry(EditorCurveBinding.FloatCurve(string.Empty, typeof(T), field), curve);
     }
 
     private static CurveEntry Emission(string path, params float[] timeValue)
@@ -730,7 +740,7 @@ public static class AtmosphereBuilder
     // (시간, 값) 쌍을 받아 키마다 접선을 평평하게 둔다 → 키 사이가 부드럽게 들어가고 나온다. 끝은 연출 길이까지 유지
     private static AnimationCurve Ease(float[] timeValue)
     {
-        List<Keyframe> keys = new List<Keyframe>();
+        var keys = new List<Keyframe>();
         for (int i = 0; i + 1 < timeValue.Length; i += 2)
             keys.Add(new Keyframe(timeValue[i], timeValue[i + 1], 0f, 0f));
         keys.Add(new Keyframe(Duration, keys[keys.Count - 1].value, 0f, 0f));
@@ -739,7 +749,7 @@ public static class AtmosphereBuilder
 
     private static AnimationClip Clip(string name, params CurveEntry[] curves)
     {
-        AnimationClip clip = new AnimationClip { name = name, frameRate = 60f };
+        var clip = new AnimationClip { name = name, frameRate = 60f };
         foreach (CurveEntry entry in curves)
             AnimationUtility.SetEditorCurve(clip, entry.Binding, entry.Curve);
 
@@ -791,7 +801,7 @@ public static class AtmosphereBuilder
 
     private static void BuildRig(Materials m, States s, TimelineAsset clearTimeline, TimelineAsset bossTimeline, List<AnimationTrack> tracks)
     {
-        GameObject root = new GameObject(RigName);
+        var root = new GameObject(RigName);
         Animator animator = root.AddComponent<Animator>();
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         PlayableDirector director = root.AddComponent<PlayableDirector>();
@@ -818,7 +828,7 @@ public static class AtmosphereBuilder
         foreach (AnimationTrack track in tracks)
             director.SetGenericBinding(track, animator);
 
-        SerializedObject so = new SerializedObject(atmosphere);
+        var so = new SerializedObject(atmosphere);
         so.FindProperty("_combatState").objectReferenceValue = s.Combat;
         so.FindProperty("_calmState").objectReferenceValue = s.Gold;
         so.FindProperty("_skyMaterial").objectReferenceValue = m.Sky;
@@ -828,7 +838,7 @@ public static class AtmosphereBuilder
         so.FindProperty("_beatVolume").objectReferenceValue = beat;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        SerializedObject seq = new SerializedObject(sequence);
+        var seq = new SerializedObject(sequence);
         seq.FindProperty("_director").objectReferenceValue = director;
         seq.FindProperty("_clearTimeline").objectReferenceValue = clearTimeline;
         seq.FindProperty("_bossEntryTimeline").objectReferenceValue = bossTimeline;
@@ -841,7 +851,7 @@ public static class AtmosphereBuilder
 
     private static Volume AddVolume(Transform parent, string name, float priority, float weight)
     {
-        GameObject go = new GameObject(name);
+        var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         Volume volume = go.AddComponent<Volume>();
         volume.isGlobal = true;
@@ -854,7 +864,7 @@ public static class AtmosphereBuilder
 
     private static Transform FindFollowTarget()
     {
-        GameObject player = GameObject.Find(FollowTargetName);
+        var player = GameObject.Find(FollowTargetName);
         if (player != null)
             return player.transform;
 

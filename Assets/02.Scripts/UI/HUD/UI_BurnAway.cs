@@ -49,7 +49,7 @@ public class UI_BurnAway : MonoBehaviour
     private void Awake()
     {
         _canvas = GetComponentInParent<Canvas>();
-        Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+        var copies = new Dictionary<Material, Material>();
         foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
         {
             if (_exclude != null && graphic.transform.IsChildOf(_exclude))

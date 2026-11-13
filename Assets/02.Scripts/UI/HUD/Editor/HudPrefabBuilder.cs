@@ -111,9 +111,9 @@ public static class HudPrefabBuilder
 
     private static bool BuildMaterials()
     {
-        Shader defaultShader = Shader.Find(DefaultShaderName);
-        Shader additive = Shader.Find(AdditiveShaderName);
-        Shader flow = Shader.Find(FlowShaderName);
+        var defaultShader = Shader.Find(DefaultShaderName);
+        var additive = Shader.Find(AdditiveShaderName);
+        var flow = Shader.Find(FlowShaderName);
         if (defaultShader == null || additive == null || flow == null)
         {
             Debug.LogError("[HudPrefabBuilder] HUD 셰이더를 찾지 못했습니다. Assets/10.Shaders/HUD 를 확인하세요.");
@@ -398,8 +398,10 @@ public static class HudPrefabBuilder
     private const float TopBarScorchX = 40f;
     private const float TopBarScorchY = 40f;
     private const float TopBarBarX = 80f;
+
     // 그을린 자국(Y 40, 높이 44 → 가운데 62)의 세로 가운데에 바(높이 9)의 가운데를 맞춘다
     private const float TopBarBarY = 57.5f;
+
     private const float TopBarBarWidth = 520f;
     private const float TopBarBarHeight = 9f;
     private const float TopBarNameX = 74f;
@@ -422,6 +424,9 @@ public static class HudPrefabBuilder
     private const float TopBarEmberRightX = 640f;
     private const float TopBarRevealSoftness = 12f;
     private const float TopBarBarSoftness = 6f;
+
+    // 불타서 사라지는 연출 공통: 마지막 불티가 끝난 뒤 묶음 전체를 끄기까지 걸리는 시간(초)
+    private const float BurnHideDelay = 0.05f;
 
     // 처치: 바가 타서 사라지는 구간(초)과 불티
     private const float TopBarBurnStart = 0.1f;
@@ -514,7 +519,7 @@ public static class HudPrefabBuilder
         Embers(exit, 0f);
         float lastSpark = BurnSparks(exit, "Sparks", TopBarSparkCount, spec.X(TopBarSparkLeftX), spec.X(TopBarSparkRightX),
             spec.Y(TopBarSparkY), spec.Size(TopBarSparkRise), spec.Width, TopBarBurnStart, TopBarBurnEnd);
-        GroupAlpha(exit, "", 0f, 1f, lastSpark, 1f, lastSpark + 0.05f, 0f);
+        GroupAlpha(exit, "", 0f, 1f, lastSpark, 1f, lastSpark + BurnHideDelay, 0f);
         TextAlpha(exit, "Reveal/Name", 0f, 1f);
         if (spec.HasTitle)
             TextAlpha(exit, "Reveal/Title", 0f, 1f);
@@ -721,25 +726,33 @@ public static class HudPrefabBuilder
     private const float WaveDotsSparkRightX = 150f;
     private const float WaveDotsNoiseScale = 40f;
 
+    // 웨이브 애니메이터 트리거 이름(UI_WaveIndicator의 해시와 같아야 한다)과, 진행 중인 점 빛의 경로
+    private const string WaveAdvanceTrigger = "Advance";
+    private const string WaveShowMarkTrigger = "ShowMark";
+    private const string WaveBurnOutTrigger = "BurnOut";
+    private const string WaveRestoreTrigger = "Restore";
+    private const string WaveCurrentGlowPath = "Dots/Reveal/Points/CurrentGlow";
+
     // 웨이브 점: 다음 스테이지에서 다시 나타날 때 웨이브 숫자처럼 가운데에서 양옆으로 그을린 자국이 번지며 드러난다
     private const float WaveDotsHalfWidth = WaveDotsWidth * 0.5f;
     private const float WaveDotsRevealTime = 0.45f;
     private const float WaveDotsPointFadeStart = 0.25f;
     private const float WaveDotsPointFadeEnd = 0.6f;
+    private const int WaveDotsRevealSoftness = 12;
 
     // 웨이브: 지금 점 빛 펄스(레이어 0), 웨이브 시작 숫자(레이어 1), 클리어 때 점이 불타서 사라짐(레이어 2)
     private static AnimatorController BuildWaveController()
     {
         var idle = new AnimationClip();
-        Alpha(idle, "Dots/Reveal/Points/CurrentGlow", 0f, 0.5f);
-        Curve(idle, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
-        Curve(idle, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1f);
+        Alpha(idle, WaveCurrentGlowPath, 0f, 0.5f);
+        Curve(idle, WaveCurrentGlowPath, typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
+        Curve(idle, WaveCurrentGlowPath, typeof(RectTransform), "m_LocalScale.y", 0f, 1f);
         idle = SaveClip(idle, "HUD_Wave_Idle", false);
 
         var advance = new AnimationClip();
-        Alpha(advance, "Dots/Reveal/Points/CurrentGlow", 0f, 1f, 0.8f, 0.5f);
-        Curve(advance, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1.6f, 0.8f, 1f);
-        Curve(advance, "Dots/Reveal/Points/CurrentGlow", typeof(RectTransform), "m_LocalScale.y", 0f, 1.6f, 0.8f, 1f);
+        Alpha(advance, WaveCurrentGlowPath, 0f, 1f, 0.8f, 0.5f);
+        Curve(advance, WaveCurrentGlowPath, typeof(RectTransform), "m_LocalScale.x", 0f, 1.6f, 0.8f, 1f);
+        Curve(advance, WaveCurrentGlowPath, typeof(RectTransform), "m_LocalScale.y", 0f, 1.6f, 0.8f, 1f);
         advance = SaveClip(advance, "HUD_Wave_Advance", false);
 
         var markHidden = new AnimationClip();
@@ -761,7 +774,7 @@ public static class HudPrefabBuilder
         BurnProgress(markShow, "Mark", WaveMarkHoldEnd, burnEnd);
         float lastWaveSpark = BurnSparks(markShow, "Mark/Sparks", WaveSparkCount, WaveSparkLeftX, WaveSparkRightX,
             WaveSparkY, WaveSparkRise, WaveMarkWidth, WaveMarkHoldEnd, burnEnd);
-        GroupAlpha(markShow, "Mark", 0f, 1f, lastWaveSpark, 1f, lastWaveSpark + 0.05f, 0f);
+        GroupAlpha(markShow, "Mark", 0f, 1f, lastWaveSpark, 1f, lastWaveSpark + BurnHideDelay, 0f);
         markShow = SaveClip(markShow, "HUD_Wave_MarkShow", false);
 
         var dotsShown = new AnimationClip();
@@ -777,7 +790,7 @@ public static class HudPrefabBuilder
         BurnProgress(dotsBurn, "Dots", WaveDotsBurnStart, WaveDotsBurnEnd);
         float lastDotsSpark = BurnSparks(dotsBurn, "Dots/Sparks", WaveDotsSparkCount, WaveDotsSparkLeftX, WaveDotsSparkRightX,
             WaveDotsSparkY, WaveDotsSparkRise, WaveDotsWidth, WaveDotsBurnStart, WaveDotsBurnEnd);
-        GroupAlpha(dotsBurn, "Dots", 0f, 1f, lastDotsSpark, 1f, lastDotsSpark + 0.05f, 0f);
+        GroupAlpha(dotsBurn, "Dots", 0f, 1f, lastDotsSpark, 1f, lastDotsSpark + BurnHideDelay, 0f);
         dotsBurn = SaveClip(dotsBurn, "HUD_Wave_DotsBurn", false);
 
         var dotsGone = new AnimationClip();
@@ -797,23 +810,23 @@ public static class HudPrefabBuilder
         dotsAppear = SaveClip(dotsAppear, "HUD_Wave_DotsAppear", false);
 
         AnimatorController controller = CreateController("HUD_WaveIndicator");
-        controller.AddParameter("Advance", AnimatorControllerParameterType.Trigger);
-        controller.AddParameter("ShowMark", AnimatorControllerParameterType.Trigger);
-        controller.AddParameter("BurnOut", AnimatorControllerParameterType.Trigger);
-        controller.AddParameter("Restore", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(WaveAdvanceTrigger, AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(WaveShowMarkTrigger, AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(WaveBurnOutTrigger, AnimatorControllerParameterType.Trigger);
+        controller.AddParameter(WaveRestoreTrigger, AnimatorControllerParameterType.Trigger);
 
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         AnimatorState idleState = AddState(machine, "Idle", idle);
         AnimatorState advanceState = AddState(machine, "Advance", advance);
         machine.defaultState = idleState;
-        Transition(idleState, advanceState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Advance");
+        Transition(idleState, advanceState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveAdvanceTrigger);
         ExitTransition(advanceState, idleState, 0f);
 
         AnimatorStateMachine markMachine = AddLayer(controller, "Mark");
         AnimatorState hiddenState = AddState(markMachine, "Hidden", markHidden);
         AnimatorState showState = AddState(markMachine, "Show", markShow);
         markMachine.defaultState = hiddenState;
-        Transition(hiddenState, showState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "ShowMark");
+        Transition(hiddenState, showState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveShowMarkTrigger);
         ExitTransition(showState, hiddenState, 0f);
 
         AnimatorStateMachine dotsMachine = AddLayer(controller, "Dots");
@@ -822,12 +835,12 @@ public static class HudPrefabBuilder
         AnimatorState dotsGoneState = AddState(dotsMachine, "Gone", dotsGone);
         AnimatorState dotsAppearState = AddState(dotsMachine, "Appear", dotsAppear);
         dotsMachine.defaultState = dotsShownState;
-        Transition(dotsShownState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "BurnOut");
+        Transition(dotsShownState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveBurnOutTrigger);
         ExitTransition(dotsBurnState, dotsGoneState, 0f);
-        Transition(dotsBurnState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Restore");
-        Transition(dotsGoneState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "Restore");
+        Transition(dotsBurnState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveRestoreTrigger);
+        Transition(dotsGoneState, dotsAppearState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveRestoreTrigger);
         ExitTransition(dotsAppearState, dotsShownState, 0f);
-        Transition(dotsAppearState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, "BurnOut");
+        Transition(dotsAppearState, dotsBurnState, 0f).AddCondition(AnimatorConditionMode.If, 0f, WaveBurnOutTrigger);
         return controller;
     }
 
@@ -895,7 +908,7 @@ public static class HudPrefabBuilder
     // 새로 넣은 PNG가 기본 텍스처로 들어오면 스프라이트로 바꾼다(기존 HUD 이미지와 같은 설정)
     private static void EnsureSpriteImport(string path)
     {
-        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null || importer.textureType == TextureImporterType.Sprite)
             return;
 
@@ -903,7 +916,7 @@ public static class HudPrefabBuilder
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.alphaIsTransparency = true;
         importer.mipmapEnabled = false;
-        TextureImporterSettings settings = new TextureImporterSettings();
+        var settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
         settings.spriteGenerateFallbackPhysicsShape = false;
         importer.SetTextureSettings(settings);
@@ -1219,7 +1232,7 @@ public static class HudPrefabBuilder
         RectTransform dotsReveal = CreateRect("Reveal", dots);
         Stretch(dotsReveal);
         RectMask2D dotsMask = dotsReveal.gameObject.AddComponent<RectMask2D>();
-        dotsMask.softness = new Vector2Int(12, 0);
+        dotsMask.softness = new Vector2Int(WaveDotsRevealSoftness, 0);
         ImageTopLeft(dotsReveal, "Scorch", "Wave/HUD_WaveScorch.png", 30f, 20f);
         RectTransform points = CreateRect("Points", dotsReveal);
         Stretch(points);
@@ -1450,7 +1463,7 @@ public static class HudPrefabBuilder
     {
         Sprite loaded = LoadSprite(sprite);
         RectTransform rect = CreateRect(name, parent);
-        Vector2 center = new Vector2(0.5f, 0.5f);
+        var center = new Vector2(0.5f, 0.5f);
         PlaceAnchored(rect, center, center, center, DesignSize(loaded));
         return AddImage(rect, loaded, material, alpha);
     }

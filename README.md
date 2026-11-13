@@ -56,7 +56,7 @@ git clone <저장소 주소>
 
 1. Unity Hub에서 **Add > Add project from disk**로 저장소 폴더를 엽니다. 처음에는 몇 분 걸립니다.
 2. **Edit > Preferences > External Tools**에서 **Regenerate project files**를 누릅니다.
-   - `3d-team06.sln`이 만들어집니다. 이 파일이 없으면 커밋할 때 코드 검사가 실패합니다.
+   - Rider를 쓰면 `3d-team06.sln`, Visual Studio 2026을 쓰면 `3d-team06.slnx`가 만들어집니다. 둘 다 없으면 커밋할 때 코드 검사가 실패합니다.
 
 ### 4. `setup.bat` 실행
 
@@ -176,7 +176,7 @@ asset: 잡몹 모델과 애니메이션 임포트
 
 | 증상 | 해결 |
 |---|---|
-| 커밋할 때 `3d-team06.sln ... 없습니다` | 유니티에서 **Regenerate project files** 실행 |
+| 커밋할 때 `3d-team06.sln ... 없습니다` | 유니티에서 **Regenerate project files** 실행 (`.sln`이나 `.slnx` 중 하나가 있어야 함) |
 | 커밋할 때 `dotnet` 명령을 찾을 수 없음 | .NET SDK 설치 후 `setup.bat` 다시 실행 |
 | 커밋 메시지 형식 오류 | `feat: 설명`처럼 type과 콜론, 공백을 넣기 |
 | 코드 검사 실패 (`--verify-no-changes`) | `setup.bat` 실행 후, 남은 이름 규칙 경고를 직접 수정 |
