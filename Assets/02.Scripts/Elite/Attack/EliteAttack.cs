@@ -81,6 +81,9 @@ public class EliteAttack : MonoBehaviour
     public bool IsHitWindowOpen => _hitWindowOpen;
     public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
 
+    // 지금 패링 판정 창이 열린 공격이 강 공격(빨간 예고)인지. 플레이어가 패링 버퍼 적용 여부를 정할 때 읽는다.
+    public bool IsHeavyAttack => IsParryableAttack && _current.IsHeavy;
+
     public EliteAttackData GetAttack(int index)
     {
         if (_attacks == null || index < 0 || index >= _attacks.Length)

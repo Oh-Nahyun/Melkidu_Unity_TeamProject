@@ -32,9 +32,12 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("투사체·빔이 닿는 거리 (m). 예고 표시 길이도 같다.")]
     [SerializeField] private float _projectileRange = 6f;
 
-    [Header("패링 / 공격 풀")]
-    [Tooltip("패링 가능한 공격인지. 체크하면 빨간 예고(패링 가능), 해제하면 보라 예고(패링 불가, 회피해야 함)")]
+    [Header("패링 / 강 공격 / 공격 풀")]
+    [Tooltip("패링 가능한 공격인지. 기획상 모든 공격은 패링할 수 있다.")]
     [SerializeField] private bool _parryable = true;
+
+    [Tooltip("강 공격(빨간 예고). 대시 무적으로 피할 수 없고, 플레이어의 패링 버퍼(미리 누른 패링)가 기본으로 적용되지 않는다.")]
+    [SerializeField] private bool _isHeavy;
 
     [Tooltip("일반 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
     [SerializeField] private bool _useInNormal = true;
@@ -86,6 +89,10 @@ public class EliteAttackData : ScriptableObject
     public float ProjectileSpeed => _projectileSpeed;
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;
+    public bool IsHeavy => _isHeavy;
+
+    // 예고를 위험(빨간) 색·경고음으로 보여줄지. 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
+    public bool UsesDangerWarning => _isHeavy || !_parryable;
     public bool UseInNormal => _useInNormal;
     public bool UseInRage => _useInRage;
     public float MinUseDistance => _minUseDistance;

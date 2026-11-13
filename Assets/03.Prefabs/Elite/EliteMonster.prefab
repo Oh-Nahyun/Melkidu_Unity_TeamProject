@@ -4466,7 +4466,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b25bae877ed0aa745aedf14cf113ea5e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteTelegraph
-  _parryableColor: {r: 1, g: 0.78, b: 0.3, a: 1}
+  _normalColor: {r: 1, g: 0.78, b: 0.3, a: 1}
   _dangerColor: {r: 1, g: 0.22, b: 0.18, a: 1}
   _groundOffset: 0.03
   _segments: 64
@@ -4492,7 +4492,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e23a92a4b1c6b0249aa4d853f3b44a1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponGlow
-  _parryableColor: {r: 1, g: 0.72, b: 0.35, a: 1}
+  _normalColor: {r: 1, g: 0.72, b: 0.35, a: 1}
   _dangerColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   _maxIntensity: 3
   _flashIntensity: 6

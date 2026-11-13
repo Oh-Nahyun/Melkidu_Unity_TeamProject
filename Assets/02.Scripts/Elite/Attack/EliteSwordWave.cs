@@ -26,6 +26,7 @@ public class EliteSwordWave : MonoBehaviour
     private Vector3 _direction;
     private GameObject _hitVfx;
     private bool _pierce;
+    private bool _ignoresDashInvincibility;
     private bool _initialized;
 
     private Mesh _mesh;
@@ -63,12 +64,13 @@ public class EliteSwordWave : MonoBehaviour
         _radius = Mathf.Max(0.1f, attack.Radius);
         _targetMask = targetMask;
         _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
-        _color = attack.Parryable
-            ? new Color(1f, 0.78f, 0.3f, 1f)
-            : new Color(1f, 0.24f, 0.18f, 1f);
+        _color = attack.UsesDangerWarning
+            ? new Color(1f, 0.24f, 0.18f, 1f)
+            : new Color(1f, 0.78f, 0.3f, 1f);
         _direction = transform.forward;
         _hitVfx = attack.ProjectileHitVfx;
         _pierce = attack.ProjectilePierce;
+        _ignoresDashInvincibility = attack.IsHeavy;
 
         if (attack.ProjectileVisual != null)
         {
@@ -182,7 +184,7 @@ public class EliteSwordWave : MonoBehaviour
             }
 
             _damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false));
+            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility));
             hitAny = true;
         }
 

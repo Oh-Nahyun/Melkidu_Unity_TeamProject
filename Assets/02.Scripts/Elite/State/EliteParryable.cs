@@ -13,6 +13,9 @@ public class EliteParryable : MonoBehaviour, IParryable
     // 한 공격이 두 번 패링되지 않도록 EliteAttack 이 패링 여부를 기억한다.
     public bool IsParryableAttackActive => _rig.Attack != null && _rig.Attack.IsParryableAttack;
 
+    // 지금 패링할 수 있는 공격이 강 공격(빨간 예고)인지. 플레이어가 패링 버퍼 적용 여부를 정할 때 읽는다.
+    public bool IsHeavyAttackActive => _rig.Attack != null && _rig.Attack.IsHeavyAttack;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();

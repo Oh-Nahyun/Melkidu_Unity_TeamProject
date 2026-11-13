@@ -76,7 +76,7 @@ public class EliteAttackSelector
 
         if (_rig.WeaponGlow != null)
         {
-            _rig.WeaponGlow.Charge(attack == null || attack.Parryable);
+            _rig.WeaponGlow.Charge(attack != null && attack.UsesDangerWarning);
         }
 
         if (_rig.Sound != null)

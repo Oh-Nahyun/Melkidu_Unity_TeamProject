@@ -112,7 +112,7 @@ public class EliteAttackShowcase : MonoBehaviour
 
         if (_rig.WeaponGlow != null)
         {
-            _rig.WeaponGlow.Charge(attack.Parryable);
+            _rig.WeaponGlow.Charge(attack.UsesDangerWarning);
         }
 
         if (_rig.Sound != null)

@@ -24,7 +24,7 @@ public static class EliteAttackHitbox
             }
 
             damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, origin.forward, false));
+            damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, origin.forward, false, attack.IsHeavy));
         }
     }
 
