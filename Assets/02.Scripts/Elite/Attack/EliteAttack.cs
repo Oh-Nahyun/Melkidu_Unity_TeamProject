@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using PixPlays.ElementalVFX;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 엘리트의 공격 판정.
 // attack_1~7 클립에 심은 애니메이션 이벤트(AnimEvent_HitOn / AnimEvent_HitOff)가 판정 창을 열고 닫는다.
@@ -32,11 +33,11 @@ public class EliteAttack : MonoBehaviour
         // 엘리트 발밑.
         Self = 1,
 
-        // 왼손 무기 소켓. 칼을 쥔 오른손 대신 왼손으로 시전하는 공격에 쓴다.
+        // 왼손 무기 소켓. 무기를 쥔 오른손 대신 왼손으로 시전하는 공격에 쓴다.
         LeftHand = 2,
 
-        // 칼끝.
-        SwordTip = 3,
+        // 무기(낫) 자루 끝.
+        WeaponTip = 3,
     }
 
     [Serializable]
@@ -91,7 +92,7 @@ public class EliteAttack : MonoBehaviour
         [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹. PixPlays 효과(EarthBlast, EarthSlamSpikesAoeVFX, EarthBeam 등)나 일반 파티클 프리팹. 비우면 효과 없이 공격한다.")]
         public GameObject ElementVfx;
 
-        [Tooltip("효과가 시작되는 위치. 투사체 공격은 LeftHand / SwordTip 이면 그 위치에서 던진다.")]
+        [Tooltip("효과가 시작되는 위치. 투사체 공격은 LeftHand / WeaponTip 이면 그 위치에서 던진다.")]
         public VfxAnchor VfxSource = VfxAnchor.HitCenter;
 
         [Tooltip("효과 재생 시간(초). 빔은 빔이 유지되는 시간이다.")]
@@ -122,8 +123,9 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("왼손 시전 위치 (hand_l/weapon_l). VfxSource 가 LeftHand 인 공격이 쓴다.")]
     [SerializeField] private Transform _leftHandAnchor;
 
-    [Tooltip("칼끝 위치 (weapon_r/Sword/SwordTip). VfxSource 가 SwordTip 인 공격이 쓴다.")]
-    [SerializeField] private Transform _swordTipAnchor;
+    [Tooltip("무기 끝 위치 (weapon_r/Scythe/WeaponTip). VfxSource 가 WeaponTip 인 공격이 쓴다.")]
+    [FormerlySerializedAs("_swordTipAnchor")]
+    [SerializeField] private Transform _weaponTipAnchor;
 
     private readonly Dictionary<int, AttackData> _attackByState = new Dictionary<int, AttackData>();
 
@@ -284,7 +286,7 @@ public class EliteAttack : MonoBehaviour
         _activeVfx = null;
     }
 
-    // 투사체를 띄운다. 손·칼끝에서 던지는 공격은 그 위치에서 예고 레인 끝을 향해 날린다.
+    // 투사체를 띄운다. 손·무기 끝에서 던지는 공격은 그 위치에서 예고 레인 끝을 향해 날린다.
     private void SpawnProjectile(AttackData attack)
     {
         Transform anchor = GetAnchor(attack.VfxSource);
@@ -301,7 +303,7 @@ public class EliteAttack : MonoBehaviour
     }
 
     // 공격 데이터에 지정한 땅 속성 효과를 시작 위치에서 판정 방향(빔은 레인 끝)으로 재생한다.
-    // 손·칼끝에서 시작하는 효과는 기준점을 따라가도록 Transform 을 넘긴다(빔이 칼을 따라 움직인다).
+    // 손·무기 끝에서 시작하는 효과는 기준점을 따라가도록 Transform 을 넘긴다(빔이 무기를 따라 움직인다).
     private void PlayElementVfx(AttackData attack)
     {
         if (attack.ElementVfx == null)
@@ -325,15 +327,15 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    // 손·칼끝 기준점. 지면에서 시작하는 효과이거나 기준점이 비어 있으면 null.
+    // 손·무기 끝 기준점. 지면에서 시작하는 효과이거나 기준점이 비어 있으면 null.
     private Transform GetAnchor(VfxAnchor anchor)
     {
         switch (anchor)
         {
             case VfxAnchor.LeftHand:
                 return _leftHandAnchor;
-            case VfxAnchor.SwordTip:
-                return _swordTipAnchor;
+            case VfxAnchor.WeaponTip:
+                return _weaponTipAnchor;
             default:
                 return null;
         }

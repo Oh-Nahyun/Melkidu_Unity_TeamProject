@@ -104,7 +104,7 @@ public static class EliteAttackDefaults
                 VfxDuration = 1f,
                 ProjectilePierce = false,
             },
-            // Attack9 EarthBeam: 칼끝에서 정면으로 뻗는 땅 속성 광선. 피해야 하는 공격.
+            // Attack9 EarthBeam: 무기 끝에서 정면으로 뻗는 땅 속성 광선. 피해야 하는 공격.
             new EliteAttack.AttackData
             {
                 StateName = "Attack9",
@@ -119,7 +119,7 @@ public static class EliteAttackDefaults
                 MaxUseDistance = 8f,
                 UseInNormal = false,
                 UseInRage = true,
-                VfxSource = EliteAttack.VfxAnchor.SwordTip,
+                VfxSource = EliteAttack.VfxAnchor.WeaponTip,
                 VfxDuration = 0.8f,
             },
             // Attack10 JumpSlam: 뛰어올라 내려찍으며 주변에 땅 가시를 솟게 한다.

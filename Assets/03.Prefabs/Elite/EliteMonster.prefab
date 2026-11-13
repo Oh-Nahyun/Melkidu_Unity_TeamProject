@@ -676,8 +676,7 @@ Transform:
   m_LocalPosition: {x: 0.074, y: -0.023, z: 0.297}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8900300868372355597}
+  m_Children: []
   m_Father: {fileID: 8979360864277302230}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &860547532933365634
@@ -3151,6 +3150,37 @@ Transform:
   - {fileID: 4342763352947326464}
   m_Father: {fileID: 5682134471694669390}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4802618414030027040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7152942444319026096}
+  m_Layer: 0
+  m_Name: WeaponTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7152942444319026096
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4802618414030027040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.018, y: 0.03, z: 0.65}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2676598845314246098}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4867794585424462365
 GameObject:
   m_ObjectHideFlags: 0
@@ -3212,7 +3242,8 @@ Transform:
   m_LocalPosition: {x: 0.052, y: -0.021, z: 0.107}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 7152942444319026096}
   m_Father: {fileID: 8979360864277302230}
   m_LocalEulerAnglesHint: {x: -9.09, y: -10.62, z: 53.29}
 --- !u!33 &8912971683517909359
@@ -4354,7 +4385,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   _leftHandAnchor: {fileID: 8542434402850488600}
-  _swordTipAnchor: {fileID: 8900300868372355597}
+  _weaponTipAnchor: {fileID: 7152942444319026096}
 --- !u!114 &4415492410384707021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4458,7 +4489,7 @@ MonoBehaviour:
   _range: 3.5
   _chargeSpeed: 3.5
   _flashDecay: 9
-  _weaponRenderer: {fileID: 2095851202051370033}
+  _weaponRenderer: {fileID: 9050398750396567650}
   _tip: {fileID: 0}
 --- !u!114 &8420517475278064573
 MonoBehaviour:
@@ -5492,37 +5523,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 246948380028355476}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &7768067791397563822
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8900300868372355597}
-  m_Layer: 0
-  m_Name: SwordTip
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8900300868372355597
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7768067791397563822}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.49}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1138810086595060265}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7977792699797165766
 GameObject:
