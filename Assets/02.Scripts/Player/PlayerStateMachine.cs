@@ -56,7 +56,7 @@ public class PlayerStateMachine
                 return currentState is PlayerState.Locomotion or PlayerState.Charge;
 
             case PlayerState.Guard:
-                return currentState == PlayerState.Parry;
+                return currentState is PlayerState.Parry or PlayerState.Locomotion or PlayerState.Charge;
 
             case PlayerState.ComboAttack:
             case PlayerState.Charge:

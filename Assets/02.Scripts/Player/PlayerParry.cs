@@ -1,16 +1,18 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerAnimation))]
 public class PlayerParry : MonoBehaviour
 {
     [Header("패링 설정값")]
-    [SerializeField] private float _parryWaitDuration = 0.3f;
+    [SerializeField] private float _parryWaitDuration = 0.2f;
     [SerializeField] private float _parryRadius = 3.5f;
     [SerializeField] private float _parryCenterHeight = 1f;
+    [SerializeField] private float _reparryLockDuration = 0.3f;
 
     [Header("가드 설정값")]
-    [SerializeField] private float _guardAngle = 120f;
+    [SerializeField] private float _guardAngle = 180f;
 
     private PlayerAnimation _playerAnimation;
 
@@ -18,11 +20,14 @@ public class PlayerParry : MonoBehaviour
     private const int EnemyMask = 1 << Layers.Enemy;
 
     private readonly Collider[] _parryTargets = new Collider[MaxParryTargets];
+    private readonly List<IParryable> _parriedTargets = new List<IParryable>(MaxParryTargets);
     private float _parryStartTime;
-    private bool _isParryResolved;
+    private float _guardReleaseTime = float.NegativeInfinity;
+    private bool _isParryWindowOpen;
     private bool _isParrySucceeded;
 
-    public bool IsParryWindowOver => Time.time - _parryStartTime >= _parryWaitDuration;
+    public bool IsParryWindowOver => !_isParryWindowOpen || Time.time - _parryStartTime >= _parryWaitDuration;
+    public bool IsReparryLocked => Time.time - _guardReleaseTime < _reparryLockDuration;
     public bool IsParrySucceeded => _isParrySucceeded;
 
     public event Action<ParryResult, Vector3> ParriedEvent;
@@ -37,10 +42,11 @@ public class PlayerParry : MonoBehaviour
     {
         _playerAnimation.ResetParryTriggers();
         _parryStartTime = Time.time;
-        _isParryResolved = false;
+        _isParryWindowOpen = !IsReparryLocked;
         _isParrySucceeded = false;
+        _parriedTargets.Clear();
         _playerAnimation.PlayGuardAnimation(true);
-        _playerAnimation.SetParryWindow(true);
+        _playerAnimation.SetParryWindow(_isParryWindowOpen);
     }
 
     public void BeginGuard()
@@ -51,6 +57,8 @@ public class PlayerParry : MonoBehaviour
 
     public void EndGuard()
     {
+        if (!_isParrySucceeded) _guardReleaseTime = Time.time;
+
         _isParrySucceeded = false;
         _playerAnimation.PlayGuardAnimation(false);
         _playerAnimation.SetParryWindow(false);
@@ -64,11 +72,9 @@ public class PlayerParry : MonoBehaviour
         _playerAnimation.PlayParrySuccessAnimation();
     }
 
-    public bool TryParry(out ParryResult result)
+    public int TryParry()
     {
-        result = ParryResult.Blocked;
-
-        if (_isParryResolved) return false;
+        if (IsParryWindowOver) return 0;
 
         Vector3 center = transform.position + Vector3.up * _parryCenterHeight;
         int count = Physics.OverlapSphereNonAlloc(
@@ -79,35 +85,41 @@ public class PlayerParry : MonoBehaviour
             QueryTriggerInteraction.Ignore
         );
 
+        int successCount = 0;
+
         for (int i = 0; i < count; i++)
         {
             IParryable parryable = _parryTargets[i].GetComponentInParent<IParryable>();
             if (parryable == null || !parryable.IsParryableAttackActive) continue;
+            if (_parriedTargets.Contains(parryable)) continue;
 
             Vector3 hitPoint = _parryTargets[i].bounds.center;
-            result = parryable.OnParried(new ParryContext(gameObject, hitPoint, false));
-            _isParryResolved = true;
+            if (!IsInGuardAngle(hitPoint - transform.position)) continue;
 
+            _parriedTargets.Add(parryable);
+            ParryResult result = parryable.OnParried(new ParryContext(gameObject, hitPoint, false));
             ParriedEvent?.Invoke(result, hitPoint);
+
+            if (result == ParryResult.Blocked) continue;
+
+            successCount++;
             Debug.Log($"[PlayerParry] - 패링 성공");
-            return true;
         }
 
-        return false;
+        return successCount;
     }
 
     public bool TryBlock(in DamageInfo damageInfo)
     {
-        if (!IsInGuardAngle(damageInfo.HitDirection)) return false;
+        if (!IsInGuardAngle(-damageInfo.HitDirection)) return false;
 
         _playerAnimation.PlayGuardHitAnimation();
         GuardHitEvent?.Invoke(damageInfo.HitPoint);
         return true;
     }
 
-    private bool IsInGuardAngle(Vector3 hitDirection)
+    private bool IsInGuardAngle(Vector3 toAttacker)
     {
-        Vector3 toAttacker = -hitDirection;
         toAttacker.y = 0f;
 
         if (toAttacker.sqrMagnitude <= Mathf.Epsilon) return true;

@@ -18,10 +18,9 @@ GameObject:
   - component: {fileID: 1260266109168476353}
   - component: {fileID: 7545586167256568770}
   - component: {fileID: -1405159487125200144}
-  - component: {fileID: 8049033345470457410}
-  - component: {fileID: 648799945365675560}
   - component: {fileID: 6905252440386398892}
   - component: {fileID: -7691350887717694838}
+  - component: {fileID: 6549557571322280222}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -190,35 +189,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78fb0f95959e8634b8e87a4cb1a0f9bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
---- !u!114 &8049033345470457410
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2321596679535674934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38abf6fd1c569fe4fbab3c964e86a5a4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerParry
-  _parryWaitDuration: 0.3
-  _parryRadius: 3.5
-  _parryCenterHeight: 1
-  _guardAngle: 120
---- !u!114 &648799945365675560
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2321596679535674934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1038d0df8f582ab458d145b5104126e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  _maxHealth: 200
 --- !u!114 &6905252440386398892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -231,10 +201,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38abf6fd1c569fe4fbab3c964e86a5a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerParry
-  _parryWaitDuration: 0.3
+  _parryWaitDuration: 0.2
   _parryRadius: 3.5
   _parryCenterHeight: 1
-  _guardAngle: 120
+  _guardAngle: 180
 --- !u!114 &-7691350887717694838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,7 +217,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1038d0df8f582ab458d145b5104126e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  _maxHealth: 200
+  _maxHealth: 100
+  _hitInvincibleDuration: 0.5
+  _guardDamageRatio: 0.4
+  _parryInvincibleDuration: 0.3
+  _parryGrayHealthRecovery: 10
+--- !u!114 &6549557571322280222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 067892a908d932143aa7d296ad1bdf29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBlade
+  _maxGauge: 100
+  _parryGaugeReward: 10
+  _hitGaugePenalty: 10
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0

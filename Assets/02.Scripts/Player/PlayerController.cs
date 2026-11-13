@@ -7,6 +7,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerTurn))]
 [RequireComponent(typeof(PlayerParry))]
 [RequireComponent(typeof(PlayerHealth))]
+[RequireComponent(typeof(PlayerDualBlade))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -17,6 +18,7 @@ public class PlayerController : MonoBehaviour
     private PlayerTurn _playerTurn;
     private PlayerParry _playerParry;
     private PlayerHealth _playerHealth;
+    private PlayerDualBlade _playerDualBlade;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -31,6 +33,7 @@ public class PlayerController : MonoBehaviour
         _playerTurn = GetComponent<PlayerTurn>();
         _playerParry = GetComponent<PlayerParry>();
         _playerHealth = GetComponent<PlayerHealth>();
+        _playerDualBlade = GetComponent<PlayerDualBlade>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -95,6 +98,18 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardDown()
     {
+        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsParrySucceeded)
+        {
+            _playerParry.BeginParry();
+            return;
+        }
+
+        if (_playerParry.IsReparryLocked)
+        {
+            _playerStateMachine.TryChangeState(PlayerState.Guard);
+            return;
+        }
+
         _playerStateMachine.TryChangeState(PlayerState.Parry);
     }
 
@@ -131,14 +146,19 @@ public class PlayerController : MonoBehaviour
     {
         if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
 
-        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+        _playerStateMachine.TryChangeState(_playerInputReader.IsGuardHeld ? PlayerState.Guard : PlayerState.Locomotion);
     }
 
     private void OnDamageReceived(DamageInfo damageInfo)
     {
-        if (IsGuardingState() && _playerParry.TryBlock(damageInfo)) return;
+        if (IsGuardingState() && _playerParry.TryBlock(damageInfo))
+        {
+            _playerHealth.ApplyGuardedDamage(damageInfo);
+            return;
+        }
 
         _playerHealth.ApplyDamage(damageInfo);
+        _playerDualBlade.ApplyHitPenalty();
     }
 
     private bool IsGuardingState()
@@ -203,6 +223,7 @@ public class PlayerController : MonoBehaviour
                 _playerParry.BeginParry();
                 break;
             case PlayerState.Guard:
+                _playerCombat.EndAttackPress();
                 _playerParry.BeginGuard();
                 break;
         }
@@ -288,13 +309,19 @@ public class PlayerController : MonoBehaviour
     {
         _playerMovement.HoldPosition();
 
-        if (_playerParry.IsParrySucceeded) return;
-
-        if (_playerParry.TryParry(out ParryResult result) && result != ParryResult.Blocked)
+        int parriedCount = _playerParry.TryParry();
+        if (parriedCount > 0)
         {
-            _playerParry.PlayParrySuccess();
-            return;
+            if (!_playerParry.IsParrySucceeded) _playerParry.PlayParrySuccess();
+
+            for (int i = 0; i < parriedCount; i++)
+            {
+                _playerHealth.ApplyParryReward();
+                _playerDualBlade.ApplyParryReward();
+            }
         }
+
+        if (_playerParry.IsParrySucceeded) return;
 
         if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(PlayerState.Guard);
     }
