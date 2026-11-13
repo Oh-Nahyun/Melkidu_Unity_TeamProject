@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 public enum PlayerState
 {
@@ -7,6 +8,7 @@ public enum PlayerState
     ComboAttack,        // 연격
     Charge,             // 강공격 차지
     ChargeAttack,       // 강공격
+    Parry,
     Guard,              // 패링 및 가드
     Skill,              // 스킬
     WeaponSwitch        // 무기 전환
@@ -32,6 +34,7 @@ public class PlayerStateMachine
 
         PlayerState previousState = _currentState;
         _currentState = nextState;
+        Debug.Log($"[PlayerStateMachine.cs] - 상태 변경: {previousState} -> {nextState}");
 
         StateChangeEvent?.Invoke(previousState, _currentState);
         return true;
@@ -47,8 +50,13 @@ public class PlayerStateMachine
                 return true;
 
             case PlayerState.Dash:
-            case PlayerState.Guard:
                 return CanCancel(currentState);
+
+            case PlayerState.Parry:
+                return currentState is PlayerState.Locomotion or PlayerState.Charge;
+
+            case PlayerState.Guard:
+                return currentState == PlayerState.Parry;
 
             case PlayerState.ComboAttack:
             case PlayerState.Charge:
@@ -68,6 +76,7 @@ public class PlayerStateMachine
     {
         return playerState is PlayerState.Locomotion
             or PlayerState.Charge
+            or PlayerState.Parry
             or PlayerState.Guard;
     }
 }

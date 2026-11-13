@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerCombat))]
 [RequireComponent(typeof(PlayerDash))]
 [RequireComponent(typeof(PlayerTurn))]
+[RequireComponent(typeof(PlayerParry))]
+[RequireComponent(typeof(PlayerHealth))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -13,6 +15,8 @@ public class PlayerController : MonoBehaviour
     private PlayerCombat _playerCombat;
     private PlayerDash _playerDash;
     private PlayerTurn _playerTurn;
+    private PlayerParry _playerParry;
+    private PlayerHealth _playerHealth;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -25,6 +29,8 @@ public class PlayerController : MonoBehaviour
         _playerCombat = GetComponent<PlayerCombat>();
         _playerDash = GetComponent<PlayerDash>();
         _playerTurn = GetComponent<PlayerTurn>();
+        _playerParry = GetComponent<PlayerParry>();
+        _playerHealth = GetComponent<PlayerHealth>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -44,6 +50,8 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.WeaponSwitchDownEvent += OnWeaponSwitchDown;
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
+        _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
+        _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerStateMachine.StateChangeEvent += OnStateChanged;
     }
 
@@ -58,6 +66,8 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.WeaponSwitchDownEvent -= OnWeaponSwitchDown;
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
+        _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
+        _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
     }
 
@@ -85,14 +95,14 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardDown()
     {
-        Debug.Log("Guard Down");
-        // _playerStateMachine.TryChangeState(PlayerState.Guard);
+        _playerStateMachine.TryChangeState(PlayerState.Parry);
     }
 
     private void OnGuardUp()
     {
-        Debug.Log("Guard Up");
-        // _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+        if (!IsGuardingState()) return;
+
+        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void OnDashDown()
@@ -115,6 +125,27 @@ public class PlayerController : MonoBehaviour
     private void OnAttackEnded()
     {
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    private void OnParrySuccessEnded()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
+
+        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    private void OnDamageReceived(DamageInfo damageInfo)
+    {
+        if (IsGuardingState() && _playerParry.TryBlock(damageInfo)) return;
+
+        _playerHealth.ApplyDamage(damageInfo);
+    }
+
+    private bool IsGuardingState()
+    {
+        if (_playerParry.IsParrySucceeded) return false;
+
+        return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
     }
 
     private void OnStateChanged(PlayerState currentState, PlayerState nextState)
@@ -140,6 +171,10 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Dash:
                 _playerDash.EndDash();
                 break;
+            case PlayerState.Parry:
+            case PlayerState.Guard:
+                _playerParry.EndGuard();
+                break;
         }
     }
 
@@ -162,6 +197,13 @@ public class PlayerController : MonoBehaviour
                 _playerCombat.EndAttackPress();
                 _playerMovement.BeginAttackRotation();
                 _playerDash.StartDash(_playerInputReader.MoveInput);
+                break;
+            case PlayerState.Parry:
+                _playerCombat.EndAttackPress();
+                _playerParry.BeginParry();
+                break;
+            case PlayerState.Guard:
+                _playerParry.BeginGuard();
                 break;
         }
     }
@@ -187,6 +229,9 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.ChargeAttack:
                 PerformChargeAttack();
+                break;
+            case PlayerState.Parry:
+                PerformParry();
                 break;
             case PlayerState.Guard:
                 PerformGuard();
@@ -239,9 +284,24 @@ public class PlayerController : MonoBehaviour
         _playerMovement.HoldPosition();
     }
 
+    private void PerformParry()
+    {
+        _playerMovement.HoldPosition();
+
+        if (_playerParry.IsParrySucceeded) return;
+
+        if (_playerParry.TryParry(out ParryResult result) && result != ParryResult.Blocked)
+        {
+            _playerParry.PlayParrySuccess();
+            return;
+        }
+
+        if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(PlayerState.Guard);
+    }
+
     private void PerformGuard()
     {
-        _playerMovement.Move(_playerInputReader.MoveInput, false);
+        _playerMovement.HoldPosition();
     }
 
     private void PerformSkill()

@@ -16,6 +16,10 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int IsChargingHash = Animator.StringToHash("IsCharging");
     private static readonly int HeavyAttackHash = Animator.StringToHash("HeavyAttack");
     private static readonly int ChargePoseTimeHash = Animator.StringToHash("ChargePoseTime");
+    private static readonly int IsGuardingHash = Animator.StringToHash("IsGuarding");
+    private static readonly int IsParryingHash = Animator.StringToHash("IsParrying");
+    private static readonly int ParryHash = Animator.StringToHash("Parry");
+    private static readonly int GuardHash = Animator.StringToHash("Guard");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -101,6 +105,32 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayHeavyAttackAnimation()
     {
         _animator.SetTrigger(HeavyAttackHash);
+    }
+
+    public void PlayGuardAnimation(bool isGuarding)
+    {
+        _animator.SetBool(IsGuardingHash, isGuarding);
+    }
+
+    public void SetParryWindow(bool isParryWindow)
+    {
+        _animator.SetBool(IsParryingHash, isParryWindow);
+    }
+
+    public void PlayParrySuccessAnimation()
+    {
+        _animator.SetTrigger(ParryHash);
+    }
+
+    public void PlayGuardHitAnimation()
+    {
+        _animator.SetTrigger(GuardHash);
+    }
+
+    public void ResetParryTriggers()
+    {
+        _animator.ResetTrigger(ParryHash);
+        _animator.ResetTrigger(GuardHash);
     }
 
     public void ReturnModelRotation()
