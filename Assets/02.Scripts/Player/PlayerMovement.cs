@@ -1,7 +1,8 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerAnimation))]
+[RequireComponent(typeof(PlayerCamera))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("기본 이동 설정값")]
@@ -24,14 +25,8 @@ public class PlayerMovement : MonoBehaviour
 
     // 컴포넌트
     private CharacterController _characterController;
-    private Transform _cameraTransform;
+    private PlayerCamera _playerCamera;
     private PlayerAnimation _playerAnimation;
-    private PlayerCombat _playerCombat;
-    private PlayerDash _playerDash;
-
-    // New Input System
-    private InputAction _moveAction;
-    private InputAction _runAction;
 
     // 움직임 관련 값
     private const float MoveInputThreshold = 0.01f; // 이동 최소 기준 값
@@ -49,47 +44,22 @@ public class PlayerMovement : MonoBehaviour
     {
         _characterController = GetComponent<CharacterController>();
         _playerAnimation = GetComponent<PlayerAnimation>();
-        _playerCombat = GetComponent<PlayerCombat>();
-        _playerDash = GetComponent<PlayerDash>();
-        _moveAction = InputSystem.actions.FindAction("Player/Move");
-        _runAction = InputSystem.actions.FindAction("Player/Run");
-        _cameraTransform = Camera.main.transform;
+        _playerCamera = GetComponent<PlayerCamera>();
     }
 
-    private void OnEnable()
+    public void Move(Vector2 moveInput, bool isRunning)
     {
-        _playerCombat.AttackStartEvent += OnAttackStarted;
-    }
-
-    private void OnDisable()
-    {
-        _playerCombat.AttackStartEvent -= OnAttackStarted;
-    }
-
-    private void Update()
-    {
-        // 0. 공격 중 이동 방지 (공격 시작 직후에는 카메라 방향으로 회전)
-        if (_playerCombat.IsAttacking || _playerCombat.IsComboTime || _playerDash.IsDashing)
-        {
-            _isMoving = false;
-            RotateToAttackDirection();
-            _playerAnimation.SetLocomotionAnimation(Vector2.zero, false, false);
-            return;
-        }
-
         // 1. 플레이어 이동 입력 및 방향 설정
-        Vector2 input = _moveAction.ReadValue<Vector2>();
-        Vector3 direction = GetCameraRelativeDirection(input);
+        Vector3 direction = _playerCamera.GetRelativeDirection(moveInput);
 
         // 2. 회전: 이동 중 카메라 방향으로 회전
-        _isMoving = input.sqrMagnitude > MoveInputThreshold;
+        _isMoving = moveInput.sqrMagnitude > MoveInputThreshold;
         if (_isMoving)
         {
             RotateToCameraForward();
         }
 
         // 3. 속도 설정
-        bool isRunning = _runAction.IsPressed();
         _moveSpeed = isRunning ? _runSpeed : _walkSpeed;
 
         // 4. 중력 적용
@@ -100,15 +70,27 @@ public class PlayerMovement : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
 
         // 6. 애니메이션 적용
-        _playerAnimation.SetLocomotionAnimation(input, isRunning, _isMoving);
+        _playerAnimation.SetLocomotionAnimation(moveInput, isRunning, _isMoving);
     }
 
-    private Vector3 GetCameraRelativeDirection(Vector2 input)
+    public void HoldPosition()
     {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        Vector3 right = FlattenDirection(_cameraTransform.right);
+        // 0. 공격 중 이동 방지 (공격 시작 직후에는 카메라 방향으로 회전)
+        _isMoving = false;
+        RotateToAttackDirection();
+        _playerAnimation.SetLocomotionAnimation(Vector2.zero, false, false);
+    }
 
-        return forward * input.y + right * input.x;
+    public void BeginAttackRotation()
+    {
+        _attackTargetRotation = _playerCamera.ForwardRotation;
+        _attackRotationRemaining = _attackRotationDuration;
+    }
+
+    public void ApplyRootMotion(Vector3 deltaPosition)
+    {
+        deltaPosition.y = 0f;
+        _characterController.Move(deltaPosition);
     }
 
     private void ApplyGravity()
@@ -124,30 +106,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void RotateToCameraForward()
     {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        var targetRotation = Quaternion.LookRotation(forward); // 해당 방향을 바라보는 회전값
-
         transform.rotation =
-            Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
-    }
-
-    private static Vector3 FlattenDirection(Vector3 direction)
-    {
-        direction.y = 0f;
-        return direction.normalized;
-    }
-
-    public void ApplyRootMotion(Vector3 deltaPosition)
-    {
-        deltaPosition.y = 0f;
-        _characterController.Move(deltaPosition);
-    }
-
-    private void OnAttackStarted()
-    {
-        Vector3 forward = FlattenDirection(_cameraTransform.forward);
-        _attackTargetRotation = Quaternion.LookRotation(forward);
-        _attackRotationRemaining = _attackRotationDuration;
+            Quaternion.RotateTowards(transform.rotation, _playerCamera.ForwardRotation, _rotationSpeed * Time.deltaTime);
     }
 
     // 공격 시작 직후 짧은 시간 동안 목표 방향으로 빠르게 회전

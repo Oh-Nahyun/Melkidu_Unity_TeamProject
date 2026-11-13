@@ -15,9 +15,17 @@ public class PlayerCamera : MonoBehaviour
     private float _yaw;
     private float _pitch;
 
+    private Transform _cameraTransform;
+
+    public Vector3 Forward => FlattenDirection(_cameraTransform.forward);
+    public Vector3 Right => FlattenDirection(_cameraTransform.right);
+    public Quaternion ForwardRotation => Quaternion.LookRotation(Forward);
+    public float YawAngle => _cameraTransform.eulerAngles.y;
+
     private void Awake()
     {
         _lookAction = InputSystem.actions.FindAction("Player/Look");
+        _cameraTransform = Camera.main.transform;
     }
 
     private void OnEnable()
@@ -33,5 +41,16 @@ public class PlayerCamera : MonoBehaviour
         _yaw += look.x * _sensitivity;
         _pitch = Mathf.Clamp(_pitch - look.y * _sensitivity, _minPitch, _maxPitch);
         _cameraTarget.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+    }
+
+    public Vector3 GetRelativeDirection(Vector2 input)
+    {
+        return Forward * input.y + Right * input.x;
+    }
+
+    private static Vector3 FlattenDirection(Vector3 direction)
+    {
+        direction.y = 0f;
+        return direction.normalized;
     }
 }

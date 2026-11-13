@@ -1,77 +1,85 @@
-using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(PlayerAnimation))]
 public class PlayerCombat : MonoBehaviour
 {
+    [Header("연격 설정값")]
     [SerializeField] private float _nextComboLimitTime = 0.4f;
     [SerializeField] private int _maxComboIndex = 4;
 
+    [Header("강공격 설정값")]
+    [SerializeField] private float _attackDecisionTime = 0.35f;
+    [SerializeField] private float _chargeReadyTime = 0.5f;
+
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
-    private PlayerDash _playerDash;
-    private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
-
-    // Input System
-    private InputAction _attackAction;
-
-    // 이벤트
-    public event Action AttackStartEvent;
 
     // 값
     private const int FirstComboIndex = 0;
     private float _lastAttackTime;
     private int _currentComboIndex;
-    private bool _isAttacking;
+    private bool _isPressing;
+    private float _pressStartTime;
+    private float _chargeStartTime;
 
-    public bool IsAttacking => _isAttacking;
+    public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
+    public bool IsDecisionTimeOver => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime;
+    public bool IsChargeReady => Time.time - _chargeStartTime >= _chargeReadyTime;
 
     private void Awake()
     {
-        _attackAction = InputSystem.actions.FindAction("Player/Attack");
-        _playerDash = GetComponent<PlayerDash>();
         _playerAnimation = GetComponent<PlayerAnimation>();
-        _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
     }
 
-    private void OnEnable()
+    public void BeginAttackPress()
     {
-        _attackAction.performed += OnAttackPerformed;
-        _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
+        _isPressing = true;
+        _pressStartTime = Time.time;
     }
 
-    private void OnDisable()
+    public void EndAttackPress()
     {
-        _attackAction.performed -= OnAttackPerformed;
-        _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
+        _isPressing = false;
     }
 
-    private void OnAttackPerformed(InputAction.CallbackContext context)
+    public void StartCharge()
     {
-        Attack();
+        _chargeStartTime = Time.time;
+        _playerAnimation.SetChargeProgress(0f);
+        _playerAnimation.PlayChargePoseAnimation(true);
     }
 
-    private void Attack()
+    public void UpdateCharge()
     {
-        if (_isAttacking || _playerDash.IsDashing) return;
+        float ratio = (Time.time - _chargeStartTime) / _chargeReadyTime;
+        _playerAnimation.SetChargeProgress(ratio);
+    }
 
+    public void EndCharge()
+    {
+        _playerAnimation.PlayChargePoseAnimation(false);
+    }
+
+    public void StartComboAttack()
+    {
         // 1. 콤보 공격 제한 시간 체크 및 갱신
-        float elapsed = Time.time - _lastAttackTime;
+        float elapsed = _pressStartTime - _lastAttackTime;
         bool isComboEnded = elapsed > _nextComboLimitTime;
 
         _currentComboIndex = isComboEnded ? FirstComboIndex : (_currentComboIndex + 1) % _maxComboIndex;
 
         // 2. 공격
         _playerAnimation.PlayAttackAnimation(_currentComboIndex);
-        _isAttacking = true;
-        AttackStartEvent?.Invoke();
     }
 
-    private void OnAttackEnded()
+    public void StartChargeAttack()
     {
-        _isAttacking = false;
+        _playerAnimation.PlayHeavyAttackAnimation();
+    }
+
+    public void EndAttack()
+    {
         _lastAttackTime = Time.time;
     }
 }
