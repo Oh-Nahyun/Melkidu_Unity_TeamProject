@@ -17,17 +17,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # 코딩 컨벤션 검사. pre-commit 훅이 실행하는 명령과 같고, 파일을 바꾸지 않는다. 통과하면 exit 0
+# .sln이 없고 .slnx만 있는 PC(Visual Studio 2026)에서는 3d-team06.slnx로 바꿔 실행한다
 dotnet format 3d-team06.sln --verify-no-changes --severity warn --include Assets/02.Scripts/
 
 # Husky.Net 로컬 도구 확인 (dotnet-tools.json, husky 0.9.1)
 dotnet tool list --local
 ```
 
-- `3d-team06.sln`과 `*.csproj`는 Unity가 생성하고 git에 올리지 않는다.
+- 솔루션 파일과 `*.csproj`는 Unity가 생성하고 git에 올리지 않는다.
+  - 솔루션 형식은 편집기 연동 패키지에 따라 다르다: Rider는 `3d-team06.sln`, Visual Studio 2026은 `3d-team06.slnx`만 만든다.
+  - pre-commit과 `setup.bat`은 `.sln`을 먼저 찾고, 없으면 `.slnx`로 검사한다.
   - 파일이 없으면 위 검사가 실패한다.
   - Unity에서 **Edit > Preferences > External Tools > Regenerate project files**로 다시 만든다.
 - 포맷 자동 수정은 `setup.bat` 5단계가 실행한다.
-  - 실행 명령: `dotnet format 3d-team06.sln --include Assets/02.Scripts/ --severity warn`
+  - 실행 명령: `dotnet format 3d-team06.sln --include Assets/02.Scripts/ --severity warn` (`.slnx`만 있으면 그 파일로 실행)
   - 이 명령은 **파일을 수정**한다. 작업 중에는 실행하지 않았다.
 - `setup.bat`(Windows 전용, 마지막에 `pause`)이 처리하는 것: LFS 설치·pull, `dotnet tool restore`, `dotnet husky install`, UnityYAMLMerge를 git merge driver로 등록, 포맷 자동 수정
 - Unity 빌드와 테스트 실행 명령은 아직 확인하지 않았다. 이 문서에 추가하지 않는다.
@@ -136,7 +139,7 @@ Assets/
 
 | 훅 | 동작 |
 |---|---|
-| `pre-commit` | `dotnet format ... --verify-no-changes --severity warn --include Assets/02.Scripts/`. 위반이 있으면 커밋을 막는다 |
+| `pre-commit` | `dotnet format <.sln, 없으면 .slnx> --verify-no-changes --severity warn --include Assets/02.Scripts/`. 위반이 있으면 커밋을 막는다 |
 | `commit-msg` | 정규식 `^(asset\|build\|chore\|ci\|docs\|feat\|fix\|perf\|refactor\|revert\|style\|test)(\(.+\))?!?: .+`. 맞지 않으면 커밋을 막는다 |
 | `post-checkout` / `post-commit` / `post-merge` / `pre-push` | `git lfs ...`를 실행한다. `git-lfs`가 PATH에 없으면 exit 2로 실패한다 |
 

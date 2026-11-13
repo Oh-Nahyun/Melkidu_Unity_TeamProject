@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
 {
+    // 애니메이터 파라미터 값
     private static readonly int MoveXHash = Animator.StringToHash("MoveX");
     private static readonly int MoveYHash = Animator.StringToHash("MoveY");
     private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
@@ -12,6 +13,9 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int DashXHash = Animator.StringToHash("DashX");
     private static readonly int DashYHash = Animator.StringToHash("DashY");
     private static readonly int DashHash = Animator.StringToHash("Dash");
+    private static readonly int IsChargingHash = Animator.StringToHash("IsCharging");
+    private static readonly int HeavyAttackHash = Animator.StringToHash("HeavyAttack");
+    private static readonly int ChargePoseTimeHash = Animator.StringToHash("ChargePoseTime");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -19,6 +23,8 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private float _runBlendValue = 1f;
     [SerializeField] private float _animationDampTime = 0.1f;
     [SerializeField] private float _modelReturnSpeed = 360f;
+
+    [SerializeField] private float _maxChargePoseTime = 0.2f;
 
     private Animator _animator;
     private Transform _modelTransform;
@@ -80,6 +86,21 @@ public class PlayerAnimation : MonoBehaviour
 
         _isReturningModel = false;
         _modelTransform.localRotation = _modelBaseRotation * Quaternion.Euler(0f, GetDashModelYaw(direction), 0f);
+    }
+
+    public void PlayChargePoseAnimation(bool isCharging)
+    {
+        _animator.SetBool(IsChargingHash, isCharging);
+    }
+
+    public void SetChargeProgress(float ratio)
+    {
+        _animator.SetFloat(ChargePoseTimeHash, _maxChargePoseTime * Mathf.Clamp01(ratio));
+    }
+
+    public void PlayHeavyAttackAnimation()
+    {
+        _animator.SetTrigger(HeavyAttackHash);
     }
 
     public void ReturnModelRotation()
