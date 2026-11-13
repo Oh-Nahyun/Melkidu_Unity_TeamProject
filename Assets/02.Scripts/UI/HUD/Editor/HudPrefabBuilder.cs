@@ -398,7 +398,8 @@ public static class HudPrefabBuilder
     private const float TopBarScorchX = 40f;
     private const float TopBarScorchY = 40f;
     private const float TopBarBarX = 80f;
-    private const float TopBarBarY = 54.5f;
+    // 그을린 자국(Y 40, 높이 44 → 가운데 62)의 세로 가운데에 바(높이 9)의 가운데를 맞춘다
+    private const float TopBarBarY = 57.5f;
     private const float TopBarBarWidth = 520f;
     private const float TopBarBarHeight = 9f;
     private const float TopBarNameX = 74f;
@@ -427,7 +428,7 @@ public static class HudPrefabBuilder
     private const float TopBarBurnEnd = 1.5f;
     private const int TopBarSparkCount = 9;
     private const float TopBarSparkSize = 12f;
-    private const float TopBarSparkY = 58f;
+    private const float TopBarSparkY = 61f;
     private const float TopBarSparkRise = 34f;
     private const float TopBarSparkLeftX = 90f;
     private const float TopBarSparkRightX = 590f;
