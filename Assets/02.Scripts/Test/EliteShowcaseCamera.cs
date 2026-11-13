@@ -15,9 +15,6 @@ public class EliteShowcaseCamera : MonoBehaviour
     private const float GuiWidth = 520f;
     private const float GuiLineHeight = 24f;
 
-    // 마우스 휠 한 칸(Windows 기준 120)을 1 로 맞추는 값.
-    private const float ScrollNotch = 120f;
-
     [Header("시작")]
     [Tooltip("처음 보여줄 공격 번호 (0 = Attack01)")]
     [SerializeField] private int _startIndex;
@@ -131,7 +128,8 @@ public class EliteShowcaseCamera : MonoBehaviour
         if (mouse == null)
             return;
 
-        float scroll = mouse.scroll.ReadValue().y / ScrollNotch;
+        // Input System 설정(Scroll Delta Behavior = Uniform)이 휠 한 칸을 이미 1 로 맞춰 준다. 여기서 다시 나누지 않는다.
+        float scroll = mouse.scroll.ReadValue().y;
         if (Mathf.Approximately(scroll, 0f))
             return;
 
