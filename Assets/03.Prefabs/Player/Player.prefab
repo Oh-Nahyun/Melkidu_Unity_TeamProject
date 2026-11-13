@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8557826307106351305}
   - component: {fileID: 2246780480460519918}
   - component: {fileID: 1260266109168476353}
+  - component: {fileID: 7545586167256568770}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -115,6 +116,8 @@ MonoBehaviour:
   _walkBlendValue: 0.5
   _runBlendValue: 1
   _animationDampTime: 0.1
+  _modelReturnSpeed: 360
+  _maxChargePoseTime: 0.2
 --- !u!114 &8557826307106351305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,6 +146,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   _nextComboLimitTime: 0.4
   _maxComboIndex: 4
+  _attackDecisionTime: 0.35
+  _chargeReadyTime: 0.5
 --- !u!114 &1260266109168476353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,7 +160,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37571e6f2c153ab47839b8d16cd07867, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
-  _dashCoolTime: 1
+--- !u!114 &7545586167256568770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 309703e2187ff254caac3b03b0c14ee2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputReader
 --- !u!1 &3600984929068979453
 GameObject:
   m_ObjectHideFlags: 0
