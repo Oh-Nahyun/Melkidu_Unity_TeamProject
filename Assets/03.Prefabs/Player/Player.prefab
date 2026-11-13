@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 2246780480460519918}
   - component: {fileID: 1260266109168476353}
   - component: {fileID: 7545586167256568770}
+  - component: {fileID: -1405159487125200144}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -145,7 +146,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07a8fe0b700dfa84bb2037c182865748, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
-  _nextComboLimitTime: 0.4
+  _nextComboLimitTime: 0.3
   _maxComboIndex: 4
   _attackDecisionTime: 0.35
   _chargeReadyTime: 0.5
@@ -173,6 +174,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 309703e2187ff254caac3b03b0c14ee2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputReader
+--- !u!114 &-1405159487125200144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78fb0f95959e8634b8e87a4cb1a0f9bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0

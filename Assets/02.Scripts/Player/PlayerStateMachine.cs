@@ -15,25 +15,25 @@ public enum PlayerState
 public class PlayerStateMachine
 {
     // 플레이어 현재 상태
-    private PlayerState _currentPlayerState;
-    public PlayerState CurrentPlayerState => _currentPlayerState;
+    private PlayerState _currentState;
+    public PlayerState CurrentState => _currentState;
 
     // 이벤트: 플레이어 상태 전환 시
     public event Action<PlayerState, PlayerState> StateChangeEvent;
 
-    public PlayerStateMachine()
+    public PlayerStateMachine(PlayerState initialState = PlayerState.Locomotion)
     {
-        _currentPlayerState = PlayerState.Locomotion;
+        _currentState = initialState;
     }
 
     public bool TryChangeState(PlayerState nextState)
     {
-        if (!CanChange(_currentPlayerState, nextState)) return false;
+        if (!CanChange(_currentState, nextState)) return false;
 
-        PlayerState previousState = _currentPlayerState;
-        _currentPlayerState = nextState;
+        PlayerState previousState = _currentState;
+        _currentState = nextState;
 
-        StateChangeEvent?.Invoke(previousState, _currentPlayerState);
+        StateChangeEvent?.Invoke(previousState, _currentState);
         return true;
     }
 
