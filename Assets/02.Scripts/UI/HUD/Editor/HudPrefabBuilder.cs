@@ -23,6 +23,8 @@ public static class HudPrefabBuilder
     private const string UiLayerName = "UI";
     private const string LegacyFontName = "LegacyRuntime.ttf";
     private const string EliteDefaultName = "엘리트 이름";
+    private const string BossDefaultName = "보스 이름";
+    private const string BossDefaultTitle = "보스 칭호";
 
     // HUD 스프라이트는 화면 크기의 2배로 제작했다
     private const float SpriteScale = 2f;
@@ -53,6 +55,7 @@ public static class HudPrefabBuilder
     private static readonly Color EdgeBlue = new Color(0.7f, 0.88f, 1f, 1f);
     private static readonly Color NameColor = new Color(0.9f, 0.84f, 0.74f, 1f);
     private static readonly Color NameShadowColor = new Color(0.02f, 0.016f, 0.016f, 0.85f);
+    private static readonly Color TitleColor = new Color(0.72f, 0.62f, 0.52f, 1f);
     private static readonly Color SceneBackground = new Color(0.08f, 0.06f, 0.06f, 1f);
 
     private static Material _defaultMaterial;
@@ -84,7 +87,8 @@ public static class HudPrefabBuilder
         AnimatorController barController = BuildBarController();
         AnimatorController gaugeController = BuildGaugeController();
         AnimatorController borderController = BuildBorderController();
-        AnimatorController eliteController = BuildEliteController();
+        AnimatorController eliteController = BuildTopBarController(EliteSpec);
+        AnimatorController bossController = BuildTopBarController(BossSpec);
         AnimatorController pointController = BuildPointController();
         AnimatorController waveController = BuildWaveController();
 
@@ -95,8 +99,9 @@ public static class HudPrefabBuilder
         GameObject vitals = BuildPlayerVitals(barController);
         GameObject gauge = BuildGauge(gaugeController);
         GameObject wave = BuildWaveIndicator(waveController);
-        GameObject elite = BuildEliteBar(eliteController, pointController, barController);
-        GameObject canvasPrefab = BuildCanvas(border, vitals, gauge, wave, elite);
+        GameObject elite = BuildTopBar(EliteSpec, eliteController, pointController, barController);
+        GameObject boss = BuildTopBar(BossSpec, bossController, pointController, barController);
+        GameObject canvasPrefab = BuildCanvas(border, vitals, gauge, wave, elite, boss);
         testRig = BuildTestRig(canvasPrefab);
         return true;
     }
@@ -362,110 +367,159 @@ public static class HudPrefabBuilder
         return controller;
     }
 
-    // 엘리트 바 기준 치수 (화면 위 가운데, 1배)
-    private const float EliteWidth = 680f;
-    private const float EliteHalfWidth = EliteWidth * 0.5f;
-    private const float EliteBarWidth = 520f;
-    private const float EliteEmberY = 62f;
-    private const float EliteEmberLeftX = 40f;
-    private const float EliteEmberRightX = 640f;
-    private const int EliteGroggyPointCount = 3;
+    // 화면 위 체력바(엘리트·보스) 기준 치수 = 엘리트 바(1배) 시안 좌표. 보스는 Scale배로 키우고 칭호 한 줄만큼 아래로 민다
+    private const float TopBarWidth = 680f;
+    private const float TopBarHeight = 166f;
+    private const float TopBarY = -60f;
+    private const float TopBarScorchX = 40f;
+    private const float TopBarScorchY = 40f;
+    private const float TopBarBarX = 80f;
+    private const float TopBarBarY = 54.5f;
+    private const float TopBarBarWidth = 520f;
+    private const float TopBarBarHeight = 9f;
+    private const float TopBarNameX = 74f;
+    private const float TopBarNameY = 8f;
+    private const float TopBarNameWidth = 420f;
+    private const float TopBarNameHeight = 40f;
+    private const int TopBarNameFontSize = 26;
+    private const float TopBarTitleX = 78f;
+    private const float TopBarTitleY = 6f;
+    private const float TopBarTitleSpace = 26f;
+    private const float TopBarTitleHeight = 26f;
+    private const int TopBarTitleFontSize = 18;
+    private const float TopBarPointsX = 78f;
+    private const float TopBarPointsY = 82f;
+    private const float TopBarPointGap = 28f;
+    private const float TopBarPointSize = 22f;
+    private const int TopBarRingPointCount = 3;
+    private const float TopBarEmberY = 62f;
+    private const float TopBarEmberLeftX = 40f;
+    private const float TopBarEmberRightX = 640f;
+    private const float TopBarRevealSoftness = 12f;
+    private const float TopBarBarSoftness = 6f;
 
     // 처치: 바가 타서 사라지는 구간(초)과 불티
-    private const float EliteBurnStart = 0.1f;
-    private const float EliteBurnEnd = 1.5f;
-    private const int EliteSparkCount = 9;
-    private const float EliteSparkSize = 12f;
-    private const float EliteSparkY = 58f;
-    private const float EliteSparkRise = 34f;
-    private const float EliteSparkLeftX = 90f;
-    private const float EliteSparkRightX = 590f;
-    private const float EliteNoiseScale = 90f;
+    private const float TopBarBurnStart = 0.1f;
+    private const float TopBarBurnEnd = 1.5f;
+    private const int TopBarSparkCount = 9;
+    private const float TopBarSparkSize = 12f;
+    private const float TopBarSparkY = 58f;
+    private const float TopBarSparkRise = 34f;
+    private const float TopBarSparkLeftX = 90f;
+    private const float TopBarSparkRightX = 590f;
+    private const float TopBarNoiseScale = 90f;
     private const string BurnNoiseSprite = "Common/HUD_BurnNoise.png";
 
-    // 엘리트 바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치(오른쪽부터 불타 사라짐, 불티). 그로기는 레이어 1.
-    private static AnimatorController BuildEliteController()
+    // 엘리트: 웨이브 점 아래, 그로기 때 포인트 전체를 감싸는 고리 빛
+    // 보스: 보스 스테이지엔 웨이브 표시가 없어 화면 맨 위로 올리고, 그로기 빛은 칸마다 은은하게만
+    private const float BossBarY = -14f;
+    private const float BossGroggyGlowLow = 0.5f;
+    private const float BossGroggyGlowHigh = 0.65f;
+    private const float EliteGroggyGlowLow = 0.85f;
+    private const float EliteGroggyGlowHigh = 1f;
+    private static readonly TopBarSpec EliteSpec = new TopBarSpec("Elite", 1f, 3, null, EliteDefaultName, TopBarY, true, EliteGroggyGlowLow, EliteGroggyGlowHigh);
+    private static readonly TopBarSpec BossSpec = new TopBarSpec("Boss", 1.5f, 5, BossDefaultTitle, BossDefaultName, BossBarY, false, BossGroggyGlowLow, BossGroggyGlowHigh);
+
+    // 화면 위 체력바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치(오른쪽부터 불타 사라짐, 불티). 그로기는 레이어 1.
+    private static AnimatorController BuildTopBarController(TopBarSpec spec)
     {
+        int points = spec.PointCount;
+        float halfWidth = spec.HalfWidth;
+        float barWidth = spec.BarWidth;
+
         var hidden = new AnimationClip();
         GroupAlpha(hidden, "", 0f, 0f);
-        Padding(hidden, "Reveal", 0f, EliteHalfWidth, EliteHalfWidth);
-        Padding(hidden, "Reveal/HpBar/BarReveal", 0f, 0f, EliteBarWidth);
+        Padding(hidden, "Reveal", 0f, halfWidth, halfWidth);
+        Padding(hidden, "Reveal/HpBar/BarReveal", 0f, 0f, barWidth);
         TextAlpha(hidden, "Reveal/Name", 0f, 0f);
+        if (spec.HasTitle)
+            TextAlpha(hidden, "Reveal/Title", 0f, 0f);
         Embers(hidden, 0f);
         Burn(hidden, 0f);
-        SparkAlpha(hidden, "Sparks", EliteSparkCount, 0f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
+        SparkAlpha(hidden, "Sparks", TopBarSparkCount, 0f);
+        for (int i = 0; i < points; i++)
             GroupAlpha(hidden, $"Reveal/Points/Point{i}", 0f, 0f);
 
-        hidden = SaveClip(hidden, "HUD_Elite_Hidden", false);
+        hidden = SaveClip(hidden, spec.ClipName("Hidden"), false);
 
         const float revealTime = 0.5f;
         var enter = new AnimationClip();
         GroupAlpha(enter, "", 0f, 1f);
-        Curve(enter, "Reveal", typeof(RectMask2D), "m_Padding.x", 0f, EliteHalfWidth, revealTime, 0f);
-        Curve(enter, "Reveal", typeof(RectMask2D), "m_Padding.z", 0f, EliteHalfWidth, revealTime, 0f);
+        Curve(enter, "Reveal", typeof(RectMask2D), "m_Padding.x", 0f, halfWidth, revealTime, 0f);
+        Curve(enter, "Reveal", typeof(RectMask2D), "m_Padding.z", 0f, halfWidth, revealTime, 0f);
         Curve(enter, "Reveal/HpBar/BarReveal", typeof(RectMask2D), "m_Padding.x", 0f, 0f);
-        Curve(enter, "Reveal/HpBar/BarReveal", typeof(RectMask2D), "m_Padding.z", 0f, EliteBarWidth, 0.35f, EliteBarWidth, 0.9f, 0f);
-        Curve(enter, "EmberL", typeof(RectTransform), "m_AnchoredPosition.x", 0f, EliteHalfWidth, revealTime, EliteEmberLeftX);
-        Curve(enter, "EmberR", typeof(RectTransform), "m_AnchoredPosition.x", 0f, EliteHalfWidth, revealTime, EliteEmberRightX);
+        Curve(enter, "Reveal/HpBar/BarReveal", typeof(RectMask2D), "m_Padding.z", 0f, barWidth, 0.35f, barWidth, 0.9f, 0f);
+        Curve(enter, "EmberL", typeof(RectTransform), "m_AnchoredPosition.x", 0f, halfWidth, revealTime, spec.X(TopBarEmberLeftX));
+        Curve(enter, "EmberR", typeof(RectTransform), "m_AnchoredPosition.x", 0f, halfWidth, revealTime, spec.X(TopBarEmberRightX));
         Alpha(enter, "EmberL", 0f, 0f, 0.05f, 1f, 0.45f, 1f, 0.6f, 0f);
         Alpha(enter, "EmberR", 0f, 0f, 0.05f, 1f, 0.45f, 1f, 0.6f, 0f);
         TextAlpha(enter, "Reveal/Name", 0f, 0f, 0.25f, 0f, 0.85f, 1f);
+        if (spec.HasTitle)
+            TextAlpha(enter, "Reveal/Title", 0f, 0f, 0.15f, 0f, 0.7f, 1f);
         Burn(enter, 0f);
-        SparkAlpha(enter, "Sparks", EliteSparkCount, 0f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
+        SparkAlpha(enter, "Sparks", TopBarSparkCount, 0f);
+        for (int i = 0; i < points; i++)
         {
             float start = 0.95f + 0.15f * i;
             GroupAlpha(enter, $"Reveal/Points/Point{i}", 0f, 0f, start, 0f, start + 0.12f, 1f);
         }
 
-        enter = SaveClip(enter, "HUD_Elite_Enter", false);
+        enter = SaveClip(enter, spec.ClipName("Enter"), false);
 
         var idle = new AnimationClip();
         GroupAlpha(idle, "", 0f, 1f);
         Padding(idle, "Reveal", 0f, 0f, 0f);
         Padding(idle, "Reveal/HpBar/BarReveal", 0f, 0f, 0f);
         TextAlpha(idle, "Reveal/Name", 0f, 1f);
+        if (spec.HasTitle)
+            TextAlpha(idle, "Reveal/Title", 0f, 1f);
         Embers(idle, 0f);
         Burn(idle, 0f);
-        SparkAlpha(idle, "Sparks", EliteSparkCount, 0f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
+        SparkAlpha(idle, "Sparks", TopBarSparkCount, 0f);
+        for (int i = 0; i < points; i++)
             GroupAlpha(idle, $"Reveal/Points/Point{i}", 0f, 1f);
 
-        idle = SaveClip(idle, "HUD_Elite_Idle", false);
+        idle = SaveClip(idle, spec.ClipName("Idle"), false);
 
         // 처치: 오른쪽 끝부터 노이즈를 따라 불타 들어가고(UI_BurnAway), 불꽃 테두리를 따라 불티가 튀어 오른다
         var exit = new AnimationClip();
         Padding(exit, "Reveal", 0f, 0f, 0f);
         Padding(exit, "Reveal/HpBar/BarReveal", 0f, 0f, 0f);
-        BurnProgress(exit, "", EliteBurnStart, EliteBurnEnd);
+        BurnProgress(exit, "", TopBarBurnStart, TopBarBurnEnd);
         Embers(exit, 0f);
-        float lastSpark = BurnSparks(exit, "Sparks", EliteSparkCount, EliteSparkLeftX, EliteSparkRightX,
-            EliteSparkY, EliteSparkRise, EliteWidth, EliteBurnStart, EliteBurnEnd);
+        float lastSpark = BurnSparks(exit, "Sparks", TopBarSparkCount, spec.X(TopBarSparkLeftX), spec.X(TopBarSparkRightX),
+            spec.Y(TopBarSparkY), spec.Size(TopBarSparkRise), spec.Width, TopBarBurnStart, TopBarBurnEnd);
         GroupAlpha(exit, "", 0f, 1f, lastSpark, 1f, lastSpark + 0.05f, 0f);
         TextAlpha(exit, "Reveal/Name", 0f, 1f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
+        if (spec.HasTitle)
+            TextAlpha(exit, "Reveal/Title", 0f, 1f);
+        for (int i = 0; i < points; i++)
             GroupAlpha(exit, $"Reveal/Points/Point{i}", 0f, 1f);
 
-        exit = SaveClip(exit, "HUD_Elite_Exit", false);
+        exit = SaveClip(exit, spec.ClipName("Exit"), false);
 
         var groggyOff = new AnimationClip();
-        Alpha(groggyOff, "Reveal/Points/GroggyRing", 0f, 0f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
+        if (spec.HasRing)
+            Alpha(groggyOff, "Reveal/Points/GroggyRing", 0f, 0f);
+        for (int i = 0; i < points; i++)
             Alpha(groggyOff, $"Reveal/Points/Point{i}/GroggyGlow", 0f, 0f);
 
-        groggyOff = SaveClip(groggyOff, "HUD_Elite_GroggyOff", false);
+        groggyOff = SaveClip(groggyOff, spec.ClipName("GroggyOff"), false);
 
         const float groggyPeriod = 0.9f;
         float groggyHalf = groggyPeriod * 0.5f;
         var groggyOn = new AnimationClip();
-        Alpha(groggyOn, "Reveal/Points/GroggyRing", 0f, 0.47f, groggyHalf, 0.6f, groggyPeriod, 0.47f);
-        for (int i = 0; i < EliteGroggyPointCount; i++)
-            Alpha(groggyOn, $"Reveal/Points/Point{i}/GroggyGlow", 0f, 0.85f, groggyHalf, 1f, groggyPeriod, 0.85f);
+        if (spec.HasRing)
+            Alpha(groggyOn, "Reveal/Points/GroggyRing", 0f, 0.47f, groggyHalf, 0.6f, groggyPeriod, 0.47f);
+        for (int i = 0; i < points; i++)
+        {
+            Alpha(groggyOn, $"Reveal/Points/Point{i}/GroggyGlow", 0f, spec.GroggyGlowLow, groggyHalf, spec.GroggyGlowHigh,
+                groggyPeriod, spec.GroggyGlowLow);
+        }
 
-        groggyOn = SaveClip(groggyOn, "HUD_Elite_GroggyOn", true);
+        groggyOn = SaveClip(groggyOn, spec.ClipName("GroggyOn"), true);
 
-        AnimatorController controller = CreateController("HUD_EliteBar");
+        AnimatorController controller = CreateController(spec.PrefabName);
         controller.AddParameter("Show", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Hide", AnimatorControllerParameterType.Trigger);
         controller.AddParameter("Groggy", AnimatorControllerParameterType.Bool);
@@ -842,12 +896,14 @@ public static class HudPrefabBuilder
         return image;
     }
 
-    private static GameObject BuildEliteBar(AnimatorController eliteController, AnimatorController pointController,
+    private static GameObject BuildTopBar(TopBarSpec spec, AnimatorController controller, AnimatorController pointController,
         AnimatorController barController)
     {
-        RectTransform root = CreateRect("HUD_EliteBar", null);
-        PlaceAnchored(root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(EliteWidth, 166f));
-        root.anchoredPosition = new Vector2(0f, -60f);
+        float scale = spec.Scale;
+        RectTransform root = CreateRect(spec.PrefabName, null);
+        PlaceAnchored(root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(spec.Width, spec.Size(TopBarHeight) + spec.TitleSpace));
+        root.anchoredPosition = new Vector2(0f, spec.TopY);
         CanvasGroup rootGroup = root.gameObject.AddComponent<CanvasGroup>();
         rootGroup.alpha = 0f;
         rootGroup.blocksRaycasts = false;
@@ -856,77 +912,122 @@ public static class HudPrefabBuilder
         RectTransform reveal = CreateRect("Reveal", root);
         Stretch(reveal);
         RectMask2D revealMask = reveal.gameObject.AddComponent<RectMask2D>();
-        revealMask.padding = new Vector4(EliteHalfWidth, 0f, EliteHalfWidth, 0f);
-        revealMask.softness = new Vector2Int(12, 0);
+        revealMask.padding = new Vector4(spec.HalfWidth, 0f, spec.HalfWidth, 0f);
+        int revealSoftness = Mathf.RoundToInt(spec.Size(TopBarRevealSoftness));
+        revealMask.softness = new Vector2Int(revealSoftness, 0);
 
-        ImageTopLeft(reveal, "Scorch", "Elite/HUD_EliteScorch.png", 40f, 40f);
+        Image scorch = ImageTopLeft(reveal, "Scorch", "Elite/HUD_EliteScorch.png", spec.X(TopBarScorchX), spec.Y(TopBarScorchY));
+        scorch.rectTransform.sizeDelta *= scale;
 
         RectTransform hpRoot = CreateRect("HpBar", reveal);
-        PlaceTopLeft(hpRoot, 80f, 54.5f, EliteBarWidth, 9f);
+        PlaceTopLeft(hpRoot, spec.X(TopBarBarX), spec.Y(TopBarBarY), spec.BarWidth, spec.Size(TopBarBarHeight));
         RectTransform barReveal = CreateRect("BarReveal", hpRoot);
         Stretch(barReveal);
         RectMask2D barMask = barReveal.gameObject.AddComponent<RectMask2D>();
-        barMask.padding = new Vector4(0f, 0f, EliteBarWidth, 0f);
-        barMask.softness = new Vector2Int(6, 0);
+        barMask.padding = new Vector4(0f, 0f, spec.BarWidth, 0f);
+        int barSoftness = Mathf.RoundToInt(spec.Size(TopBarBarSoftness));
+        barMask.softness = new Vector2Int(barSoftness, 0);
         UI_ResourceBar hpBar = BuildBarContents(hpRoot, barReveal, "Elite/HUD_EliteTrack.png", null, "Elite/HUD_EliteChip.png",
             "Elite/HUD_EliteFill.png", "Elite/HUD_EliteEdgeGlow.png", null, barController);
+        ScaleChild(hpRoot, "EdgeGlow", scale);
 
-        RectTransform nameRect = CreateRect("Name", reveal);
-        PlaceTopLeft(nameRect, 74f, 8f, 420f, 40f);
-        Text nameText = nameRect.gameObject.AddComponent<Text>();
-        nameText.font = Resources.GetBuiltinResource<Font>(LegacyFontName);
-        nameText.fontSize = 26;
-        nameText.alignment = TextAnchor.UpperLeft;
-        nameText.horizontalOverflow = HorizontalWrapMode.Overflow;
-        nameText.verticalOverflow = VerticalWrapMode.Overflow;
-        nameText.raycastTarget = false;
-        nameText.material = _defaultMaterial;
-        nameText.text = EliteDefaultName;
-        nameText.color = new Color(NameColor.r, NameColor.g, NameColor.b, 0f);
-        Shadow nameShadow = nameRect.gameObject.AddComponent<Shadow>();
-        nameShadow.effectColor = NameShadowColor;
-        nameShadow.effectDistance = new Vector2(1.5f, -1.5f);
+        Text titleText = null;
+        if (spec.HasTitle)
+        {
+            titleText = AddLabel(reveal, "Title", spec.X(TopBarTitleX), spec.Size(TopBarTitleY), spec.Size(TopBarNameWidth),
+                TopBarTitleHeight, TopBarTitleFontSize, TitleColor, spec.DefaultTitle);
+        }
 
+        int nameFontSize = Mathf.RoundToInt(TopBarNameFontSize * scale);
+        Text nameText = AddLabel(reveal, "Name", spec.X(TopBarNameX), spec.Y(TopBarNameY), spec.Size(TopBarNameWidth),
+            spec.Size(TopBarNameHeight), nameFontSize, NameColor, spec.DefaultName);
+
+        int pointCount = spec.PointCount;
+        float pointGap = spec.Size(TopBarPointGap);
+        float pointSize = spec.Size(TopBarPointSize);
+        float pointsWidth = pointGap * (pointCount - 1) + pointSize;
         RectTransform points = CreateRect("Points", reveal);
-        PlaceTopLeft(points, 78f, 82f, 78f, 22f);
-        ImageTopLeftCentered(points, "GroggyRing", "Elite/HUD_Groggy_Ring.png", 39f, 11f, _additiveMaterial, 0f);
-        var pointComponents = new Object[EliteGroggyPointCount];
-        for (int i = 0; i < EliteGroggyPointCount; i++)
-            pointComponents[i] = BuildGroggyPoint(points, i, pointController);
+        PlaceTopLeft(points, spec.X(TopBarPointsX), spec.Y(TopBarPointsY), pointsWidth, pointSize);
+        if (spec.HasRing)
+        {
+            Image ring = ImageTopLeftCentered(points, "GroggyRing", "Elite/HUD_Groggy_Ring.png", pointsWidth * 0.5f, pointSize * 0.5f, _additiveMaterial, 0f);
+            Vector2 ringSize = ring.rectTransform.sizeDelta * scale;
+            ringSize.x *= (float)pointCount / TopBarRingPointCount;
+            ring.rectTransform.sizeDelta = ringSize;
+        }
+        var pointComponents = new Object[pointCount];
+        for (int i = 0; i < pointCount; i++)
+            pointComponents[i] = BuildGroggyPoint(points, i, pointController, pointGap, pointSize, scale);
 
         UI_GroggyPoints groggyPoints = points.gameObject.AddComponent<UI_GroggyPoints>();
         WireArray(groggyPoints, "_points", pointComponents);
 
-        ImageTopLeftCentered(root, "EmberL", "Common/HUD_EmberGlow.png", EliteHalfWidth, EliteEmberY, _additiveMaterial, 0f);
-        ImageTopLeftCentered(root, "EmberR", "Common/HUD_EmberGlow.png", EliteHalfWidth, EliteEmberY, _additiveMaterial, 0f);
+        Image emberL = ImageTopLeftCentered(root, "EmberL", "Common/HUD_EmberGlow.png", spec.HalfWidth, spec.Y(TopBarEmberY), _additiveMaterial, 0f);
+        Image emberR = ImageTopLeftCentered(root, "EmberR", "Common/HUD_EmberGlow.png", spec.HalfWidth, spec.Y(TopBarEmberY), _additiveMaterial, 0f);
+        emberL.rectTransform.sizeDelta *= scale;
+        emberR.rectTransform.sizeDelta *= scale;
 
-        RectTransform sparks = AddSparks(root, EliteSparkCount, EliteSparkLeftX, EliteSparkRightX, EliteSparkY, EliteSparkSize);
-        AddBurn(root, sparks, EliteNoiseScale);
+        RectTransform sparks = AddSparks(root, TopBarSparkCount, spec.X(TopBarSparkLeftX), spec.X(TopBarSparkRightX),
+            spec.Y(TopBarSparkY), spec.Size(TopBarSparkSize));
+        AddBurn(root, sparks, spec.Size(TopBarNoiseScale));
 
-        Animator animator = AddAnimator(root, eliteController);
-        UI_EliteBar eliteBar = root.gameObject.AddComponent<UI_EliteBar>();
-        Wire(eliteBar, "_hpBar", hpBar);
-        Wire(eliteBar, "_groggyPoints", groggyPoints);
-        Wire(eliteBar, "_nameText", nameText);
-        Wire(eliteBar, "_animator", animator);
-        return SavePrefab(root, "HUD_EliteBar");
+        Animator animator = AddAnimator(root, controller);
+        UI_EliteBar bar = root.gameObject.AddComponent<UI_EliteBar>();
+        Wire(bar, "_hpBar", hpBar);
+        Wire(bar, "_groggyPoints", groggyPoints);
+        Wire(bar, "_nameText", nameText);
+        Wire(bar, "_titleText", titleText);
+        Wire(bar, "_animator", animator);
+        return SavePrefab(root, spec.PrefabName);
     }
 
-    private static UI_GroggyPoint BuildGroggyPoint(Transform parent, int index, AnimatorController pointController)
+    // 이름·칭호 글자 (투명하게 시작해서 등장 클립이 보이게 한다)
+    private static Text AddLabel(Transform parent, string name, float x, float y, float width, float height, int fontSize,
+        Color color, string text)
     {
-        const float pointGap = 28f;
-        const float pointSize = 22f;
+        RectTransform rect = CreateRect(name, parent);
+        PlaceTopLeft(rect, x, y, width, height);
+        Text label = rect.gameObject.AddComponent<Text>();
+        label.font = Resources.GetBuiltinResource<Font>(LegacyFontName);
+        label.fontSize = fontSize;
+        label.alignment = TextAnchor.UpperLeft;
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        label.verticalOverflow = VerticalWrapMode.Overflow;
+        label.raycastTarget = false;
+        label.material = _defaultMaterial;
+        label.text = text;
+        label.color = new Color(color.r, color.g, color.b, 0f);
+        Shadow shadow = rect.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = NameShadowColor;
+        shadow.effectDistance = new Vector2(1.5f, -1.5f);
+        return label;
+    }
+
+    private static void ScaleChild(Transform root, string childName, float scale)
+    {
+        foreach (RectTransform rect in root.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (rect.name == childName)
+                rect.sizeDelta *= scale;
+        }
+    }
+
+    private static UI_GroggyPoint BuildGroggyPoint(Transform parent, int index, AnimatorController pointController,
+        float pointGap, float pointSize, float scale)
+    {
         RectTransform point = CreateRect($"Point{index}", parent);
         PlaceTopLeft(point, index * pointGap, 0f, pointSize, pointSize);
         point.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
 
+        // 빛은 칸 크기만큼 키우지 않는다(보스 칸이 커져도 빛은 칸 주변에만 은은하게)
         ImageCentered(point, "GroggyGlow", "Elite/HUD_Diamond_Glow.png", _additiveMaterial, 0f);
 
         RectTransform fx = CreateRect("Fx", point);
         Stretch(fx);
         Animator fxAnimator = AddAnimator(fx, pointController);
         ImageCentered(fx, "Glow", "Elite/HUD_Diamond_Glow.png", _additiveMaterial, 0f);
-        ImageCentered(fx, "Burst", "Elite/HUD_Diamond_Burst.png", _additiveMaterial, 0f);
+        Image burst = ImageCentered(fx, "Burst", "Elite/HUD_Diamond_Burst.png", _additiveMaterial, 0f);
+        burst.rectTransform.sizeDelta *= scale;
         ImageStretch(fx, "Off", "Elite/HUD_Diamond_Off.png", null, 1f);
         Image on = ImageStretch(fx, "On", "Elite/HUD_Diamond_On.png", null, 1f);
         on.enabled = false;
@@ -935,6 +1036,46 @@ public static class HudPrefabBuilder
         Wire(component, "_filledImage", on);
         Wire(component, "_fxAnimator", fxAnimator);
         return component;
+    }
+
+    // 화면 위 체력바 한 종류의 치수. 시안 좌표(엘리트 1배)에 Scale을 곱하고, 칭호가 있으면 그 줄만큼 아래로 민다
+    private sealed class TopBarSpec
+    {
+        public readonly string Key;
+        public readonly float Scale;
+        public readonly int PointCount;
+        public readonly string DefaultTitle;
+        public readonly string DefaultName;
+        public readonly float TopY;
+        public readonly bool HasRing;
+        public readonly float GroggyGlowLow;
+        public readonly float GroggyGlowHigh;
+
+        public TopBarSpec(string key, float scale, int pointCount, string defaultTitle, string defaultName, float topY,
+            bool hasRing, float groggyGlowLow, float groggyGlowHigh)
+        {
+            Key = key;
+            Scale = scale;
+            PointCount = pointCount;
+            DefaultTitle = defaultTitle;
+            DefaultName = defaultName;
+            TopY = topY;
+            HasRing = hasRing;
+            GroggyGlowLow = groggyGlowLow;
+            GroggyGlowHigh = groggyGlowHigh;
+        }
+
+        public bool HasTitle => DefaultTitle != null;
+        public float TitleSpace => HasTitle ? TopBarTitleSpace : 0f;
+        public float Width => TopBarWidth * Scale;
+        public float HalfWidth => Width * 0.5f;
+        public float BarWidth => TopBarBarWidth * Scale;
+        public string PrefabName => $"HUD_{Key}Bar";
+
+        public float X(float designX) => designX * Scale;
+        public float Y(float designY) => designY * Scale + TitleSpace;
+        public float Size(float designSize) => designSize * Scale;
+        public string ClipName(string state) => $"HUD_{Key}_{state}";
     }
 
     private static GameObject BuildWaveIndicator(AnimatorController controller)
@@ -1050,7 +1191,8 @@ public static class HudPrefabBuilder
 
         Wire(dummy, "_gauge", canvasInstance.GetComponentInChildren<UI_DualBladeGauge>(true));
         Wire(dummy, "_screenBorder", canvasInstance.GetComponentInChildren<UI_ScreenBorder>(true));
-        Wire(dummy, "_eliteBar", canvasInstance.GetComponentInChildren<UI_EliteBar>(true));
+        Wire(dummy, "_eliteBar", canvasInstance.transform.Find(EliteSpec.PrefabName).GetComponent<UI_EliteBar>());
+        Wire(dummy, "_bossBar", canvasInstance.transform.Find(BossSpec.PrefabName).GetComponent<UI_EliteBar>());
         Wire(dummy, "_waveIndicator", canvasInstance.GetComponentInChildren<UI_WaveIndicator>(true));
     }
 

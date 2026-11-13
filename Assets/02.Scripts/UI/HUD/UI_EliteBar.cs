@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 화면 위 엘리트 바(이름 + 체력 + 그로기 포인트).
-// 등장(가운데에서 타들어가며 나타남)과 처치(타서 사라짐)는 애니메이션 클립이 담당하고, 여기서는 트리거만 보낸다.
+// 화면 위 체력바(이름 + 체력 + 그로기 포인트). 엘리트 바와 보스 바(1.5배, 칭호 + 그로기 5칸)가 함께 쓴다.
+// 등장(가운데에서 타들어가며 나타남)과 처치(불타서 사라짐)는 애니메이션 클립이 담당하고, 여기서는 트리거만 보낸다.
 public class UI_EliteBar : MonoBehaviour
 {
     private static readonly int ShowHash = Animator.StringToHash("Show");
@@ -19,6 +19,10 @@ public class UI_EliteBar : MonoBehaviour
     [SerializeField]
     private Text _nameText;
 
+    [Tooltip("보스 칭호(이름 위 작은 글자). 엘리트 바는 비워 둔다")]
+    [SerializeField]
+    private Text _titleText;
+
     [SerializeField]
     private Animator _animator;
 
@@ -26,12 +30,15 @@ public class UI_EliteBar : MonoBehaviour
 
     public bool IsShown => _isShown;
 
-    // 엘리트가 나타날 때. 체력을 가득 채우고 포인트를 비운 뒤 등장 클립을 재생한다.
-    public void Show(string displayName, int groggyThreshold)
+    // 나타날 때. 체력을 가득 채우고 포인트를 비운 뒤 등장 클립을 재생한다. title은 칭호 칸이 있는 바(보스)만 쓴다.
+    public void Show(string displayName, int groggyThreshold, string title = null)
     {
         _isShown = true;
         if (_nameText != null)
             _nameText.text = displayName;
+
+        if (_titleText != null && title != null)
+            _titleText.text = title;
 
         if (_hpBar != null)
             _hpBar.SetImmediate(1f);
@@ -50,7 +57,7 @@ public class UI_EliteBar : MonoBehaviour
         _animator.SetTrigger(ShowHash);
     }
 
-    // 엘리트가 죽었을 때. 바가 타서 사라진다.
+    // 죽었을 때. 바가 불타서 사라진다.
     public void Hide()
     {
         _isShown = false;

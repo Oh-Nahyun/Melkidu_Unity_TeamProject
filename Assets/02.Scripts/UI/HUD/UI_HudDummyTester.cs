@@ -12,10 +12,10 @@ public class UI_HudDummyTester : MonoBehaviour
         "E : 공격 적중(게이지 충전 / 엘리트 체력)\n" +
         "Tab : 쌍검 전환(게이지 가득일 때)\n" +
         "F : 패링(엘리트 그로기 누적 / 쌍검 시간 추가)\n" +
-        "R : 엘리트 등장 / 처치\n" +
+        "R : 엘리트 등장 / 처치    B : 보스 등장 / 처치\n" +
         "N : 다음 웨이브";
 
-    private static readonly Rect HelpRect = new Rect(16f, 16f, 520f, 200f);
+    private static readonly Rect HelpRect = new Rect(16f, 16f, 560f, 200f);
 
     [Header("HUD")]
     [SerializeField]
@@ -32,6 +32,9 @@ public class UI_HudDummyTester : MonoBehaviour
 
     [SerializeField]
     private UI_EliteBar _eliteBar;
+
+    [SerializeField]
+    private UI_EliteBar _bossBar;
 
     [SerializeField]
     private UI_WaveIndicator _waveIndicator;
@@ -89,6 +92,22 @@ public class UI_HudDummyTester : MonoBehaviour
     [SerializeField]
     private float _eliteDualHitDamage = 0.08f;
 
+    [Header("보스 (더미 값)")]
+    [SerializeField]
+    private string _bossDisplayName = "검은 날개의 에레보스";
+
+    [SerializeField]
+    private string _bossTitle = "추락한 수호자";
+
+    [SerializeField]
+    private int _bossGroggyThreshold = 5;
+
+    [SerializeField]
+    private float _bossHitDamage = 0.025f;
+
+    [SerializeField]
+    private float _bossDualHitDamage = 0.04f;
+
     [Header("웨이브 (더미 값)")]
     [SerializeField]
     private int _waveCount = 2;
@@ -98,10 +117,8 @@ public class UI_HudDummyTester : MonoBehaviour
     private float _lastStaminaUseTime = float.NegativeInfinity;
     private float _charge;
     private float _dualRemaining;
-    private float _eliteHp = 1f;
-    private int _parryStack;
-    private float _groggyEndTime = float.NegativeInfinity;
-    private bool _isGroggy;
+    private readonly TopBarState _elite = new TopBarState();
+    private readonly TopBarState _boss = new TopBarState();
     private int _waveIndex;
 
     private void Start()
@@ -154,7 +171,10 @@ public class UI_HudDummyTester : MonoBehaviour
             Parry();
 
         if (keyboard.rKey.wasPressedThisFrame)
-            ToggleElite();
+            Toggle(_eliteBar, _elite, _eliteDisplayName, _groggyThreshold, null, _bossBar);
+
+        if (keyboard.bKey.wasPressedThisFrame)
+            Toggle(_bossBar, _boss, _bossDisplayName, _bossGroggyThreshold, _bossTitle, _eliteBar);
 
         if (keyboard.nKey.wasPressedThisFrame)
             NextWave();
@@ -223,13 +243,19 @@ public class UI_HudDummyTester : MonoBehaviour
                 _gauge.SetCharge(_charge);
         }
 
-        if (_eliteBar == null || !_eliteBar.IsShown)
+        HitBar(_eliteBar, _elite, isDual ? _eliteDualHitDamage : _eliteHitDamage);
+        HitBar(_bossBar, _boss, isDual ? _bossDualHitDamage : _bossHitDamage);
+    }
+
+    private static void HitBar(UI_EliteBar bar, TopBarState state, float damage)
+    {
+        if (bar == null || !bar.IsShown)
             return;
 
-        _eliteHp = Mathf.Max(0f, _eliteHp - (isDual ? _eliteDualHitDamage : _eliteHitDamage));
-        _eliteBar.SetHp(_eliteHp, true);
-        if (_eliteHp <= 0f)
-            _eliteBar.Hide();
+        state.Hp = Mathf.Max(0f, state.Hp - damage);
+        bar.SetHp(state.Hp, true);
+        if (state.Hp <= 0f)
+            bar.Hide();
     }
 
     private void SwitchToDual()
@@ -269,47 +295,61 @@ public class UI_HudDummyTester : MonoBehaviour
             _gauge.SetDualRemaining(_dualRemaining);
         }
 
-        if (_eliteBar == null || !_eliteBar.IsShown || _isGroggy)
+        ParryBar(_eliteBar, _elite, _groggyThreshold);
+        ParryBar(_bossBar, _boss, _bossGroggyThreshold);
+    }
+
+    // ParryStack.Add()와 같은 순서로 이벤트를 흉내 낸다: 누적 → (가득 차면) 0으로 초기화 → 그로기
+    private void ParryBar(UI_EliteBar bar, TopBarState state, int threshold)
+    {
+        if (bar == null || !bar.IsShown || state.IsGroggy)
             return;
 
-        // ParryStack.Add()와 같은 순서로 이벤트를 흉내 낸다: 누적 → (가득 차면) 0으로 초기화 → 그로기
-        _parryStack++;
-        _eliteBar.SetStack(_parryStack, _groggyThreshold);
-        if (_parryStack < _groggyThreshold)
+        state.Stack++;
+        bar.SetStack(state.Stack, threshold);
+        if (state.Stack < threshold)
             return;
 
-        _parryStack = 0;
-        _eliteBar.SetStack(_parryStack, _groggyThreshold);
-        _isGroggy = true;
-        _groggyEndTime = Time.time + _groggyDuration;
-        _eliteBar.SetGroggy(true);
+        state.Stack = 0;
+        bar.SetStack(state.Stack, threshold);
+        state.IsGroggy = true;
+        state.GroggyEndTime = Time.time + _groggyDuration;
+        bar.SetGroggy(true);
     }
 
     private void TickGroggy()
     {
-        if (!_isGroggy || Time.time < _groggyEndTime)
-            return;
-
-        _isGroggy = false;
-        if (_eliteBar != null)
-            _eliteBar.SetGroggy(false);
+        TickGroggy(_eliteBar, _elite);
+        TickGroggy(_bossBar, _boss);
     }
 
-    private void ToggleElite()
+    private static void TickGroggy(UI_EliteBar bar, TopBarState state)
     {
-        if (_eliteBar == null)
+        if (!state.IsGroggy || Time.time < state.GroggyEndTime)
             return;
 
-        if (_eliteBar.IsShown)
+        state.IsGroggy = false;
+        if (bar != null)
+            bar.SetGroggy(false);
+    }
+
+    // 엘리트와 보스 바는 같은 자리에 뜨므로, 하나를 띄우면 다른 하나는 내린다
+    private static void Toggle(UI_EliteBar bar, TopBarState state, string displayName, int threshold, string title, UI_EliteBar other)
+    {
+        if (bar == null)
+            return;
+
+        if (bar.IsShown)
         {
-            _eliteBar.Hide();
+            bar.Hide();
             return;
         }
 
-        _eliteHp = 1f;
-        _parryStack = 0;
-        _isGroggy = false;
-        _eliteBar.Show(_eliteDisplayName, _groggyThreshold);
+        if (other != null && other.IsShown)
+            other.Hide();
+
+        state.Reset();
+        bar.Show(displayName, threshold, title);
     }
 
     private void NextWave()
@@ -324,5 +364,22 @@ public class UI_HudDummyTester : MonoBehaviour
     private void OnGUI()
     {
         GUI.Label(HelpRect, HelpText);
+    }
+
+    // 화면 위 체력바 하나의 더미 상태(엘리트·보스 각각)
+    private sealed class TopBarState
+    {
+        public float Hp = 1f;
+        public int Stack;
+        public bool IsGroggy;
+        public float GroggyEndTime = float.NegativeInfinity;
+
+        public void Reset()
+        {
+            Hp = 1f;
+            Stack = 0;
+            IsGroggy = false;
+            GroggyEndTime = float.NegativeInfinity;
+        }
     }
 }
