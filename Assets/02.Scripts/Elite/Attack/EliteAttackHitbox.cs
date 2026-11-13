@@ -5,9 +5,12 @@ using UnityEngine;
 public static class EliteAttackHitbox
 {
     // 공격 판정 범위 내 대상들에게 데미지를 입힌다.
+    // 투사체(EliteSwordWave)와 낫 궤적(EliteWeaponTrace)은 닿는 순간 각자 데미지를 주므로 여기서는 다루지 않는다.
     public static void DealDamage(Transform origin, EliteAttackData attack, LayerMask targetMask)
     {
-        if (attack == null || attack.Shape == EliteAttack.AttackShape.Projectile)
+        if (attack == null
+            || attack.Shape == EliteAttack.AttackShape.Projectile
+            || attack.Shape == EliteAttack.AttackShape.WeaponTrace)
         {
             return;
         }
@@ -95,9 +98,42 @@ public static class EliteAttackHitbox
                 DrawProjectileGizmo(origin, attack);
                 break;
 
+            // 낫 궤적은 고정된 범위가 없다. 기준점은 DrawTraceGizmos 가 그린다.
+            case EliteAttack.AttackShape.WeaponTrace:
+                break;
+
             default:
                 Gizmos.DrawWireSphere(GetHitCenter(origin, attack), attack.Radius);
                 break;
+        }
+    }
+
+    // 낫 궤적 기준점과 판정 두께를 그린다. 기준점을 낫 모양에 맞게 놓았는지 확인하는 용도다.
+    public static void DrawTraceGizmos(Transform[] points, float radius)
+    {
+        if (points == null)
+        {
+            return;
+        }
+
+        Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.9f);
+        Transform previous = null;
+
+        foreach (Transform point in points)
+        {
+            if (point == null)
+            {
+                continue;
+            }
+
+            Gizmos.DrawWireSphere(point.position, radius);
+
+            if (previous != null)
+            {
+                Gizmos.DrawLine(previous.position, point.position);
+            }
+
+            previous = point;
         }
     }
 

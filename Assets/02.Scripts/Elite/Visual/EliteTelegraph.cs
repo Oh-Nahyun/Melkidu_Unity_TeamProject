@@ -82,6 +82,18 @@ public class EliteTelegraph : MonoBehaviour
             return;
         }
 
+        // 낫 궤적 공격은 바닥 예고를 그리지 않는다(무기 발광과 경고음으로 예고한다).
+        // 이전 공격의 예고가 아직 사라지는 중이면 이번 타격에 반응하지 않도록 지운다.
+        if (!attack.UsesGroundTelegraph)
+        {
+            if (_visible)
+            {
+                Hide();
+            }
+
+            return;
+        }
+
         _renderer.EnsureCreated(transform, _shader, _segments, _edgeWidth);
         if (!_renderer.IsCreated)
         {

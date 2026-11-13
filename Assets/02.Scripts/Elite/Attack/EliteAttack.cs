@@ -23,6 +23,10 @@ public class EliteAttack : MonoBehaviour
 
         // 정면으로 뻗는 직선(빔). Distance 에서 시작해 ProjectileRange 길이, Radius 반폭의 캡슐로 판정한다.
         Line = 4,
+
+        // 낫 궤적. 판정 창 동안 낫이 실제로 지나간 자리에 있는 대상이 그 순간 맞는다(EliteWeaponTrace).
+        // Distance / Radius / Height 는 쓰지 않고, 바닥 예고도 그리지 않는다.
+        WeaponTrace = 5,
     }
 
     // 땅 속성 효과와 손에서 던지는 투사체가 시작되는 위치.
@@ -57,6 +61,19 @@ public class EliteAttack : MonoBehaviour
     [FormerlySerializedAs("_swordTipAnchor")]
     [SerializeField] private Transform _weaponTipAnchor;
 
+    [Header("낫 궤적 판정")]
+    [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
+    [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
+
+    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다.")]
+    [SerializeField] private float _traceRadius = 0.5f;
+
+    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다.")]
+    [SerializeField] private float _traceMaxHeight = 5f;
+
+    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다.")]
+    [SerializeField] private float _traceGroundMargin = 0.5f;
+
     private readonly Dictionary<int, EliteAttackData> _attackByState = new Dictionary<int, EliteAttackData>();
 
     // 공격 인덱스별 애니메이터 상태(트리거) 해시. StateName 에서 한 번만 만든다.
@@ -69,6 +86,12 @@ public class EliteAttack : MonoBehaviour
     private bool _hitWindowOpen;
     private bool _parriedThisWindow;
 
+    // 낫 궤적 판정. 판정 창이 열려 있는 동안 LateUpdate 에서 낫이 지나간 자리를 검사한다.
+    private EliteWeaponTrace _trace;
+
+    // 이번 판정 창에서 낫이 이미 대상에 닿았는지. 맞은 뒤에는 같은 타격을 패링할 수 없다.
+    private bool _traceHitLanded;
+
     // 지금 재생 중인 땅 속성 효과(빔 등). 공격이 끊기거나 사망하면 같이 끈다.
     private BaseVfx _activeVfx;
 
@@ -79,7 +102,11 @@ public class EliteAttack : MonoBehaviour
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
-    public bool IsParryableAttack => _hitWindowOpen && _current != null && _current.Parryable && !_parriedThisWindow;
+    public bool IsParryableAttack => _hitWindowOpen
+        && _current != null
+        && _current.Parryable
+        && !_parriedThisWindow
+        && !_traceHitLanded;
 
     // 지금 패링 판정 창이 열린 공격이 강 공격(빨간 예고)인지. 플레이어가 패링 버퍼 적용 여부를 정할 때 읽는다.
     public bool IsHeavyAttack => IsParryableAttack && _current.IsHeavy;
@@ -127,6 +154,17 @@ public class EliteAttack : MonoBehaviour
         {
             Debug.LogError("[EliteAttack] 같은 오브젝트에 Animator 가 없습니다.", this);
         }
+
+        _trace = new EliteWeaponTrace(transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin);
+        if (!_trace.IsUsable && HasWeaponTraceAttack())
+        {
+            Debug.LogError("[EliteAttack] 낫 궤적 공격이 있는데 궤적 기준점(Trace Points)이 비어 있습니다. 궤적 공격은 데미지를 주지 못합니다.", this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        _trace?.End();
     }
 
     private void Update()
@@ -144,6 +182,33 @@ public class EliteAttack : MonoBehaviour
         if (_animator.GetCurrentAnimatorStateInfo(0).shortNameHash != _attackStateHash)
         {
             _hitWindowOpen = false;
+            _trace.End();
+        }
+    }
+
+    // 낫 궤적은 애니메이터가 뼈대를 움직인 뒤에 검사해야 이번 프레임의 낫 위치를 읽는다.
+    private void LateUpdate()
+    {
+        if (!_trace.IsActive)
+        {
+            return;
+        }
+
+        if (_rig.IsDead)
+        {
+            _trace.End();
+            return;
+        }
+
+        if (_trace.Tick())
+        {
+            _traceHitLanded = true;
+        }
+
+        // AnimEvent_HitOff 로 창이 닫힌 프레임까지 검사한 뒤 끝낸다.
+        if (!_hitWindowOpen)
+        {
+            _trace.End();
         }
     }
 
@@ -171,10 +236,15 @@ public class EliteAttack : MonoBehaviour
         _attackStateHash = stateHash;
         _hitWindowOpen = true;
         _parriedThisWindow = false;
+        _traceHitLanded = false;
 
         if (attack.Shape == AttackShape.Projectile)
         {
             SpawnProjectile(attack);
+        }
+        else if (attack.Shape == AttackShape.WeaponTrace)
+        {
+            _trace.Begin(attack, _targetMask);
         }
 
         PlayElementVfx(attack);
@@ -210,6 +280,8 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
+        // 투사체와 낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서는 건너뛴다(DealDamage 가 거른다).
+        // 낫 궤적은 이번 프레임의 마지막 구간까지 LateUpdate 에서 검사한 뒤 끝난다.
         EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
     }
 
@@ -298,6 +370,7 @@ public class EliteAttack : MonoBehaviour
     {
         _parriedThisWindow = true;
         _hitWindowOpen = false;
+        _trace.End();
     }
 
     // 공격이 끊겼다(그로기 진입 등). 다음 공격이 시작될 때까지 남은 타격 이벤트를 모두 무시한다. EliteRig 가 호출한다.
@@ -305,6 +378,21 @@ public class EliteAttack : MonoBehaviour
     {
         _hitWindowOpen = false;
         _attackCancelled = true;
+        _trace.End();
+    }
+
+    private bool HasWeaponTraceAttack()
+    {
+        for (int i = 0; i < AttackCount; i++)
+        {
+            EliteAttackData attack = GetAttack(i);
+            if (attack != null && attack.Shape == AttackShape.WeaponTrace)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
@@ -378,5 +466,6 @@ public class EliteAttack : MonoBehaviour
         EliteAttackData attack = _current != null ? _current : GetAttack(0);
 
         EliteAttackHitbox.DrawGizmos(transform, attack);
+        EliteAttackHitbox.DrawTraceGizmos(_tracePoints, _traceRadius);
     }
 }

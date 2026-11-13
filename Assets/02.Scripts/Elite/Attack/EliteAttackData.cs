@@ -11,7 +11,7 @@ public class EliteAttackData : ScriptableObject
     [SerializeField] private string _stateName = "Attack1";
 
     [Header("판정")]
-    [Tooltip("공격 형태")]
+    [Tooltip("공격 형태. WeaponTrace(낫 궤적)는 낫이 실제로 지나간 자리로 판정하므로 아래 거리·반지름·높이를 쓰지 않고 바닥 예고도 그리지 않는다.")]
     [SerializeField] private EliteAttack.AttackShape _shape = EliteAttack.AttackShape.ForwardCircle;
 
     [Tooltip("한 번 맞았을 때 들어가는 데미지")]
@@ -93,6 +93,9 @@ public class EliteAttackData : ScriptableObject
 
     // 예고를 위험(빨간) 색·경고음으로 보여줄지. 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
     public bool UsesDangerWarning => _isHeavy || !_parryable;
+
+    // 지면에 예고 도형을 그릴지. 낫 궤적 공격은 고정된 범위가 없어 그리지 않는다.
+    public bool UsesGroundTelegraph => _shape != EliteAttack.AttackShape.WeaponTrace;
     public bool UseInNormal => _useInNormal;
     public bool UseInRage => _useInRage;
     public float MinUseDistance => _minUseDistance;
