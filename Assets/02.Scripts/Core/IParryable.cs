@@ -40,6 +40,10 @@ public interface IParryable
     // 애니메이션 이벤트로 공격 판정 시작에 켜고 끝에 끈다.
     bool IsParryableAttackActive { get; }
 
+    // 지금 패링할 수 있는 공격이 강 공격(대시 무적 불가)인지. 플레이어는 강 공격에 패링 버퍼(미리 누른 패링)를 기본으로 적용하지 않는다.
+    // 강 공격이 없는 적은 구현하지 않아도 된다(기본값 false).
+    bool IsHeavyAttackActive => false;
+
     // 플레이어가 패링에 성공했을 때 호출된다.
     // 구현 쪽에서 IsParryableAttackActive를 false로 바꿔 한 공격이 두 번 패링되지 않게 한다.
     ParryResult OnParried(in ParryContext context);

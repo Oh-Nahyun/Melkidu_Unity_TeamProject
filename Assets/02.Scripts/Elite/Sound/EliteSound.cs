@@ -1,16 +1,16 @@
 using UnityEngine;
 
 // 엘리트가 내는 효과음을 재생한다.
-// 공격 휘두르기·충격음은 EliteAttack.AttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
+// 공격 휘두르기·충격음은 EliteAttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
 // 그로기와 사망은 이벤트를 구독해서 스스로 재생한다. 발소리는 SoundEmitter 와 애니메이션 이벤트가 담당한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteSound : MonoBehaviour
 {
     [Header("공격 예고")]
-    [Tooltip("패링 가능한(붉은) 공격의 예고음. 일반 예고음과 반드시 다른 큐여야 한다.")]
+    [Tooltip("강 공격(빨간 예고, 대시 무적 불가)의 예고음. 일반 예고음과 반드시 다른 큐여야 한다.")]
     [SerializeField] private SoundCue _redAttackWarningCue;
 
-    [Tooltip("패링 불가 공격의 예고음.")]
+    [Tooltip("일반 공격의 예고음.")]
     [SerializeField] private SoundCue _attackWarningCue;
 
     [Header("검기")]
@@ -70,17 +70,17 @@ public class EliteSound : MonoBehaviour
         _rageAuraHandle.Stop();
     }
 
-    // 공격 예고가 시작될 때. 패링 가능 여부에 따라 다른 소리를 낸다.
-    public void PlayAttackWarning(EliteAttack.AttackData attack)
+    // 공격 예고가 시작될 때. 강 공격(빨간 예고)이면 다른 소리를 낸다.
+    public void PlayAttackWarning(EliteAttackData attack)
     {
         if (attack == null)
             return;
 
-        _attackWarningHandle = Play(attack.Parryable ? _redAttackWarningCue : _attackWarningCue, transform.position);
+        _attackWarningHandle = Play(attack.UsesDangerWarning ? _redAttackWarningCue : _attackWarningCue, transform.position);
     }
 
     // 공격 판정이 열리는 순간(AnimEvent_HitOn). 휘두르기 소리는 몸에서, 충격음은 판정 중심에서 낸다.
-    public void PlayAttackHit(EliteAttack.AttackData attack)
+    public void PlayAttackHit(EliteAttackData attack)
     {
         if (attack == null)
             return;
@@ -121,6 +121,12 @@ public class EliteSound : MonoBehaviour
 
         _rageAuraHandle.Stop();
         _rageAuraHandle = SoundManager.Instance.Play(_rageAuraLoopCue, transform);
+    }
+
+    // 격노가 풀리면 격노 오라 루프 소리를 끈다.
+    public void StopRage()
+    {
+        _rageAuraHandle.Stop();
     }
 
     private void OnGroggyChanged(bool isGroggy)
