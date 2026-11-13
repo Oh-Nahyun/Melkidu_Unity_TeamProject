@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class BossMove : MonoBehaviour
@@ -74,6 +73,23 @@ public class BossMove : MonoBehaviour
     private float _dodgeElapsedTime;
 
     /// <summary>
+    /// 은신 중인지 확인용 변수
+    /// </summary>
+    private bool _isStealthed;
+
+    public bool IsStealthed => _isStealthed;
+
+    /// <summary>
+    /// 은신할 때 숨기는 보스 렌더러 (몸·무기)
+    /// </summary>
+    private Renderer[] _renderers;
+
+    /// <summary>
+    /// 은신 후 나타날 위치를 고르는 방향의 범위 (플레이어 주위 한 바퀴)
+    /// </summary>
+    private const float FullCircleDegrees = 360f;
+
+    /// <summary>
     /// 보스 애니메이터
     /// </summary>
     private Animator _animator;
@@ -91,10 +107,13 @@ public class BossMove : MonoBehaviour
     {
         _player = GameObject.FindWithTag("Player").transform;
         _animator = GetComponent<Animator>();
+        _renderers = GetComponentsInChildren<Renderer>(true);
     }
 
     public void Stop()
     {
+        ExitStealth();
+
         if (_isDodging)
         {
             Vector3 position = transform.position;
@@ -220,5 +239,57 @@ public class BossMove : MonoBehaviour
 
         _animator.SetTrigger(UseDodgeHash);
         _animator.SetBool(IsDodgingHash, true);
+    }
+
+    /// <summary>
+    /// 모습을 감추고, 플레이어 주위의 무작위 방향으로 distanceFromPlayer만큼 떨어진 곳으로 옮겨 플레이어를 바라본다
+    /// </summary>
+    public void EnterStealth(float distanceFromPlayer)
+    {
+        _isStealthed = true;
+        SetVisible(false);
+
+        if (_player == null) return;
+
+        float angle = Random.Range(0f, FullCircleDegrees);
+        Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * distanceFromPlayer;
+
+        Vector3 position = _player.position + offset;
+        position.y = transform.position.y;
+        transform.position = position;
+
+        FacePlayer();
+    }
+
+    /// <summary>
+    /// 은신을 풀고 다시 모습을 드러낸다
+    /// </summary>
+    public void ExitStealth()
+    {
+        if (!_isStealthed) return;
+
+        _isStealthed = false;
+        SetVisible(true);
+    }
+
+    private void SetVisible(bool isVisible)
+    {
+        foreach (Renderer bossRenderer in _renderers)
+        {
+            bossRenderer.enabled = isVisible;
+        }
+    }
+
+    /// <summary>
+    /// 회전 보간 없이 즉시 플레이어를 바라본다
+    /// </summary>
+    private void FacePlayer()
+    {
+        Vector3 direction = _player.position - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        transform.rotation = Quaternion.LookRotation(direction);
     }
 }
