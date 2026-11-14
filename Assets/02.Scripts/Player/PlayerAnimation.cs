@@ -20,6 +20,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int IsParryingHash = Animator.StringToHash("IsParrying");
     private static readonly int ParryHash = Animator.StringToHash("Parry");
     private static readonly int GuardHash = Animator.StringToHash("Guard");
+    private static readonly int GuardStartHash = Animator.StringToHash("GuardStart");
     private static readonly int WeaponSwitchInHash = Animator.StringToHash("WeaponSwitchIn");
     private static readonly int WeaponSwitchOutHash = Animator.StringToHash("WeaponSwitchOut");
 
@@ -117,6 +118,18 @@ public class PlayerAnimation : MonoBehaviour
     public void SetParryWindow(bool isParryWindow)
     {
         _animator.SetBool(IsParryingHash, isParryWindow);
+    }
+
+    // 가드·패링 진입 신호. 어느 상태에서든 Any State 트랜지션으로 한 번만 진입한다
+    public void PlayGuardStartAnimation()
+    {
+        _animator.SetTrigger(GuardStartHash);
+    }
+
+    // 가드 해제 시 소비되지 않은 진입 신호가 남지 않게 한다
+    public void ResetGuardStartTrigger()
+    {
+        _animator.ResetTrigger(GuardStartHash);
     }
 
     public void PlayParrySuccessAnimation()

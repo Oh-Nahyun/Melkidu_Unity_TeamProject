@@ -47,12 +47,14 @@ public class PlayerParry : MonoBehaviour
         _parriedTargets.Clear();
         _playerAnimation.PlayGuardAnimation(true);
         _playerAnimation.SetParryWindow(_isParryWindowOpen);
+        _playerAnimation.PlayGuardStartAnimation();
     }
 
     public void BeginGuard()
     {
         _playerAnimation.PlayGuardAnimation(true);
         _playerAnimation.SetParryWindow(false);
+        _playerAnimation.PlayGuardStartAnimation();
     }
 
     public void EndGuard()
@@ -62,6 +64,7 @@ public class PlayerParry : MonoBehaviour
         _isParrySucceeded = false;
         _playerAnimation.PlayGuardAnimation(false);
         _playerAnimation.SetParryWindow(false);
+        _playerAnimation.ResetGuardStartTrigger();
     }
 
     public void PlayParrySuccess()
