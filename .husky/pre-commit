@@ -19,4 +19,10 @@
 ## or put your custom commands -------------------
 #echo 'Husky.Net is awesome!'
 
-dotnet format 3d-team06.sln --verify-no-changes --severity warn --include Assets/02.Scripts/
+if [ -f 3d-team06.sln ]; then
+    SOLUTION=3d-team06.sln
+else
+    SOLUTION=3d-team06.slnx
+fi
+
+dotnet format "$SOLUTION" --verify-no-changes --severity warn --include Assets/02.Scripts/

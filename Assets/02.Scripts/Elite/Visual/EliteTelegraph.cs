@@ -1,7 +1,8 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 엘리트 공격 예고(텔레그래프).
-// 실제 판정(EliteAttack.AttackData)과 같은 위치/크기의 도형을 지면에 그린다.
+// 실제 판정(EliteAttackData)과 같은 위치/크기의 도형을 지면에 그린다.
 // 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
 public class EliteTelegraph : MonoBehaviour
 {
@@ -9,10 +10,11 @@ public class EliteTelegraph : MonoBehaviour
     private const float MaxHideRatio = 0.5f;
 
     [Header("색")]
-    [Tooltip("패링 가능한 공격의 색 (금색 계열).")]
-    [SerializeField] private Color _parryableColor = new Color(1f, 0.78f, 0.3f, 1f);
+    [Tooltip("일반 공격의 색 (금색 계열).")]
+    [FormerlySerializedAs("_parryableColor")]
+    [SerializeField] private Color _normalColor = new Color(1f, 0.78f, 0.3f, 1f);
 
-    [Tooltip("패링 불가 공격의 색 (적색 계열). '막지 말고 피하라'는 뜻으로 쓴다.")]
+    [Tooltip("강 공격(대시 무적 불가)의 색 (적색 계열). 대시로 피할 수 없으니 패링하거나 범위 밖으로 벗어나야 한다.")]
     [SerializeField] private Color _dangerColor = new Color(1f, 0.22f, 0.18f, 1f);
 
     [Header("모양")]
@@ -73,10 +75,22 @@ public class EliteTelegraph : MonoBehaviour
 
     public bool IsShowing => _visible;
 
-    public void Begin(EliteAttack.AttackData attack, float chargeDuration)
+    public void Begin(EliteAttackData attack, float chargeDuration)
     {
         if (attack == null)
         {
+            return;
+        }
+
+        // 낫 궤적 공격은 바닥 예고를 그리지 않는다(무기 발광과 경고음으로 예고한다).
+        // 이전 공격의 예고가 아직 사라지는 중이면 이번 타격에 반응하지 않도록 지운다.
+        if (!attack.UsesGroundTelegraph)
+        {
+            if (_visible)
+            {
+                Hide();
+            }
+
             return;
         }
 
@@ -89,10 +103,16 @@ public class EliteTelegraph : MonoBehaviour
         EliteAttack.AttackShape shape = attack.Shape == EliteAttack.AttackShape.Unset
             ? EliteAttack.AttackShape.ForwardCircle
             : attack.Shape;
+
+        // 빔(Line)은 투사체와 같은 레인으로 그린다.
+        if (EliteAttackHitbox.IsLane(attack))
+        {
+            shape = EliteAttack.AttackShape.Projectile;
+        }
         float distance = shape == EliteAttack.AttackShape.AroundSelf ? 0f : attack.Distance;
         float radius = Mathf.Max(0.1f, attack.Radius);
         float length = Mathf.Max(0.5f, attack.ProjectileRange);
-        _color = attack.Parryable ? _parryableColor : _dangerColor;
+        _color = attack.UsesDangerWarning ? _dangerColor : _normalColor;
 
         _charge01 = 0f;
         _chargeDuration = Mathf.Max(0.01f, chargeDuration);

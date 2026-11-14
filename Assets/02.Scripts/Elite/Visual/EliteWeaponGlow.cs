@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 예고 동안 검신을 밝히는 포인트 라이트.
 // 재질 에셋을 건드리지 않고 분위기만 더한다.
@@ -7,10 +8,11 @@ using UnityEngine;
 public class EliteWeaponGlow : MonoBehaviour
 {
     [Header("색")]
-    [Tooltip("패링 가능한 공격의 빛 색.")]
-    [SerializeField] private Color _parryableColor = new Color(1f, 0.72f, 0.35f, 1f);
+    [Tooltip("일반 공격의 빛 색 (금색 계열).")]
+    [FormerlySerializedAs("_parryableColor")]
+    [SerializeField] private Color _normalColor = new Color(1f, 0.72f, 0.35f, 1f);
 
-    [Tooltip("패링 불가 공격의 빛 색.")]
+    [Tooltip("강 공격(대시 무적 불가)의 빛 색 (적색 계열).")]
     [SerializeField] private Color _dangerColor = new Color(1f, 0.2f, 0.15f, 1f);
 
     [Header("밝기")]
@@ -58,22 +60,22 @@ public class EliteWeaponGlow : MonoBehaviour
 
         _light = lightObject.AddComponent<Light>();
         _light.type = LightType.Point;
-        _light.color = _parryableColor;
+        _light.color = _normalColor;
         _light.range = _range;
         _light.intensity = 0f;
         _light.shadows = LightShadows.None;
         _light.enabled = false;
     }
 
-    // 예고 시작. parryable 에 따라 색이 달라진다.
-    public void Charge(bool parryable)
+    // 예고 시작. 강 공격(빨간 예고)이면 적색, 아니면 금색으로 빛난다.
+    public void Charge(bool useDangerColor)
     {
         if (_light == null)
         {
             return;
         }
 
-        _light.color = parryable ? _parryableColor : _dangerColor;
+        _light.color = useDangerColor ? _dangerColor : _normalColor;
         _light.enabled = true;
         _chargeTarget = 1f;
     }

@@ -42,15 +42,24 @@ Material:
     m_Ints: []
     m_Floats:
     - _BumpScale: 1
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0
     - _Cutoff: 1
-    - _Edge_Size: 0.074
-    - _NoiseScale: 2
+    - _DetailAlbedoMapScale: 1
+    - _DetailNormalMapScale: 1
+    - _Edge_Size: 0.025
+    - _Metallic: 0
+    - _NoiseScale: 2.5
+    - _OcclusionStrength: 1
+    - _Parallax: 0.005
     - _Smoothness: 0.5
+    - _Surface: 0
     - _UseNormalMap: 0
     - _UseSpecMap: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Edge_Color: {r: 11.984314, g: 4.139694, b: 0, a: 0}
+    - _Edge_Color: {r: 2.4, g: 0.42, b: 0, a: 0}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

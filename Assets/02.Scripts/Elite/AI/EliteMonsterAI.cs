@@ -4,7 +4,8 @@ using UnityEngine;
 // 흐름: Idle → Chase → (사거리 진입) Approach → Telegraph → Attack → 쿨다운 → 반복
 //       공격은 플레이어와의 거리가 각 공격의 사용 거리(Min/MaxUseDistance) 안에 있는 것 중에서 고른다.
 //       원거리 공격을 쓸 수 있는 거리면 추격 중에도 멈춰서 공격한다.
-//       패링 누적 3회 → Groggy → (첫 그로기 종료 시) Rage(세트4 각성) → 다시 추격
+//       패링 누적 3회 → Groggy → (그로기 종료 시) Rage(표효 중 무적, 세트4 각성) → 다시 추격 → 격노 지속 시간이 지나면 일반 상태로 복귀
+//       공격은 EliteAttackData 에셋의 일반/격노 공격 풀(UseInNormal / UseInRage) 중 지금 상태의 풀에서 고른다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
 {
@@ -29,14 +30,14 @@ public class EliteMonsterAI : MonoBehaviour
     [Header("공격")]
     [SerializeField] private float _attackRange = 2.5f;
     [Tooltip("이 각도 안에 플레이어가 들어와야 공격을 시작한다.")]
-    [SerializeField] private float _facingAngle = 25f;
-    [SerializeField] private float _attackCooldown = 1f;
+    [SerializeField] private float _facingAngle = 35f;
+    [SerializeField] private float _attackCooldown = 0.5f;
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
 
     [Header("공격 예고")]
     [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
-    [SerializeField] private float _telegraphDuration = 0.4f;
+    [SerializeField] private float _telegraphDuration = 0.3f;
     [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다.")]
     [SerializeField] private float _telegraphCancelRange = 4f;
     [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
@@ -44,11 +45,15 @@ public class EliteMonsterAI : MonoBehaviour
 
     [Header("패링")]
     [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
-    [SerializeField] private float _parryRecoveryTime = 0.8f;
+    [SerializeField] private float _parryRecoveryTime = 0.5f;
 
     [Header("격노")]
-    [Tooltip("첫 그로기 이후 세트4로 각성할 때의 이동 속도 배율.")]
+    [Tooltip("격노(세트4 각성) 중 이동 속도 배율.")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
+    [Tooltip("표효가 끝난 뒤 격노가 유지되는 시간(초). 지나면 일반 상태로 돌아간다.")]
+    [SerializeField] private float _rageDuration = 10f;
+    [Tooltip("격노가 풀린 뒤 다음 그로기가 끝날 때 다시 격노할지. 해제하면 첫 그로기 뒤 한 번만 격노한다.")]
+    [SerializeField] private bool _canRageAgain = true;
 
     private EliteRig _rig;
     private EliteMotor _motor;
@@ -63,7 +68,7 @@ public class EliteMonsterAI : MonoBehaviour
     public bool IsChasing => _state == State.Chase;
     public bool IsGroggy => _state == State.Groggy;
     public bool IsDead => _state == State.Dead;
-    public bool HasRaged => _rageController != null && _rageController.HasRaged;
+    public bool IsRaging => _rageController != null && _rageController.IsRaging;
 
     private void Awake()
     {
@@ -74,7 +79,7 @@ public class EliteMonsterAI : MonoBehaviour
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
             _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange, _rageTelegraphMultiplier);
-        _rageController = new EliteRageController(_rig, _rageSpeedMultiplier);
+        _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
 
         if (_parryStack != null) _parryStack.GroggyChanged += OnGroggyChanged;
         _rig.Died += OnDied;
@@ -102,8 +107,9 @@ public class EliteMonsterAI : MonoBehaviour
         _targetFinder.Update();
 
         if (_state == State.Dead) return;
+        _rageController.TickRageTimer();
         if (_state == State.Groggy) { _motor.StopMoving(); return; }
-        if (_state == State.Rage) { if (_rageController.TickRage()) _state = State.Chase; return; }
+        if (_state == State.Rage) { if (_rageController.TickRoar()) _state = State.Chase; return; }
 
         if (!_targetFinder.HasTarget)
         {
@@ -155,7 +161,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (distance <= _attackRange) { _state = State.Approach; _motor.StopMoving(); return; }
 
         // 원거리 공격(UpAttack 등)을 쓸 수 있는 거리면 멈춰서 공격을 준비한다.
-        if (_attackSelector.CanAttack && _attackSelector.HasUsableAttack(distance))
+        if (_attackSelector.CanAttack && _attackSelector.HasUsableAttack(distance, IsRaging))
         {
             _state = State.Approach;
             _motor.StopMoving();
@@ -173,14 +179,14 @@ public class EliteMonsterAI : MonoBehaviour
     {
         float distance = _targetFinder.DistanceToTarget();
         if (distance > _loseRange) { _state = State.Idle; return; }
-        if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance)) { _state = State.Chase; return; }
+        if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance, IsRaging)) { _state = State.Chase; return; }
 
         Vector3 targetPos = _targetFinder.Target.position;
         _motor.StopMoving();
         _motor.FacePosition(targetPos);
 
         if (!_attackSelector.CanAttack || !_motor.IsFacing(targetPos, _facingAngle)) return;
-        if (!_attackSelector.TryStartTelegraph(HasRaged, targetPos, distance)) return;
+        if (!_attackSelector.TryStartTelegraph(IsRaging, targetPos, distance)) return;
 
         _state = State.Telegraph;
     }
@@ -233,7 +239,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_state != State.Groggy) return;
 
-        if (!HasRaged)
+        if (_rageController.CanEnterRage)
         {
             _rageController.EnterRage();
             _state = State.Rage;

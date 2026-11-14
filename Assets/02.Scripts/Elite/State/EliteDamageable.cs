@@ -38,7 +38,8 @@ public class EliteDamageable : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo damageInfo)
     {
-        if (_dead)
+        // 무적(격노 표효 중)이면 데미지도 피격 연출도 없다.
+        if (_dead || _rig.IsInvulnerable)
         {
             return;
         }
