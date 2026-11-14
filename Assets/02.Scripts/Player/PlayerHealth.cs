@@ -6,16 +6,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float _maxHealth = 100f;
 
     [Header("피격 설정값")]
-    [SerializeField] private float _hitInvincibleDuration = 0.5f;
-
     [SerializeField] private float _guardDamageRatio = 0.4f;
 
-    [Header("패링 보상 설정값")]
-    [SerializeField] private float _parryInvincibleDuration = 0.3f;
-
+    [Header("패링 설정값")]
     [SerializeField] private float _parryGrayHealthRecovery = 10f;
 
+    [Header("무적 시간 설정값")]
+    [SerializeField] private float _hitInvincibleDuration = 0.5f;
+
+    [SerializeField] private float _parryInvincibleDuration = 0.3f;
+    [SerializeField] private float _weaponSwitchInvincibleDuration = 0.6f;
+
     private float _currentHealth;
+
     private float _grayHealth;
     private float _invincibleUntil;
 
@@ -39,6 +42,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (IsDead || IsInvincible) return;
 
         DamageReceivedEvent?.Invoke(damageInfo);
+    }
+
+    private void SetInvincible(float duration)
+    {
+        _invincibleUntil = Mathf.Max(_invincibleUntil, Time.time + duration);
+    }
+
+    private void ReduceHealth(float damage)
+    {
+        _currentHealth = Mathf.Max(0f, _currentHealth - damage);
+        HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
+
+        if (IsDead) DiedEvent?.Invoke();
     }
 
     public void ApplyDamage(in DamageInfo damageInfo)
@@ -78,16 +94,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             $"[PlayerHealth] 패링 회복 +{recovered:0.#} → HP {_currentHealth:0.#}/{_maxHealth:0} (회색 {_grayHealth:0.#})");
     }
 
-    private void SetInvincible(float duration)
+    public void ApplyWeaponSwitchInvincible()
     {
-        _invincibleUntil = Mathf.Max(_invincibleUntil, Time.time + duration);
-    }
+        if (IsDead) return;
 
-    private void ReduceHealth(float damage)
-    {
-        _currentHealth = Mathf.Max(0f, _currentHealth - damage);
-        HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
-
-        if (IsDead) DiedEvent?.Invoke();
+        SetInvincible(_weaponSwitchInvincibleDuration);
     }
 }
