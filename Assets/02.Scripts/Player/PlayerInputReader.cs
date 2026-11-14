@@ -13,6 +13,7 @@ public class PlayerInputReader : MonoBehaviour
     private const string GuardActionPath = "Player/Guard";
     private const string SkillActionPath = "Player/Skill";
     private const string WeaponSwitchActionPath = "Player/WeaponSwitch";
+    private const string CameraFocusActionPath = "Player/CameraFocus";
 
     // Input System Action
     private InputAction _lookAction;
@@ -23,6 +24,7 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _guardAction;
     private InputAction _skillAction;
     private InputAction _weaponSwitchAction;
+    private InputAction _cameraFocusAction;
 
     // 이벤트
     public event Action AttackDownEvent;
@@ -32,6 +34,7 @@ public class PlayerInputReader : MonoBehaviour
     public event Action DashDownEvent;
     public event Action SkillDownEvent;
     public event Action WeaponSwitchDownEvent;
+    public event Action CameraFocusDownEvent;
 
     // 입력 유무 프로퍼티
     public Vector2 MoveInput => _moveAction.ReadValue<Vector2>();
@@ -50,6 +53,7 @@ public class PlayerInputReader : MonoBehaviour
         _guardAction = GetFindAction(GuardActionPath);
         _skillAction = GetFindAction(SkillActionPath);
         _weaponSwitchAction = GetFindAction(WeaponSwitchActionPath);
+        _cameraFocusAction = GetFindAction(CameraFocusActionPath);
     }
 
     private void OnEnable()
@@ -61,6 +65,7 @@ public class PlayerInputReader : MonoBehaviour
         _dashAction.started += OnDashDown;
         _skillAction.started += OnSkillDown;
         _weaponSwitchAction.started += OnWeaponSwitchDown;
+        _cameraFocusAction.started += OnCameraFocusDown;
     }
 
     private void OnDisable()
@@ -72,6 +77,7 @@ public class PlayerInputReader : MonoBehaviour
         _dashAction.started -= OnDashDown;
         _skillAction.started -= OnSkillDown;
         _weaponSwitchAction.started -= OnWeaponSwitchDown;
+        _cameraFocusAction.started -= OnCameraFocusDown;
     }
 
     private static InputAction GetFindAction(string actionPath)
@@ -112,5 +118,10 @@ public class PlayerInputReader : MonoBehaviour
     private void OnWeaponSwitchDown(InputAction.CallbackContext context)
     {
         WeaponSwitchDownEvent?.Invoke();
+    }
+
+    private void OnCameraFocusDown(InputAction.CallbackContext context)
+    {
+        CameraFocusDownEvent?.Invoke();
     }
 }

@@ -9,6 +9,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerHealth))]
 [RequireComponent(typeof(PlayerDualBlade))]
 [RequireComponent(typeof(PlayerHit))]
+[RequireComponent(typeof(PlayerCamera))]
+[RequireComponent(typeof(PlayerTargeting))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -21,6 +23,8 @@ public class PlayerController : MonoBehaviour
     private PlayerHealth _playerHealth;
     private PlayerDualBlade _playerDualBlade;
     private PlayerHit _playerHit;
+    private PlayerCamera _playerCamera;
+    private PlayerTargeting _playerTargeting;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -39,6 +43,8 @@ public class PlayerController : MonoBehaviour
         _playerHealth = GetComponent<PlayerHealth>();
         _playerDualBlade = GetComponent<PlayerDualBlade>();
         _playerHit = GetComponent<PlayerHit>();
+        _playerCamera = GetComponent<PlayerCamera>();
+        _playerTargeting = GetComponent<PlayerTargeting>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -56,6 +62,7 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.GuardUpEvent += OnGuardUp;
         _playerInputReader.SkillDownEvent += OnSkillDown;
         _playerInputReader.WeaponSwitchDownEvent += OnWeaponSwitchDown;
+        _playerInputReader.CameraFocusDownEvent += OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
@@ -73,6 +80,7 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.GuardUpEvent -= OnGuardUp;
         _playerInputReader.SkillDownEvent -= OnSkillDown;
         _playerInputReader.WeaponSwitchDownEvent -= OnWeaponSwitchDown;
+        _playerInputReader.CameraFocusDownEvent -= OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
@@ -154,6 +162,14 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
 
+    // 타깃 고정은 행동 상태와 별개라 사망만 아니면 언제든 켜고 끈다
+    private void OnCameraFocusDown()
+    {
+        if (_playerStateMachine.CurrentState == PlayerState.Dead) return;
+
+        _playerTargeting.ToggleLockOn(_playerCamera.Forward);
+    }
+
     private void OnAttackEnded()
     {
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
@@ -184,6 +200,7 @@ public class PlayerController : MonoBehaviour
     private void OnDied()
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);
+        _playerTargeting.ReleaseLockOn();
     }
 
     private bool IsGuardingState()
