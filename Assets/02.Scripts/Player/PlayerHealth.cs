@@ -13,20 +13,21 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     [Header("무적 시간 설정값")]
     [SerializeField] private float _hitInvincibleDuration = 0.5f;
-
     [SerializeField] private float _parryInvincibleDuration = 0.3f;
     [SerializeField] private float _weaponSwitchInvincibleDuration = 0.6f;
+    [SerializeField] private float _dashInvincibleDuration = 0.3f;
 
     private float _currentHealth;
-
     private float _grayHealth;
     private float _invincibleUntil;
+    private float _dashInvincibleUntil;
 
     public float CurrentHealth => _currentHealth;
     public float GrayHealth => _grayHealth;
     public float MaxHealth => _maxHealth;
     public bool IsDead => _currentHealth <= 0f;
     public bool IsInvincible => Time.time < _invincibleUntil;
+    private bool IsDashInvincible => Time.time < _dashInvincibleUntil;
 
     public event Action<DamageInfo> DamageReceivedEvent;
     public event Action<float, float, float> HealthChangedEvent;
@@ -40,6 +41,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public void TakeDamage(DamageInfo damageInfo)
     {
         if (IsDead || IsInvincible) return;
+        if (IsDashInvincible && !damageInfo.IgnoresDashInvincibility) return;
 
         DamageReceivedEvent?.Invoke(damageInfo);
     }
@@ -99,5 +101,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (IsDead) return;
 
         SetInvincible(_weaponSwitchInvincibleDuration);
+    }
+
+    public void ApplyDashInvincible()
+    {
+        if (IsDead) return;
+
+        _dashInvincibleUntil = Time.time + _dashInvincibleDuration;
     }
 }

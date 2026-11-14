@@ -124,6 +124,8 @@ public class PlayerController : MonoBehaviour
 
     private void OnDashDown()
     {
+        if (!_playerDash.CanDash) return;
+
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
 
@@ -201,6 +203,7 @@ public class PlayerController : MonoBehaviour
                 _playerCombat.EndAttackPress();
                 _playerMovement.BeginAttackRotation();
                 _playerDash.StartDash(_playerInputReader.MoveInput);
+                _playerHealth.ApplyDashInvincible();
                 break;
             case PlayerState.Parry:
                 _playerCombat.EndAttackPress();
