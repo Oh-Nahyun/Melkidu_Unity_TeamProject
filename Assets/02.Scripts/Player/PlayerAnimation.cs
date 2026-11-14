@@ -20,6 +20,8 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int IsParryingHash = Animator.StringToHash("IsParrying");
     private static readonly int ParryHash = Animator.StringToHash("Parry");
     private static readonly int GuardHash = Animator.StringToHash("Guard");
+    private static readonly int WeaponSwitchInHash = Animator.StringToHash("WeaponSwitchIn");
+    private static readonly int WeaponSwitchOutHash = Animator.StringToHash("WeaponSwitchOut");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -131,6 +133,12 @@ public class PlayerAnimation : MonoBehaviour
     {
         _animator.ResetTrigger(ParryHash);
         _animator.ResetTrigger(GuardHash);
+    }
+
+    public void PlayWeaponSwitchAnimation(bool isStart)
+    {
+        int weaponSwitchHash = isStart ? WeaponSwitchInHash : WeaponSwitchOutHash;
+        _animator.SetTrigger(weaponSwitchHash);
     }
 
     public void ReturnModelRotation()

@@ -83,7 +83,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 583ee9d7ca2980641b19c275df4cab5e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
-  _cameraTarget: {fileID: 0}
+  _playerCameraTransform: {fileID: 6599040642980452758}
   _sensitivity: 0.1
   _minPitch: -30
   _maxPitch: 60
@@ -204,6 +204,7 @@ MonoBehaviour:
   _parryWaitDuration: 0.2
   _parryRadius: 3.5
   _parryCenterHeight: 1
+  _reparryLockDuration: 0.3
   _guardAngle: 180
 --- !u!114 &-7691350887717694838
 MonoBehaviour:
@@ -218,10 +219,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   _maxHealth: 100
-  _hitInvincibleDuration: 0.5
   _guardDamageRatio: 0.4
-  _parryInvincibleDuration: 0.3
   _parryGrayHealthRecovery: 10
+  _hitInvincibleDuration: 0.5
+  _parryInvincibleDuration: 0.3
+  _weaponSwitchInvincibleDuration: 0.6
 --- !u!114 &6549557571322280222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -234,9 +236,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 067892a908d932143aa7d296ad1bdf29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBlade
+  _weaponSocketL: {fileID: 3600984929068979453}
   _maxGauge: 100
   _parryGaugeReward: 10
   _hitGaugePenalty: 10
+  _maxDualBladeTime: 15
+  _initialDualBladeTime: 10
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,12 +368,12 @@ GameObject:
   m_Component:
   - component: {fileID: 2639137998451135081}
   m_Layer: 0
-  m_Name: Socket_Weapon_L
+  m_Name: WeaponSocket_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2639137998451135081
 Transform:
   m_ObjectHideFlags: 0
@@ -427,7 +432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6599040642980452758}
   m_Layer: 0
-  m_Name: CameraTarget
+  m_Name: PlayerCameraTransform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
