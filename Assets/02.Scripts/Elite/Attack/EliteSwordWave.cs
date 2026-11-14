@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// HorizontalAttack(Attack4) 의 검기.
-// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 검기가 날아가면서 닿은 대상을 한 번씩 공격한다.
-// 메시와 재질을 런타임에 만들기 때문에 프리팹/에셋 작업이 필요 없다.
+// 엘리트의 투사체 (HorizontalAttack 의 검기, 돌 투사체 등).
+// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 날아가면서 닿은 대상을 한 번씩 공격한다.
+// 공격 데이터에 외형 프리팹(ProjectileVisual)이 없으면 검기 메시와 재질을 런타임에 만든다.
 public class EliteSwordWave : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     private const int Segments = 10;
+
+    // 명중 효과(일반 파티클)를 지우기까지의 시간(초).
+    private const float HitVfxLifetime = 2f;
 
     private readonly List<IDamageable> _damaged = new List<IDamageable>();
 
@@ -21,6 +24,13 @@ public class EliteSwordWave : MonoBehaviour
     private LayerMask _targetMask;
     private LayerMask _obstacleMask;
     private Vector3 _direction;
+    private GameObject _hitVfx;
+
+    // 외형·명중 효과 프리팹의 크기 배율(EliteAttackData.VfxScale). 판정 반지름과는 별개다.
+    private float _vfxScale = 1f;
+    private bool _pierce;
+    private bool _ignoresDashInvincibility;
+    private bool _initialized;
 
     private Mesh _mesh;
     private Material _material;
@@ -32,7 +42,7 @@ public class EliteSwordWave : MonoBehaviour
 
     // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteRig 하나뿐이다.
     public static EliteSwordWave Spawn(
-        EliteAttack.AttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
         if (attack == null)
         {
@@ -49,7 +59,7 @@ public class EliteSwordWave : MonoBehaviour
         return wave;
     }
 
-    private void Initialize(EliteAttack.AttackData attack, LayerMask targetMask)
+    private void Initialize(EliteAttackData attack, LayerMask targetMask)
     {
         _damage = attack.Damage;
         _speed = Mathf.Max(1f, attack.ProjectileSpeed);
@@ -57,12 +67,32 @@ public class EliteSwordWave : MonoBehaviour
         _radius = Mathf.Max(0.1f, attack.Radius);
         _targetMask = targetMask;
         _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
-        _color = attack.Parryable
-            ? new Color(1f, 0.78f, 0.3f, 1f)
-            : new Color(1f, 0.24f, 0.18f, 1f);
+        _color = attack.UsesDangerWarning
+            ? new Color(1f, 0.24f, 0.18f, 1f)
+            : new Color(1f, 0.78f, 0.3f, 1f);
         _direction = transform.forward;
+        _hitVfx = attack.ProjectileHitVfx;
+        _vfxScale = attack.VfxScale;
+        _pierce = attack.ProjectilePierce;
+        _ignoresDashInvincibility = attack.IsHeavy;
 
-        CreateVisual(attack);
+        if (attack.ProjectileVisual != null)
+        {
+            GameObject visual = Instantiate(attack.ProjectileVisual, transform);
+
+            // 프리팹에 저장된 위치 오프셋을 지워 외형을 판정 위치에 맞춘다(StonebulletProjectile 은 2.8m 어긋나 있다).
+            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            EliteVfx.ApplyScale(visual, _vfxScale);
+
+            // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
+            EliteVfx.Activate(visual);
+        }
+        else
+        {
+            CreateVisual(attack);
+        }
+
+        _initialized = true;
     }
 
     private void OnDestroy()
@@ -82,7 +112,7 @@ public class EliteSwordWave : MonoBehaviour
 
     private void Update()
     {
-        if (_material == null)
+        if (!_initialized)
         {
             return;
         }
@@ -97,27 +127,39 @@ public class EliteSwordWave : MonoBehaviour
         // 벽에 닿으면 사라진다. (바닥/환경 레이어만 검사한다)
         if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            Destroy(gameObject);
+            Finish();
             return;
         }
 
-        TryDamage();
+        if (TryDamage() && !_pierce)
+        {
+            Finish();
+            return;
+        }
+
         UpdateVisual();
 
         if (_traveled >= _range)
         {
-            Destroy(gameObject);
+            Finish();
         }
     }
 
-    private void CreateVisual(EliteAttack.AttackData attack)
+    // 벽·대상에 맞거나 사거리 끝에 닿아 사라진다. 명중 효과가 있으면 그 자리에 띄운다.
+    private void Finish()
+    {
+        EliteVfx.SpawnParticle(
+            _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+        Destroy(gameObject);
+    }
+
+    private void CreateVisual(EliteAttackData attack)
     {
         var shader = Shader.Find("Universal Render Pipeline/Unlit");
 
         if (shader == null)
         {
-            Debug.LogWarning("[EliteSwordWave] URP Unlit 셰이더를 찾지 못해 검기를 만들 수 없습니다.", this);
-            Destroy(gameObject);
+            Debug.LogWarning("[EliteSwordWave] URP Unlit 셰이더를 찾지 못해 검기를 그릴 수 없습니다. 판정만 날아간다.", this);
             return;
         }
 
@@ -138,10 +180,12 @@ public class EliteSwordWave : MonoBehaviour
         transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height), _radius);
     }
 
-    private void TryDamage()
+    // 닿은 대상에게 한 번씩 데미지를 준다. 이번 프레임에 새로 맞힌 대상이 있으면 true.
+    private bool TryDamage()
     {
         Collider[] hits = Physics.OverlapSphere(
             transform.position, _radius, _targetMask, QueryTriggerInteraction.Ignore);
+        bool hitAny = false;
 
         foreach (Collider hit in hits)
         {
@@ -152,12 +196,20 @@ public class EliteSwordWave : MonoBehaviour
             }
 
             _damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false));
+            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility));
+            hitAny = true;
         }
+
+        return hitAny;
     }
 
     private void UpdateVisual()
     {
+        if (_material == null)
+        {
+            return;
+        }
+
         // 날아가는 끝부분에서 서서히 사라진다.
         float fadeRange = Mathf.Max(0.1f, _range * 0.2f);
         float alpha = Mathf.Clamp01((_range - _traveled) / fadeRange);

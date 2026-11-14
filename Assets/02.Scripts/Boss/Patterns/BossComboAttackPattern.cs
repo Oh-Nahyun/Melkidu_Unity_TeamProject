@@ -3,6 +3,12 @@ using UnityEngine;
 
 public class BossComboAttackPattern : BossPatternBase
 {
+    [Header("공격 전 돌진을 멈추는 플레이어와의 거리")]
+    [SerializeField, Min(0f)] private float _approachStopDistance = 1.5f;
+
+    [Header("공격 전 돌진하는 최대 시간")]
+    [SerializeField] private float _maxApproachTime = 2f;
+
     [Header("최소 연속 공격 횟수")]
     [SerializeField, Min(1)] private int _minComboCount = 1;
 
@@ -29,6 +35,7 @@ public class BossComboAttackPattern : BossPatternBase
     /// </summary>
     private static readonly int UseComboAttackHash = Animator.StringToHash("UseComboAttack");
 
+    private static readonly int UseDashHash = Animator.StringToHash("UseDash");
     private static readonly int ComboAttackCountHash = Animator.StringToHash("ComboAttackCount");
     private static readonly int IsComboAttackingHash = Animator.StringToHash("IsComboAttacking");
     private static readonly int IdleStateHash = Animator.StringToHash("Idle");
@@ -45,6 +52,8 @@ public class BossComboAttackPattern : BossPatternBase
     protected override IEnumerator RunPattern()
     {
         BossMove.Stop();
+
+        yield return ApproachPlayer();
 
         int comboCount = ChooseComboCount();
 
@@ -69,8 +78,23 @@ public class BossComboAttackPattern : BossPatternBase
     protected override void CleanUp()
     {
         Animator.SetBool(IsComboAttackingHash, false);
+        Animator.ResetTrigger(UseDashHash);
         Animator.ResetTrigger(UseComboAttackHash);
         Animator.SetInteger(ComboAttackCountHash, 0);
+    }
+
+    private IEnumerator ApproachPlayer()
+    {
+        if (BossMove.Dash(_approachStopDistance)) yield break;
+
+        Animator.SetTrigger(UseDashHash);
+
+        float timeoutTime = Time.time + _maxApproachTime;
+
+        while (!BossMove.Dash(_approachStopDistance) && Time.time < timeoutTime)
+        {
+            yield return null;
+        }
     }
 
     private int ChooseComboCount()

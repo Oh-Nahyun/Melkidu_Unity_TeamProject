@@ -14118,6 +14118,7 @@ GameObject:
   - component: {fileID: 39690419609193170}
   - component: {fileID: 3910649129283835146}
   - component: {fileID: 2611025075938154757}
+  - component: {fileID: 2032606509225172893}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14253,7 +14254,12 @@ MonoBehaviour:
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
   _phase2Patterns: []
+  _minIntervalTime: 1
+  _maxIntervalTime: 2.5
+  _dodgeTriggerDistance: 2
+  _dodgeChance: 0.7
   _bodyCollider: {fileID: 3910649129283835146}
   _hitSound: {fileID: 0}
   _deathSound: {fileID: 0}
@@ -14275,7 +14281,6 @@ MonoBehaviour:
   _orbitRadius: 5
   _clockwise: 1
   _dashSpeed: 10
-  _dashStopDistance: 1.5
   _dodgeDistance: 4
   _dodgeDuration: 0.5
   _dodgeJumpHeight: 1
@@ -14327,6 +14332,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossComboAttackPattern
   _patternData: {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  _approachStopDistance: 1.5
+  _maxApproachTime: 2
   _minComboCount: 1
   _maxComboCount: 5
   _nextAttackTiming: 0.85
@@ -14384,7 +14391,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossDashComboPattern
   _patternData: {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  _dashStopDistance: 3
   _lookAtPlayerWhileAttacking: 0
+  _maxStepWaitTime: 5
+--- !u!114 &2032606509225172893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a7434e42f9d4254f8466830f0fabe33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStealthSlamPattern
+  _patternData: {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
+  _vanishDelay: 1
+  _hiddenDuration: 1
+  _appearDistance: 6
+  _slamStartEndTiming: 0.9
+  _slamStopDistance: 1.5
   _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127
 GameObject:

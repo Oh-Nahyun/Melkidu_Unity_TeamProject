@@ -17,6 +17,18 @@ public class BossController : MonoBehaviour
     [Header("2페이즈 패턴 목록")]
     [SerializeField] private BossPatternDataSO[] _phase2Patterns;
 
+    [Header("패턴 사이 걷는 최소 시간")]
+    [SerializeField, Min(0f)] private float _minIntervalTime = 1f;
+
+    [Header("패턴 사이 걷는 최대 시간")]
+    [SerializeField, Min(0f)] private float _maxIntervalTime = 2.5f;
+
+    [Header("패턴이 끝난 뒤 회피하는 플레이어와의 거리")]
+    [SerializeField, Min(0f)] private float _dodgeTriggerDistance = 2f;
+
+    [Header("회피 거리 안에 있을 때 회피할 확률")]
+    [SerializeField, Range(0f, 1f)] private float _dodgeChance = 0.7f;
+
     [Header("몸통 피격 판정 콜라이더")]
     [SerializeField] private Collider _bodyCollider;
 
@@ -81,6 +93,11 @@ public class BossController : MonoBehaviour
     /// 보스 애니메이터
     /// </summary>
     private Animator _animator;
+
+    /// <summary>
+    /// 걷는 방향을 시계/반시계 중 고를 확률
+    /// </summary>
+    private const float ClockwiseChance = 0.5f;
 
     /// <summary>
     /// 보스 애니메이터 파라미터
@@ -298,6 +315,7 @@ public class BossController : MonoBehaviour
 
         if (pattern == null)
         {
+            Move();
             return;
         }
 
@@ -315,7 +333,39 @@ public class BossController : MonoBehaviour
             _currentPattern = null;
         }
 
+        yield return PatternIntervalCoroutine();
+
         _patternCoroutine = null;
+    }
+
+    private IEnumerator PatternIntervalCoroutine()
+    {
+        if (ShouldDodge())
+        {
+            while (!_bossMove.Dodge())
+            {
+                yield return null;
+            }
+        }
+
+        _bossMove.SetWalkDirection(Random.value < ClockwiseChance);
+
+        float endTime = Time.time + Random.Range(_minIntervalTime, _maxIntervalTime);
+
+        while (Time.time < endTime)
+        {
+            Move();
+            yield return null;
+        }
+
+        _bossMove.Stop();
+    }
+
+    private bool ShouldDodge()
+    {
+        if (_bossMove.DistanceToPlayer > _dodgeTriggerDistance) return false;
+
+        return Random.value < _dodgeChance;
     }
 
     private void StopPattern()
@@ -331,12 +381,13 @@ public class BossController : MonoBehaviour
             _currentPattern.Cancel();
             _currentPattern = null;
         }
+
+        _bossMove.Stop();
     }
 
     private void Move()
     {
         _bossMove.Walk();
-        //_bossMove.Dash();
         //_bossMove.Dodge();
     }
 }
