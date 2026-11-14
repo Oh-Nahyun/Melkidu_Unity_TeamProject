@@ -7,10 +7,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     [Header("피격 설정값")]
     [SerializeField] private float _hitInvincibleDuration = 0.5f;
+
     [SerializeField] private float _guardDamageRatio = 0.4f;
 
     [Header("패링 보상 설정값")]
     [SerializeField] private float _parryInvincibleDuration = 0.3f;
+
     [SerializeField] private float _parryGrayHealthRecovery = 10f;
 
     private float _currentHealth;
@@ -46,7 +48,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         _grayHealth = 0f;
         ReduceHealth(damageInfo.Damage);
         SetInvincible(_hitInvincibleDuration);
-        Debug.Log($"[PlayerHealth] 피격 -{damageInfo.Damage:0} → HP {_currentHealth:0}/{_maxHealth:0} (회색 {_grayHealth:0})");
+        Debug.Log(
+            $"[PlayerHealth] 피격 -{damageInfo.Damage:0} → HP {_currentHealth:0}/{_maxHealth:0} (회색 {_grayHealth:0})");
     }
 
     public void ApplyGuardedDamage(in DamageInfo damageInfo)
@@ -69,9 +72,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (recovered <= 0f) return;
 
         _grayHealth -= recovered;
-        _currentHealth += recovered;
+        _currentHealth = Mathf.Min(_maxHealth, _currentHealth + recovered);
         HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
-        Debug.Log($"[PlayerHealth] 패링 회복 +{recovered:0.#} → HP {_currentHealth:0.#}/{_maxHealth:0} (회색 {_grayHealth:0.#})");
+        Debug.Log(
+            $"[PlayerHealth] 패링 회복 +{recovered:0.#} → HP {_currentHealth:0.#}/{_maxHealth:0} (회색 {_grayHealth:0.#})");
     }
 
     private void SetInvincible(float duration)
