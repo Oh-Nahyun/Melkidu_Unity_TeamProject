@@ -23,6 +23,10 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int GuardStartHash = Animator.StringToHash("GuardStart");
     private static readonly int WeaponSwitchInHash = Animator.StringToHash("WeaponSwitchIn");
     private static readonly int WeaponSwitchOutHash = Animator.StringToHash("WeaponSwitchOut");
+    private static readonly int HitXHash = Animator.StringToHash("HitX");
+    private static readonly int HitYHash = Animator.StringToHash("HitY");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int DeadHash = Animator.StringToHash("Dead");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -152,6 +156,18 @@ public class PlayerAnimation : MonoBehaviour
     {
         int weaponSwitchHash = isStart ? WeaponSwitchInHash : WeaponSwitchOutHash;
         _animator.SetTrigger(weaponSwitchHash);
+    }
+
+    public void PlayHitAnimation(Vector2 direction)
+    {
+        _animator.SetFloat(HitXHash, direction.x);
+        _animator.SetFloat(HitYHash, direction.y);
+        _animator.SetTrigger(HitHash);
+    }
+
+    public void PlayDeadAnimation()
+    {
+        _animator.SetTrigger(DeadHash);
     }
 
     public void ReturnModelRotation()
