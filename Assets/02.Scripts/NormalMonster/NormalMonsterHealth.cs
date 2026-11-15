@@ -17,8 +17,8 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo damageInfo)
     {
-        // 1. 이미 체력이 0 이하면 아무것도 하지 않는다.
-        if (_normalMonster.IsDead)
+        // 1. 이미 체력이 0 이하이거나 소환 중(무적)이면 아무것도 하지 않는다.
+        if (_normalMonster.IsDead || _ai.IsSpawning)
         {
             return;
         }

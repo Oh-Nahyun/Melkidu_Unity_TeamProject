@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 일반 몬스터의 상태 패턴 AI. 상태 머신과 8개 상태를 소유하고, 외부와 각 상태의 전환 요청을 검사한다.
+// 일반 몬스터의 상태 패턴 AI. 상태 머신과 9개 상태를 소유하고, 외부와 각 상태의 전환 요청을 검사한다.
 // 상태 머신은 공개하지 않는다. 모든 전환은 ChangeState(NormalMonsterStateType)를 거쳐야 아래 검사를 우회하지 못한다.
 // 실제 이동은 NormalMonsterMove, 회전은 NormalMonsterFacing, Animator 제어는 NormalMonsterAnimation이 담당한다.
 // 사망 뒤 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
@@ -11,8 +11,8 @@ using UnityEngine;
 [RequireComponent(typeof(ParryStack))]
 public class NormalMonsterAI : MonoBehaviour
 {
-    // 활성화할 때마다 처음 들어가는 상태.
-    private const NormalMonsterStateType InitialStateType = NormalMonsterStateType.Idle;
+    // 활성화할 때마다 처음 들어가는 상태. 씬에 직접 배치한 몬스터도 소환 모션부터 시작한다.
+    private const NormalMonsterStateType InitialStateType = NormalMonsterStateType.Spawn;
 
     // 타깃으로 삼을 레이어. 플레이어만 찾는다.
     private const int TargetLayerMask = 1 << Layers.Player;
@@ -42,6 +42,7 @@ public class NormalMonsterAI : MonoBehaviour
     private NormalMonsterGroggyState _groggyState;
     private NormalMonsterKnockbackState _knockbackState;
     private NormalMonsterDeadState _deadState;
+    private NormalMonsterSpawnState _spawnState;
 
     private NormalMonsterStateType _currentStateType;
 
@@ -103,6 +104,7 @@ public class NormalMonsterAI : MonoBehaviour
         _groggyState = new NormalMonsterGroggyState(this);
         _knockbackState = new NormalMonsterKnockbackState(this);
         _deadState = new NormalMonsterDeadState(this);
+        _spawnState = new NormalMonsterSpawnState(this);
     }
 
     // 풀에서 다시 꺼낼 때도 호출된다. 이전 Dead 상태는 OnDisable에서 이미 비웠으므로 초기 상태로 다시 시작한다.
@@ -152,8 +154,23 @@ public class NormalMonsterAI : MonoBehaviour
         return true;
     }
 
+    // 소환 중이면 true. 소환 모션 동안에는 피해를 받지 않는다(NormalMonsterHealth가 확인).
+    // 켜진 뒤 첫 Update 전에도 초기 상태가 Spawn으로 예약되어 있으면 소환 중으로 본다.
+    public bool IsSpawning =>
+        IsInState(NormalMonsterStateType.Spawn)
+        || (_isInitialStatePending && InitialStateType == NormalMonsterStateType.Spawn);
+
+    // 소환 연출을 바로 시작한다. MonsterPool이 몬스터를 꺼내 켠 직후에 호출한다.
+    // 소환 모션이 끝날 때까지 Spawn 상태에 머물고, 끝나면 Idle로 가서 평소처럼 움직인다.
+    // 초기 상태가 Spawn이라 호출하지 않아도 첫 Update에서 소환이 시작되지만,
+    // 풀에서 꺼낸 프레임에 바로 땅속 포즈가 보이도록 풀은 즉시 호출한다.
+    public void BeginSpawn()
+    {
+        ChangeState(NormalMonsterStateType.Spawn);
+    }
+
     // 피해를 받았다고 알린다. NormalMonsterHealth가 체력을 깎은 직후에 호출한다.
-    // 죽었으면 Dead로 가고, 그로기 중이면 그대로 둔다(사망 > 그로기 > 피격). 그 밖에는 Hit으로 간다.
+    // 죽었으면 Dead로 가고, 소환·그로기 중이면 그대로 둔다(사망 > 소환 > 그로기 > 피격). 그 밖에는 Hit으로 간다.
     // TODO: 공격 상태를 구현하면 예고 중 피격 취소 여부를 NormalMonsterStat.ShouldInterruptTelegraph로 정한다.
     public void NotifyDamaged()
     {
@@ -161,7 +178,7 @@ public class NormalMonsterAI : MonoBehaviour
             return;
 
         // 이미 Hit 상태면 전환이 거부되므로 피격 모션만 다시 재생한다.
-        if (!ChangeState(NormalMonsterStateType.Hit) && HasCurrentState && _currentStateType == NormalMonsterStateType.Hit)
+        if (!ChangeState(NormalMonsterStateType.Hit) && IsInState(NormalMonsterStateType.Hit))
         {
             _hitState.Restart();
         }
@@ -171,14 +188,23 @@ public class NormalMonsterAI : MonoBehaviour
     // 다음 경우에는 거부한다.
     // - 이 컴포넌트가 활성 상태가 아닐 때
     // - 이미 Dead 상태일 때 (풀 재사용은 OnDisable·OnEnable로 다시 시작한다)
+    // - Spawn 상태에서 Idle·Dead가 아닌 상태로 가려 할 때 (소환 모션 중에는 다른 행동을 하지 못한다)
     // - 지금과 같은 상태이거나 상태의 Enter·Exit 안에서 요청했을 때 (NormalMonsterStateMachine이 거부)
     public bool ChangeState(NormalMonsterStateType nextStateType)
     {
         if (!isActiveAndEnabled || _stateMachine == null)
             return false;
 
-        if (HasCurrentState && _currentStateType == NormalMonsterStateType.Dead)
+        if (IsInState(NormalMonsterStateType.Dead))
             return false;
+
+        // 소환이 끝나면 Spawn 상태가 Idle로 보내고, 소환 중에 죽으면 Dead로 간다. 그 밖의 전환은 막는다.
+        if (IsInState(NormalMonsterStateType.Spawn)
+            && nextStateType != NormalMonsterStateType.Idle
+            && nextStateType != NormalMonsterStateType.Dead)
+        {
+            return false;
+        }
 
         INormalMonsterState nextState = GetState(nextStateType);
         if (nextState == null)
@@ -198,10 +224,10 @@ public class NormalMonsterAI : MonoBehaviour
         return true;
     }
 
-    // 어떤 상태에 있든 끊고 들어가는 전환을 처리한다. 우선순위는 사망 > 그로기다.
-    // 사망이나 그로기에 해당하면 true를 돌려준다. 이때는 피격 같은 더 낮은 우선순위의 전환을 하지 않는다.
+    // 어떤 상태에 있든 끊고 들어가는 전환을 처리한다. 우선순위는 사망 > 소환 > 그로기다.
+    // 사망·소환·그로기에 해당하면 true를 돌려준다. 이때는 피격 같은 더 낮은 우선순위의 전환을 하지 않는다.
     // 이미 그 상태면 ChangeState가 거부하므로 매 프레임 불러도 다시 들어가지 않는다.
-    // TODO: 넉백은 구현할 때 우선순위(사망 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
+    // TODO: 넉백은 구현할 때 우선순위(사망 > 소환 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
     private bool ApplyForcedTransitions()
     {
         if (_monster.IsDead)
@@ -209,6 +235,10 @@ public class NormalMonsterAI : MonoBehaviour
             ChangeState(NormalMonsterStateType.Dead);
             return true;
         }
+
+        // 소환 모션 중에는 사망 말고는 끼어들지 못한다. 소환 상태로는 초기 상태와 BeginSpawn으로만 들어간다.
+        if (IsInState(NormalMonsterStateType.Spawn))
+            return true;
 
         if (_parryStack.IsGroggy)
         {
@@ -219,10 +249,18 @@ public class NormalMonsterAI : MonoBehaviour
         return false;
     }
 
+    // 지금 그 상태에 있으면 true. 첫 Update 전이거나 비활성화된 뒤에는 어떤 상태도 아니다.
+    private bool IsInState(NormalMonsterStateType stateType)
+    {
+        return HasCurrentState && _currentStateType == stateType;
+    }
+
     private INormalMonsterState GetState(NormalMonsterStateType stateType)
     {
         switch (stateType)
         {
+            case NormalMonsterStateType.Spawn:
+                return _spawnState;
             case NormalMonsterStateType.Idle:
                 return _idleState;
             case NormalMonsterStateType.Chase:

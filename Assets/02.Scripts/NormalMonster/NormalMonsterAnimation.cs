@@ -23,9 +23,15 @@ public class NormalMonsterAnimation : MonoBehaviour
     private const string ParriedStateName = "NormalMonster_Punch2_Reverse";
     private const string GroggyStateName = "NormalMonster_Idle1";
 
+    // 소환 모션은 두 상태가 이어진다. 땅에서 올라오고(Come-out1) → 팔을 들었다 내린 뒤(Come-out2) → Locomotion.
+    private const string SpawnRiseStateName = "NormalMonster_Come-out1";
+    private const string SpawnSettleStateName = "NormalMonster_Come-out2";
+
     private static readonly int LocomotionStateHash = Animator.StringToHash(LocomotionStateName);
     private static readonly int HitStateHash = Animator.StringToHash(HitStateName);
     private static readonly int KnockbackStateHash = Animator.StringToHash(KnockbackStateName);
+    private static readonly int SpawnRiseStateHash = Animator.StringToHash(SpawnRiseStateName);
+    private static readonly int SpawnSettleStateHash = Animator.StringToHash(SpawnSettleStateName);
 
     // Hit·Knockback 전환이 없는 상태. 이 상태에서 트리거를 걸면 남아 있다가 상태가 끝난 뒤 늦게 재생된다.
     private static readonly int[] ReactionLockedStateHashes =
@@ -33,6 +39,8 @@ public class NormalMonsterAnimation : MonoBehaviour
         Animator.StringToHash(AttackStateName),
         Animator.StringToHash(ParriedStateName),
         Animator.StringToHash(GroggyStateName),
+        SpawnRiseStateHash,
+        SpawnSettleStateHash,
     };
 
     // 디버그 표시용. NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
@@ -45,6 +53,8 @@ public class NormalMonsterAnimation : MonoBehaviour
         AttackStateName,
         ParriedStateName,
         GroggyStateName,
+        SpawnRiseStateName,
+        SpawnSettleStateName,
     };
 
     private static readonly int[] DebugStateHashes = CreateStateHashes(DebugStateNames);
@@ -65,6 +75,10 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 피격 모션이 진행 중이면 true. 피격을 요청했거나(트리거 대기 중), Hit 상태이거나, Hit 상태로 들어가거나 나오는 전환 중일 때다.
     // AI의 Hit 상태가 경직이 끝났는지 판단하는 데 쓴다. PlayHit이 무시된 경우에는 처음부터 false다.
     public bool IsHitPlaying => _animator.GetBool(HitHash) || IsInOrEnteringState(HitStateHash);
+
+    // 소환 모션이 진행 중이면 true. 두 소환 상태 중 하나에 있거나 그 상태로 전환 중일 때다.
+    // 마지막 소환 상태에서 Locomotion으로 다 넘어가면 false가 된다. AI의 Spawn 상태가 소환이 끝났는지 판단하는 데 쓴다.
+    public bool IsSpawnPlaying => IsInOrEnteringState(SpawnRiseStateHash) || IsInOrEnteringState(SpawnSettleStateHash);
 
     // 디버그·테스트 표시용 Base Layer 현재 상태 이름. 전환 중이면 다음 상태 이름을 돌려준다.
     public string CurrentStateName
@@ -93,8 +107,17 @@ public class NormalMonsterAnimation : MonoBehaviour
         }
     }
 
+    // 소환 모션을 처음부터 재생한다. 끝나면 애니메이터가 스스로 Locomotion으로 돌아간다.
+    // 트리거 대신 바로 재생하고 곧바로 한 번 평가한다. 그래야 켜진 첫 프레임부터 땅속 포즈로 보이고,
+    // 서 있는 포즈가 한 프레임 보였다가 사라지는 일이 없다. IsSpawnPlaying도 호출 직후부터 true다.
+    public void PlaySpawn()
+    {
+        _animator.Play(SpawnRiseStateHash, BaseLayerIndex, 0f);
+        _animator.Update(0f);
+    }
+
     // 피격 애니메이션을 재생한다.
-    // 넉백·공격·패링 반응·그로기 중에는 걸지 않는다. 이 상태들에는 Hit 전환이 없어서
+    // 넉백·공격·패링 반응·그로기·소환 중에는 걸지 않는다. 이 상태들에는 Hit 전환이 없어서
     // 트리거가 남아 있다가 상태가 끝난 직후 피격 모션이 재생되기 때문이다. 피해 처리는 호출하는 쪽에서 그대로 한다.
     public void PlayHit()
     {
@@ -110,7 +133,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 넉백 애니메이션을 재생한다. 제자리 모션이므로 뒤로 밀리는 이동은 호출하는 쪽이 처리한다.
-    // 넉백 중에 다시 호출하면 처음부터 재생한다. 공격·패링 반응·그로기 중에는 PlayHit과 같은 이유로 걸지 않는다.
+    // 넉백 중에 다시 호출하면 처음부터 재생한다. 공격·패링 반응·그로기·소환 중에는 PlayHit과 같은 이유로 걸지 않는다.
     public void PlayKnockback()
     {
         if (IsReactionLocked())
@@ -170,7 +193,7 @@ public class NormalMonsterAnimation : MonoBehaviour
         return _animator.GetBool(KnockbackHash) || IsInOrEnteringState(KnockbackStateHash);
     }
 
-    // 공격·패링 반응·그로기를 요청했거나, 그 상태이거나, 그 상태로 전환 중이면 true.
+    // 공격·패링 반응·그로기를 요청했거나, 그 상태(소환 포함)이거나, 그 상태로 전환 중이면 true.
     private bool IsReactionLocked()
     {
         if (_animator.GetBool(AttackHash) || _animator.GetBool(ParryHash) || _animator.GetBool(GroggyHash))

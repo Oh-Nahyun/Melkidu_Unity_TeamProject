@@ -9,4 +9,7 @@ public enum NormalMonsterStateType
     Groggy,
     Knockback,
     Dead,
+
+    // 풀에서 나온 직후 소환 모션을 재생하는 상태. 기존 값의 번호가 바뀌지 않게 맨 뒤에 둔다.
+    Spawn,
 }
