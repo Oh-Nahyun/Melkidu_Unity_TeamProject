@@ -4,10 +4,31 @@ using UnityEngine;
 // 상태 머신은 공개하지 않는다. 모든 전환은 ChangeState(NormalMonsterStateType)를 거쳐야 아래 검사를 우회하지 못한다.
 // 실제 이동은 NormalMonsterMove, 회전은 NormalMonsterFacing, Animator 제어는 NormalMonsterAnimation이 담당한다.
 // 사망 뒤 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
+[RequireComponent(typeof(NormalMonster))]
+[RequireComponent(typeof(NormalMonsterMove))]
+[RequireComponent(typeof(NormalMonsterFacing))]
+[RequireComponent(typeof(ParryStack))]
 public class NormalMonsterAI : MonoBehaviour
 {
     // 활성화할 때마다 처음 들어가는 상태.
     private const NormalMonsterStateType InitialStateType = NormalMonsterStateType.Idle;
+
+    // 타깃으로 삼을 레이어. 플레이어만 찾는다.
+    private const int TargetLayerMask = 1 << Layers.Player;
+
+    // 플레이어는 한 명이므로 탐지 결과는 하나만 받는다.
+    private const int DetectBufferSize = 1;
+
+    // 탐지할 때마다 배열을 새로 만들지 않도록 재사용한다.
+    private readonly Collider[] _detectBuffer = new Collider[DetectBufferSize];
+
+    private NormalMonster _monster;
+    private NormalMonsterMove _move;
+    private NormalMonsterFacing _facing;
+    private ParryStack _parryStack;
+
+    // 추적·공격 대상. TryDetectTarget이 찾아 넣고, 비활성화될 때 비운다.
+    private Transform _target;
 
     private NormalMonsterStateMachine _stateMachine;
 
@@ -32,8 +53,24 @@ public class NormalMonsterAI : MonoBehaviour
     // 현재 상태 종류. HasCurrentState가 true일 때만 의미가 있다.
     public NormalMonsterStateType CurrentStateType => _currentStateType;
 
+    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 이동·회전 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
+    public NormalMonsterMove Move => _move;
+    public NormalMonsterFacing Facing => _facing;
+    public Transform Target => _target;
+
+    // 타깃이 있고 씬에서 활성 상태면 true. 타깃이 파괴되거나 꺼지면 false다.
+    public bool HasTarget => _target != null && _target.gameObject.activeInHierarchy;
+
+    // 패링 누적으로 그로기 중이면 true. 남은 시간은 ParryStack이 관리한다.
+    public bool IsGroggy => _parryStack.IsGroggy;
+
     private void Awake()
     {
+        _monster = GetComponent<NormalMonster>();
+        _move = GetComponent<NormalMonsterMove>();
+        _facing = GetComponent<NormalMonsterFacing>();
+        _parryStack = GetComponent<ParryStack>();
+
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
         _stateMachine = new NormalMonsterStateMachine();
 
@@ -58,6 +95,9 @@ public class NormalMonsterAI : MonoBehaviour
     {
         _isInitialStatePending = false;
         _stateMachine.Clear();
+
+        // 풀에서 다시 꺼냈을 때 이전 타깃을 그대로 쫓지 않고 다시 찾게 한다.
+        _target = null;
     }
 
     private void Update()
@@ -68,9 +108,26 @@ public class NormalMonsterAI : MonoBehaviour
             ChangeState(InitialStateType);
         }
 
-        // TODO: 상태 공통 전환 우선순위(사망 > 넉백 > 그로기 > 피격 > 일반 행동 등)를 정해 여기나 각 상태에서 처리한다.
-        // TODO: 타깃(플레이어) 탐색과 보관 방식을 정한다. 각 상태는 이 클래스를 통해 타깃을 얻는다.
+        ApplyForcedTransitions();
         _stateMachine.Tick(Time.deltaTime);
+    }
+
+    // 탐지 거리 안에서 플레이어를 찾아 타깃으로 삼는다. 찾으면 true를 돌려준다.
+    // 물리 탐색이므로 매 프레임 부르지 않는다. Idle 상태가 일정 간격으로 호출한다.
+    public bool TryDetectTarget()
+    {
+        int count = Physics.OverlapSphereNonAlloc(
+            transform.position,
+            _monster.Stat.DetectionRange,
+            _detectBuffer,
+            TargetLayerMask,
+            QueryTriggerInteraction.Ignore
+        );
+        if (count == 0)
+            return false;
+
+        _target = _detectBuffer[0].transform;
+        return true;
     }
 
     // 상태 전환을 요청한다. 전환에 성공하면 true를 돌려준다.
@@ -102,6 +159,23 @@ public class NormalMonsterAI : MonoBehaviour
 
         _isInitialStatePending = false;
         return true;
+    }
+
+    // 어떤 상태에 있든 끊고 들어가는 전환을 처리한다. 우선순위는 사망 > 그로기다.
+    // 이미 그 상태면 ChangeState가 거부하므로 매 프레임 불러도 다시 들어가지 않는다.
+    // TODO: 넉백·피격은 StaggerController를 만들면 우선순위(사망 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
+    private void ApplyForcedTransitions()
+    {
+        if (_monster.IsDead)
+        {
+            ChangeState(NormalMonsterStateType.Dead);
+            return;
+        }
+
+        if (_parryStack.IsGroggy)
+        {
+            ChangeState(NormalMonsterStateType.Groggy);
+        }
     }
 
     private INormalMonsterState GetState(NormalMonsterStateType stateType)
