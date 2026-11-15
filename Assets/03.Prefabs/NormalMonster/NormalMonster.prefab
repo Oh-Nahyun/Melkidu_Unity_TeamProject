@@ -431,6 +431,7 @@ GameObject:
   - component: {fileID: 2995189455775971775}
   - component: {fileID: 4223689984327677372}
   - component: {fileID: 1641319600148885275}
+  - component: {fileID: 2834133099213924631}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Untagged
@@ -571,6 +572,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterMove
   _repathDistance: 0.3
   _resumeMargin: 0.3
+  _paceChangeDuration: 1
 --- !u!114 &4223689984327677372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -606,6 +608,22 @@ CapsuleCollider:
   m_Height: 2.8840718
   m_Direction: 1
   m_Center: {x: 0, y: 1.4819047, z: 0}
+--- !u!114 &2834133099213924631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23d7b5ae1ea3c8d40839f94dfbbd5eed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAttack
+  _telegraphEffectPrefab: {fileID: 7956960163677007167, guid: 67cd23464afe5ac4a820341f767a40ac, type: 3}
+  _telegraphAnchor: {fileID: 4505880413025836031}
+  _hitCenterHeight: 1
+  _aimTolerance: 10
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1785,7 +1803,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef1281094ad53904888013f1a4ff658d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAnimationEventRelay
-  _parry: {fileID: 5684572210082547136}
+  _attack: {fileID: 2834133099213924631}
 --- !u!1 &8236420322028918507
 GameObject:
   m_ObjectHideFlags: 0

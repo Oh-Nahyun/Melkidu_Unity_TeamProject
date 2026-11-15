@@ -32,17 +32,18 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _attackDamage = 8f;
 
-    // 판정 타이밍은 애니메이션 이벤트가 기준이다.
-    // AttackTelegraph: 예고 시작 (무기 끝 흰색 번뜩임 VFX), AttackHitStart / AttackHitEnd: 판정 시작·종료.
-    // 아래 시간 값은 클립 타이밍을 맞출 때의 기준값이다. 이벤트와 별도로 타이머 판정을 돌리지 않는다.
+    // 판정 타이밍은 공격 애니메이션(Punch2) 이벤트가 기준이다. NormalMonsterAttack이 처리한다.
+    // 예고는 공격을 시작하는 순간(무기 끝 흰색 번뜩임 VFX)이고,
+    // 클립의 OnParryWindowBegin / OnParryWindowEnd 이벤트가 판정 구간을 열고 닫는다. 구간이 닫힐 때 피해가 들어간다.
+    // 판정 시점은 이벤트로만 정하고 타이머로 정하지 않는다. 예고 시간은 예고 이펙트를 보여 주는 길이로 쓴다.
     // TODO: 동시 공격 몬스터 수(기본 2)는 개별 몬스터가 아니라 무리 전투 공통 설정에 둔다. 무리 행동 구현 시 추가.
     [Header("공격 설정")]
 
-    [Tooltip("공격 예고 시간 (초). AttackTelegraph ~ AttackHitStart 간격과 맞춘다")]
+    [Tooltip("공격 예고 시간 (초). 공격 시작부터 이 시간 동안 예고 이펙트를 보여 준다. 클립의 판정 시점도 이 값에 맞춘다")]
     [SerializeField, Min(0f)]
     private float _attackTelegraphDuration = 0.4f;
 
-    [Tooltip("공격 후딜레이 (초)")]
+    [Tooltip("공격 후딜레이 (초). 판정이 끝난 뒤 이 시간 동안 다음 행동을 하지 않는다")]
     [SerializeField, Min(0f)]
     private float _attackRecoveryDuration = 0.8f;
 
@@ -54,7 +55,7 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _attackHitRange = 1.5f;
 
-    // 패링 가능 구간은 IParryable 규약대로 애니메이션 이벤트(AttackHitStart ~ AttackHitEnd)로 정한다.
+    // 패링 가능 구간은 IParryable 규약대로 공격 판정 구간(애니메이션 이벤트)과 같다.
     // 그래서 패링 판정 시간 필드는 두지 않는다.
     [Header("패링 설정")]
 

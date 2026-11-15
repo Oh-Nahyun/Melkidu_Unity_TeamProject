@@ -48,6 +48,9 @@ public class NormalMonsterMove : MonoBehaviour
     // true면 달리기 속도, false면 걷기 속도를 향해 에이전트의 최고 속도를 옮긴다.
     private bool _isRunning;
 
+    // 추적 대상에게 공격 거리만큼 다가가 멈춰 서 있으면 true. AI 상태가 공격을 시작해도 되는지 판단하는 데 쓴다.
+    public bool HasReachedTarget => _isChasing && _isHolding;
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();

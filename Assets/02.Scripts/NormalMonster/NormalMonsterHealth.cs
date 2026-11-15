@@ -27,6 +27,6 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
         _normalMonster.DecreaseHealth(damageInfo.Damage);
 
         // 3. 피해를 받았다고 AI에 알린다. 죽었으면 Dead, 아니면 Hit 상태로 갈지는 AI가 정한다.
-        _ai.NotifyDamaged();
+        _ai.NotifyDamaged(damageInfo);
     }
 }

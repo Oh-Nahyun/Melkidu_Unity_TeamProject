@@ -1,9 +1,9 @@
+using System;
 using UnityEngine;
 
 // 일반 몬스터가 패링당했을 때의 결과를 정한다. 패링 성공 판정은 플레이어가 하고 OnParried를 호출한다.
-// 패링 가능 구간은 공격 애니메이션 이벤트가 NormalMonsterAnimationEventRelay를 거쳐 열고 닫는다.
+// 패링 가능 구간은 NormalMonsterAttack이 공격 판정 구간에 맞춰 열고 닫는다.
 // 누적·그로기 시간은 ParryStack이 관리하고, 그로기 진입·해제는 NormalMonsterAnimation.SetGroggy로 넘긴다.
-// TODO: 지금은 Punch2 전체를 패링 가능 공격(빨간 예고)으로 취급한다. 예고 색 구분이 생기면 공격마다 정한다.
 [RequireComponent(typeof(NormalMonster))]
 [RequireComponent(typeof(NormalMonsterAnimation))]
 [RequireComponent(typeof(ParryStack))]
@@ -13,10 +13,13 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
     private NormalMonsterAnimation _animation;
     private ParryStack _parryStack;
 
-    // 공격 애니메이션 이벤트로 열리고 닫히는 패링 가능 구간.
+    // 공격 판정 구간에 맞춰 열리고 닫히는 패링 가능 구간.
     private bool _isParryWindowOpen;
 
     public bool IsParryableAttackActive => _isParryWindowOpen && !_monster.IsDead;
+
+    // 열려 있던 공격이 패링당한 직후에 호출된다. NormalMonsterAttack이 구독해 그 공격의 피해를 취소한다.
+    public event Action Parried;
 
     private void Awake()
     {
@@ -38,13 +41,13 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
         _parryStack.GroggyChanged -= OnGroggyChanged;
     }
 
-    // 공격 애니메이션 이벤트에서 호출한다. 패링 가능 구간을 연다.
+    // 패링 가능 구간을 연다. NormalMonsterAttack이 공격 판정 구간을 열 때 호출한다.
     public void OpenParryWindow()
     {
         _isParryWindowOpen = true;
     }
 
-    // 공격 애니메이션 이벤트에서 호출한다. 패링 가능 구간을 닫는다.
+    // 패링 가능 구간을 닫는다. NormalMonsterAttack이 판정 구간을 닫거나 공격을 그만둘 때 호출한다.
     public void CloseParryWindow()
     {
         _isParryWindowOpen = false;
@@ -64,6 +67,9 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
         {
             _animation.PlayParried();
         }
+
+        // 결과가 Blocked여도 이번 공격은 막힌 것이므로 피해가 들어가지 않게 알린다.
+        Parried?.Invoke();
 
         return result;
     }

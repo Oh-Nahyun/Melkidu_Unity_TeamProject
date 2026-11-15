@@ -30,13 +30,14 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly int LocomotionStateHash = Animator.StringToHash(LocomotionStateName);
     private static readonly int HitStateHash = Animator.StringToHash(HitStateName);
     private static readonly int KnockbackStateHash = Animator.StringToHash(KnockbackStateName);
+    private static readonly int AttackStateHash = Animator.StringToHash(AttackStateName);
     private static readonly int SpawnRiseStateHash = Animator.StringToHash(SpawnRiseStateName);
     private static readonly int SpawnSettleStateHash = Animator.StringToHash(SpawnSettleStateName);
 
     // Hit·Knockback 전환이 없는 상태. 이 상태에서 트리거를 걸면 남아 있다가 상태가 끝난 뒤 늦게 재생된다.
+    // 공격(Punch2)은 Hit 전환만 있고 Knockback 전환은 없어서 여기에 넣지 않고 PlayKnockback에서 따로 막는다.
     private static readonly int[] ReactionLockedStateHashes =
     {
-        Animator.StringToHash(AttackStateName),
         Animator.StringToHash(ParriedStateName),
         Animator.StringToHash(GroggyStateName),
         SpawnRiseStateHash,
@@ -75,6 +76,14 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 피격 모션이 진행 중이면 true. 피격을 요청했거나(트리거 대기 중), Hit 상태이거나, Hit 상태로 들어가거나 나오는 전환 중일 때다.
     // AI의 Hit 상태가 경직이 끝났는지 판단하는 데 쓴다. PlayHit이 무시된 경우에는 처음부터 false다.
     public bool IsHitPlaying => _animator.GetBool(HitHash) || IsInOrEnteringState(HitStateHash);
+
+    // 지금 공격 모션을 시작할 수 있으면 true. Locomotion에 완전히 들어와 있고, 처리되지 않은 행동 트리거가 없을 때다.
+    // 다른 모션에서 Locomotion으로 돌아오는 전환 중에는 false다.
+    public bool CanPlayAttack => IsOnlyInState(LocomotionStateHash) && !HasPendingActionTrigger();
+
+    // 공격 모션이 진행 중이면 true. 공격을 요청했거나(트리거 대기 중), Punch2 상태이거나, Punch2로 전환 중일 때다.
+    // Punch2에서 Locomotion으로 다 넘어가거나 다른 모션(피격·패링 반응·사망)에 끊기면 false가 된다.
+    public bool IsAttackPlaying => _animator.GetBool(AttackHash) || IsInOrEnteringState(AttackStateHash);
 
     // 소환 모션이 진행 중이면 true. 두 소환 상태 중 하나에 있거나 그 상태로 전환 중일 때다.
     // 마지막 소환 상태에서 Locomotion으로 다 넘어가면 false가 된다. AI의 Spawn 상태가 소환이 끝났는지 판단하는 데 쓴다.
@@ -116,14 +125,16 @@ public class NormalMonsterAnimation : MonoBehaviour
         _animator.Update(0f);
     }
 
-    // 피격 애니메이션을 재생한다.
-    // 넉백·공격·패링 반응·그로기·소환 중에는 걸지 않는다. 이 상태들에는 Hit 전환이 없어서
+    // 피격 애니메이션을 재생한다. 공격(Punch2) 중이면 공격 모션을 끊고 재생한다.
+    // 넉백·패링 반응·그로기·소환 중에는 걸지 않는다. 이 상태들에는 Hit 전환이 없어서
     // 트리거가 남아 있다가 상태가 끝난 직후 피격 모션이 재생되기 때문이다. 피해 처리는 호출하는 쪽에서 그대로 한다.
     public void PlayHit()
     {
         if (IsKnockbackPlaying() || IsReactionLocked())
             return;
 
+        // 아직 시작하지 못한 공격이 피격 모션 뒤에 뒤늦게 나가지 않게 지운다.
+        _animator.ResetTrigger(AttackHash);
         _animator.SetTrigger(HitHash);
     }
 
@@ -133,10 +144,11 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 넉백 애니메이션을 재생한다. 제자리 모션이므로 뒤로 밀리는 이동은 호출하는 쪽이 처리한다.
-    // 넉백 중에 다시 호출하면 처음부터 재생한다. 공격·패링 반응·그로기·소환 중에는 PlayHit과 같은 이유로 걸지 않는다.
+    // 넉백 중에 다시 호출하면 처음부터 재생한다. 패링 반응·그로기·소환 중에는 PlayHit과 같은 이유로 걸지 않는다.
+    // 공격(Punch2) 중에도 걸지 않는다. Punch2에는 Knockback 전환이 없다.
     public void PlayKnockback()
     {
-        if (IsReactionLocked())
+        if (IsReactionLocked() || IsAttackPlaying)
             return;
 
         // 같은 프레임에 먼저 걸린 Hit 트리거가 넉백 뒤에 재생되지 않게 지운다.
@@ -145,14 +157,21 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 공격(Punch2) 애니메이션을 재생한다. Locomotion에서만 시작하며, 시작하지 못하면 false를 돌려준다.
-    // 패링 가능 구간은 Punch2 애니메이션 이벤트가 NormalMonsterParry에 알린다.
+    // 판정 구간(패링 가능 구간)은 Punch2 애니메이션 이벤트가 NormalMonsterAttack에 알린다.
     public bool PlayAttack()
     {
-        if (!IsOnlyInState(LocomotionStateHash) || HasPendingActionTrigger())
+        if (!CanPlayAttack)
             return false;
 
         _animator.SetTrigger(AttackHash);
         return true;
+    }
+
+    // 요청만 하고 아직 시작하지 못한 공격을 취소한다. 공격이 끊긴 뒤에 공격 모션이 뒤늦게 나가지 않게 한다.
+    // 이미 재생 중인 공격 모션은 멈추지 않는다. 그 모션은 피격·패링 반응·사망 모션이 끊는다.
+    public void CancelAttack()
+    {
+        _animator.ResetTrigger(AttackHash);
     }
 
     // 패링당한 애니메이션을 재생한다.
@@ -193,10 +212,10 @@ public class NormalMonsterAnimation : MonoBehaviour
         return _animator.GetBool(KnockbackHash) || IsInOrEnteringState(KnockbackStateHash);
     }
 
-    // 공격·패링 반응·그로기를 요청했거나, 그 상태(소환 포함)이거나, 그 상태로 전환 중이면 true.
+    // 패링 반응·그로기를 요청했거나, 그 상태(소환 포함)이거나, 그 상태로 전환 중이면 true.
     private bool IsReactionLocked()
     {
-        if (_animator.GetBool(AttackHash) || _animator.GetBool(ParryHash) || _animator.GetBool(GroggyHash))
+        if (_animator.GetBool(ParryHash) || _animator.GetBool(GroggyHash))
             return true;
 
         for (int i = 0; i < ReactionLockedStateHashes.Length; i++)

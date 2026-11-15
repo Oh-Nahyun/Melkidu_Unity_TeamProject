@@ -2,12 +2,13 @@ using UnityEngine;
 
 // 일반 몬스터의 상태 패턴 AI. 상태 머신과 9개 상태를 소유하고, 외부와 각 상태의 전환 요청을 검사한다.
 // 상태 머신은 공개하지 않는다. 모든 전환은 ChangeState(NormalMonsterStateType)를 거쳐야 아래 검사를 우회하지 못한다.
-// 실제 이동은 NormalMonsterMove, 회전은 NormalMonsterFacing, Animator 제어는 NormalMonsterAnimation이 담당한다.
+// 실제 이동은 NormalMonsterMove, 회전은 NormalMonsterFacing, 공격은 NormalMonsterAttack, Animator 제어는 NormalMonsterAnimation이 담당한다.
 // 사망 뒤 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
 [RequireComponent(typeof(NormalMonster))]
 [RequireComponent(typeof(NormalMonsterAnimation))]
 [RequireComponent(typeof(NormalMonsterMove))]
 [RequireComponent(typeof(NormalMonsterFacing))]
+[RequireComponent(typeof(NormalMonsterAttack))]
 [RequireComponent(typeof(ParryStack))]
 public class NormalMonsterAI : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class NormalMonsterAI : MonoBehaviour
     private NormalMonsterAnimation _animation;
     private NormalMonsterMove _move;
     private NormalMonsterFacing _facing;
+    private NormalMonsterAttack _attack;
     private ParryStack _parryStack;
 
     // 추적·공격 대상. TryFindTarget이 찾아 넣고, 비활성화될 때 비운다.
@@ -56,10 +58,11 @@ public class NormalMonsterAI : MonoBehaviour
     // 현재 상태 종류. HasCurrentState가 true일 때만 의미가 있다.
     public NormalMonsterStateType CurrentStateType => _currentStateType;
 
-    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 애니메이션·이동·회전 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
+    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 애니메이션·이동·회전·공격 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
     public NormalMonsterAnimation Animation => _animation;
     public NormalMonsterMove Move => _move;
     public NormalMonsterFacing Facing => _facing;
+    public NormalMonsterAttack Attack => _attack;
     public Transform Target => _target;
 
     // 타깃이 있고 씬에서 활성 상태면 true. 타깃이 파괴되거나 꺼지면 false다.
@@ -91,6 +94,7 @@ public class NormalMonsterAI : MonoBehaviour
         _animation = GetComponent<NormalMonsterAnimation>();
         _move = GetComponent<NormalMonsterMove>();
         _facing = GetComponent<NormalMonsterFacing>();
+        _attack = GetComponent<NormalMonsterAttack>();
         _parryStack = GetComponent<ParryStack>();
 
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
@@ -171,10 +175,14 @@ public class NormalMonsterAI : MonoBehaviour
 
     // 피해를 받았다고 알린다. NormalMonsterHealth가 체력을 깎은 직후에 호출한다.
     // 죽었으면 Dead로 가고, 소환·그로기 중이면 그대로 둔다(사망 > 소환 > 그로기 > 피격). 그 밖에는 Hit으로 간다.
-    // TODO: 공격 상태를 구현하면 예고 중 피격 취소 여부를 NormalMonsterStat.ShouldInterruptTelegraph로 정한다.
-    public void NotifyDamaged()
+    public void NotifyDamaged(in DamageInfo damageInfo)
     {
         if (ApplyForcedTransitions())
+            return;
+
+        // 공격을 내지르는 중(예고·판정 구간)에 맞으면, 맞은 무기가 공격을 취소시키는 종류일 때만 경직된다.
+        // 아니면 버티고 공격을 이어 간다. 피해는 이미 들어갔다. 후딜레이 중에는 평소처럼 경직된다.
+        if (_attack.IsStriking && !_monster.Stat.ShouldInterruptTelegraph(damageInfo))
             return;
 
         // 이미 Hit 상태면 전환이 거부되므로 피격 모션만 다시 재생한다.
