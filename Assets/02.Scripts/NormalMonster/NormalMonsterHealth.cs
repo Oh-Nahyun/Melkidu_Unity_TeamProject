@@ -1,18 +1,18 @@
 using UnityEngine;
 
-// 일반 몬스터가 받는 피격을 처리한다.
-// TODO: 사망 처리와 경직 규칙은 아직 구현하지 않았다.
+// 일반 몬스터가 받는 피격을 처리한다. 체력만 깎고, 그 뒤의 반응(피격 경직·사망)은 NormalMonsterAI에 알려 상태가 처리하게 한다.
+// 피격·사망 애니메이션은 Hit·Dead 상태가 재생한다.
 [RequireComponent(typeof(NormalMonster))]
-[RequireComponent(typeof(NormalMonsterAnimation))]
+[RequireComponent(typeof(NormalMonsterAI))]
 public class NormalMonsterHealth : MonoBehaviour, IDamageable
 {
-    private NormalMonsterAnimation _animation;
     private NormalMonster _normalMonster;
+    private NormalMonsterAI _ai;
 
     private void Awake()
     {
-        _animation = GetComponent<NormalMonsterAnimation>();
         _normalMonster = GetComponent<NormalMonster>();
+        _ai = GetComponent<NormalMonsterAI>();
     }
 
     public void TakeDamage(DamageInfo damageInfo)
@@ -26,14 +26,7 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
         // 2. 피해량만큼 체력을 줄인다.
         _normalMonster.DecreaseHealth(damageInfo.Damage);
 
-        // 3. 이번 피해로 체력이 0 이하가 되면 피격 애니메이션을 재생하지 않는다.
-        // TODO: 사망 애니메이션과 사망 처리를 여기에 연결한다.
-        if (_normalMonster.IsDead)
-        {
-            _animation.PlayDeath();
-            return;
-        }
-
-        _animation.PlayHit();
+        // 3. 피해를 받았다고 AI에 알린다. 죽었으면 Dead, 아니면 Hit 상태로 갈지는 AI가 정한다.
+        _ai.NotifyDamaged();
     }
 }

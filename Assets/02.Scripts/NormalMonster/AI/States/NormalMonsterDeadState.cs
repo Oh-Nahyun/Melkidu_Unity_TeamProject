@@ -1,5 +1,6 @@
 // 일반 몬스터 Dead 상태. 이동·회전·공격을 멈추고 사망 연출을 시작한다.
 // NormalMonsterAI가 Dead 이후의 일반 전환 요청을 거부하므로 이 상태에서 다른 상태로 나가지 않는다.
+// 이동은 Chase 상태가 나가면서 이미 멈췄고, 회전은 NormalMonsterFacing이 사망을 확인해 스스로 멈춘다.
 public class NormalMonsterDeadState : INormalMonsterState
 {
     private readonly NormalMonsterAI _ai;
@@ -11,8 +12,10 @@ public class NormalMonsterDeadState : INormalMonsterState
 
     public void Enter()
     {
-        // TODO: 이동·회전·공격을 멈추고 사망 애니메이션을 재생한다.
-        //       풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
+        // 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
+        _ai.Animation.PlayDeath();
+
+        // TODO: 공격 상태를 구현하면 진행 중인 공격 판정도 여기서 끊는다.
     }
 
     public void Tick(float deltaTime)

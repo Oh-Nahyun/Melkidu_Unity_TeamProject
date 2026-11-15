@@ -17,12 +17,14 @@ public class NormalMonsterAnimation : MonoBehaviour
 
     // NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
     private const string LocomotionStateName = "Locomotion";
+    private const string HitStateName = "NormalMonster_Hit";
     private const string KnockbackStateName = "NormalMonster_Knockback";
     private const string AttackStateName = "NormalMonster_Punch2";
     private const string ParriedStateName = "NormalMonster_Punch2_Reverse";
     private const string GroggyStateName = "NormalMonster_Idle1";
 
     private static readonly int LocomotionStateHash = Animator.StringToHash(LocomotionStateName);
+    private static readonly int HitStateHash = Animator.StringToHash(HitStateName);
     private static readonly int KnockbackStateHash = Animator.StringToHash(KnockbackStateName);
 
     // Hit·Knockback 전환이 없는 상태. 이 상태에서 트리거를 걸면 남아 있다가 상태가 끝난 뒤 늦게 재생된다.
@@ -37,7 +39,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly string[] DebugStateNames =
     {
         LocomotionStateName,
-        "NormalMonster_Hit",
+        HitStateName,
         "NormalMonster_Death",
         KnockbackStateName,
         AttackStateName,
@@ -59,6 +61,10 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 디버그·테스트 표시용 현재 파라미터 값.
     public float CurrentSpeed => _animator.GetFloat(SpeedHash);
     public float CurrentTurn => _animator.GetFloat(TurnHash);
+
+    // 피격 모션이 진행 중이면 true. 피격을 요청했거나(트리거 대기 중), Hit 상태이거나, Hit 상태로 들어가거나 나오는 전환 중일 때다.
+    // AI의 Hit 상태가 경직이 끝났는지 판단하는 데 쓴다. PlayHit이 무시된 경우에는 처음부터 false다.
+    public bool IsHitPlaying => _animator.GetBool(HitHash) || IsInOrEnteringState(HitStateHash);
 
     // 디버그·테스트 표시용 Base Layer 현재 상태 이름. 전환 중이면 다음 상태 이름을 돌려준다.
     public string CurrentStateName

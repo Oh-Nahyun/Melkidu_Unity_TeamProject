@@ -5,6 +5,7 @@ using UnityEngine;
 // 실제 이동은 NormalMonsterMove, 회전은 NormalMonsterFacing, Animator 제어는 NormalMonsterAnimation이 담당한다.
 // 사망 뒤 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
 [RequireComponent(typeof(NormalMonster))]
+[RequireComponent(typeof(NormalMonsterAnimation))]
 [RequireComponent(typeof(NormalMonsterMove))]
 [RequireComponent(typeof(NormalMonsterFacing))]
 [RequireComponent(typeof(ParryStack))]
@@ -23,6 +24,7 @@ public class NormalMonsterAI : MonoBehaviour
     private readonly Collider[] _detectBuffer = new Collider[DetectBufferSize];
 
     private NormalMonster _monster;
+    private NormalMonsterAnimation _animation;
     private NormalMonsterMove _move;
     private NormalMonsterFacing _facing;
     private ParryStack _parryStack;
@@ -53,7 +55,8 @@ public class NormalMonsterAI : MonoBehaviour
     // 현재 상태 종류. HasCurrentState가 true일 때만 의미가 있다.
     public NormalMonsterStateType CurrentStateType => _currentStateType;
 
-    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 이동·회전 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
+    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 애니메이션·이동·회전 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
+    public NormalMonsterAnimation Animation => _animation;
     public NormalMonsterMove Move => _move;
     public NormalMonsterFacing Facing => _facing;
     public Transform Target => _target;
@@ -67,6 +70,7 @@ public class NormalMonsterAI : MonoBehaviour
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
+        _animation = GetComponent<NormalMonsterAnimation>();
         _move = GetComponent<NormalMonsterMove>();
         _facing = GetComponent<NormalMonsterFacing>();
         _parryStack = GetComponent<ParryStack>();
@@ -130,6 +134,21 @@ public class NormalMonsterAI : MonoBehaviour
         return true;
     }
 
+    // 피해를 받았다고 알린다. NormalMonsterHealth가 체력을 깎은 직후에 호출한다.
+    // 죽었으면 Dead로 가고, 그로기 중이면 그대로 둔다(사망 > 그로기 > 피격). 그 밖에는 Hit으로 간다.
+    // TODO: 공격 상태를 구현하면 예고 중 피격 취소 여부를 NormalMonsterStat.ShouldInterruptTelegraph로 정한다.
+    public void NotifyDamaged()
+    {
+        if (ApplyForcedTransitions())
+            return;
+
+        // 이미 Hit 상태면 전환이 거부되므로 피격 모션만 다시 재생한다.
+        if (!ChangeState(NormalMonsterStateType.Hit) && HasCurrentState && _currentStateType == NormalMonsterStateType.Hit)
+        {
+            _hitState.Restart();
+        }
+    }
+
     // 상태 전환을 요청한다. 전환에 성공하면 true를 돌려준다.
     // 다음 경우에는 거부한다.
     // - 이 컴포넌트가 활성 상태가 아닐 때
@@ -162,20 +181,24 @@ public class NormalMonsterAI : MonoBehaviour
     }
 
     // 어떤 상태에 있든 끊고 들어가는 전환을 처리한다. 우선순위는 사망 > 그로기다.
+    // 사망이나 그로기에 해당하면 true를 돌려준다. 이때는 피격 같은 더 낮은 우선순위의 전환을 하지 않는다.
     // 이미 그 상태면 ChangeState가 거부하므로 매 프레임 불러도 다시 들어가지 않는다.
-    // TODO: 넉백·피격은 StaggerController를 만들면 우선순위(사망 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
-    private void ApplyForcedTransitions()
+    // TODO: 넉백은 구현할 때 우선순위(사망 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
+    private bool ApplyForcedTransitions()
     {
         if (_monster.IsDead)
         {
             ChangeState(NormalMonsterStateType.Dead);
-            return;
+            return true;
         }
 
         if (_parryStack.IsGroggy)
         {
             ChangeState(NormalMonsterStateType.Groggy);
+            return true;
         }
+
+        return false;
     }
 
     private INormalMonsterState GetState(NormalMonsterStateType stateType)
