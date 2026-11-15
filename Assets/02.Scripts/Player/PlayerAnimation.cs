@@ -16,6 +16,17 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int IsChargingHash = Animator.StringToHash("IsCharging");
     private static readonly int HeavyAttackHash = Animator.StringToHash("HeavyAttack");
     private static readonly int ChargePoseTimeHash = Animator.StringToHash("ChargePoseTime");
+    private static readonly int IsGuardingHash = Animator.StringToHash("IsGuarding");
+    private static readonly int IsParryingHash = Animator.StringToHash("IsParrying");
+    private static readonly int ParryHash = Animator.StringToHash("Parry");
+    private static readonly int GuardHash = Animator.StringToHash("Guard");
+    private static readonly int GuardStartHash = Animator.StringToHash("GuardStart");
+    private static readonly int WeaponSwitchInHash = Animator.StringToHash("WeaponSwitchIn");
+    private static readonly int WeaponSwitchOutHash = Animator.StringToHash("WeaponSwitchOut");
+    private static readonly int HitXHash = Animator.StringToHash("HitX");
+    private static readonly int HitYHash = Animator.StringToHash("HitY");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int DeadHash = Animator.StringToHash("Dead");
 
     [Header("설정값")]
     [SerializeField] private float _walkBlendValue = 0.5f;
@@ -101,6 +112,62 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayHeavyAttackAnimation()
     {
         _animator.SetTrigger(HeavyAttackHash);
+    }
+
+    public void PlayGuardAnimation(bool isGuarding)
+    {
+        _animator.SetBool(IsGuardingHash, isGuarding);
+    }
+
+    public void SetParryWindow(bool isParryWindow)
+    {
+        _animator.SetBool(IsParryingHash, isParryWindow);
+    }
+
+    // 가드·패링 진입 신호. 어느 상태에서든 Any State 트랜지션으로 한 번만 진입한다
+    public void PlayGuardStartAnimation()
+    {
+        _animator.SetTrigger(GuardStartHash);
+    }
+
+    // 가드 해제 시 소비되지 않은 진입 신호가 남지 않게 한다
+    public void ResetGuardStartTrigger()
+    {
+        _animator.ResetTrigger(GuardStartHash);
+    }
+
+    public void PlayParrySuccessAnimation()
+    {
+        _animator.SetTrigger(ParryHash);
+    }
+
+    public void PlayGuardHitAnimation()
+    {
+        _animator.SetTrigger(GuardHash);
+    }
+
+    public void ResetParryTriggers()
+    {
+        _animator.ResetTrigger(ParryHash);
+        _animator.ResetTrigger(GuardHash);
+    }
+
+    public void PlayWeaponSwitchAnimation(bool isStart)
+    {
+        int weaponSwitchHash = isStart ? WeaponSwitchInHash : WeaponSwitchOutHash;
+        _animator.SetTrigger(weaponSwitchHash);
+    }
+
+    public void PlayHitAnimation(Vector2 direction)
+    {
+        _animator.SetFloat(HitXHash, direction.x);
+        _animator.SetFloat(HitYHash, direction.y);
+        _animator.SetTrigger(HitHash);
+    }
+
+    public void PlayDeadAnimation()
+    {
+        _animator.SetTrigger(DeadHash);
     }
 
     public void ReturnModelRotation()

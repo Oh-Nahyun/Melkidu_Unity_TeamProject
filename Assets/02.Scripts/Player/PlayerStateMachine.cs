@@ -1,15 +1,19 @@
 using System;
+using UnityEngine;
 
 public enum PlayerState
 {
-    Locomotion,         // 대기, 이동, 달리기
-    Dash,               // 대시
-    ComboAttack,        // 연격
-    Charge,             // 강공격 차지
-    ChargeAttack,       // 강공격
-    Guard,              // 패링 및 가드
-    Skill,              // 스킬
-    WeaponSwitch        // 무기 전환
+    Locomotion,   // 대기, 이동, 달리기
+    Dash,         // 대시
+    ComboAttack,  // 연격
+    Charge,       // 강공격 차지
+    ChargeAttack, // 강공격
+    Parry,        // 패링
+    Guard,        // 가드
+    Skill,        // 스킬
+    WeaponSwitch, // 무기 전환
+    Hit,          // 피격
+    Dead          // 사망
 }
 
 public class PlayerStateMachine
@@ -32,6 +36,7 @@ public class PlayerStateMachine
 
         PlayerState previousState = _currentState;
         _currentState = nextState;
+        Debug.Log($"[PlayerStateMachine.cs] - 상태 변경: {previousState} -> {nextState}");
 
         StateChangeEvent?.Invoke(previousState, _currentState);
         return true;
@@ -39,7 +44,7 @@ public class PlayerStateMachine
 
     private static bool CanChange(PlayerState currentState, PlayerState nextState)
     {
-        if (currentState == nextState) return false;
+        if (currentState == PlayerState.Dead || currentState == nextState) return false;
 
         switch (nextState)
         {
@@ -47,8 +52,13 @@ public class PlayerStateMachine
                 return true;
 
             case PlayerState.Dash:
-            case PlayerState.Guard:
                 return CanCancel(currentState);
+
+            case PlayerState.Parry:
+                return currentState is PlayerState.Locomotion or PlayerState.Charge;
+
+            case PlayerState.Guard:
+                return currentState is PlayerState.Parry or PlayerState.Locomotion or PlayerState.Charge;
 
             case PlayerState.ComboAttack:
             case PlayerState.Charge:
@@ -59,6 +69,10 @@ public class PlayerStateMachine
             case PlayerState.ChargeAttack:
                 return currentState == PlayerState.Charge;
 
+            case PlayerState.Hit:
+            case PlayerState.Dead:
+                return true;
+
             default:
                 return false;
         }
@@ -68,6 +82,7 @@ public class PlayerStateMachine
     {
         return playerState is PlayerState.Locomotion
             or PlayerState.Charge
+            or PlayerState.Parry
             or PlayerState.Guard;
     }
 }
