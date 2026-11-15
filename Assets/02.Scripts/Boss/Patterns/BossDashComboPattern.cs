@@ -6,6 +6,9 @@ using UnityEngine;
 /// </summary>
 public class BossDashComboPattern : BossPatternBase
 {
+    [Header("돌진을 멈추는 플레이어와의 거리")]
+    [SerializeField, Min(0f)] private float _dashStopDistance = 3f;
+
     [Header("연속 공격 중 플레이어를 바라볼지 여부")]
     [SerializeField] private bool _lookAtPlayerWhileAttacking = true;
 
@@ -18,10 +21,8 @@ public class BossDashComboPattern : BossPatternBase
     private static readonly int UseDashComboHash = Animator.StringToHash("UseDashCombo");
 
     /// <summary>
-    /// 보스 애니메이터 상태 해쉬값. Dash → AirAttackCombo → JumpOut 순서로 Exit Time에 따라 넘어간다
+    /// 보스 애니메이터 상태 해쉬값. DashBeforeAirAttack → AirAttackCombo → JumpOut 순서로 Exit Time에 따라 넘어간다
     /// </summary>
-    private static readonly int DashStateHash = Animator.StringToHash("Dash");
-
     private static readonly int AirAttackComboStateHash = Animator.StringToHash("AirAttackCombo");
 
     private static readonly int JumpOutStateHash = Animator.StringToHash("JumpOut");
@@ -61,7 +62,7 @@ public class BossDashComboPattern : BossPatternBase
         {
             if (!hasArrived)
             {
-                hasArrived = BossMove.Dash();
+                hasArrived = BossMove.Dash(_dashStopDistance);
             }
 
             yield return null;

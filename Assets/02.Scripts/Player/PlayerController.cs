@@ -5,6 +5,12 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerCombat))]
 [RequireComponent(typeof(PlayerDash))]
 [RequireComponent(typeof(PlayerTurn))]
+[RequireComponent(typeof(PlayerParry))]
+[RequireComponent(typeof(PlayerHealth))]
+[RequireComponent(typeof(PlayerDualBlade))]
+[RequireComponent(typeof(PlayerHit))]
+[RequireComponent(typeof(PlayerCamera))]
+[RequireComponent(typeof(PlayerTargeting))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -13,10 +19,18 @@ public class PlayerController : MonoBehaviour
     private PlayerCombat _playerCombat;
     private PlayerDash _playerDash;
     private PlayerTurn _playerTurn;
+    private PlayerParry _playerParry;
+    private PlayerHealth _playerHealth;
+    private PlayerDualBlade _playerDualBlade;
+    private PlayerHit _playerHit;
+    private PlayerCamera _playerCamera;
+    private PlayerTargeting _playerTargeting;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
+
+    private Vector3 _lastHitDirection;
 
     private void Awake()
     {
@@ -25,6 +39,12 @@ public class PlayerController : MonoBehaviour
         _playerCombat = GetComponent<PlayerCombat>();
         _playerDash = GetComponent<PlayerDash>();
         _playerTurn = GetComponent<PlayerTurn>();
+        _playerParry = GetComponent<PlayerParry>();
+        _playerHealth = GetComponent<PlayerHealth>();
+        _playerDualBlade = GetComponent<PlayerDualBlade>();
+        _playerHit = GetComponent<PlayerHit>();
+        _playerCamera = GetComponent<PlayerCamera>();
+        _playerTargeting = GetComponent<PlayerTargeting>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -42,8 +62,12 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.GuardUpEvent += OnGuardUp;
         _playerInputReader.SkillDownEvent += OnSkillDown;
         _playerInputReader.WeaponSwitchDownEvent += OnWeaponSwitchDown;
+        _playerInputReader.CameraFocusDownEvent += OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
+        _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
+        _playerHealth.DamageReceivedEvent += OnDamageReceived;
+        _playerHealth.DiedEvent += OnDied;
         _playerStateMachine.StateChangeEvent += OnStateChanged;
     }
 
@@ -56,8 +80,12 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.GuardUpEvent -= OnGuardUp;
         _playerInputReader.SkillDownEvent -= OnSkillDown;
         _playerInputReader.WeaponSwitchDownEvent -= OnWeaponSwitchDown;
+        _playerInputReader.CameraFocusDownEvent -= OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
+        _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
+        _playerHealth.DamageReceivedEvent -= OnDamageReceived;
+        _playerHealth.DiedEvent -= OnDied;
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
     }
 
@@ -76,7 +104,9 @@ public class PlayerController : MonoBehaviour
 
         if (_playerStateMachine.CurrentState == PlayerState.Charge)
         {
-            _playerStateMachine.TryChangeState(_playerCombat.IsChargeReady ? PlayerState.ChargeAttack : PlayerState.Locomotion);
+            _playerStateMachine.TryChangeState(_playerCombat.IsChargeReady
+                ? PlayerState.ChargeAttack
+                : PlayerState.Locomotion);
             return;
         }
 
@@ -85,18 +115,32 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardDown()
     {
-        Debug.Log("Guard Down");
-        // _playerStateMachine.TryChangeState(PlayerState.Guard);
+        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsParrySucceeded)
+        {
+            _playerParry.BeginParry();
+            return;
+        }
+
+        if (_playerParry.IsReparryLocked)
+        {
+            _playerStateMachine.TryChangeState(PlayerState.Guard);
+            return;
+        }
+
+        _playerStateMachine.TryChangeState(PlayerState.Parry);
     }
 
     private void OnGuardUp()
     {
-        Debug.Log("Guard Up");
-        // _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+        if (!IsGuardingState()) return;
+
+        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void OnDashDown()
     {
+        if (!_playerDash.CanDash) return;
+
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
 
@@ -108,8 +152,22 @@ public class PlayerController : MonoBehaviour
 
     private void OnWeaponSwitchDown()
     {
-        Debug.Log("Weapon Switch Down");
-        // _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
+        // 1. 게이지 확인
+        if (!_playerDualBlade.IsGaugeFull)
+        {
+            Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
+            return;
+        }
+
+        _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
+    }
+
+    // 타깃 고정은 행동 상태와 별개라 사망만 아니면 언제든 켜고 끈다
+    private void OnCameraFocusDown()
+    {
+        if (_playerStateMachine.CurrentState == PlayerState.Dead) return;
+
+        _playerTargeting.ToggleLockOn(_playerCamera.Forward);
     }
 
     private void OnAttackEnded()
@@ -117,30 +175,45 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
+    private void OnParrySuccessEnded()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
+
+        _playerStateMachine.TryChangeState(_playerInputReader.IsGuardHeld ? PlayerState.Guard : PlayerState.Locomotion);
+    }
+
+    private void OnDamageReceived(DamageInfo damageInfo)
+    {
+        if (IsGuardingState() && _playerParry.TryBlock(damageInfo))
+        {
+            _playerHealth.ApplyGuardedDamage(damageInfo);
+            return;
+        }
+
+        _playerHealth.ApplyDamage(damageInfo);
+        _playerDualBlade.ApplyHitPenalty();
+        _lastHitDirection = damageInfo.HitDirection;
+
+        _playerStateMachine.TryChangeState(PlayerState.Hit);
+    }
+
+    private void OnDied()
+    {
+        _playerStateMachine.TryChangeState(PlayerState.Dead);
+        _playerTargeting.ReleaseLockOn();
+    }
+
+    private bool IsGuardingState()
+    {
+        if (_playerParry.IsParrySucceeded) return false;
+
+        return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
+    }
+
     private void OnStateChanged(PlayerState currentState, PlayerState nextState)
     {
         ExitState(currentState);
         EnterState(nextState);
-    }
-
-    private void ExitState(PlayerState playerState)
-    {
-        switch (playerState)
-        {
-            case PlayerState.Locomotion:
-                _playerTurn.StopTurn();
-                break;
-            case PlayerState.Charge:
-                _playerCombat.EndCharge();
-                break;
-            case PlayerState.ComboAttack:
-            case PlayerState.ChargeAttack:
-                _playerCombat.EndAttack();
-                break;
-            case PlayerState.Dash:
-                _playerDash.EndDash();
-                break;
-        }
     }
 
     private void EnterState(PlayerState playerState)
@@ -162,6 +235,55 @@ public class PlayerController : MonoBehaviour
                 _playerCombat.EndAttackPress();
                 _playerMovement.BeginAttackRotation();
                 _playerDash.StartDash(_playerInputReader.MoveInput);
+                _playerHealth.ApplyDashInvincible();
+                break;
+            case PlayerState.Parry:
+                _playerCombat.EndAttackPress();
+                _playerParry.BeginParry();
+                break;
+            case PlayerState.Guard:
+                _playerCombat.EndAttackPress();
+                _playerParry.BeginGuard();
+                break;
+            case PlayerState.WeaponSwitch:
+                _playerDualBlade.StartWeaponSwitch();
+                // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
+                _playerHealth.ApplyWeaponSwitchInvincible();
+                break;
+            case PlayerState.Hit:
+                _playerCombat.EndAttackPress();
+                _playerHit.StartHit(_lastHitDirection);
+                break;
+            case PlayerState.Dead:
+                _playerCombat.EndAttackPress();
+                _playerHit.StartDeath();
+                break;
+        }
+    }
+
+    private void ExitState(PlayerState playerState)
+    {
+        switch (playerState)
+        {
+            case PlayerState.Locomotion:
+                _playerTurn.StopTurn();
+                break;
+            case PlayerState.Charge:
+                _playerCombat.EndCharge();
+                break;
+            case PlayerState.ComboAttack:
+            case PlayerState.ChargeAttack:
+                _playerCombat.EndAttack();
+                break;
+            case PlayerState.Dash:
+                _playerDash.EndDash();
+                break;
+            case PlayerState.Parry:
+            case PlayerState.Guard:
+                _playerParry.EndGuard();
+                break;
+            case PlayerState.WeaponSwitch:
+                _playerDualBlade.EndWeaponSwitch();
                 break;
         }
     }
@@ -188,14 +310,23 @@ public class PlayerController : MonoBehaviour
             case PlayerState.ChargeAttack:
                 PerformChargeAttack();
                 break;
-            case PlayerState.Guard:
-                PerformGuard();
+            case PlayerState.Parry:
+                PerformParry();
                 break;
             case PlayerState.Skill:
                 PerformSkill();
                 break;
+            case PlayerState.Guard:
+                PerformGuard();
+                break;
             case PlayerState.WeaponSwitch:
                 PerformWeaponSwitch();
+                break;
+            case PlayerState.Hit:
+                PerformHit();
+                break;
+            case PlayerState.Dead:
+                PerformDead();
                 break;
         }
     }
@@ -214,6 +345,7 @@ public class PlayerController : MonoBehaviour
         _playerTurn.UpdateTurn(_playerMovement.IsMoving);
 
         if (_playerCombat.IsDecisionTimeOver) _playerStateMachine.TryChangeState(PlayerState.Charge);
+        if (_playerDualBlade.IsDualBladeTimeOver) _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
 
     private void PerformDash()
@@ -239,9 +371,30 @@ public class PlayerController : MonoBehaviour
         _playerMovement.HoldPosition();
     }
 
+    private void PerformParry()
+    {
+        _playerMovement.HoldPosition();
+
+        int parriedCount = _playerParry.TryParry();
+        if (parriedCount > 0)
+        {
+            if (!_playerParry.IsParrySucceeded) _playerParry.PlayParrySuccess();
+
+            for (int i = 0; i < parriedCount; i++)
+            {
+                _playerHealth.ApplyParryReward();
+                _playerDualBlade.ApplyParryReward();
+            }
+        }
+
+        if (_playerParry.IsParrySucceeded) return;
+
+        if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(PlayerState.Guard);
+    }
+
     private void PerformGuard()
     {
-        _playerMovement.Move(_playerInputReader.MoveInput, false);
+        _playerMovement.HoldPosition();
     }
 
     private void PerformSkill()
@@ -250,5 +403,23 @@ public class PlayerController : MonoBehaviour
 
     private void PerformWeaponSwitch()
     {
+        _playerMovement.HoldPosition();
+
+        if (_playerDualBlade.CheckWeaponSwitchFinished())
+        {
+            _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+        }
+    }
+
+    private void PerformHit()
+    {
+        _playerMovement.HoldPosition();
+
+        if (_playerHit.CheckHitFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    private void PerformDead()
+    {
+        _playerMovement.HoldPosition();
     }
 }

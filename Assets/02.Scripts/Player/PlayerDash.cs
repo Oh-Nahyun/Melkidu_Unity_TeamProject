@@ -4,26 +4,36 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerCamera))]
 public class PlayerDash : MonoBehaviour
 {
+    [Header("대시 설정값")]
+    [SerializeField] private float _dashCoolTime = 0.8f;
+
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
     private PlayerCamera _playerCamera;
 
-    private bool _hasEnteredDash;
+    // 필드값
     private Vector3 _dashWorldDirection;
+    private bool _hasEnteredDash;
+    private float _dashCoolTimeRemaining;
 
     // 상수
     private const float MoveInputThreshold = 0.01f;
     private static readonly int DashTagHash = Animator.StringToHash("Dash");
-    // private static readonly int LocomotionTagHash = Animator.StringToHash("Locomotion");
-    // private static readonly int TurnTagHash = Animator.StringToHash("Turn");
-    //
-    // public bool CanStartDash => _playerAnimation.IsPlayingTag(LocomotionTagHash)
-    //     || _playerAnimation.IsPlayingTag(TurnTagHash);
+
+    // 프로퍼티
+    public bool CanDash => _dashCoolTimeRemaining <= 0f;
 
     private void Awake()
     {
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerCamera = GetComponent<PlayerCamera>();
+    }
+
+    private void Update()
+    {
+        if (CanDash) return;
+
+        _dashCoolTimeRemaining = Mathf.Max(0f, _dashCoolTimeRemaining - Time.deltaTime);
     }
 
     public void StartDash(Vector2 moveInput)
@@ -33,6 +43,7 @@ public class PlayerDash : MonoBehaviour
         _dashWorldDirection = _playerCamera.GetRelativeDirection(direction);
         _playerAnimation.PlayDashAnimation(direction);
         _hasEnteredDash = false;
+        _dashCoolTimeRemaining = _dashCoolTime;
     }
 
     public bool CheckDashFinished()
