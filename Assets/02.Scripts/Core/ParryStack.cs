@@ -18,6 +18,9 @@ public class ParryStack : MonoBehaviour
 
     public int Current => _current;
     public int Threshold => _threshold;
+
+    // 그로기 지속 시간(초). 그로기 연출 길이를 맞출 때 읽는다.
+    public float GroggyDuration => _groggyDuration;
     public bool IsGroggy => Time.time < _groggyUntil;
     public bool IsResisting => !IsGroggy && Time.time < _resistUntil;
 

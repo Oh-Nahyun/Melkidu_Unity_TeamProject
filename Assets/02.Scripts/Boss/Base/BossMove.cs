@@ -122,6 +122,7 @@ public class BossMove : MonoBehaviour
         }
 
         _isDodging = false;
+        _animator.ResetTrigger(UseDodgeHash);
         _animator.SetBool(CanChaseHash, false);
         _animator.SetBool(IsDodgingHash, false);
     }
