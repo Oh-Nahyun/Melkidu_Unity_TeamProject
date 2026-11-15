@@ -3,15 +3,17 @@ using UnityEngine;
 
 public enum PlayerState
 {
-    Locomotion,         // 대기, 이동, 달리기
-    Dash,               // 대시
-    ComboAttack,        // 연격
-    Charge,             // 강공격 차지
-    ChargeAttack,       // 강공격
-    Parry,
-    Guard,              // 패링 및 가드
-    Skill,              // 스킬
-    WeaponSwitch        // 무기 전환
+    Locomotion,   // 대기, 이동, 달리기
+    Dash,         // 대시
+    ComboAttack,  // 연격
+    Charge,       // 강공격 차지
+    ChargeAttack, // 강공격
+    Parry,        // 패링
+    Guard,        // 가드
+    Skill,        // 스킬
+    WeaponSwitch, // 무기 전환
+    Hit,          // 피격
+    Dead          // 사망
 }
 
 public class PlayerStateMachine
@@ -42,7 +44,7 @@ public class PlayerStateMachine
 
     private static bool CanChange(PlayerState currentState, PlayerState nextState)
     {
-        if (currentState == nextState) return false;
+        if (currentState == PlayerState.Dead || currentState == nextState) return false;
 
         switch (nextState)
         {
@@ -66,6 +68,10 @@ public class PlayerStateMachine
 
             case PlayerState.ChargeAttack:
                 return currentState == PlayerState.Charge;
+
+            case PlayerState.Hit:
+            case PlayerState.Dead:
+                return true;
 
             default:
                 return false;

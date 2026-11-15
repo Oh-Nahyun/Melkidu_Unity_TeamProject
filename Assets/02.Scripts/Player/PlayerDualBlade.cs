@@ -73,8 +73,6 @@ public class PlayerDualBlade : MonoBehaviour
 
         _weaponSocketL.SetActive(nextBladeState);
         _playerAnimation.PlayWeaponSwitchAnimation(nextBladeState);
-
-        Debug.Log($"[PlayerDualBlade.cs] - 무기 전환 애니메이션 시작");
     }
 
     public bool CheckWeaponSwitchFinished()
@@ -94,6 +92,5 @@ public class PlayerDualBlade : MonoBehaviour
         _isDualBladeState = !_isDualBladeState;
 
         if (_isDualBladeState) _currentDualBladeTime = _initialDualBladeTime;
-        Debug.Log($"[PlayerDualBlade.cs] - 무기 전환 애니메이션 종료");
     }
 }

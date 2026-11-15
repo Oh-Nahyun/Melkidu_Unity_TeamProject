@@ -1,10 +1,15 @@
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(PlayerTargeting))]
 public class PlayerCamera : MonoBehaviour
 {
     [Header("컴포넌트")]
     [SerializeField] private Transform _playerCameraTransform; // 컴포넌트
+
+    // 숄더뷰 카메라. 전투 구도에서 CameraDistance만 바꾼다
+    [SerializeField] private CinemachineThirdPersonFollow _thirdPersonFollow;
 
     [Header("설정값")]
     [SerializeField] private float _sensitivity = 0.1f; // 마우스 감도
@@ -12,10 +17,32 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float _minPitch = -30f; // 상하 회전 제한 각도
     [SerializeField] private float _maxPitch = 60f;
 
+    [Header("전투 구도 설정값")]
+    [SerializeField] private float _exploreDistance = 3f;      // 탐색 구도 거리
+
+    [SerializeField] private float _farCombatDistance = 3.5f;  // 감지 최대 거리 안에 적이 있을 때 (보스전 최대값)
+    [SerializeField] private float _nearCombatDistance = 4f;   // 가까운 거리 안에 적이 있을 때
+    [SerializeField] private float _distanceSmoothTime = 0.6f; // 거리가 목표값에 다가가는 시간 (클수록 느긋하게)
+
+    [Header("보스전 구도 설정값")]
+    [SerializeField] private float _bossCloseRange = 6f; // 보스가 이 거리 이내면 3.5 (먼 단계 거리)
+
+    [SerializeField] private float _bossFarRange = 14f;  // 보스가 이 거리 이상이면 4 (가까운 단계 거리). 사이는 거리에 비례
+
+    [Header("타깃 고정 설정값")]
+    // 화면 중앙에서 좌우 가장자리까지를 1로 볼 때, 고정 대상이 이 비율보다 바깥으로 나가면 좌우를 보정한다
+    [SerializeField, Range(0f, 1f)] private float _lockOnCenterZoneRatio = 0.35f;
+
+    [SerializeField] private float _lockOnRecenterSmoothTime = 0.2f; // 벗어난 대상을 중앙 영역 가장자리로 되돌리는 시간
+
+    private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
     private float _yaw;
     private float _pitch;
+    private float _yawVelocity;
+    private float _distanceVelocity;
 
+    private Camera _mainCamera;
     private Transform _cameraTransform;
 
     public Vector3 Forward => FlattenDirection(_cameraTransform.forward);
@@ -26,7 +53,9 @@ public class PlayerCamera : MonoBehaviour
     private void Awake()
     {
         _lookAction = InputSystem.actions.FindAction("Player/Look");
-        _cameraTransform = Camera.main.transform;
+        _mainCamera = Camera.main;
+        _cameraTransform = _mainCamera.transform;
+        _playerTargeting = GetComponent<PlayerTargeting>();
     }
 
     private void OnEnable()
@@ -37,16 +66,106 @@ public class PlayerCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector2 look = _lookAction.ReadValue<Vector2>();
+        UpdateLookRotation();
 
-        _yaw += look.x * _sensitivity;
-        _pitch = Mathf.Clamp(_pitch - look.y * _sensitivity, _minPitch, _maxPitch);
+        if (_playerTargeting.IsLockedOn)
+        {
+            KeepLockOnTargetInCenterZone();
+        }
+        else
+        {
+            _yawVelocity = 0f;
+        }
+
         _playerCameraTransform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+        UpdateCameraDistance();
     }
 
     public Vector3 GetRelativeDirection(Vector2 input)
     {
         return Forward * input.y + Right * input.x;
+    }
+
+    // 마우스 입력으로 시점을 돌린다 (고정 중에도 동일)
+    private void UpdateLookRotation()
+    {
+        Vector2 look = _lookAction.ReadValue<Vector2>();
+
+        _yaw += look.x * _sensitivity;
+        _pitch = Mathf.Clamp(_pitch - look.y * _sensitivity, _minPitch, _maxPitch);
+    }
+
+    // 고정 대상이 화면 중앙 영역 안에 있으면 그대로 두고, 벗어나면 벗어난 만큼만 좌우를 부드럽게 보정한다
+    private void KeepLockOnTargetInCenterZone()
+    {
+        Vector3 toTarget = _playerTargeting.LockOnPoint - _playerCameraTransform.position;
+        toTarget.y = 0f;
+        if (toTarget.sqrMagnitude <= Mathf.Epsilon) return;
+
+        float targetYaw = Quaternion.LookRotation(toTarget).eulerAngles.y;
+        float offset = Mathf.DeltaAngle(_yaw, targetYaw);
+        float centerZoneAngle = GetHalfHorizontalFov() * _lockOnCenterZoneRatio;
+
+        if (Mathf.Abs(offset) <= centerZoneAngle)
+        {
+            _yawVelocity = 0f;
+            return;
+        }
+
+        // 대상을 화면 중앙이 아니라 중앙 영역 가장자리까지만 되돌린다
+        float edgeYaw = targetYaw - Mathf.Sign(offset) * centerZoneAngle;
+        _yaw = Mathf.SmoothDampAngle(_yaw, edgeYaw, ref _yawVelocity, _lockOnRecenterSmoothTime);
+    }
+
+    // 세로 시야각과 화면 비율로 가로 시야각의 절반을 구한다
+    private float GetHalfHorizontalFov()
+    {
+        float halfVerticalRadian = _mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+        return Mathf.Atan(Mathf.Tan(halfVerticalRadian) * _mainCamera.aspect) * Mathf.Rad2Deg;
+    }
+
+    // 전투 거리 단계에 맞춰 카메라 거리를 부드럽게 바꾼다
+    private void UpdateCameraDistance()
+    {
+        _thirdPersonFollow.CameraDistance = Mathf.SmoothDamp(
+            _thirdPersonFollow.CameraDistance,
+            GetTargetDistance(),
+            ref _distanceVelocity,
+            _distanceSmoothTime
+        );
+    }
+
+    private float GetTargetDistance()
+    {
+        float distance = GetCombatRangeDistance();
+
+        // 보스전: 보스와 멀어질수록 3.5 → 4로 넓혀 플레이어와 보스가 함께 보이게 한다
+        if (_playerTargeting.TryGetBossDistance(out float bossDistance))
+        {
+            float farRatio = Mathf.InverseLerp(_bossCloseRange, _bossFarRange, bossDistance);
+            float bossCameraDistance = Mathf.Lerp(_farCombatDistance, _nearCombatDistance, farRatio);
+            distance = Mathf.Max(distance, bossCameraDistance);
+        }
+
+        return distance;
+    }
+
+    private float GetCombatRangeDistance()
+    {
+        CombatRange combatRange = _playerTargeting.CombatRange;
+
+        // 타깃 고정 중에는 대상이 감지 거리 밖이어도 전투 구도를 유지한다
+        if (_playerTargeting.IsLockedOn && combatRange == CombatRange.None) combatRange = CombatRange.Far;
+
+        switch (combatRange)
+        {
+            case CombatRange.Near:
+                return _nearCombatDistance;
+            case CombatRange.Far:
+                return _farCombatDistance;
+            default:
+                return _exploreDistance;
+        }
     }
 
     private static Vector3 FlattenDirection(Vector3 direction)
