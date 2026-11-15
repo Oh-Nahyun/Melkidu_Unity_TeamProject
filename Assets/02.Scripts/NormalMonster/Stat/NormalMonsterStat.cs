@@ -12,11 +12,15 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(1f)]
     private float _maxHealth = 30f;
 
-    [Tooltip("이동 속도 (m/s)")]
+    [Tooltip("이동 속도 (m/s). 탐지 거리 안에서 달려서 쫓을 때의 속도")]
     [SerializeField, Min(0f)]
     private float _moveSpeed = 3.5f;
 
-    [Tooltip("플레이어 탐지 거리 (m)")]
+    [Tooltip("탐지 거리 밖에서 걸어서 다가갈 때의 속도 비율. 이동 속도에 곱한다 (0.5 = 절반)")]
+    [SerializeField, Range(0f, 1f)]
+    private float _walkSpeedRatio = 0.5f;
+
+    [Tooltip("플레이어 탐지 거리 (m). 이 거리 밖에서는 걸어서 다가가고, 안에서는 달려서 쫓는다")]
     [SerializeField, Min(0f)]
     private float _detectionRange = 15f;
 
@@ -127,6 +131,9 @@ public class NormalMonsterStat : ScriptableObject
 
     public float MaxHealth => _maxHealth;
     public float MoveSpeed => _moveSpeed;
+
+    // 탐지 거리 밖에서 걸어서 다가갈 때의 속도 (m/s).
+    public float WalkSpeed => _moveSpeed * _walkSpeedRatio;
     public float DetectionRange => _detectionRange;
     public float AttackRange => _attackRange;
     public float AttackDamage => _attackDamage;

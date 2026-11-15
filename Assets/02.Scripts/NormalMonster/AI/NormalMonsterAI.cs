@@ -29,7 +29,7 @@ public class NormalMonsterAI : MonoBehaviour
     private NormalMonsterFacing _facing;
     private ParryStack _parryStack;
 
-    // 추적·공격 대상. TryDetectTarget이 찾아 넣고, 비활성화될 때 비운다.
+    // 추적·공격 대상. TryFindTarget이 찾아 넣고, 비활성화될 때 비운다.
     private Transform _target;
 
     private NormalMonsterStateMachine _stateMachine;
@@ -63,6 +63,23 @@ public class NormalMonsterAI : MonoBehaviour
 
     // 타깃이 있고 씬에서 활성 상태면 true. 타깃이 파괴되거나 꺼지면 false다.
     public bool HasTarget => _target != null && _target.gameObject.activeInHierarchy;
+
+    // 타깃이 탐지 거리 안에 있으면 true. 높이 차이는 빼고 수평 거리로 잰다.
+    // Chase 상태가 걸어서 다가갈지(밖) 달려서 쫓을지(안) 정하는 데 쓴다.
+    public bool IsTargetInDetectionRange
+    {
+        get
+        {
+            if (!HasTarget)
+                return false;
+
+            Vector3 toTarget = _target.position - transform.position;
+            toTarget.y = 0f;
+
+            float detectionRange = _monster.Stat.DetectionRange;
+            return toTarget.sqrMagnitude <= detectionRange * detectionRange;
+        }
+    }
 
     // 패링 누적으로 그로기 중이면 true. 남은 시간은 ParryStack이 관리한다.
     public bool IsGroggy => _parryStack.IsGroggy;
@@ -116,13 +133,14 @@ public class NormalMonsterAI : MonoBehaviour
         _stateMachine.Tick(Time.deltaTime);
     }
 
-    // 탐지 거리 안에서 플레이어를 찾아 타깃으로 삼는다. 찾으면 true를 돌려준다.
+    // 거리와 상관없이 플레이어를 찾아 타깃으로 삼는다. 찾으면 true를 돌려준다.
+    // 탐지 거리는 여기서 보지 않는다. 멀리 있어도 다가가야 하므로, 탐지 거리는 걷기·달리기를 가르는 데만 쓴다.
     // 물리 탐색이므로 매 프레임 부르지 않는다. Idle 상태가 일정 간격으로 호출한다.
-    public bool TryDetectTarget()
+    public bool TryFindTarget()
     {
         int count = Physics.OverlapSphereNonAlloc(
             transform.position,
-            _monster.Stat.DetectionRange,
+            Mathf.Infinity,
             _detectBuffer,
             TargetLayerMask,
             QueryTriggerInteraction.Ignore

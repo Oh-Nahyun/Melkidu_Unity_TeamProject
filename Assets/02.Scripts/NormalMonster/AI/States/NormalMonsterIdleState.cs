@@ -1,4 +1,4 @@
-// 일반 몬스터 Idle 상태. 정지한 채 타깃을 찾는다.
+// 일반 몬스터 Idle 상태. 정지한 채 타깃을 찾는다. 타깃은 거리와 상관없이 찾고, 찾으면 바로 Chase로 간다.
 // 이동은 Chase 상태가 나갈 때 이미 멈췄고, Locomotion의 Speed는 NormalMonsterMove가 매 프레임 넘긴다.
 public class NormalMonsterIdleState : INormalMonsterState
 {
@@ -29,7 +29,7 @@ public class NormalMonsterIdleState : INormalMonsterState
 
         _detectTimer = DetectInterval;
 
-        if (_ai.TryDetectTarget())
+        if (_ai.TryFindTarget())
         {
             _ai.ChangeState(NormalMonsterStateType.Chase);
         }

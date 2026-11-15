@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// 일반 몬스터의 이동을 담당한다. NavMeshAgent를 감싸고, AI 상태는 이 클래스의 명령(StartChase·Stop)만 호출한다.
-// 언제 움직이고 언제 멈출지는 AI 상태가 정한다. 이 클래스는 AI 상태를 모른다.
+// 일반 몬스터의 이동을 담당한다. NavMeshAgent를 감싸고, AI 상태는 이 클래스의 명령(StartChase·SetRunning·Stop)만 호출한다.
+// 언제 움직이고 언제 멈출지, 걸을지 달릴지는 AI 상태가 정한다. 이 클래스는 AI 상태를 모른다.
 // 추적 중에는 대상과 공격 거리 안으로 들어오면 스스로 멈춰 서고, 대상이 다시 멀어지면 이어서 쫓는다.
+// 걷기와 달리기는 최고 속도만 다르다. 바꿀 때는 최고 속도를 서서히 옮겨서 걷기·달리기 애니메이션이 자연스럽게 섞이게 한다.
 // 회전은 하지 않는다(NormalMonsterFacing 담당). 실제 이동 속도는 매 프레임 NormalMonsterAnimation.SetSpeed로 넘긴다.
 [RequireComponent(typeof(NormalMonster))]
 [RequireComponent(typeof(NormalMonsterAnimation))]
@@ -17,6 +18,10 @@ public class NormalMonsterMove : MonoBehaviour
     [Tooltip("공격 거리에서 멈춘 뒤, 대상이 공격 거리보다 이 거리(m) 넘게 더 멀어져야 다시 쫓는다. 경계에서 멈췄다 움직였다를 반복하지 않게 한다")]
     [SerializeField, Min(0f)]
     private float _resumeMargin = 0.3f;
+
+    [Tooltip("걷기 속도와 달리기 속도 사이를 오가는 데 걸리는 시간(초). 0이면 바로 바뀐다")]
+    [SerializeField, Min(0f)]
+    private float _paceChangeDuration = 1f;
 
     private NormalMonster _monster;
     private NormalMonsterAnimation _animation;
@@ -36,6 +41,13 @@ public class NormalMonsterMove : MonoBehaviour
     private Vector3 _destination;
     private bool _hasDestination;
 
+    // 걸을 때와 달릴 때의 최고 속도(m/s). NormalMonsterStat에서 가져온다.
+    private float _walkSpeed;
+    private float _runSpeed;
+
+    // true면 달리기 속도, false면 걷기 속도를 향해 에이전트의 최고 속도를 옮긴다.
+    private bool _isRunning;
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -49,8 +61,13 @@ public class NormalMonsterMove : MonoBehaviour
     private void OnEnable()
     {
         NormalMonsterStat stat = _monster.Stat;
-        _agent.speed = stat.MoveSpeed;
+        _walkSpeed = stat.WalkSpeed;
+        _runSpeed = stat.MoveSpeed;
         _stopDistance = stat.AttackRange;
+
+        // 걷기에서 시작한다. 달려야 하면 AI 상태가 SetRunning으로 알린다.
+        _isRunning = false;
+        _agent.speed = _walkSpeed;
     }
 
     // 추적 도중 풀로 돌아가도 다음에 꺼냈을 때 이전 추적이 남지 않게 한다.
@@ -61,6 +78,8 @@ public class NormalMonsterMove : MonoBehaviour
 
     private void Update()
     {
+        UpdateMaxSpeed();
+
         if (_isChasing)
         {
             UpdateChase();
@@ -91,6 +110,13 @@ public class NormalMonsterMove : MonoBehaviour
         }
     }
 
+    // 달릴지(true) 걸을지(false) 정한다. 속도는 바로 바뀌지 않고 _paceChangeDuration에 걸쳐 서서히 바뀐다.
+    // 같은 값으로 매 프레임 불러도 된다.
+    public void SetRunning(bool isRunning)
+    {
+        _isRunning = isRunning;
+    }
+
     // 추적을 끝내고 그 자리에서 멈춘다. 추적 중이 아니어도 호출할 수 있다.
     public void Stop()
     {
@@ -99,6 +125,22 @@ public class NormalMonsterMove : MonoBehaviour
         _isHolding = false;
 
         HaltAgent();
+    }
+
+    // 에이전트의 최고 속도를 걷기 또는 달리기 속도 쪽으로 조금씩 옮긴다.
+    // 실제 속도가 따라 바뀌고, 그 속도를 애니메이션에 넘기므로 걷기와 달리기가 끊기지 않고 섞인다.
+    private void UpdateMaxSpeed()
+    {
+        float targetSpeed = _isRunning ? _runSpeed : _walkSpeed;
+        if (_paceChangeDuration <= 0f)
+        {
+            _agent.speed = targetSpeed;
+            return;
+        }
+
+        // 걷기 속도와 달리기 속도의 차이를 _paceChangeDuration초에 걸쳐 옮기는 빠르기(m/s²).
+        float changeRate = (_runSpeed - _walkSpeed) / _paceChangeDuration;
+        _agent.speed = Mathf.MoveTowards(_agent.speed, targetSpeed, changeRate * Time.deltaTime);
     }
 
     // 추적 중 매 프레임 호출한다. 정지 거리 안이면 멈춰 서고, 밖이면 대상을 향해 경로를 갱신한다.
@@ -170,12 +212,13 @@ public class NormalMonsterMove : MonoBehaviour
         return toTarget.sqrMagnitude;
     }
 
-    // 실제 이동 속도를 0~1로 바꾼다. 최고 속도로 달릴 때 1(Run)이다.
+    // 실제 이동 속도를 0~1로 바꾼다. 달리기 속도일 때 1(Run)이다.
+    // 걷기 속도가 달리기 속도의 절반이면 걸을 때 0.5(Walk)가 된다.
     private float GetSpeed01()
     {
-        if (_agent.speed <= 0f)
+        if (_runSpeed <= 0f)
             return 0f;
 
-        return _agent.velocity.magnitude / _agent.speed;
+        return _agent.velocity.magnitude / _runSpeed;
     }
 }
