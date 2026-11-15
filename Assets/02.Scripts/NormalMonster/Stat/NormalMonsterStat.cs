@@ -62,7 +62,7 @@ public class NormalMonsterStat : ScriptableObject
     [Tooltip("패링 가능 여부")]
     [SerializeField] private bool _parryable = true;
 
-    // TODO: ParryStack(_groggyDuration)에도 같은 값이 있다. 몬스터 구현 시 이 값으로 ParryStack을 초기화해 하나로 맞춘다.
+    // NormalMonsterParry가 Awake에서 이 값으로 ParryStack의 그로기 시간을 덮어쓴다. ParryStack 인스펙터 값은 쓰지 않는다.
     [Tooltip("패링당한 몬스터의 그로기 지속시간 (초)")]
     [SerializeField, Min(0f)]
     private float _parryGroggyDuration = 2f;
@@ -100,7 +100,7 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _staggerChainGracePeriod = 0.1f;
 
-    // TODO: DamageInfo에 공격 종류(차지·회전 베기) 구분이 아직 없다. 플레이어 공격 구현 후 연결한다.
+    // 넉백 종류는 DamageInfo.Knockback으로 받는다. 플레이어 공격이 차지 공격·회전 베기일 때 값을 넣어 줘야 한다.
     [Tooltip("차지 공격 피격 시 넉백 거리 (m)")]
     [SerializeField, Min(0f)]
     private float _chargeKnockbackDistance = 0.5f;
@@ -162,6 +162,20 @@ public class NormalMonsterStat : ScriptableObject
 
     public float SurroundMinDistance => _surroundMinDistance;
     public float SurroundMaxDistance => _surroundMaxDistance;
+
+    // 넉백 종류에 맞는 넉백 거리(m)를 돌려준다. 밀어내지 않는 공격이면 0이다.
+    public float GetKnockbackDistance(KnockbackType knockback)
+    {
+        switch (knockback)
+        {
+            case KnockbackType.Charge:
+                return _chargeKnockbackDistance;
+            case KnockbackType.Spin:
+                return _spinKnockbackDistance;
+            default:
+                return 0f;
+        }
+    }
 
     // 공격 예고 중 맞았을 때 공격을 취소해야 하는지 무기 종류로 판단한다.
     public bool ShouldInterruptTelegraph(in DamageInfo damageInfo)

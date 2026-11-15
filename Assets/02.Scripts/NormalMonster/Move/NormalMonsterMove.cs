@@ -23,6 +23,16 @@ public class NormalMonsterMove : MonoBehaviour
     [SerializeField, Min(0f)]
     private float _paceChangeDuration = 1f;
 
+    [Tooltip("넉백 거리만큼 밀려나는 데 걸리는 시간(초). 거리는 NormalMonsterStat의 넉백 거리를 쓴다")]
+    [SerializeField, Min(MinKnockbackDuration)]
+    private float _knockbackDuration = 0.2f;
+
+    // 넉백 시간의 최소값(초). 0으로 나누지 않게 한다.
+    private const float MinKnockbackDuration = 0.01f;
+
+    // 밀어낼 방향 벡터가 이보다 짧으면 방향을 정할 수 없으므로 밀지 않는다.
+    private const float MinDirectionSqrMagnitude = 0.0001f;
+
     private NormalMonster _monster;
     private NormalMonsterAnimation _animation;
     private NavMeshAgent _agent;
@@ -47,6 +57,13 @@ public class NormalMonsterMove : MonoBehaviour
 
     // true면 달리기 속도, false면 걷기 속도를 향해 에이전트의 최고 속도를 옮긴다.
     private bool _isRunning;
+
+    // 넉백으로 밀려나는 속도(m/s)와 남은 시간(초).
+    private Vector3 _knockbackVelocity;
+    private float _knockbackRemaining;
+
+    // 넉백으로 밀려나는 중이면 true.
+    public bool IsKnockedBack => _knockbackRemaining > 0f;
 
     // 추적 대상에게 공격 거리만큼 다가가 멈춰 서 있으면 true. AI 상태가 공격을 시작해도 되는지 판단하는 데 쓴다.
     public bool HasReachedTarget => _isChasing && _isHolding;
@@ -82,6 +99,7 @@ public class NormalMonsterMove : MonoBehaviour
     private void Update()
     {
         UpdateMaxSpeed();
+        UpdateKnockback();
 
         if (_isChasing)
         {
@@ -120,14 +138,29 @@ public class NormalMonsterMove : MonoBehaviour
         _isRunning = isRunning;
     }
 
-    // 추적을 끝내고 그 자리에서 멈춘다. 추적 중이 아니어도 호출할 수 있다.
+    // 추적과 넉백을 끝내고 그 자리에서 멈춘다. 추적 중이 아니어도 호출할 수 있다.
     public void Stop()
     {
         _isChasing = false;
         _chaseTarget = null;
         _isHolding = false;
+        _knockbackRemaining = 0f;
 
         HaltAgent();
+    }
+
+    // direction 쪽(수평)으로 distance(m)만큼 _knockbackDuration에 걸쳐 밀려난다. 추적 중이었으면 추적을 멈춘다.
+    // NavMesh 위에서만 움직이므로 벽이나 NavMesh 끝에서는 더 밀리지 않는다.
+    public void StartKnockback(Vector3 direction, float distance)
+    {
+        Stop();
+
+        direction.y = 0f;
+        if (distance <= 0f || direction.sqrMagnitude < MinDirectionSqrMagnitude)
+            return;
+
+        _knockbackVelocity = direction.normalized * (distance / _knockbackDuration);
+        _knockbackRemaining = _knockbackDuration;
     }
 
     // 에이전트의 최고 속도를 걷기 또는 달리기 속도 쪽으로 조금씩 옮긴다.
@@ -144,6 +177,21 @@ public class NormalMonsterMove : MonoBehaviour
         // 걷기 속도와 달리기 속도의 차이를 _paceChangeDuration초에 걸쳐 옮기는 빠르기(m/s²).
         float changeRate = (_runSpeed - _walkSpeed) / _paceChangeDuration;
         _agent.speed = Mathf.MoveTowards(_agent.speed, targetSpeed, changeRate * Time.deltaTime);
+    }
+
+    // 넉백 중이면 이번 프레임에 밀려날 만큼 에이전트를 옮긴다. 경로를 쓰지 않고 위치만 옮긴다.
+    private void UpdateKnockback()
+    {
+        if (_knockbackRemaining <= 0f)
+            return;
+
+        float deltaTime = Mathf.Min(Time.deltaTime, _knockbackRemaining);
+        _knockbackRemaining -= deltaTime;
+
+        if (IsAgentReady())
+        {
+            _agent.Move(_knockbackVelocity * deltaTime);
+        }
     }
 
     // 추적 중 매 프레임 호출한다. 정지 거리 안이면 멈춰 서고, 밖이면 대상을 향해 경로를 갱신한다.

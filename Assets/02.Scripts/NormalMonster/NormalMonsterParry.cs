@@ -26,6 +26,9 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
         _monster = GetComponent<NormalMonster>();
         _animation = GetComponent<NormalMonsterAnimation>();
         _parryStack = GetComponent<ParryStack>();
+
+        // 그로기 시간은 기획 수치(NormalMonsterStat)를 따른다. ParryStack 인스펙터에 남은 값은 덮어쓴다.
+        _parryStack.SetGroggyDuration(_monster.Stat.ParryGroggyDuration);
     }
 
     // 풀에서 다시 꺼낼 때도 구간이 닫힌 상태로 시작한다.

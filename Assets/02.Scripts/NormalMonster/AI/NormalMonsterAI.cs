@@ -18,6 +18,9 @@ public class NormalMonsterAI : MonoBehaviour
     // 타깃으로 삼을 레이어. 플레이어만 찾는다.
     private const int TargetLayerMask = 1 << Layers.Player;
 
+    // 넉백 방향 벡터가 이보다 짧으면 방향을 알 수 없는 것으로 본다.
+    private const float MinDirectionSqrMagnitude = 0.0001f;
+
     // 플레이어는 한 명이므로 탐지 결과는 하나만 받는다.
     private const int DetectBufferSize = 1;
 
@@ -48,6 +51,9 @@ public class NormalMonsterAI : MonoBehaviour
 
     private NormalMonsterStateType _currentStateType;
 
+    // 피격 경직 시간과 무한 경직 방지(연속 경직 → 경직 면역)를 관리한다.
+    private NormalMonsterStagger _stagger;
+
     // OnEnable에서 켜고 첫 Update에서 초기 상태로 들어간다.
     // 그 전에 유효한 전환이 성공하면 끈다. 예약된 초기 상태가 그 전환을 덮어쓰지 않게 하기 위해서다.
     private bool _isInitialStatePending;
@@ -63,6 +69,7 @@ public class NormalMonsterAI : MonoBehaviour
     public NormalMonsterMove Move => _move;
     public NormalMonsterFacing Facing => _facing;
     public NormalMonsterAttack Attack => _attack;
+    public NormalMonsterStagger Stagger => _stagger;
     public Transform Target => _target;
 
     // 타깃이 있고 씬에서 활성 상태면 true. 타깃이 파괴되거나 꺼지면 false다.
@@ -109,6 +116,8 @@ public class NormalMonsterAI : MonoBehaviour
         _knockbackState = new NormalMonsterKnockbackState(this);
         _deadState = new NormalMonsterDeadState(this);
         _spawnState = new NormalMonsterSpawnState(this);
+
+        _stagger = new NormalMonsterStagger(_monster.Stat);
     }
 
     // 풀에서 다시 꺼낼 때도 호출된다. 이전 Dead 상태는 OnDisable에서 이미 비웠으므로 초기 상태로 다시 시작한다.
@@ -116,6 +125,9 @@ public class NormalMonsterAI : MonoBehaviour
     private void OnEnable()
     {
         _isInitialStatePending = true;
+
+        // 이전 생애의 연속 경직 기록과 경직 면역이 남지 않게 한다.
+        _stagger.Reset();
     }
 
     private void OnDisable()
@@ -174,22 +186,28 @@ public class NormalMonsterAI : MonoBehaviour
     }
 
     // 피해를 받았다고 알린다. NormalMonsterHealth가 체력을 깎은 직후에 호출한다.
-    // 죽었으면 Dead로 가고, 소환·그로기 중이면 그대로 둔다(사망 > 소환 > 그로기 > 피격). 그 밖에는 Hit으로 간다.
+    // 반응 우선순위는 사망 > 소환 > 그로기 > 넉백 > 경직이다. 피해는 어느 경우든 이미 들어갔다.
+    // - 죽었으면 Dead, 소환·그로기 중이면 반응하지 않는다. 그로기 중에는 넉백도 되지 않고 제자리에서 맞는다.
+    // - 공격 예고·판정 중이면 무기가 공격을 끊는 종류(쌍검)일 때만 반응한다. 한손검이면 버티고 공격을 이어 간다.
+    // - 넉백 공격이면 Knockback, 아니면 경직(Hit)한다. 넉백 중에 일반 공격을 맞으면 넉백을 그대로 이어 간다.
     public void NotifyDamaged(in DamageInfo damageInfo)
     {
         if (ApplyForcedTransitions())
             return;
 
-        // 공격을 내지르는 중(예고·판정 구간)에 맞으면, 맞은 무기가 공격을 취소시키는 종류일 때만 경직된다.
-        // 아니면 버티고 공격을 이어 간다. 피해는 이미 들어갔다. 후딜레이 중에는 평소처럼 경직된다.
         if (_attack.IsStriking && !_monster.Stat.ShouldInterruptTelegraph(damageInfo))
             return;
 
-        // 이미 Hit 상태면 전환이 거부되므로 피격 모션만 다시 재생한다.
-        if (!ChangeState(NormalMonsterStateType.Hit) && IsInState(NormalMonsterStateType.Hit))
+        if (damageInfo.Knockback != KnockbackType.None)
         {
-            _hitState.Restart();
+            BeginKnockback(damageInfo);
+            return;
         }
+
+        if (IsInState(NormalMonsterStateType.Knockback))
+            return;
+
+        BeginStagger();
     }
 
     // 상태 전환을 요청한다. 전환에 성공하면 true를 돌려준다.
@@ -232,10 +250,48 @@ public class NormalMonsterAI : MonoBehaviour
         return true;
     }
 
+    // 넉백 공격에 맞았을 때 공격 방향으로 밀려난다. 거리는 넉백 종류에 따라 NormalMonsterStat에서 정한다.
+    // 경직 면역과 상관없이 넉백된다. 넉백 중에 또 넉백 공격을 맞으면 처음부터 다시 밀려난다.
+    private void BeginKnockback(in DamageInfo damageInfo)
+    {
+        // 공격 방향을 알 수 없으면 몬스터가 보는 반대쪽(뒤)으로 민다.
+        Vector3 direction = damageInfo.HitDirection;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < MinDirectionSqrMagnitude)
+        {
+            direction = -transform.forward;
+        }
+
+        _knockbackState.Prepare(direction, _monster.Stat.GetKnockbackDistance(damageInfo.Knockback));
+        if (!ChangeState(NormalMonsterStateType.Knockback) && IsInState(NormalMonsterStateType.Knockback))
+        {
+            _knockbackState.Restart();
+        }
+    }
+
+    // 피격 경직을 시작한다. 경직 면역 중이면 피해만 받고 하던 행동을 이어 간다.
+    // 이미 Hit 상태면 전환이 거부되므로 경직 시간을 다시 세고 피격 모션만 다시 재생한다.
+    private void BeginStagger()
+    {
+        if (!_stagger.TryBegin(Time.time))
+            return;
+
+        if (ChangeState(NormalMonsterStateType.Hit))
+            return;
+
+        if (IsInState(NormalMonsterStateType.Hit))
+        {
+            _hitState.Restart();
+            return;
+        }
+
+        // Hit 상태로 들어가지 못했으면 경직 기록만 남지 않게 바로 끝낸다.
+        _stagger.End(Time.time);
+    }
+
     // 어떤 상태에 있든 끊고 들어가는 전환을 처리한다. 우선순위는 사망 > 소환 > 그로기다.
-    // 사망·소환·그로기에 해당하면 true를 돌려준다. 이때는 피격 같은 더 낮은 우선순위의 전환을 하지 않는다.
+    // 사망·소환·그로기에 해당하면 true를 돌려준다. 이때는 넉백·경직 같은 더 낮은 우선순위의 반응을 하지 않는다.
     // 이미 그 상태면 ChangeState가 거부하므로 매 프레임 불러도 다시 들어가지 않는다.
-    // TODO: 넉백은 구현할 때 우선순위(사망 > 소환 > 넉백 > 그로기 > 피격)에 맞춰 여기에 추가한다.
     private bool ApplyForcedTransitions()
     {
         if (_monster.IsDead)

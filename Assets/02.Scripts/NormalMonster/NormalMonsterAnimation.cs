@@ -21,7 +21,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     private const string KnockbackStateName = "NormalMonster_Knockback";
     private const string AttackStateName = "NormalMonster_Punch2";
     private const string ParriedStateName = "NormalMonster_Punch2_Reverse";
-    private const string GroggyStateName = "NormalMonster_Idle1";
+    private const string GroggyStateName = "NormalMonster_Idle3";
 
     // 소환 모션은 두 상태가 이어진다. 땅에서 올라오고(Come-out1) → 팔을 들었다 내린 뒤(Come-out2) → Locomotion.
     private const string SpawnRiseStateName = "NormalMonster_Come-out1";
@@ -35,7 +35,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly int SpawnSettleStateHash = Animator.StringToHash(SpawnSettleStateName);
 
     // Hit·Knockback 전환이 없는 상태. 이 상태에서 트리거를 걸면 남아 있다가 상태가 끝난 뒤 늦게 재생된다.
-    // 공격(Punch2)은 Hit 전환만 있고 Knockback 전환은 없어서 여기에 넣지 않고 PlayKnockback에서 따로 막는다.
+    // 공격(Punch2)은 Hit·Knockback 전환이 있어서 넣지 않는다.
     private static readonly int[] ReactionLockedStateHashes =
     {
         Animator.StringToHash(ParriedStateName),
@@ -66,6 +66,9 @@ public class NormalMonsterAnimation : MonoBehaviour
     // Speed·Turn을 목표값까지 부드럽게 바꾸는 기본 시간(초).
     private const float DefaultDampTime = 0.15f;
 
+    // 경직이 끝나 피격 모션에서 Locomotion으로 돌아갈 때 섞는 시간(초).
+    private const float HitRecoveryBlendTime = 0.15f;
+
     // 모델 자식 오브젝트(Demon)에 있는 Animator. 비워 두면 자식에서 찾는다.
     [SerializeField] private Animator _animator;
 
@@ -73,9 +76,9 @@ public class NormalMonsterAnimation : MonoBehaviour
     public float CurrentSpeed => _animator.GetFloat(SpeedHash);
     public float CurrentTurn => _animator.GetFloat(TurnHash);
 
-    // 피격 모션이 진행 중이면 true. 피격을 요청했거나(트리거 대기 중), Hit 상태이거나, Hit 상태로 들어가거나 나오는 전환 중일 때다.
-    // AI의 Hit 상태가 경직이 끝났는지 판단하는 데 쓴다. PlayHit이 무시된 경우에는 처음부터 false다.
-    public bool IsHitPlaying => _animator.GetBool(HitHash) || IsInOrEnteringState(HitStateHash);
+    // 넉백 모션이 진행 중이면 true. 넉백을 요청했거나(트리거 대기 중), 넉백 상태이거나, 넉백 상태로 전환 중일 때다.
+    // AI의 Knockback 상태가 넉백이 끝났는지 판단하는 데 쓴다. PlayKnockback이 무시된 경우에는 처음부터 false다.
+    public bool IsKnockbackPlaying => _animator.GetBool(KnockbackHash) || IsInOrEnteringState(KnockbackStateHash);
 
     // 지금 공격 모션을 시작할 수 있으면 true. Locomotion에 완전히 들어와 있고, 처리되지 않은 행동 트리거가 없을 때다.
     // 다른 모션에서 Locomotion으로 돌아오는 전환 중에는 false다.
@@ -130,12 +133,24 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 트리거가 남아 있다가 상태가 끝난 직후 피격 모션이 재생되기 때문이다. 피해 처리는 호출하는 쪽에서 그대로 한다.
     public void PlayHit()
     {
-        if (IsKnockbackPlaying() || IsReactionLocked())
+        if (IsKnockbackPlaying || IsReactionLocked())
             return;
 
         // 아직 시작하지 못한 공격이 피격 모션 뒤에 뒤늦게 나가지 않게 지운다.
         _animator.ResetTrigger(AttackHash);
         _animator.SetTrigger(HitHash);
+    }
+
+    // 경직이 끝났을 때 피격 모션을 끊고 Locomotion으로 돌아간다.
+    // 피격 클립은 기획 경직 시간(0.3초)보다 훨씬 길어서, 그대로 두면 다시 움직이는 동안에도 피격 모션이 이어진다.
+    // 피격 모션 중이 아니면 아무것도 하지 않는다.
+    public void StopHit()
+    {
+        _animator.ResetTrigger(HitHash);
+        if (!IsInOrEnteringState(HitStateHash))
+            return;
+
+        _animator.CrossFadeInFixedTime(LocomotionStateHash, HitRecoveryBlendTime, BaseLayerIndex);
     }
 
     public void PlayDeath()
@@ -144,15 +159,16 @@ public class NormalMonsterAnimation : MonoBehaviour
     }
 
     // 넉백 애니메이션을 재생한다. 제자리 모션이므로 뒤로 밀리는 이동은 호출하는 쪽이 처리한다.
-    // 넉백 중에 다시 호출하면 처음부터 재생한다. 패링 반응·그로기·소환 중에는 PlayHit과 같은 이유로 걸지 않는다.
-    // 공격(Punch2) 중에도 걸지 않는다. Punch2에는 Knockback 전환이 없다.
+    // 넉백 중에 다시 호출하면 처음부터 재생한다. 공격(Punch2) 중이면 공격 모션을 끊고 재생한다.
+    // 패링 반응·그로기·소환 중에는 PlayHit과 같은 이유로 걸지 않는다.
     public void PlayKnockback()
     {
-        if (IsReactionLocked() || IsAttackPlaying)
+        if (IsReactionLocked())
             return;
 
-        // 같은 프레임에 먼저 걸린 Hit 트리거가 넉백 뒤에 재생되지 않게 지운다.
+        // 같은 프레임에 먼저 걸린 Hit·Attack 트리거가 넉백 뒤에 재생되지 않게 지운다.
         _animator.ResetTrigger(HitHash);
+        _animator.ResetTrigger(AttackHash);
         _animator.SetTrigger(KnockbackHash);
     }
 
@@ -184,9 +200,9 @@ public class NormalMonsterAnimation : MonoBehaviour
         _animator.SetTrigger(ParryHash);
     }
 
-    // 그로기 여부를 반영한다. true인 동안 역재생이 끝나면 Idle1을 반복하고, false가 되면 Locomotion으로 돌아간다.
+    // 그로기 여부를 반영한다. true인 동안 역재생이 끝나면 Idle3을 반복하고, false가 되면 Locomotion으로 돌아간다.
     // ParryStack.GroggyChanged를 받는 쪽이 호출한다.
-    // 역재생이 끝나는 순간의 값으로 Idle1·Locomotion이 갈리므로 PlayParried와 같은 프레임에 넣는다.
+    // 역재생이 끝나는 순간의 값으로 Idle3·Locomotion이 갈리므로 PlayParried와 같은 프레임에 넣는다.
     public void SetGroggy(bool isGroggy)
     {
         _animator.SetBool(GroggyHash, isGroggy);
@@ -204,12 +220,6 @@ public class NormalMonsterAnimation : MonoBehaviour
     public void SetTurn(float turn, float dampTime = DefaultDampTime)
     {
         SetFloat(TurnHash, Mathf.Clamp(turn, -1f, 1f), dampTime);
-    }
-
-    // 넉백을 요청했거나(트리거 대기 중), 넉백 상태이거나, 넉백 상태로 전환 중이면 true.
-    private bool IsKnockbackPlaying()
-    {
-        return _animator.GetBool(KnockbackHash) || IsInOrEnteringState(KnockbackStateHash);
     }
 
     // 패링 반응·그로기를 요청했거나, 그 상태(소환 포함)이거나, 그 상태로 전환 중이면 true.

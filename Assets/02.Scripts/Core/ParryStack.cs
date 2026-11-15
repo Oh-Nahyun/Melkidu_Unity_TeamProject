@@ -27,6 +27,13 @@ public class ParryStack : MonoBehaviour
     // 그로기 진입(true) / 해제(false).
     public event Action<bool> GroggyChanged;
 
+    // 그로기 지속 시간(초)을 바꾼다. 기획 수치를 다른 데이터에서 읽는 적(잡몹은 NormalMonsterStat)이 Awake에서 호출한다.
+    // 이미 진행 중인 그로기의 남은 시간은 바꾸지 않는다.
+    public void SetGroggyDuration(float duration)
+    {
+        _groggyDuration = Mathf.Max(0f, duration);
+    }
+
     public ParryResult Add()
     {
         if (IsGroggy || IsResisting)
