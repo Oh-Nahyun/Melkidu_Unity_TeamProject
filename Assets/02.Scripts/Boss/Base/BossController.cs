@@ -75,6 +75,16 @@ public class BossController : MonoBehaviour
     private BossParryable _bossParryable;
 
     /// <summary>
+    /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
+    /// </summary>
+    private BossPatternDataSO[] _phase1ConditionalPatterns;
+
+    /// <summary>
+    /// 2페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
+    /// </summary>
+    private BossPatternDataSO[] _phase2ConditionalPatterns;
+
+    /// <summary>
     /// 보스 현재 페이즈
     /// </summary>
     private BossPhase _currentPhase = BossPhase.Phase1;
@@ -145,9 +155,37 @@ public class BossController : MonoBehaviour
         _bossParryable = GetComponent<BossParryable>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
-        _patternSelector = new BossPatternSelector(_phase1Patterns, _phase2Patterns);
 
         CollectPatterns();
+
+        _phase1ConditionalPatterns = FilterPatterns(_phase1Patterns, true);
+        _phase2ConditionalPatterns = FilterPatterns(_phase2Patterns, true);
+        _patternSelector = new BossPatternSelector(
+            FilterPatterns(_phase1Patterns, false),
+            FilterPatterns(_phase2Patterns, false)
+        );
+    }
+    
+    private BossPatternDataSO[] FilterPatterns(BossPatternDataSO[] patterns, bool isConditional)
+    {
+        var result = new List<BossPatternDataSO>();
+
+        if (patterns == null) return result.ToArray();
+
+        foreach (BossPatternDataSO patternData in patterns)
+        {
+            if (patternData == null) continue;
+
+            bool hasPattern = _patterns.TryGetValue(patternData, out BossPatternBase pattern);
+            bool isPatternConditional = hasPattern && pattern.IsConditional;
+
+            if (isPatternConditional == isConditional)
+            {
+                result.Add(patternData);
+            }
+        }
+
+        return result.ToArray();
     }
 
     private void CollectPatterns()
@@ -254,6 +292,11 @@ public class BossController : MonoBehaviour
 
         _bossHealth.SetInvulnerable(next == BossState.Spawn || next == BossState.PhaseTransition);
 
+        if (next == BossState.Combat)
+        {
+            ResetConditionalPatterns();
+        }
+
         if (next == BossState.Groggy)
         {
             EnterGroggy();
@@ -350,7 +393,7 @@ public class BossController : MonoBehaviour
         _animator.ResetTrigger(UseGroggyHash);
         _animator.SetBool(IsGroggyStateHash, false);
     }
-    
+
     private IEnumerator GroggyLoopCoroutine()
     {
         yield return new WaitForSeconds(GetGroggyLoopTime());
@@ -374,9 +417,9 @@ public class BossController : MonoBehaviour
         StopCoroutine(_groggyLoopCoroutine);
         _groggyLoopCoroutine = null;
     }
-    
+
     private void StartGroggyRecovery()
-    { 
+    {
         StopGroggyLoop();
         _animator.SetBool(IsGroggyStateHash, false);
 
@@ -396,7 +439,7 @@ public class BossController : MonoBehaviour
         _groggyRecoveryCoroutine = null;
         _stateMachine.ChangeState(BossState.Combat);
     }
-    
+
     private bool IsPlayingGroggyAnimation()
     {
         if (_animator.IsInTransition(0))
@@ -479,7 +522,12 @@ public class BossController : MonoBehaviour
     {
         if (_patternCoroutine != null) return;
 
-        BossPatternDataSO pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+        BossPatternDataSO pattern = SelectConditionalPattern();
+
+        if (pattern == null)
+        {
+            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+        }
 
         if (pattern == null)
         {
@@ -522,11 +570,38 @@ public class BossController : MonoBehaviour
 
         while (Time.time < endTime)
         {
+            if (SelectConditionalPattern() != null) break;
+
             Move();
             yield return null;
         }
 
         _bossMove.Stop();
+    }
+
+    private BossPatternDataSO SelectConditionalPattern()
+    {
+        BossPatternDataSO[] patterns = (_currentPhase == BossPhase.Phase1)
+            ? _phase1ConditionalPatterns
+            : _phase2ConditionalPatterns;
+
+        foreach (BossPatternDataSO patternData in patterns)
+        {
+            if (!_patternSelector.IsReady(patternData)) continue;
+            if (!_patterns.TryGetValue(patternData, out BossPatternBase pattern)) continue;
+
+            if (pattern.IsTriggerConditionMet()) return patternData;
+        }
+
+        return null;
+    }
+
+    private void ResetConditionalPatterns()
+    {
+        foreach (BossPatternBase pattern in _patterns.Values)
+        {
+            pattern.ResetTriggerCondition();
+        }
     }
 
     private bool ShouldDodge()

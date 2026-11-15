@@ -30,6 +30,8 @@ public class BossMove : MonoBehaviour
     [Header("회피 거리")]
     [SerializeField] private float _dodgeDistance = 4f;
 
+    public float DodgeDistance => _dodgeDistance;
+
     [Header("회피 시간")]
     [SerializeField] private float _dodgeDuration = 0.5f;
 
@@ -80,14 +82,24 @@ public class BossMove : MonoBehaviour
     public bool IsStealthed => _isStealthed;
 
     /// <summary>
-    /// 은신할 때 숨기는 보스 렌더러 (몸·무기)
+    /// 은신할 때 숨기는 보스 렌더러
     /// </summary>
     private Renderer[] _renderers;
 
     /// <summary>
-    /// 은신 후 나타날 위치를 고르는 방향의 범위 (플레이어 주위 한 바퀴)
+    /// 은신 후 나타날 위치를 고르는 방향의 범위
     /// </summary>
     private const float FullCircleDegrees = 360f;
+
+    /// <summary>
+    /// 장애물 없는 등장 방향을 찾을 때 시도하는 최대 횟수
+    /// </summary>
+    private const int OpenDirectionAttemptCount = 8;
+
+    /// <summary>
+    /// 바닥에 걸리지 않도록 장애물 검사를 시작하는 높이
+    /// </summary>
+    private const float ObstacleCheckHeight = 1f;
 
     /// <summary>
     /// 보스 애니메이터
@@ -242,29 +254,46 @@ public class BossMove : MonoBehaviour
         _animator.SetBool(IsDodgingHash, true);
     }
 
-    /// <summary>
-    /// 모습을 감추고, 플레이어 주위의 무작위 방향으로 distanceFromPlayer만큼 떨어진 곳으로 옮겨 플레이어를 바라본다
-    /// </summary>
     public void EnterStealth(float distanceFromPlayer)
+    {
+        EnterStealth(distanceFromPlayer, 0, 0f);
+    }
+
+    public void EnterStealth(float distanceFromPlayer, int obstacleMask, float extraClearance)
     {
         _isStealthed = true;
         SetVisible(false);
 
         if (_player == null) return;
 
-        float angle = Random.Range(0f, FullCircleDegrees);
-        Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * distanceFromPlayer;
-
-        Vector3 position = _player.position + offset;
+        Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, obstacleMask);
+        Vector3 position = _player.position + direction * distanceFromPlayer;
         position.y = transform.position.y;
         transform.position = position;
 
         FacePlayer();
     }
 
-    /// <summary>
-    /// 은신을 풀고 다시 모습을 드러낸다
-    /// </summary>
+    private Vector3 FindOpenDirection(float checkDistance, int obstacleMask)
+    {
+        Vector3 direction = Vector3.forward;
+        int attemptCount = (obstacleMask == 0) ? 1 : OpenDirectionAttemptCount;
+
+        for (int i = 0; i < attemptCount; i++)
+        {
+            float angle = Random.Range(0f, FullCircleDegrees);
+            direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+
+            if (obstacleMask == 0) break;
+
+            Vector3 origin = _player.position + Vector3.up * ObstacleCheckHeight;
+
+            if (!Physics.Raycast(origin, direction, checkDistance, obstacleMask, QueryTriggerInteraction.Ignore)) break;
+        }
+
+        return direction;
+    }
+
     public void ExitStealth()
     {
         if (!_isStealthed) return;
@@ -281,9 +310,6 @@ public class BossMove : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 회전 보간 없이 즉시 플레이어를 바라본다
-    /// </summary>
     private void FacePlayer()
     {
         Vector3 direction = _player.position - transform.position;

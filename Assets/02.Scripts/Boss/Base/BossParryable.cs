@@ -47,7 +47,7 @@ public class BossParryable : MonoBehaviour, IParryable
         if (_bossHealth.IsDead || !_isParryableAttackActive) return ParryResult.Blocked;
 
         CloseParryWindow();
-        
+
         return _parryStack.Add();
     }
 }
