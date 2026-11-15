@@ -39,7 +39,7 @@ public class UI_WaveIndicator : MonoBehaviour
     [SerializeField]
     private Image _markNumeral;
 
-    [Tooltip("웨이브 번호(0부터) 순서의 숫자 스프라이트. 0번(첫 웨이브)은 띄우지 않는다")]
+    [Tooltip("웨이브 번호(0부터) 순서의 숫자 스프라이트. 0번이 첫 웨이브(Ⅰ)")]
     [SerializeField]
     private Sprite[] _markSprites;
 
@@ -96,10 +96,13 @@ public class UI_WaveIndicator : MonoBehaviour
         if (_currentGlow != null && current < _dots.Length && _dots[current] != null)
             _currentGlow.anchoredPosition = _dots[current].rectTransform.anchoredPosition;
 
-        if (current == 0 || _animator == null)
+        if (_animator == null)
             return;
 
-        _animator.SetTrigger(AdvanceHash);
+        // 첫 웨이브는 이전 점에서 넘어오는 것이 없으므로 점 빛 펄스는 건너뛰고 숫자만 띄운다
+        if (current > 0)
+            _animator.SetTrigger(AdvanceHash);
+
         if (_markNumeral == null || _markSprites == null || current >= _markSprites.Length)
             return;
 
