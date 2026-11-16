@@ -49,6 +49,9 @@ public class BossPatternTester : MonoBehaviour
     // 그로기를 일으키기 위한 패링 누적 컴포넌트
     private ParryStack _parryStack;
 
+    // G 키로 그로기를 요청했지만 아직 들어가지 못한 상태인지 확인용 변수
+    private bool _isGroggyRequested;
+
     // BossController의 패턴 사이 간격 행동 코루틴 메서드
     private MethodInfo _intervalMethod;
 
@@ -122,8 +125,13 @@ public class BossPatternTester : MonoBehaviour
 
         if (keyboard[GroggyKey].wasPressedThisFrame)
         {
-            TriggerGroggy();
+            RequestGroggy();
             return;
+        }
+
+        if (_isGroggyRequested)
+        {
+            TryTriggerRequestedGroggy();
         }
 
         for (int i = 0; i < PatternKeys.Length; i++)
@@ -175,6 +183,8 @@ public class BossPatternTester : MonoBehaviour
 
         StopTestPattern();
 
+        // 패턴을 실행하면 예약해 둔 그로기는 취소한다
+        _isGroggyRequested = false;
         _bossController.enabled = false;
 
         _patternCoroutine = StartCoroutine(RunPatternCoroutine(patternType, pattern));
@@ -216,7 +226,8 @@ public class BossPatternTester : MonoBehaviour
         }
     }
 
-    private void TriggerGroggy()
+    // G 키 요청. 스폰 대기·그로기 회복·저항 시간처럼 지금 그로기에 들어갈 수 없으면 예약해 두고, 가능해지는 순간 실행한다
+    private void RequestGroggy()
     {
         if (_parryStack == null)
         {
@@ -224,20 +235,22 @@ public class BossPatternTester : MonoBehaviour
             return;
         }
 
-        if (_parryStack.IsGroggy || _parryStack.IsResisting)
-        {
-            Debug.LogWarning($"{nameof(BossPatternTester)}: 이미 그로기이거나 그로기 저항 시간입니다.", this);
-            return;
-        }
-
+        // 그로기는 컨트롤러가 켜져 있고 전투 상태일 때만 들어가므로 자동 전투로 되돌린다
         ReturnToAutoMode();
 
-        if (!IsBossInCombat())
+        _isGroggyRequested = true;
+        TryTriggerRequestedGroggy();
+    }
+
+    private void TryTriggerRequestedGroggy()
+    {
+        if (!CanTriggerGroggy())
         {
-            Debug.LogWarning($"{nameof(BossPatternTester)}: 보스가 전투 상태가 아니라 그로기에 들어갈 수 없습니다. (스폰 대기 중이면 잠시 뒤 다시 누르세요)",
-                this);
+            SetStatus("그로기 예약됨 (스폰 대기·그로기 회복·저항 시간이 끝나면 실행)");
             return;
         }
+
+        _isGroggyRequested = false;
 
         for (int i = 0; i < _parryStack.Threshold; i++)
         {
@@ -245,6 +258,13 @@ public class BossPatternTester : MonoBehaviour
         }
 
         SetStatus("그로기 → 끝나면 자동 전투");
+    }
+
+    private bool CanTriggerGroggy()
+    {
+        if (_parryStack.IsGroggy || _parryStack.IsResisting) return false;
+
+        return IsBossInCombat();
     }
 
     private bool IsBossInCombat()
