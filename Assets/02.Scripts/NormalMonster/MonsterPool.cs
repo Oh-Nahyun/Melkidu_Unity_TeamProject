@@ -116,8 +116,30 @@ public class MonsterPool : MonoBehaviour
         return entry.Monster;
     }
 
-    // TODO: 스테이지 재시작·전환처럼 살아 있는 몬스터를 한꺼번에 회수해야 하면 ReturnAll을 추가한다.
-    //       지금은 디졸브가 끝난 몬스터만 돌아온다.
+    // 몬스터를 디졸브를 기다리지 않고 바로 풀로 돌려보낸다. 구역 재시작(BattleZone.ResetZone)처럼 살아 있는 몬스터를 회수할 때 쓴다.
+    // 평소 사망한 몬스터는 지금처럼 디졸브가 끝나면 스스로 돌아온다. 이 풀의 몬스터가 아니거나 이미 풀에 있으면 false다.
+    // 몬스터 수만큼 훑지만 재시작 때만 부르므로 문제없다.
+    public bool Release(NormalMonster monster)
+    {
+        if (monster == null)
+            return false;
+
+        for (int i = 0; i < _entries.Count; i++)
+        {
+            PoolEntry entry = _entries[i];
+            if (entry.Monster != monster)
+                continue;
+
+            if (entry.IsInPool)
+                return false;
+
+            Return(entry);
+            return true;
+        }
+
+        return false;
+    }
+
     private void CreateMonsters()
     {
         if (_prefab == null)

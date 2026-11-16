@@ -29,5 +29,7 @@ public class NormalMonsterSpawnState : INormalMonsterState
 
     public void Exit()
     {
+        // 소환이 끝난 순간부터 등장 연출 시간 동안 공격하지 않는다. 사망으로 나가도 영향이 없다.
+        _ai.BeginPostSpawnAttackDelay();
     }
 }

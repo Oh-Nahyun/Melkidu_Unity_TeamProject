@@ -62,6 +62,12 @@ public class NormalMonsterMove : MonoBehaviour
     private Vector3 _knockbackVelocity;
     private float _knockbackRemaining;
 
+    // 포위 슬롯으로 걸어가는 중이면 true. 이때는 맴돌기 속도로 걷는다.
+    private bool _isSurrounding;
+
+    // 프리팹에 설정된 회피 우선순위. 공격 차례를 얻어 우선순위를 올렸다가 되돌릴 때 쓴다.
+    private int _defaultAvoidancePriority;
+
     // 넉백으로 밀려나는 중이면 true.
     public bool IsKnockedBack => _knockbackRemaining > 0f;
 
@@ -73,6 +79,7 @@ public class NormalMonsterMove : MonoBehaviour
         _monster = GetComponent<NormalMonster>();
         _animation = GetComponent<NormalMonsterAnimation>();
         _agent = GetComponent<NavMeshAgent>();
+        _defaultAvoidancePriority = _agent.avoidancePriority;
     }
 
     // 풀에서 다시 꺼낼 때도 호출된다. 기획 수치(NormalMonsterStat)를 반영한다.
@@ -88,6 +95,9 @@ public class NormalMonsterMove : MonoBehaviour
         // 걷기에서 시작한다. 달려야 하면 AI 상태가 SetRunning으로 알린다.
         _isRunning = false;
         _agent.speed = _walkSpeed;
+
+        // 이전 생애에 공격 차례를 가진 채 풀로 돌아갔어도 원래 우선순위로 시작한다.
+        _agent.avoidancePriority = _defaultAvoidancePriority;
     }
 
     // 추적 도중 풀로 돌아가도 다음에 꺼냈을 때 이전 추적이 남지 않게 한다.
@@ -138,12 +148,52 @@ public class NormalMonsterMove : MonoBehaviour
         _isRunning = isRunning;
     }
 
-    // 추적과 넉백을 끝내고 그 자리에서 멈춘다. 추적 중이 아니어도 호출할 수 있다.
+    // 포위 슬롯으로 걷기 시작한다. 추적 중이었으면 추적을 멈춘다. 속도는 NormalMonsterStat의 맴돌기 속도다.
+    // 갈 곳은 Surround 상태가 SetSurroundDestination으로 계속 넣어 준다.
+    // 경로(SetDestination)로 움직이므로 NavMeshAgent의 회피가 동작해 다른 몬스터와 겹치지 않는다.
+    public void StartSurround()
+    {
+        Stop();
+        _isSurrounding = true;
+    }
+
+    // 포위 슬롯 위치를 넣는다. 매 프레임 불러도 되고, 마지막 목적지에서 _repathDistance 넘게 바뀌었을 때만 경로를 다시 계산한다.
+    // 슬롯이 천천히 돌기 때문에 이 위치를 따라가는 것만으로 타깃 주위를 맴돈다.
+    public void SetSurroundDestination(Vector3 destination)
+    {
+        if (!_isSurrounding || !IsAgentReady())
+            return;
+
+        if (_hasDestination && (destination - _destination).sqrMagnitude <= _repathDistance * _repathDistance)
+            return;
+
+        if (_agent.SetDestination(destination))
+        {
+            _destination = destination;
+            _hasDestination = true;
+        }
+    }
+
+    // 회피 우선순위를 바꾼다. 값이 작을수록 다른 에이전트가 이 에이전트를 피한다.
+    // 공격 차례를 얻은 몬스터가 무리를 뚫고 들어가도록 AttackManager가 낮춘다.
+    public void SetAvoidancePriority(int priority)
+    {
+        _agent.avoidancePriority = priority;
+    }
+
+    // 회피 우선순위를 프리팹 값으로 되돌린다. 공격 차례를 반납할 때 호출된다.
+    public void RestoreAvoidancePriority()
+    {
+        _agent.avoidancePriority = _defaultAvoidancePriority;
+    }
+
+    // 추적·맴돌기·넉백을 끝내고 그 자리에서 멈춘다. 움직이는 중이 아니어도 호출할 수 있다.
     public void Stop()
     {
         _isChasing = false;
         _chaseTarget = null;
         _isHolding = false;
+        _isSurrounding = false;
         _knockbackRemaining = 0f;
 
         HaltAgent();
@@ -163,11 +213,11 @@ public class NormalMonsterMove : MonoBehaviour
         _knockbackRemaining = _knockbackDuration;
     }
 
-    // 에이전트의 최고 속도를 걷기 또는 달리기 속도 쪽으로 조금씩 옮긴다.
+    // 에이전트의 최고 속도를 목표 속도 쪽으로 조금씩 옮긴다.
     // 실제 속도가 따라 바뀌고, 그 속도를 애니메이션에 넘기므로 걷기와 달리기가 끊기지 않고 섞인다.
     private void UpdateMaxSpeed()
     {
-        float targetSpeed = _isRunning ? _runSpeed : _walkSpeed;
+        float targetSpeed = GetTargetMaxSpeed();
         if (_paceChangeDuration <= 0f)
         {
             _agent.speed = targetSpeed;
@@ -177,6 +227,15 @@ public class NormalMonsterMove : MonoBehaviour
         // 걷기 속도와 달리기 속도의 차이를 _paceChangeDuration초에 걸쳐 옮기는 빠르기(m/s²).
         float changeRate = (_runSpeed - _walkSpeed) / _paceChangeDuration;
         _agent.speed = Mathf.MoveTowards(_agent.speed, targetSpeed, changeRate * Time.deltaTime);
+    }
+
+    // 지금 향해야 할 최고 속도(m/s). 포위 슬롯으로 갈 때는 Walk2 보폭에 맞춘 맴돌기 속도다.
+    private float GetTargetMaxSpeed()
+    {
+        if (_isSurrounding)
+            return _monster.Stat.SurroundMoveSpeed;
+
+        return _isRunning ? _runSpeed : _walkSpeed;
     }
 
     // 넉백 중이면 이번 프레임에 밀려날 만큼 에이전트를 옮긴다. 경로를 쓰지 않고 위치만 옮긴다.

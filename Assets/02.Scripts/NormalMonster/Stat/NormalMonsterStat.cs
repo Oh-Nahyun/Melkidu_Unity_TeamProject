@@ -67,15 +67,15 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _parryGroggyDuration = 2f;
 
-    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
-    [Tooltip("패링 성공 시 주변 몬스터 밀쳐내기 반경 (m). 기획 미확정")]
+    // AttackManager.PushAround가 이 반경 안의 다른 잡몹을 Knockback 상태로 민다. 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("패링 성공 시 주변 몬스터 밀쳐내기 반경 (m)")]
     [SerializeField, Min(0f)]
-    private float _parryPushRadius;
+    private float _parryPushRadius = 3f;
 
-    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
-    [Tooltip("주변 몬스터를 밀쳐내는 거리 (m). 기획 미확정")]
+    // 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("주변 몬스터를 밀쳐내는 거리 (m)")]
     [SerializeField, Min(0f)]
-    private float _parryPushDistance;
+    private float _parryPushDistance = 1.5f;
 
     [Tooltip("주변 몬스터에게도 패링 효과(밀쳐내기만, 그로기 없음)를 적용할지 여부")]
     [SerializeField]
@@ -130,6 +130,10 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _surroundMaxDistance = 4f;
 
+    [Tooltip("맴돌 때 이동 속도 (m/s). 기본값은 Walk2 모션 보폭(약 1m/s)에 맞춘 값이다. 크게 바꾸면 발이 미끄러져 보인다")]
+    [SerializeField, Min(0f)]
+    private float _surroundMoveSpeed = 1f;
+
     public float MaxHealth => _maxHealth;
     public float MoveSpeed => _moveSpeed;
 
@@ -162,6 +166,7 @@ public class NormalMonsterStat : ScriptableObject
 
     public float SurroundMinDistance => _surroundMinDistance;
     public float SurroundMaxDistance => _surroundMaxDistance;
+    public float SurroundMoveSpeed => _surroundMoveSpeed;
 
     // 넉백 종류에 맞는 넉백 거리(m)를 돌려준다. 밀어내지 않는 공격이면 0이다.
     public float GetKnockbackDistance(KnockbackType knockback)
