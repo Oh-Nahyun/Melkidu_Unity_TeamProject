@@ -1,16 +1,13 @@
 using System;
 using System.Collections.Generic;
-using PixPlays.ElementalVFX;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// 엘리트 공격 판정. 공격 클립의 AnimEvent_HitOn / HitOff 가 판정 창을 열고 닫으므로 Animator 와 같은 오브젝트에 둔다.
+// 엘리트 공격의 진입점과 판정 창. 공격 클립의 AnimEvent_HitOn / HitOff 를 받아야 하므로 Animator 와 같은 오브젝트에 둔다.
+// 상태 매핑은 EliteAttackStates, 타격 시각표는 EliteHitTimeline, 효과는 EliteAttackEffects, 직전 번쩍임은 EliteHitCue 가 맡는다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteAttack : MonoBehaviour
 {
-    // 지금 처리 중인 HitOn 이벤트 자신을 다음 타격으로 잡지 않기 위한 여유 시간(초).
-    private const float NextHitEpsilon = 0.02f;
-
     public enum AttackShape
     {
         Unset = 0,
@@ -69,50 +66,25 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceGroundMargin = 0.5f;
 
-    private readonly struct HitTimeline
-    {
-        public readonly float[] HitTimes;
-        public readonly float ClipLength;
-
-        public HitTimeline(float[] hitTimes, float clipLength)
-        {
-            HitTimes = hitTimes;
-            ClipLength = clipLength;
-        }
-    }
-
-    private readonly Dictionary<int, EliteAttackData> _attackByState = new Dictionary<int, EliteAttackData>();
-
-    // 클립의 이벤트 배열은 읽을 때마다 복사되므로 상태별로 한 번만 읽어 둔다.
-    private readonly Dictionary<int, HitTimeline> _timelineByState = new Dictionary<int, HitTimeline>();
-
-    private int[] _stateHashes = Array.Empty<int>();
-
     private EliteRig _rig;
-    private Animator _animator;
+    private EliteAttackStates _states;
+    private EliteHitTimeline _timeline;
+    private EliteAttackEffects _effects;
+    private EliteHitCue _hitCue;
+    private EliteWeaponTrace _trace;
+
     private EliteAttackData _current;
     private int _attackStateHash;
     private bool _hitWindowOpen;
     private bool _parriedThisWindow;
-
-    private EliteWeaponTrace _trace;
 
     // 맞은 뒤에는 같은 타격을 패링할 수 없다.
     private bool _traceHitLanded;
 
     private EliteAttackData _activeFinisher;
 
-    private BaseVfx _activeVfx;
-
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 더 올 수 있어, 다음 공격 전까지 남은 이벤트를 무시한다.
     private bool _attackCancelled;
-
-    private bool _hitCueArmed;
-
-    // 트리거만 넣은 프레임과 공격이 끝난 뒤를 구분한다.
-    private bool _hitCueEntered;
-
-    private int _nextCueIndex;
 
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
@@ -137,36 +109,28 @@ public class EliteAttack : MonoBehaviour
 
     public int GetStateHash(int index)
     {
-        return index >= 0 && index < _stateHashes.Length ? _stateHashes[index] : 0;
+        return _states != null ? _states.GetStateHash(index) : 0;
     }
 
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
-        _animator = _rig.Animator;
+        Animator animator = _rig.Animator;
 
         if (AttackCount == 0)
         {
             Debug.LogError("[EliteAttack] 공격 데이터(EliteAttackData)가 없습니다. 메뉴 Tools > Elite > 공격 데이터 목록 새로고침을 실행하세요.", this);
         }
 
-        _stateHashes = new int[AttackCount];
-        for (int i = 0; i < _stateHashes.Length; i++)
-        {
-            EliteAttackData attack = GetAttack(i);
-            if (attack == null || string.IsNullOrEmpty(attack.StateName))
-            {
-                continue;
-            }
-
-            _stateHashes[i] = Animator.StringToHash(attack.StateName);
-            _attackByState[_stateHashes[i]] = attack;
-        }
-
-        if (_animator == null)
+        if (animator == null)
         {
             Debug.LogError("[EliteAttack] 같은 오브젝트에 Animator 가 없습니다.", this);
         }
+
+        _states = new EliteAttackStates(_attacks, animator);
+        _timeline = new EliteHitTimeline(animator);
+        _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask);
+        _hitCue = new EliteHitCue(_rig, _states, _timeline, _effects);
 
         _trace = new EliteWeaponTrace(
             transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin, _rig.SizeScale);
@@ -183,19 +147,9 @@ public class EliteAttack : MonoBehaviour
 
     private void Update()
     {
-        TickHitCue();
+        _hitCue.Tick();
 
-        if (!_hitWindowOpen || _animator == null)
-        {
-            return;
-        }
-
-        if (_animator.IsInTransition(0))
-        {
-            return;
-        }
-
-        if (_animator.GetCurrentAnimatorStateInfo(0).shortNameHash != _attackStateHash)
+        if (_hitWindowOpen && _states.HasLeftState(_attackStateHash))
         {
             _hitWindowOpen = false;
             _trace.End();
@@ -231,9 +185,7 @@ public class EliteAttack : MonoBehaviour
     public void BeginAttack()
     {
         _attackCancelled = false;
-        _hitCueArmed = true;
-        _hitCueEntered = false;
-        _nextCueIndex = 0;
+        _hitCue.Arm();
     }
 
     public void AnimEvent_HitOn()
@@ -243,57 +195,34 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        EliteAttackData attack = ResolveAttack(out int stateHash);
+        EliteAttackData attack = _states.Resolve(out int stateHash);
         if (attack == null)
         {
             Debug.LogWarning("[EliteAttack] 현재 애니메이터 상태에 해당하는 공격 데이터가 없습니다.", this);
             return;
         }
 
-        _current = attack;
-        _attackStateHash = stateHash;
-        _hitWindowOpen = true;
-        _parriedThisWindow = false;
-        _traceHitLanded = false;
+        OpenHitWindow(attack, stateHash);
 
-        float nextHitDelay = GetNextHitDelay(stateHash, out bool isNextHitFinal);
-
+        float nextHitDelay = _timeline.GetNextHitDelay(stateHash, out bool isNextHitFinal);
         _activeFinisher = nextHitDelay <= 0f ? attack.Finisher : null;
 
         if (attack.Shape == AttackShape.Projectile)
         {
-            SpawnProjectile(attack);
+            _effects.SpawnProjectile(attack);
         }
         else if (attack.Shape == AttackShape.WeaponTrace)
         {
             _trace.Begin(attack, _targetMask);
         }
 
-        PlayElementVfx(attack);
+        _effects.PlayElementVfx(attack);
         if (_activeFinisher != null)
         {
-            PlayElementVfx(_activeFinisher);
+            _effects.PlayElementVfx(_activeFinisher);
         }
 
-        if (_rig.Telegraph != null)
-        {
-            _rig.Telegraph.Impact(nextHitDelay);
-
-            // 다음 타격이 마무리 타격이면 그 바닥 예고를 미리 차오르게 한다.
-            if (isNextHitFinal && attack.Finisher != null)
-            {
-                _rig.Telegraph.Begin(attack.Finisher, nextHitDelay);
-            }
-        }
-
-        if (_rig.Sound != null)
-        {
-            _rig.Sound.PlayAttackHit(attack);
-            if (_activeFinisher != null)
-            {
-                _rig.Sound.PlayAttackImpact(_activeFinisher);
-            }
-        }
+        PlayHitFeedback(attack, nextHitDelay, isNextHitFinal);
     }
 
     public void AnimEvent_HitOff()
@@ -321,101 +250,60 @@ public class EliteAttack : MonoBehaviour
 
     public void StopActiveVfx()
     {
-        if (_activeVfx != null)
-        {
-            _activeVfx.Stop();
-        }
-
-        _activeVfx = null;
-    }
-
-    private void SpawnProjectile(EliteAttackData attack)
-    {
-        Transform anchor = GetAnchor(attack.VfxSource);
-        if (anchor == null)
-        {
-            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack, _rig.SizeScale);
-            _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
-            return;
-        }
-
-        Vector3 direction = EliteAttackHitbox.GetAttackEnd(transform, attack, _rig.SizeScale) - anchor.position;
-        Quaternion rotation = direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction) : transform.rotation;
-        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask);
-    }
-
-    // 손·무기 끝 효과는 Transform 을 넘겨 빔이 무기를 따라 움직이게 한다.
-    private void PlayElementVfx(EliteAttackData attack)
-    {
-        if (attack.ElementVfx == null)
-        {
-            return;
-        }
-
-        // 효과 프리팹은 엘리트의 자식이 아니라서 엘리트 스케일을 따르지 않는다. 크기 배율을 직접 곱해 준다.
-        float sizeScale = _rig.SizeScale;
-        float vfxScale = attack.VfxScale * sizeScale;
-
-        Transform anchor = GetAnchor(attack.VfxSource);
-        Vector3 source = anchor != null ? anchor.position : GetGroundSource(attack);
-        Vector3 target = EliteAttackHitbox.GetAttackEnd(transform, attack, sizeScale);
-
-        // 장판형 효과는 반지름으로 크기가 정해지므로 VfxScale 을 여기서 곱한다. 나머지 효과는 EliteVfx 가 키운다.
-        float radius = attack.Radius * attack.VfxRadiusMultiplier * vfxScale;
-
-        VfxData data = anchor != null
-            ? new VfxData(anchor, target, attack.VfxDuration, radius)
-            : new VfxData(source, target, attack.VfxDuration, radius);
-
-        BaseVfx vfx = EliteVfx.Spawn(
-            attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration, vfxScale);
-        if (vfx != null)
-        {
-            _activeVfx = vfx;
-        }
-    }
-
-    private Transform GetAnchor(VfxAnchor anchor)
-    {
-        switch (anchor)
-        {
-            case VfxAnchor.LeftHand:
-                return _leftHandAnchor;
-            case VfxAnchor.WeaponTip:
-                return _weaponTipAnchor;
-            default:
-                return null;
-        }
-    }
-
-    private Vector3 GetGroundSource(EliteAttackData attack)
-    {
-        if (attack.VfxSource == VfxAnchor.Self)
-        {
-            return transform.position;
-        }
-
-        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack, _rig.SizeScale);
-        center.y = transform.position.y;
-        return center;
+        _effects?.StopActiveVfx();
     }
 
     // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+        CloseHitWindow();
+    }
+
+    public void CancelAttack()
+    {
+        _attackCancelled = true;
+        _hitCue.Disarm();
+        CloseHitWindow();
+    }
+
+    private void OpenHitWindow(EliteAttackData attack, int stateHash)
+    {
+        _current = attack;
+        _attackStateHash = stateHash;
+        _hitWindowOpen = true;
+        _parriedThisWindow = false;
+        _traceHitLanded = false;
+    }
+
+    private void CloseHitWindow()
+    {
         _hitWindowOpen = false;
         _activeFinisher = null;
         _trace.End();
     }
 
-    public void CancelAttack()
+    private void PlayHitFeedback(EliteAttackData attack, float nextHitDelay, bool isNextHitFinal)
     {
-        _hitWindowOpen = false;
-        _activeFinisher = null;
-        _attackCancelled = true;
-        _hitCueArmed = false;
-        _trace.End();
+        if (_rig.Telegraph != null)
+        {
+            _rig.Telegraph.Impact(nextHitDelay);
+
+            // 다음 타격이 마무리 타격이면 그 바닥 예고를 미리 차오르게 한다.
+            if (isNextHitFinal && attack.Finisher != null)
+            {
+                _rig.Telegraph.Begin(attack.Finisher, nextHitDelay);
+            }
+        }
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayAttackHit(attack);
+            if (_activeFinisher != null)
+            {
+                _rig.Sound.PlayAttackImpact(_activeFinisher);
+            }
+        }
     }
 
     private bool HasWeaponTraceAttack()
@@ -430,171 +318,6 @@ public class EliteAttack : MonoBehaviour
         }
 
         return false;
-    }
-
-    // 번쩍임 길이만큼 앞서 시작해 번쩍임이 끝나는 순간 판정이 열린다.
-    private void TickHitCue()
-    {
-        if (!_hitCueArmed || _animator == null)
-        {
-            return;
-        }
-
-        EliteWeaponGlow glow = _rig.WeaponGlow;
-        if (glow == null || _rig.IsDead)
-        {
-            _hitCueArmed = false;
-            return;
-        }
-
-        EliteAttackData attack = ResolveAttack(out int stateHash);
-        if (attack == null)
-        {
-            // 공격 상태에 들어갔다가 나왔으면 끝난 공격이다. 아직 들어가기 전이면 기다린다.
-            if (_hitCueEntered)
-            {
-                _hitCueArmed = false;
-            }
-
-            return;
-        }
-
-        _hitCueEntered = true;
-
-        if (!TryGetPlayback(stateHash, out HitTimeline timeline, out float now, out float playbackSpeed))
-        {
-            return;
-        }
-
-        if (_nextCueIndex >= timeline.HitTimes.Length)
-        {
-            _hitCueArmed = false;
-            return;
-        }
-
-        float remaining = (timeline.HitTimes[_nextCueIndex] - now) / playbackSpeed;
-        if (remaining > glow.FlashDuration)
-        {
-            return;
-        }
-
-        _nextCueIndex++;
-
-        if (remaining > 0f)
-        {
-            glow.Flash(attack.UsesDangerWarning, GetAnchor(attack.VfxSource));
-        }
-    }
-
-    // 다음 AnimEvent_HitOn 까지 남은 시간(초). 마지막 타격이면 0.
-    private float GetNextHitDelay(int stateHash, out bool isNextHitFinal)
-    {
-        isNextHitFinal = false;
-
-        if (!TryGetPlayback(stateHash, out HitTimeline timeline, out float now, out float playbackSpeed))
-            return 0f;
-
-        float[] hitTimes = timeline.HitTimes;
-        for (int i = 0; i < hitTimes.Length; i++)
-        {
-            if (hitTimes[i] > now + NextHitEpsilon)
-            {
-                isNextHitFinal = i == hitTimes.Length - 1;
-                return (hitTimes[i] - now) / playbackSpeed;
-            }
-        }
-
-        return 0f;
-    }
-
-    // 재생 중이 아니거나 멈춰 있으면 false.
-    private bool TryGetPlayback(int stateHash, out HitTimeline timeline, out float now, out float playbackSpeed)
-    {
-        timeline = default;
-        now = 0f;
-        playbackSpeed = 0f;
-
-        AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
-        bool isNextState = false;
-
-        if (state.shortNameHash != stateHash)
-        {
-            if (!_animator.IsInTransition(0))
-                return false;
-
-            state = _animator.GetNextAnimatorStateInfo(0);
-            if (state.shortNameHash != stateHash)
-                return false;
-
-            isNextState = true;
-        }
-
-        playbackSpeed = state.speed * state.speedMultiplier * _animator.speed;
-        if (playbackSpeed <= 0f)
-            return false;
-
-        if (!TryGetTimeline(stateHash, isNextState, out timeline))
-            return false;
-
-        now = Mathf.Repeat(state.normalizedTime, 1f) * timeline.ClipLength;
-        return true;
-    }
-
-    private bool TryGetTimeline(int stateHash, bool isNextState, out HitTimeline timeline)
-    {
-        if (_timelineByState.TryGetValue(stateHash, out timeline))
-            return true;
-
-        AnimatorClipInfo[] clips = isNextState
-            ? _animator.GetNextAnimatorClipInfo(0)
-            : _animator.GetCurrentAnimatorClipInfo(0);
-
-        if (clips.Length == 0 || clips[0].clip == null)
-            return false;
-
-        AnimationClip clip = clips[0].clip;
-        var hitTimes = new List<float>();
-
-        foreach (AnimationEvent animationEvent in clip.events)
-        {
-            if (animationEvent.functionName == nameof(AnimEvent_HitOn))
-            {
-                hitTimes.Add(animationEvent.time);
-            }
-        }
-
-        hitTimes.Sort();
-        timeline = new HitTimeline(hitTimes.ToArray(), clip.length);
-        _timelineByState[stateHash] = timeline;
-        return true;
-    }
-
-    private EliteAttackData ResolveAttack(out int stateHash)
-    {
-        stateHash = 0;
-        if (_animator == null)
-        {
-            return null;
-        }
-
-        AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
-        if (_attackByState.TryGetValue(current.shortNameHash, out EliteAttackData attack))
-        {
-            stateHash = current.shortNameHash;
-            return attack;
-        }
-
-        if (_animator.IsInTransition(0))
-        {
-            AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
-            if (_attackByState.TryGetValue(next.shortNameHash, out attack))
-            {
-                stateHash = next.shortNameHash;
-                return attack;
-            }
-        }
-
-        return null;
     }
 
     private void OnDrawGizmosSelected()
