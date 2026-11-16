@@ -11,6 +11,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerHit))]
 [RequireComponent(typeof(PlayerCamera))]
 [RequireComponent(typeof(PlayerTargeting))]
+[RequireComponent(typeof(PlayerStamina))]
+[RequireComponent(typeof(PlayerBattleTracker))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -25,6 +27,7 @@ public class PlayerController : MonoBehaviour
     private PlayerHit _playerHit;
     private PlayerCamera _playerCamera;
     private PlayerTargeting _playerTargeting;
+    private PlayerStamina _playerStamina;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -45,6 +48,7 @@ public class PlayerController : MonoBehaviour
         _playerHit = GetComponent<PlayerHit>();
         _playerCamera = GetComponent<PlayerCamera>();
         _playerTargeting = GetComponent<PlayerTargeting>();
+        _playerStamina = GetComponent<PlayerStamina>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -102,6 +106,12 @@ public class PlayerController : MonoBehaviour
 
     private void OnAttackHeld()
     {
+        if (_playerStamina.IsEmpty)
+        {
+            _playerCombat.EndAttackPress();
+            return;
+        }
+
         _playerStateMachine.TryChangeState(PlayerState.Charge);
     }
 
@@ -146,7 +156,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnDashDown()
     {
-        if (!_playerDash.CanDash) return;
+        if (!_playerDash.CanDash || !_playerStamina.CanDash) return;
 
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
@@ -200,9 +210,15 @@ public class PlayerController : MonoBehaviour
 
     private void OnDamageReceived(DamageInfo damageInfo)
     {
-        if (IsGuardingState() && _playerParry.TryBlock(damageInfo))
+        if (IsGuardingState() && !_playerStamina.IsEmpty && _playerParry.TryBlock(damageInfo))
         {
             _playerHealth.ApplyGuardedDamage(damageInfo);
+            _playerStamina.ConsumeGuard(damageInfo);
+
+            if (!_playerStamina.IsEmpty) return;
+
+            _lastHitDirection = damageInfo.HitDirection;
+            _playerStateMachine.TryChangeState(PlayerState.GuardBreak);
             return;
         }
 
@@ -243,6 +259,7 @@ public class PlayerController : MonoBehaviour
         {
             case PlayerState.Charge:
                 _playerCombat.StartCharge();
+                _playerStamina.BeginHold();
                 break;
             case PlayerState.ComboAttack:
                 _playerCombat.StartComboAttack();
@@ -257,14 +274,17 @@ public class PlayerController : MonoBehaviour
                 _playerMovement.BeginAttackRotation();
                 _playerDash.StartDash(_playerInputReader.MoveInput);
                 _playerHealth.ApplyDashInvincible();
+                _playerStamina.ConsumeDash();
                 break;
             case PlayerState.Parry:
                 _playerCombat.EndAttackPress();
                 _playerParry.BeginParry();
+                _playerStamina.BeginHold();
                 break;
             case PlayerState.Guard:
                 _playerCombat.EndAttackPress();
                 _playerParry.BeginGuard();
+                _playerStamina.BeginHold();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerCombat.EndAttackPress();
@@ -275,6 +295,9 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Hit:
                 _playerCombat.EndAttackPress();
                 _playerHit.StartHit(_lastHitDirection);
+                break;
+            case PlayerState.GuardBreak:
+                _playerHit.StartGuardBreak(_lastHitDirection);
                 break;
             case PlayerState.Dead:
                 _playerCombat.EndAttackPress();
@@ -292,6 +315,7 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.Charge:
                 _playerCombat.EndCharge();
+                _playerStamina.EndHold();
                 break;
             case PlayerState.ComboAttack:
             case PlayerState.ChargeAttack:
@@ -303,6 +327,7 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Parry:
             case PlayerState.Guard:
                 _playerParry.EndGuard();
+                _playerStamina.EndHold();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
@@ -347,6 +372,9 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Hit:
                 PerformHit();
                 break;
+            case PlayerState.GuardBreak:
+                PerformGuardBreak();
+                break;
             case PlayerState.Dead:
                 PerformDead();
                 break;
@@ -385,6 +413,12 @@ public class PlayerController : MonoBehaviour
     {
         _playerMovement.Move(_playerInputReader.MoveInput, false);
         _playerCombat.UpdateCharge();
+        _playerStamina.ConsumeCharge();
+
+        if (!_playerStamina.IsEmpty) return;
+
+        _playerCombat.EndAttackPress();
+        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void PerformChargeAttack()
@@ -437,6 +471,14 @@ public class PlayerController : MonoBehaviour
         _playerMovement.HoldPosition();
 
         if (_playerHit.CheckHitFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    private void PerformGuardBreak()
+    {
+        _playerMovement.HoldPosition();
+        _playerMovement.ApplyKnockback(_playerHit.GetGuardBreakKnockback());
+
+        if (_playerHit.CheckGuardBreakFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void PerformDead()
