@@ -12,20 +12,11 @@ public class BossStealthDodgePattern : BossPatternBase
     [Header("누적 피격 조건 : 이 시간 동안 맞지 않으면 피격 횟수 초기화")]
     [SerializeField, Min(0f)] private float _hitCountResetTime = 3f;
 
-    [Header("은신 동작 시작 후 모습이 사라지기까지의 시간")]
-    [SerializeField, Min(0f)] private float _vanishDelay = 1f;
-
-    [Header("모습이 사라진 뒤 다시 나타나기까지의 시간")]
-    [SerializeField, Min(0f)] private float _hiddenDuration = 1f;
-
-    [Header("다시 나타나는 위치와 플레이어 사이의 거리")]
-    [SerializeField, Min(0f)] private float _appearDistance = 6f;
-
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
     /// <summary>
-    /// 몰림 판단과 등장 위치 검사에 쓰는 장애물 레이어
+    /// 몰림 판단과 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
     private static readonly int ObstacleLayerMask = (1 << Layers.Environment) | (1 << Layers.Barrier);
 
@@ -35,12 +26,7 @@ public class BossStealthDodgePattern : BossPatternBase
     private const float ObstacleCheckHeight = 1f;
 
     /// <summary>
-    /// 보스 애니메이터 파라미터 해쉬값
-    /// </summary>
-    private static readonly int UseStealthHash = Animator.StringToHash("UseStealth");
-
-    /// <summary>
-    /// 피격 감지 및 은신 중 무적 처리를 위한 보스 체력 클래스
+    /// 피격 감지 및 회피 중 무적 처리를 위한 보스 체력 클래스
     /// </summary>
     private BossHealth _bossHealth;
 
@@ -92,19 +78,11 @@ public class BossStealthDodgePattern : BossPatternBase
         BossMove.Stop();
         SetInvulnerable(true);
 
-        Animator.SetTrigger(UseStealthHash);
-        yield return new WaitForSeconds(_vanishDelay);
-        BossMove.EnterStealth(_appearDistance, ObstacleLayerMask, BossMove.DodgeDistance);
-        yield return new WaitForSeconds(_hiddenDuration);
-
-        BossMove.ExitStealth();
         yield return DodgeAway();
     }
 
     protected override void CleanUp()
     {
-        Animator.ResetTrigger(UseStealthHash);
-
         BossMove.Stop();
         SetInvulnerable(false);
         ResetTriggerCondition();
@@ -152,7 +130,7 @@ public class BossStealthDodgePattern : BossPatternBase
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
 
-        while (!BossMove.Dodge() && Time.time < timeoutTime)
+        while (!BossMove.Dodge(ObstacleLayerMask) && Time.time < timeoutTime)
         {
             yield return null;
         }
