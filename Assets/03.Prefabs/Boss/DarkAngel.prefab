@@ -14111,14 +14111,18 @@ GameObject:
   - component: {fileID: 2692805893384798715}
   - component: {fileID: 6465636818116142931}
   - component: {fileID: 3718704383336617114}
-  - component: {fileID: 5253193930516033372}
-  - component: {fileID: 3439538092097755493}
-  - component: {fileID: 3267308074314484585}
-  - component: {fileID: 7362756975873424845}
-  - component: {fileID: 39690419609193170}
   - component: {fileID: 3910649129283835146}
+  - component: {fileID: 3267308074314484585}
+  - component: {fileID: 5253193930516033372}
+  - component: {fileID: 39690419609193170}
+  - component: {fileID: 3439538092097755493}
+  - component: {fileID: 687259637072432484}
+  - component: {fileID: 8032309834931297249}
+  - component: {fileID: 7362756975873424845}
   - component: {fileID: 2611025075938154757}
+  - component: {fileID: 4946122119745659724}
   - component: {fileID: 2032606509225172893}
+  - component: {fileID: 9186112443084276924}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14237,53 +14241,29 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5253193930516033372
-MonoBehaviour:
+--- !u!136 &3910649129283835146
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7501496545614125209}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6e491edf0037aed4a97c7870bb79449f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossController
-  _afterSpawnWaitTime: 5
-  _phaseTransitionDuration: 3
-  _phase1Patterns:
-  - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
-  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
-  - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
-  _phase2Patterns: []
-  _minIntervalTime: 1
-  _maxIntervalTime: 2.5
-  _dodgeTriggerDistance: 2
-  _dodgeChance: 0.7
-  _bodyCollider: {fileID: 3910649129283835146}
-  _hitSound: {fileID: 0}
-  _deathSound: {fileID: 0}
---- !u!114 &3439538092097755493
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7501496545614125209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5804c873851279b439d99b865516deda, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossMove
-  _player: {fileID: 0}
-  _moveSpeed: 1.8
-  _rotationSpeed: 10
-  _orbitRadius: 5
-  _clockwise: 1
-  _dashSpeed: 10
-  _dodgeDistance: 4
-  _dodgeDuration: 0.5
-  _dodgeJumpHeight: 1
+  serializedVersion: 2
+  m_Radius: 0.35
+  m_Height: 1.9
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.95, z: 0}
 --- !u!114 &3267308074314484585
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14319,6 +14299,99 @@ MonoBehaviour:
   _probeActiveSpeed: 4
   _fadeOutTime: 0.15
   _fadeInTime: 1.2
+--- !u!114 &5253193930516033372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e491edf0037aed4a97c7870bb79449f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossController
+  _afterSpawnWaitTime: 5
+  _phaseTransitionDuration: 3
+  _phase1Patterns:
+  - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
+  - {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
+  - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
+  _phase2Patterns: []
+  _minIntervalTime: 1
+  _maxIntervalTime: 2.5
+  _dodgeTriggerDistance: 2
+  _dodgeChance: 0.7
+  _bodyCollider: {fileID: 3910649129283835146}
+  _hitSound: {fileID: 0}
+  _deathSound: {fileID: 0}
+  _grogging2Clip: {fileID: 0}
+  _maxGroggyRecoveryWaitTime: 5
+--- !u!114 &39690419609193170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001aa43d67ec2b648be3d3ba53ca976f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
+  _maxHealth: 1000
+  _phaseTransitionHealthRatio: 0.5
+--- !u!114 &3439538092097755493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5804c873851279b439d99b865516deda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMove
+  _player: {fileID: 0}
+  _moveSpeed: 1.8
+  _rotationSpeed: 10
+  _clockwise: 1
+  _dashSpeed: 10
+  _dodgeDistance: 4
+  _dodgeDuration: 0.5
+  _dodgeJumpHeight: 1
+  _dodgeLandingEndTiming: 0.7
+  _maxDodgeLandingWaitTime: 2
+--- !u!114 &687259637072432484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParryStack
+  _threshold: 5
+  _groggyDuration: 4
+  _resistDuration: 1
+--- !u!114 &8032309834931297249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 107b552740cb87849a78da7073c26f21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParryable
 --- !u!114 &7362756975873424845
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14341,43 +14414,6 @@ MonoBehaviour:
   _maxAttackWaitTime: 5
   _lookAtPlayerWhileAttacking: 1
   _returnToIdleDuration: 0.25
---- !u!114 &39690419609193170
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7501496545614125209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 001aa43d67ec2b648be3d3ba53ca976f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  _maxHealth: 1000
-  _phaseTransitionHealthRatio: 0.5
---- !u!136 &3910649129283835146
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7501496545614125209}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.35
-  m_Height: 1.9
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.95, z: 0}
 --- !u!114 &2611025075938154757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14394,6 +14430,26 @@ MonoBehaviour:
   _dashStopDistance: 3
   _lookAtPlayerWhileAttacking: 0
   _maxStepWaitTime: 5
+--- !u!114 &4946122119745659724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda492ecaa13f2e4dafda8432df19d84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSlamAttackPattern
+  _patternData: {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
+  _impactTiming: 0.52
+  _turnDuration: 0.3
+  _hitForwardDistance: 1.2
+  _hitHeight: 0.5
+  _hitRadius: 1.2
+  _ignoresDashInvincibility: 0
+  _maxAttackWaitTime: 5
 --- !u!114 &2032606509225172893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14412,6 +14468,23 @@ MonoBehaviour:
   _appearDistance: 6
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
+  _maxStepWaitTime: 5
+--- !u!114 &9186112443084276924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3179dcfe92da4c34ea72b13cbf2ead46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStealthDodgePattern
+  _patternData: {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
+  _cornerCheckDistance: 2.5
+  _hitCountThreshold: 4
+  _hitCountResetTime: 3
   _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127
 GameObject:
