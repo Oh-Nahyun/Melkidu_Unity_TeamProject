@@ -33,6 +33,11 @@ public class EliteRig : MonoBehaviour
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
 
+    // 엘리트의 크기 배율. 루트 스케일이 1일 때 1이다.
+    // 공격 데이터(판정 범위·사용 거리·효과 크기)는 크기 1 기준으로 적혀 있으므로, 쓰는 쪽이 이 값을 곱한다.
+    // 루트 스케일만 바꾸면(크기 조정, 광폭화로 커지기 등) 판정·예고·효과가 함께 따라온다.
+    public float SizeScale => transform.lossyScale.y;
+
     public bool IsDead { get; private set; }
 
     // 무적 상태. 격노 표효 중에 켜지며, 이때는 데미지를 받지 않는다.
@@ -120,7 +125,7 @@ public class EliteRig : MonoBehaviour
         AttackInterrupted?.Invoke();
     }
 
-    // 예고/발광을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.
+    // 예고/무기 번쩍임을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.
     public void CancelEffects()
     {
         if (Telegraph != null)
@@ -139,7 +144,7 @@ public class EliteRig : MonoBehaviour
         }
     }
 
-    // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 발광은 꺼진다.
+    // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 무기 번쩍임은 꺼진다.
     public void EndEffects()
     {
         if (Telegraph != null)
@@ -171,7 +176,7 @@ public class EliteRig : MonoBehaviour
     public EliteSwordWave SpawnSwordWave(
         EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
     {
-        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask);
+        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale);
 
         if (wave == null)
         {

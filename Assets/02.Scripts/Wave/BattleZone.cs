@@ -10,6 +10,8 @@ using UnityEngine.AI;
 // StageZone을 넣지 않으면 이 오브젝트의 Trigger 콜라이더(Layers.Trigger)로 진입을 감지한다.
 // 결계 연출·HUD는 이 클래스를 모른다. 아래 이벤트를 구독해 처리한다.
 // 웨이브 번호는 모두 1부터 센다("웨이브 1/2", "웨이브 1 정화"). UI_WaveIndicator.SetWave처럼 0부터 받는 쪽은 1을 빼서 넘긴다.
+// 보스 구역: 보스 프리팹을 넣으면 웨이브 대신 보스전을 한다. 진입하자마자 보스를 만들고, 보스를 처치하면 구역이 클리어된다.
+// 엘리트·보스 바(HUD)는 OnEliteAppeared·OnBossAppeared에 띄우고, OnEliteDefeated·OnBossDefeated·OnZoneReset에 내린다.
 public class BattleZone : MonoBehaviour
 {
     // 진행 단계.
@@ -23,6 +25,9 @@ public class BattleZone : MonoBehaviour
 
         // 웨이브 사이 휴식.
         Rest,
+
+        // 보스전 진행 중.
+        Boss,
 
         // 모든 웨이브를 끝냈다.
         Cleared,
@@ -46,9 +51,19 @@ public class BattleZone : MonoBehaviour
 
     [Header("웨이브")]
 
-    [Tooltip("이 구역의 웨이브 구성")]
+    [Tooltip("이 구역의 웨이브 구성. 보스 구역이면 비워도 된다")]
     [SerializeField]
     private StageWaveData _waveData;
+
+    [Header("보스")]
+
+    [Tooltip("보스 구역이면 보스 프리팹을 넣는다. 넣으면 웨이브 대신 보스전을 한다. 진입할 때마다 새로 만들어 체력이 처음부터 시작한다")]
+    [SerializeField]
+    private BossHealth _bossPrefab;
+
+    [Tooltip("보스가 나타날 위치. 비우면 이 오브젝트 위치에 만든다")]
+    [SerializeField]
+    private Transform _bossSpawnPoint;
 
     [Header("구역")]
 
@@ -105,6 +120,9 @@ public class BattleZone : MonoBehaviour
     private float _nextProgressTime;
     private Coroutine _restRoutine;
 
+    // 이 구역이 만든 보스. 처치해도 시체 연출을 위해 남겨 두고, ResetZone에서 파괴한다.
+    private BossHealth _bossInstance;
+
     // 구역 진행이 시작될 때(입구가 잠긴 직후).
     public event Action OnZoneStarted;
 
@@ -114,10 +132,26 @@ public class BattleZone : MonoBehaviour
     // 웨이브의 적을 모두 처치했을 때. 인자는 끝난 웨이브 번호(1부터)다. "웨이브 1 정화" 문구용.
     public event Action<int> OnWaveCleared;
 
-    // 마지막 웨이브까지 끝나 입구가 열린 뒤. 결계 해제·정화 연출용.
+    // 마지막 웨이브까지 끝나 입구가 열린 뒤. 결계 해제·정화 연출용. 보스 구역은 보스를 처치한 뒤.
     public event Action OnZoneCleared;
 
-    public bool IsInProgress => _phase == Phase.Wave || _phase == Phase.Rest;
+    // 엘리트가 나타났을 때(만든 직후). 인자는 엘리트 오브젝트다. 엘리트 바를 띄우는 기준.
+    public event Action<GameObject> OnEliteAppeared;
+
+    // 엘리트를 처치했을 때. 인자는 엘리트 오브젝트다. 엘리트 바를 내리는 기준.
+    public event Action<GameObject> OnEliteDefeated;
+
+    // 보스가 나타났을 때(만든 직후). 인자는 보스 오브젝트다. 보스 바를 띄우는 기준.
+    // 보스는 나타난 뒤 BossController의 스폰 대기 시간이 지나야 움직인다.
+    public event Action<GameObject> OnBossAppeared;
+
+    // 보스를 처치했을 때. 인자는 보스 오브젝트다. 보스 바를 내리는 기준. 바로 뒤에 OnZoneCleared가 온다.
+    public event Action<GameObject> OnBossDefeated;
+
+    // ResetZone으로 구역을 처음 상태로 되돌린 뒤. 살아 있던 엘리트·보스는 처치 이벤트 없이 사라지므로, 떠 있는 바를 여기서 내린다.
+    public event Action OnZoneReset;
+
+    public bool IsInProgress => _phase == Phase.Wave || _phase == Phase.Rest || _phase == Phase.Boss;
     public bool IsCleared => _phase == Phase.Cleared;
 
     private MonsterPool Pool => _pool != null ? _pool : MonsterPool.Instance;
@@ -139,9 +173,13 @@ public class BattleZone : MonoBehaviour
 
     private void Awake()
     {
-        if (_waveData == null)
+        if (_waveData == null && _bossPrefab == null)
         {
-            Debug.LogError($"[{nameof(BattleZone)}] {name}: {nameof(_waveData)}가 비어 있어 웨이브를 시작할 수 없습니다.", this);
+            Debug.LogError($"[{nameof(BattleZone)}] {name}: {nameof(_waveData)}와 {nameof(_bossPrefab)}가 모두 비어 있어 시작할 수 없습니다.", this);
+        }
+        else if (_waveData != null && _bossPrefab != null)
+        {
+            Debug.LogWarning($"[{nameof(BattleZone)}] {name}: 보스 프리팹이 있어 웨이브 데이터는 쓰지 않고 보스전만 합니다.", this);
         }
 
         if (_stageZone == null)
@@ -231,12 +269,21 @@ public class BattleZone : MonoBehaviour
         _elites.Clear();
         _aliveEliteCount = 0;
 
+        // 보스는 체력이 Awake에서만 채워지므로, 다시 들어오면 새로 만들도록 파괴한다.
+        if (_bossInstance != null)
+        {
+            Destroy(_bossInstance.gameObject);
+        }
+
+        _bossInstance = null;
+
         _phase = Phase.Idle;
         _waveIndex = 0;
         _spawnedThisWave = 0;
         _eliteSpawnedThisWave = false;
 
         UnlockEntrance();
+        OnZoneReset?.Invoke();
     }
 
     // 필드의 적을 모두 처치한다. 보충·웨이브 전환을 빨리 확인하기 위한 디버그 기능이다.
@@ -273,6 +320,12 @@ public class BattleZone : MonoBehaviour
                 damageable.TakeDamage(new DamageInfo(DebugKillDamage, position, Vector3.forward, true));
             }
         }
+
+        if (_bossInstance != null && !_bossInstance.IsDead)
+        {
+            Vector3 position = _bossInstance.transform.position;
+            _bossInstance.TakeDamage(new DamageInfo(DebugKillDamage, position, Vector3.forward, true));
+        }
     }
 
     private void OnStageZoneEntered(StageZone zone)
@@ -280,10 +333,22 @@ public class BattleZone : MonoBehaviour
         StartZone();
     }
 
-    // 플레이어가 처음 들어왔을 때 한 번만 진행을 시작한다.
+    // 플레이어가 처음 들어왔을 때 한 번만 진행을 시작한다. 보스 프리팹이 있으면 보스전, 없으면 웨이브를 시작한다.
     private void StartZone()
     {
-        if (_phase != Phase.Idle || _waveData == null)
+        if (_phase != Phase.Idle)
+            return;
+
+        if (_bossPrefab != null)
+        {
+            FindPlayerIfMissing();
+            LockEntrance();
+            OnZoneStarted?.Invoke();
+            StartBossFight();
+            return;
+        }
+
+        if (_waveData == null)
             return;
 
         if (_waveData.WaveCount == 0)
@@ -302,6 +367,29 @@ public class BattleZone : MonoBehaviour
         LockEntrance();
         OnZoneStarted?.Invoke();
         StartWave(0);
+    }
+
+    // 보스를 프리팹에서 새로 만든다. 보스 코드는 수정하지 않고 BossHealth.Died로 처치를 감지한다.
+    // 만들면 BossController가 켜지면서 스스로 스폰 연출과 대기 시간을 거친 뒤 싸우기 시작한다.
+    private void StartBossFight()
+    {
+        _phase = Phase.Boss;
+
+        Vector3 position = _bossSpawnPoint != null ? _bossSpawnPoint.position : transform.position;
+        _bossInstance = Instantiate(_bossPrefab, position, GetRotationTowardPlayer(position));
+        _bossInstance.Died += OnBossDied;
+
+        OnBossAppeared?.Invoke(_bossInstance.gameObject);
+    }
+
+    private void OnBossDied()
+    {
+        if (_bossInstance == null)
+            return;
+
+        _bossInstance.Died -= OnBossDied;
+        OnBossDefeated?.Invoke(_bossInstance.gameObject);
+        ClearZone();
     }
 
     private void StartWave(int index)
@@ -486,6 +574,8 @@ public class BattleZone : MonoBehaviour
         entry.Member.OnDied += OnEliteDied;
         _elites.Add(entry);
         _aliveEliteCount++;
+
+        OnEliteAppeared?.Invoke(instance);
     }
 
     private void OnMobDied(WaveMember member)
@@ -517,6 +607,7 @@ public class BattleZone : MonoBehaviour
             entry.IsAlive = false;
             entry.UnsubscribeRig();
             _aliveEliteCount--;
+            OnEliteDefeated?.Invoke(entry.Instance);
             break;
         }
 
@@ -548,6 +639,11 @@ public class BattleZone : MonoBehaviour
             }
 
             entry.UnsubscribeRig();
+        }
+
+        if (_bossInstance != null)
+        {
+            _bossInstance.Died -= OnBossDied;
         }
     }
 
@@ -709,12 +805,24 @@ public class BattleZone : MonoBehaviour
 #if UNITY_EDITOR
     private void OnGUI()
     {
-        if (!_showDebugGui || _waveData == null)
+        if (!_showDebugGui)
             return;
 
         float x = Screen.width - GuiWidth - GuiMargin;
         int line = 0;
         DrawLine(x, line++, $"[{name}] {_phase}");
+
+        if (_bossPrefab != null)
+        {
+            string bossState = _bossInstance == null ? "없음" : (_bossInstance.IsDead ? "처치" : "전투 중");
+            float hp = _bossInstance != null ? _bossInstance.CurrentHealth : 0f;
+            DrawLine(x, line, $"보스: {bossState}   체력: {hp:0}/{_bossPrefab.MaxHealth:0}");
+            return;
+        }
+
+        if (_waveData == null)
+            return;
+
         DrawLine(x, line++, $"웨이브: {(_phase == Phase.Idle ? 0 : _waveIndex + 1)}/{_waveData.WaveCount}");
         DrawLine(x, line++, $"필드 잡몹: {_fieldMobs.Count}   남은 보충분: {RemainingToSpawn}");
 

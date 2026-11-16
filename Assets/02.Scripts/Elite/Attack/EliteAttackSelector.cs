@@ -74,11 +74,6 @@ public class EliteAttackSelector
             _rig.Telegraph.Begin(attack, _telegraphDurationCurrent);
         }
 
-        if (_rig.WeaponGlow != null)
-        {
-            _rig.WeaponGlow.Charge(attack != null && attack.UsesDangerWarning);
-        }
-
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackWarning(attack);

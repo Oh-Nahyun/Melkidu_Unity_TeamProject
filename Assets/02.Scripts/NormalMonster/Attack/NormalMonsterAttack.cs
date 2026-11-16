@@ -7,7 +7,8 @@ using UnityEngine;
 //         구간이 열려 있는 동안 패링할 수 있고, 패링되지 않은 채 구간이 닫히면 그때 전방 부채꼴 안의 대상에게 피해를 준다.
 // - 후딜레이: 판정이 끝난 뒤 AttackRecoveryDuration 동안은 계속 공격 중으로 본다. 그동안 AI는 다음 행동을 하지 않는다.
 // 언제 공격할지는 AI 상태가 정한다. 이 클래스는 AI 상태를 모른다.
-// 피해·판정 거리·각도·예고·후딜레이·패링 가능 여부는 모두 NormalMonsterStat에서 읽는다.
+// 각도·예고·후딜레이·패링 가능 여부는 NormalMonsterStat에서 읽고,
+// 크기에 따라 달라지는 피해·판정 거리·판정 높이는 NormalMonster에서 읽는다.
 [RequireComponent(typeof(NormalMonster))]
 [RequireComponent(typeof(NormalMonsterAnimation))]
 [RequireComponent(typeof(NormalMonsterParry))]
@@ -53,7 +54,7 @@ public class NormalMonsterAttack : MonoBehaviour
 
     [Header("판정")]
 
-    [Tooltip("판정 중심의 높이(m). 발밑이 아니라 몸통 높이에서 판정 거리를 잰다")]
+    [Tooltip("판정 중심의 높이(m). 발밑이 아니라 몸통 높이에서 판정 거리를 잰다. 기준 크기(프리팹 스케일) 값이고 몸 크기에 비례해 바뀐다")]
     [SerializeField, Min(0f)]
     private float _hitCenterHeight = 1f;
 
@@ -254,11 +255,10 @@ public class NormalMonsterAttack : MonoBehaviour
     // 대상의 체력은 확인하지 않는다. 피해를 받을지, 막을지는 맞은 쪽이 정한다.
     private void DealDamage()
     {
-        NormalMonsterStat stat = _monster.Stat;
-        Vector3 center = transform.position + Vector3.up * _hitCenterHeight;
+        Vector3 center = GetHitCenter(_monster);
         int count = Physics.OverlapSphereNonAlloc(
             center,
-            stat.AttackHitRange,
+            _monster.AttackHitRange,
             _hitBuffer,
             TargetLayerMask,
             QueryTriggerInteraction.Ignore
@@ -278,8 +278,14 @@ public class NormalMonsterAttack : MonoBehaviour
                 continue;
 
             _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(stat.AttackDamage, hitPoint, transform.forward, false));
+            damageable.TakeDamage(new DamageInfo(_monster.AttackDamage, hitPoint, transform.forward, false));
         }
+    }
+
+    // 판정 중심. 몸통 높이에서 재며, 높이는 몸 크기에 비례한다.
+    private Vector3 GetHitCenter(NormalMonster monster)
+    {
+        return transform.position + Vector3.up * (_hitCenterHeight * monster.SizeRatio);
     }
 
     // 예고 이펙트를 한 번만 만들어 꺼 둔다. 공격할 때마다 새로 만들지 않는다.
@@ -321,10 +327,10 @@ public class NormalMonsterAttack : MonoBehaviour
         if (monster == null || monster.Stat == null)
             return;
 
-        NormalMonsterStat stat = monster.Stat;
-        Vector3 center = transform.position + Vector3.up * _hitCenterHeight;
-        Vector3 forward = transform.forward * stat.AttackHitRange;
-        float halfAngle = stat.AttackArcAngle * HalfAngleRatio;
+        // 에디터에서 재생 전에는 크기가 정해지지 않아 기준 크기(배율 1)로 그린다.
+        Vector3 center = GetHitCenter(monster);
+        Vector3 forward = transform.forward * monster.AttackHitRange;
+        float halfAngle = monster.Stat.AttackArcAngle * HalfAngleRatio;
 
         Gizmos.color = Color.red;
         Gizmos.DrawLine(center, center + forward);

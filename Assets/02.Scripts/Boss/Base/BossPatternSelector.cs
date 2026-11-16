@@ -56,6 +56,13 @@ public class BossPatternSelector
         return ChoosePatternByWeight();
     }
 
+    public bool IsReady(BossPatternDataSO pattern)
+    {
+        if (pattern == null) return false;
+
+        return !_readyTimes.TryGetValue(pattern, out float readyTime) || Time.time >= readyTime;
+    }
+
     public void SetPatternUsed(BossPatternDataSO pattern)
     {
         if (pattern == null) return;
