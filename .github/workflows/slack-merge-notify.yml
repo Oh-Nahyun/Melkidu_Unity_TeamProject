@@ -32,6 +32,6 @@ jobs:
                + "*PR:* <\($url)|#\($number) \($title | esc)>\n"
                + "*작성자:* \($author | esc)\n"
                + "*브랜치:* `\($branch | esc)` → `main`\n\n"
-               + "<@U0BSFGV9EF4> <@U0BSC9P21N1> <@U0BSG3LG4F4> <@U0BSC7VUKHB> main 최신화 해주시고 브랜치에 반영 부탁드립니다!"
+               + "<@U0BSG3RK9NW> <@U0BSFGV9EF4> <@U0BSC9P21N1> <@U0BSG3LG4F4> <@U0BSC7VUKHB> main 최신화 해주시고 브랜치에 반영 부탁드립니다!"
              )}')
           curl --fail -sS -X POST -H 'Content-type: application/json' --data "$payload" "$SLACK_WEBHOOK_URL"
