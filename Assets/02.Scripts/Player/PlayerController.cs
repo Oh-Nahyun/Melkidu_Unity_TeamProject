@@ -100,17 +100,14 @@ public class PlayerController : MonoBehaviour
     {
         if (!_playerCombat.IsPressing) return;
 
-        _playerCombat.EndAttackPress();
-
-        if (_playerStateMachine.CurrentState == PlayerState.Charge)
+        PlayerState nextPlayerState = _playerCombat.EndAttackPress() switch
         {
-            _playerStateMachine.TryChangeState(_playerCombat.IsChargeReady
-                ? PlayerState.ChargeAttack
-                : PlayerState.Locomotion);
-            return;
-        }
+            PlayerAttackType.ComboAttack => PlayerState.ComboAttack,
+            PlayerAttackType.ChargeCancel => PlayerState.Locomotion,
+            _ => PlayerState.ChargeAttack
+        };
 
-        _playerStateMachine.TryChangeState(PlayerState.ComboAttack);
+        _playerStateMachine.TryChangeState(nextPlayerState);
     }
 
     private void OnGuardDown()

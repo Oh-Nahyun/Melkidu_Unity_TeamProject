@@ -1,5 +1,12 @@
 using UnityEngine;
 
+public enum PlayerAttackType
+{
+    ComboAttack,
+    ChargeCancel,
+    ChargeAttack
+}
+
 [RequireComponent(typeof(PlayerAnimation))]
 public class PlayerCombat : MonoBehaviour
 {
@@ -25,7 +32,6 @@ public class PlayerCombat : MonoBehaviour
     public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
     public bool IsDecisionTimeOver => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime;
-    public bool IsChargeReady => Time.time - _chargeStartTime >= _chargeReadyTime;
 
     private void Awake()
     {
@@ -38,9 +44,16 @@ public class PlayerCombat : MonoBehaviour
         _pressStartTime = Time.time;
     }
 
-    public void EndAttackPress()
+    public PlayerAttackType EndAttackPress()
     {
         _isPressing = false;
+
+        float heldTime = Time.time - _pressStartTime;
+
+        if (heldTime < _attackDecisionTime) return PlayerAttackType.ComboAttack;
+        if (heldTime < _attackDecisionTime + _chargeReadyTime) return PlayerAttackType.ChargeCancel;
+
+        return PlayerAttackType.ChargeAttack;
     }
 
     public void StartCharge()
