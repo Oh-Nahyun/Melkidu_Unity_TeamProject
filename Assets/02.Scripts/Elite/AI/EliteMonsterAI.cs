@@ -9,6 +9,9 @@ using UnityEngine;
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
 {
+    // 크기 배율이 0 이하로 들어와 거리 계산이 깨지는 것을 막는 하한.
+    private const float MinSizeScale = 0.01f;
+
     private enum State
     {
         Idle,
@@ -28,6 +31,7 @@ public class EliteMonsterAI : MonoBehaviour
     [SerializeField] private float _targetSearchInterval = 1f;
 
     [Header("공격")]
+    [Tooltip("이 거리 안에 들어오면 멈춰서 공격을 준비한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _attackRange = 2.5f;
     [Tooltip("이 각도 안에 플레이어가 들어와야 공격을 시작한다.")]
     [SerializeField] private float _facingAngle = 35f;
@@ -38,7 +42,7 @@ public class EliteMonsterAI : MonoBehaviour
     [Header("공격 예고")]
     [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
     [SerializeField] private float _telegraphDuration = 0.3f;
-    [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다.")]
+    [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _telegraphCancelRange = 4f;
     [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
     [SerializeField] private float _rageTelegraphMultiplier = 0.75f;
@@ -156,8 +160,9 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void TickChase()
     {
-        float distance = _targetFinder.DistanceToTarget();
-        if (distance > _loseRange) { _state = State.Idle; return; }
+        if (_targetFinder.DistanceToTarget() > _loseRange) { _state = State.Idle; return; }
+
+        float distance = AttackDistanceToTarget();
         if (distance <= _attackRange) { _state = State.Approach; _motor.StopMoving(); return; }
 
         // 원거리 공격(UpAttack 등)을 쓸 수 있는 거리면 멈춰서 공격을 준비한다.
@@ -177,8 +182,9 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void TickApproach()
     {
-        float distance = _targetFinder.DistanceToTarget();
-        if (distance > _loseRange) { _state = State.Idle; return; }
+        if (_targetFinder.DistanceToTarget() > _loseRange) { _state = State.Idle; return; }
+
+        float distance = AttackDistanceToTarget();
         if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance, IsRaging)) { _state = State.Chase; return; }
 
         Vector3 targetPos = _targetFinder.Target.position;
@@ -201,7 +207,7 @@ public class EliteMonsterAI : MonoBehaviour
             return;
         }
 
-        if (_targetFinder.DistanceToTarget() > _attackSelector.TelegraphCancelRange)
+        if (AttackDistanceToTarget() > _attackSelector.TelegraphCancelRange)
         {
             _rig.CancelEffects();
             _state = State.Chase;
@@ -222,6 +228,14 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _state = State.Approach;
         }
+    }
+
+    // 공격 판단(공격 사거리, 공격별 사용 거리, 예고 취소 거리)에 쓰는 플레이어와의 거리.
+    // 엘리트가 커지면 판정 범위도 같은 배율로 커지므로, 실제 거리를 크기 배율로 나눠 크기 1 기준 거리로 바꾼다.
+    // 감지·추격 포기 거리(_aggroRange / _loseRange)는 덩치와 무관하므로 실제 거리를 그대로 쓴다.
+    private float AttackDistanceToTarget()
+    {
+        return _targetFinder.DistanceToTarget() / Mathf.Max(MinSizeScale, _rig.SizeScale);
     }
 
     private void OnGroggyChanged(bool groggy)
@@ -254,6 +268,6 @@ public class EliteMonsterAI : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, _aggroRange);
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, _attackRange);
+        Gizmos.DrawWireSphere(transform.position, _attackRange * GetComponent<EliteRig>().SizeScale);
     }
 }

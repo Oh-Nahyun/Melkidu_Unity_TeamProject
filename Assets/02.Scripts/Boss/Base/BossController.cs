@@ -38,6 +38,12 @@ public class BossController : MonoBehaviour
     [Header("사망 효과음")]
     [SerializeField] private SoundCue _deathSound;
 
+    [Header("Grogging2 상태의 애니메이션 클립")]
+    [SerializeField] private AnimationClip _grogging2Clip;
+
+    [Header("그로기 회복 애니메이션을 기다리는 최대 시간")]
+    [SerializeField, Min(0f)] private float _maxGroggyRecoveryWaitTime = 5f;
+
     /// <summary>
     /// 보스 상태 머신 클래스
     /// </summary>
@@ -59,6 +65,26 @@ public class BossController : MonoBehaviour
     private BossHealth _bossHealth;
 
     /// <summary>
+    /// 패링 누적 및 그로기 관리 컴포넌트
+    /// </summary>
+    private ParryStack _parryStack;
+
+    /// <summary>
+    /// 보스 패링 처리 클래스
+    /// </summary>
+    private BossParryable _bossParryable;
+
+    /// <summary>
+    /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
+    /// </summary>
+    private BossPatternDataSO[] _phase1ConditionalPatterns;
+
+    /// <summary>
+    /// 2페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
+    /// </summary>
+    private BossPatternDataSO[] _phase2ConditionalPatterns;
+
+    /// <summary>
     /// 보스 현재 페이즈
     /// </summary>
     private BossPhase _currentPhase = BossPhase.Phase1;
@@ -77,6 +103,16 @@ public class BossController : MonoBehaviour
     /// 실행 중인 패턴 코루틴
     /// </summary>
     private Coroutine _patternCoroutine;
+
+    /// <summary>
+    /// 그로기 진입 후 Grogging1 반복을 끝낼 시점까지 기다리는 코루틴
+    /// </summary>
+    private Coroutine _groggyLoopCoroutine;
+
+    /// <summary>
+    /// 그로기가 끝난 뒤 회복 애니메이션을 기다리는 코루틴
+    /// </summary>
+    private Coroutine _groggyRecoveryCoroutine;
 
     /// <summary>
     /// 패턴 설정 SO와 그 패턴을 실제로 실행하는 컴포넌트의 짝
@@ -104,15 +140,52 @@ public class BossController : MonoBehaviour
     /// </summary>
     private static readonly int DieHash = Animator.StringToHash("Die");
 
+    private static readonly int UseGroggyHash = Animator.StringToHash("UseGroggy");
+    private static readonly int IsGroggyStateHash = Animator.StringToHash("IsGroggyState");
+    private static readonly int GroggyStartStateHash = Animator.StringToHash("GroggyStart");
+    private static readonly int Grogging1StateHash = Animator.StringToHash("Grogging1");
+    private static readonly int Grogging2StateHash = Animator.StringToHash("Grogging2");
+    private static readonly int GroggyEndStateHash = Animator.StringToHash("GroggyEnd");
+
     private void Awake()
     {
         _bossMove = GetComponent<BossMove>();
         _bossHealth = GetComponent<BossHealth>();
+        _parryStack = GetComponent<ParryStack>();
+        _bossParryable = GetComponent<BossParryable>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
-        _patternSelector = new BossPatternSelector(_phase1Patterns, _phase2Patterns);
 
         CollectPatterns();
+
+        _phase1ConditionalPatterns = FilterPatterns(_phase1Patterns, true);
+        _phase2ConditionalPatterns = FilterPatterns(_phase2Patterns, true);
+        _patternSelector = new BossPatternSelector(
+            FilterPatterns(_phase1Patterns, false),
+            FilterPatterns(_phase2Patterns, false)
+        );
+    }
+
+    private BossPatternDataSO[] FilterPatterns(BossPatternDataSO[] patterns, bool isConditional)
+    {
+        var result = new List<BossPatternDataSO>();
+
+        if (patterns == null) return result.ToArray();
+
+        foreach (BossPatternDataSO patternData in patterns)
+        {
+            if (patternData == null) continue;
+
+            bool hasPattern = _patterns.TryGetValue(patternData, out BossPatternBase pattern);
+            bool isPatternConditional = hasPattern && pattern.IsConditional;
+
+            if (isPatternConditional == isConditional)
+            {
+                result.Add(patternData);
+            }
+        }
+
+        return result.ToArray();
     }
 
     private void CollectPatterns()
@@ -132,6 +205,11 @@ public class BossController : MonoBehaviour
         _bossHealth.Died += HandleDied;
         _bossHealth.Damaged += HandleDamaged;
 
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged += HandleGroggyChanged;
+        }
+
         if (_stateMachine.CurrentState == BossState.Spawn)
         {
             Spawn();
@@ -145,9 +223,16 @@ public class BossController : MonoBehaviour
         _bossHealth.Died -= HandleDied;
         _bossHealth.Damaged -= HandleDamaged;
 
+        if (_parryStack != null)
+        {
+            _parryStack.GroggyChanged -= HandleGroggyChanged;
+        }
+
         StopSpawn();
         StopPhaseTransition();
         StopPattern();
+        StopGroggyLoop();
+        StopGroggyRecovery();
     }
 
     private void Update()
@@ -200,13 +285,33 @@ public class BossController : MonoBehaviour
             StopPhaseTransition();
         }
 
+        if (previous == BossState.Groggy)
+        {
+            ExitGroggy();
+        }
+
         _bossHealth.SetInvulnerable(next == BossState.Spawn || next == BossState.PhaseTransition);
+
+        if (next == BossState.Combat)
+        {
+            ResetConditionalPatterns();
+        }
+
+        if (next == BossState.Groggy)
+        {
+            EnterGroggy();
+        }
 
         if (next == BossState.PhaseTransition)
         {
             _currentPhase = BossPhase.Phase2;
             _patternSelector.ResetPatternData();
             StartPhaseTransition();
+
+            if (_parryStack != null)
+            {
+                _parryStack.ResetStack();
+            }
         }
 
         if (next == BossState.Dead)
@@ -253,6 +358,112 @@ public class BossController : MonoBehaviour
     private void HandleDied()
     {
         _stateMachine.ChangeState(BossState.Dead);
+    }
+
+    private void HandleGroggyChanged(bool isGroggy)
+    {
+        if (isGroggy)
+        {
+            _stateMachine.ChangeState(BossState.Groggy);
+            return;
+        }
+
+        if (_stateMachine.CurrentState != BossState.Groggy) return;
+
+        StartGroggyRecovery();
+    }
+
+    private void EnterGroggy()
+    {
+        _bossMove.Stop();
+        CloseParryWindow();
+
+        _animator.SetBool(IsGroggyStateHash, true);
+        _animator.SetTrigger(UseGroggyHash);
+
+        StopGroggyLoop();
+        _groggyLoopCoroutine = StartCoroutine(GroggyLoopCoroutine());
+    }
+
+    private void ExitGroggy()
+    {
+        StopGroggyLoop();
+        StopGroggyRecovery();
+
+        _animator.ResetTrigger(UseGroggyHash);
+        _animator.SetBool(IsGroggyStateHash, false);
+    }
+
+    private IEnumerator GroggyLoopCoroutine()
+    {
+        yield return new WaitForSeconds(GetGroggyLoopTime());
+
+        _groggyLoopCoroutine = null;
+        _animator.SetBool(IsGroggyStateHash, false);
+    }
+
+    private float GetGroggyLoopTime()
+    {
+        float groggyDuration = (_parryStack != null) ? _parryStack.GroggyDuration : 0f;
+        float grogging2Length = (_grogging2Clip != null) ? _grogging2Clip.length : 0f;
+
+        return Mathf.Max(0f, groggyDuration - grogging2Length);
+    }
+
+    private void StopGroggyLoop()
+    {
+        if (_groggyLoopCoroutine == null) return;
+
+        StopCoroutine(_groggyLoopCoroutine);
+        _groggyLoopCoroutine = null;
+    }
+
+    private void StartGroggyRecovery()
+    {
+        StopGroggyLoop();
+        _animator.SetBool(IsGroggyStateHash, false);
+
+        StopGroggyRecovery();
+        _groggyRecoveryCoroutine = StartCoroutine(GroggyRecoveryCoroutine());
+    }
+
+    private IEnumerator GroggyRecoveryCoroutine()
+    {
+        float timeoutTime = Time.time + _maxGroggyRecoveryWaitTime;
+
+        while (IsPlayingGroggyAnimation() && Time.time < timeoutTime)
+        {
+            yield return null;
+        }
+
+        _groggyRecoveryCoroutine = null;
+        _stateMachine.ChangeState(BossState.Combat);
+    }
+
+    private bool IsPlayingGroggyAnimation()
+    {
+        if (_animator.IsInTransition(0))
+        {
+            return IsGroggyAnimationState(_animator.GetNextAnimatorStateInfo(0).shortNameHash);
+        }
+
+        return IsGroggyAnimationState(_animator.GetCurrentAnimatorStateInfo(0).shortNameHash);
+    }
+
+    private static bool IsGroggyAnimationState(int stateHash)
+    {
+        return stateHash == GroggyStartStateHash
+               || stateHash == Grogging1StateHash
+               || stateHash == Grogging2StateHash
+               || stateHash == GroggyEndStateHash;
+    }
+
+    private void StopGroggyRecovery()
+    {
+        if (_groggyRecoveryCoroutine == null) return;
+
+        StopCoroutine(_groggyRecoveryCoroutine);
+        _groggyRecoveryCoroutine = null;
     }
 
     private void Spawn()
@@ -311,7 +522,12 @@ public class BossController : MonoBehaviour
     {
         if (_patternCoroutine != null) return;
 
-        BossPatternDataSO pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+        BossPatternDataSO pattern = SelectConditionalPattern();
+
+        if (pattern == null)
+        {
+            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+        }
 
         if (pattern == null)
         {
@@ -354,11 +570,38 @@ public class BossController : MonoBehaviour
 
         while (Time.time < endTime)
         {
+            if (SelectConditionalPattern() != null) break;
+
             Move();
             yield return null;
         }
 
         _bossMove.Stop();
+    }
+
+    private BossPatternDataSO SelectConditionalPattern()
+    {
+        BossPatternDataSO[] patterns = (_currentPhase == BossPhase.Phase1)
+            ? _phase1ConditionalPatterns
+            : _phase2ConditionalPatterns;
+
+        foreach (BossPatternDataSO patternData in patterns)
+        {
+            if (!_patternSelector.IsReady(patternData)) continue;
+            if (!_patterns.TryGetValue(patternData, out BossPatternBase pattern)) continue;
+
+            if (pattern.IsTriggerConditionMet()) return patternData;
+        }
+
+        return null;
+    }
+
+    private void ResetConditionalPatterns()
+    {
+        foreach (BossPatternBase pattern in _patterns.Values)
+        {
+            pattern.ResetTriggerCondition();
+        }
     }
 
     private bool ShouldDodge()
@@ -382,7 +625,15 @@ public class BossController : MonoBehaviour
             _currentPattern = null;
         }
 
+        CloseParryWindow();
         _bossMove.Stop();
+    }
+
+    private void CloseParryWindow()
+    {
+        if (_bossParryable == null) return;
+
+        _bossParryable.CloseParryWindow();
     }
 
     private void Move()

@@ -86,7 +86,16 @@ public class EliteSound : MonoBehaviour
             return;
 
         _attackSwingHandle = Play(attack.SwingCue, transform.position);
-        _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * attack.Distance);
+        PlayAttackImpact(attack);
+    }
+
+    // 충격음만 판정 중심에서 낸다. 콤보의 마무리 타격처럼 휘두르기 소리는 이미 낸 공격에 덧붙일 때 쓴다.
+    public void PlayAttackImpact(EliteAttackData attack)
+    {
+        if (attack == null)
+            return;
+
+        _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * (attack.Distance * _rig.SizeScale));
     }
 
     // 공격 예고음·휘두르기·충격음을 바로 멈춘다. 패링으로 공격이 끊길 때 쓴다.

@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // - 마우스 드래그(왼쪽 또는 오른쪽 버튼) : 엘리트 주위를 돌며 원하는 각도에서 보기
 // - 마우스 휠 : 줌 인 / 줌 아웃
 // 씬의 EliteAttackShowcase 를 공격 번호 순으로 모아 차례로 보여준다. Main Camera 에 붙인다.
+// 바라보는 높이와 거리는 엘리트 크기 1 기준 값이다. 보고 있는 엘리트의 크기 배율을 곱하므로 크기가 바뀌어도 같은 구도로 보인다.
 [RequireComponent(typeof(Camera))]
 public class EliteShowcaseCamera : MonoBehaviour
 {
@@ -20,14 +21,17 @@ public class EliteShowcaseCamera : MonoBehaviour
     [SerializeField] private int _startIndex;
 
     [Header("궤도")]
-    [Tooltip("바라보는 점의 높이 (엘리트 발밑 기준, m). 엘리트는 약 5.5m 다.")]
-    [SerializeField] private float _pivotHeight = 3f;
+    [Tooltip("바라보는 점의 높이 (엘리트 발밑 기준, m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다. 크기 1 엘리트는 약 1.8m 다.")]
+    [SerializeField] private float _pivotHeight = 1f;
 
-    [Tooltip("처음 거리 (m)")]
-    [SerializeField] private float _distance = 9f;
+    [Tooltip("처음 거리 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _distance = 3f;
 
-    [SerializeField] private float _minDistance = 4f;
-    [SerializeField] private float _maxDistance = 30f;
+    [Tooltip("가장 가까이 당길 수 있는 거리 (m). 엘리트 크기 1 기준.")]
+    [SerializeField] private float _minDistance = 1.3f;
+
+    [Tooltip("가장 멀리 물러날 수 있는 거리 (m). 엘리트 크기 1 기준.")]
+    [SerializeField] private float _maxDistance = 10f;
 
     [Tooltip("처음 내려다보는 각도 (도)")]
     [SerializeField] private float _pitch = 12f;
@@ -39,8 +43,8 @@ public class EliteShowcaseCamera : MonoBehaviour
     [Tooltip("마우스 이동 1픽셀당 회전 각도 (도)")]
     [SerializeField] private float _rotateSensitivity = 0.2f;
 
-    [Tooltip("휠 한 칸당 거리 변화 (m)")]
-    [SerializeField] private float _zoomStep = 1.5f;
+    [Tooltip("휠 한 칸당 거리 변화 (m). 엘리트 크기 1 기준.")]
+    [SerializeField] private float _zoomStep = 0.5f;
 
     [Tooltip("다른 엘리트로 넘어갈 때 카메라가 따라가는 빠르기. 클수록 빠르다.")]
     [SerializeField] private float _followSharpness = 8f;
@@ -53,6 +57,9 @@ public class EliteShowcaseCamera : MonoBehaviour
     private int _index;
     private float _yaw;
     private Vector3 _pivot;
+
+    // 지금 화면에 적용 중인 엘리트 크기 배율. 다른 엘리트로 넘어갈 때 바라보는 점과 함께 부드럽게 따라간다.
+    private float _sizeScale = 1f;
     private GUIStyle _guiStyle;
 
     private void Start()
@@ -72,7 +79,8 @@ public class EliteShowcaseCamera : MonoBehaviour
         // 엘리트 정면에서 바라보며 시작한다.
         Transform target = _targets[_index].transform;
         _yaw = Quaternion.LookRotation(-target.forward).eulerAngles.y;
-        _pivot = GetPivot(target);
+        _pivot = GetPivot(_targets[_index]);
+        _sizeScale = _targets[_index].SizeScale;
         ApplyTransform();
     }
 
@@ -85,9 +93,10 @@ public class EliteShowcaseCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector3 targetPivot = GetPivot(_targets[_index].transform);
+        EliteAttackShowcase target = _targets[_index];
         float t = 1f - Mathf.Exp(-_followSharpness * Time.deltaTime);
-        _pivot = Vector3.Lerp(_pivot, targetPivot, t);
+        _pivot = Vector3.Lerp(_pivot, GetPivot(target), t);
+        _sizeScale = Mathf.Lerp(_sizeScale, target.SizeScale, t);
         ApplyTransform();
     }
 
@@ -136,15 +145,15 @@ public class EliteShowcaseCamera : MonoBehaviour
         _distance = Mathf.Clamp(_distance - scroll * _zoomStep, _minDistance, _maxDistance);
     }
 
-    private Vector3 GetPivot(Transform target)
+    private Vector3 GetPivot(EliteAttackShowcase target)
     {
-        return target.position + Vector3.up * _pivotHeight;
+        return target.transform.position + Vector3.up * (_pivotHeight * target.SizeScale);
     }
 
     private void ApplyTransform()
     {
         var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-        transform.SetPositionAndRotation(_pivot - rotation * Vector3.forward * _distance, rotation);
+        transform.SetPositionAndRotation(_pivot - rotation * Vector3.forward * (_distance * _sizeScale), rotation);
     }
 
     private void OnGUI()

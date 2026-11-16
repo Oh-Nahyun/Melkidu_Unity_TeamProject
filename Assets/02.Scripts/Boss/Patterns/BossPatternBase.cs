@@ -32,6 +32,17 @@ public abstract class BossPatternBase : MonoBehaviour
         Animator = GetComponentInParent<Animator>();
     }
 
+    public virtual bool IsConditional => false;
+
+    public virtual bool IsTriggerConditionMet()
+    {
+        return false;
+    }
+
+    public virtual void ResetTriggerCondition()
+    {
+    }
+
     public IEnumerator Execute()
     {
         IsRunning = true;
