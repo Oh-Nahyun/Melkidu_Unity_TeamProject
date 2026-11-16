@@ -10,12 +10,12 @@ using UnityEngine.Serialization;
 public class EliteWeaponGlow : MonoBehaviour
 {
     [Header("색")]
-    [Tooltip("일반 공격의 빛 색 (금색 계열).")]
+    [Tooltip("일반 공격의 빛 색 (검붉은 색). 섬광 재질은 알파 블렌딩이라 어두운 색도 그대로 보인다.")]
     [FormerlySerializedAs("_parryableColor")]
-    [SerializeField] private Color _normalColor = new Color(1f, 0.72f, 0.35f, 1f);
+    [SerializeField] private Color _normalColor = new Color(0.45f, 0.02f, 0.05f, 1f);
 
-    [Tooltip("강 공격(대시 무적 불가)의 빛 색 (적색 계열).")]
-    [SerializeField] private Color _dangerColor = new Color(1f, 0.2f, 0.15f, 1f);
+    [Tooltip("강 공격(대시 무적 불가)의 빛 색 (검붉은 색). 일반 공격과 다르게 하면 섬광으로도 구분할 수 있다.")]
+    [SerializeField] private Color _dangerColor = new Color(0.45f, 0.02f, 0.05f, 1f);
 
     [Header("번쩍임")]
     [Tooltip("번쩍임 길이(초). 타격 판정이 열리기 이만큼 전에 시작해서 판정이 열릴 때 끝난다.")]
