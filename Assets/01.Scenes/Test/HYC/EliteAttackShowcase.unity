@@ -207,7 +207,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &157683858
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -296,7 +296,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &211084506
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -385,7 +385,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 1
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1 &275806101
 GameObject:
   m_ObjectHideFlags: 0
@@ -515,7 +515,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &455647420
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -604,7 +604,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &578012896
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -693,7 +693,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &943977926
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -782,7 +782,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &950089402
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -871,7 +871,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 1
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1 &955947076
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,15 +978,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteShowcaseCamera
   _startIndex: 0
-  _pivotHeight: 3
-  _distance: 9
-  _minDistance: 4
-  _maxDistance: 30
+  _pivotHeight: 1
+  _distance: 3
+  _minDistance: 1.3
+  _maxDistance: 10
   _pitch: 12
   _minPitch: -10
   _maxPitch: 80
   _rotateSensitivity: 0.2
-  _zoomStep: 1.5
+  _zoomStep: 0.5
   _followSharpness: 8
   _rotateWithoutButton: 0
 --- !u!1001 &1022234024
@@ -1077,7 +1077,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 1
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1001 &1168756571
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1166,7 +1166,7 @@ MonoBehaviour:
   _entryTimeout: 2
   _showRageVisual: 0
   _showLabel: 1
-  _labelHeight: 7
+  _labelHeight: 2.3
 --- !u!1 &1525768193
 GameObject:
   m_ObjectHideFlags: 0

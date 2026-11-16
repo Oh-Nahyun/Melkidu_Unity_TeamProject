@@ -2112,7 +2112,8 @@ Transform:
   m_LocalPosition: {x: 0.018, y: -0.3, z: 0.57}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 9143255689566364753}
   m_Father: {fileID: 2676598845314246098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2896170762744675072
@@ -4237,6 +4238,7 @@ GameObject:
   - component: {fileID: 6192854984421613205}
   - component: {fileID: 2074339139147095635}
   - component: {fileID: 5709648157582948494}
+  - component: {fileID: 5491797646185416756}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4254,7 +4256,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6289127211113840114}
@@ -4507,15 +4509,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e23a92a4b1c6b0249aa4d853f3b44a1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponGlow
-  _normalColor: {r: 1, g: 0.72, b: 0.35, a: 1}
-  _dangerColor: {r: 1, g: 0.2, b: 0.15, a: 1}
-  _maxIntensity: 3
+  _normalColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
+  _dangerColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
+  _flashDuration: 0.1
   _flashIntensity: 6
-  _range: 3.5
-  _chargeSpeed: 3.5
-  _flashDecay: 9
+  _range: 3
+  _glintPrefab: {fileID: 7322384314746228208, guid: 1c3e7f3e8d7071b439f6fb63ac4c5734, type: 3}
+  _glintCameraOffset: 0.4
   _weaponRenderer: {fileID: 9050398750396567650}
-  _tip: {fileID: 0}
+  _tip: {fileID: 8561732239088499305}
 --- !u!114 &8420517475278064573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4624,9 +4626,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb3c6c3b72aafe34aad112ddcb4b0981, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRageAura
-  _auraPrefab: {fileID: 6530448752386012335, guid: 70cf5e20a31bb114192f0654eb83960c, type: 3}
-  _radius: 1
-  _localOffset: {x: 0, y: 0, z: 0}
+  _auraPrefab: {fileID: 2059560799579066299, guid: 16e635f0c87d2e8428cb0355adf80e13, type: 3}
+  _radius: 0.75
+  _localOffset: {x: 0, y: -1, z: 0}
+  _followBone: {fileID: 5711163672075380608}
+--- !u!114 &5491797646185416756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3be2034d172b0494faad9023b77b70c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponTrail
+  _trail: {fileID: 387828312159914874}
+  _width: 0.6
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
@@ -7262,3 +7279,70 @@ Transform:
   - {fileID: 4255570189127550706}
   m_Father: {fileID: 5671930492421079898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &8293236019208857392
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8561732239088499305}
+    m_Modifications:
+    - target: {fileID: 787169428690360041, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_Name
+      value: EliteScytheTrail
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+--- !u!96 &387828312159914874 stripped
+TrailRenderer:
+  m_CorrespondingSourceObject: {fileID: 8536197008615713866, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+  m_PrefabInstance: {fileID: 8293236019208857392}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9143255689566364753 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
+  m_PrefabInstance: {fileID: 8293236019208857392}
+  m_PrefabAsset: {fileID: 0}

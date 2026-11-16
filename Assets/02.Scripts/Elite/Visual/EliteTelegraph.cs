@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 // 엘리트 공격 예고(텔레그래프).
+// EliteRig 와 같은 오브젝트(엘리트 루트)에 붙인다.
 // 실제 판정(EliteAttackData)과 같은 위치/크기의 도형을 지면에 그린다.
 // 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
 public class EliteTelegraph : MonoBehaviour
@@ -57,6 +58,7 @@ public class EliteTelegraph : MonoBehaviour
 
     private readonly EliteTelegraphRenderer _renderer = new EliteTelegraphRenderer();
 
+    private EliteRig _rig;
     private Color _color;
     private float _charge01;
     private float _chargeDuration;
@@ -74,6 +76,11 @@ public class EliteTelegraph : MonoBehaviour
     private bool _isWaitingRecharge;
 
     public bool IsShowing => _visible;
+
+    private void Awake()
+    {
+        _rig = GetComponent<EliteRig>();
+    }
 
     public void Begin(EliteAttackData attack, float chargeDuration)
     {
@@ -124,7 +131,7 @@ public class EliteTelegraph : MonoBehaviour
         _isWaitingRecharge = false;
         _visible = true;
 
-        _renderer.Setup(shape, radius, distance, length);
+        _renderer.Setup(shape, radius, distance, length, attack.FanAngle);
         RefreshTransform();
         ApplyVisuals();
     }
@@ -258,7 +265,9 @@ public class EliteTelegraph : MonoBehaviour
 
     private void RefreshTransform()
     {
-        _renderer.RefreshTransform(transform.position, transform.forward, transform.rotation, _groundOffset);
+        float sizeScale = _rig != null ? _rig.SizeScale : 1f;
+        _renderer.RefreshTransform(
+            transform.position, transform.forward, transform.rotation, _groundOffset, sizeScale);
     }
 
     private void ApplyVisuals()

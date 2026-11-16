@@ -20,6 +20,13 @@ public class EliteTelegraphRenderer
     private Mesh _laneMesh;
     private Mesh _laneFrameMesh;
 
+    // 부채꼴 메시는 각도마다 모양이 달라서, 각도가 바뀔 때만 다시 만든다.
+    private Mesh _sectorMesh;
+    private Mesh _sectorFrameMesh;
+    private float _sectorAngle = -1f;
+    private int _segments;
+    private float _edgeWidth;
+
     private EliteAttack.AttackShape _shape;
     private float _radius;
     private float _distance;
@@ -40,6 +47,9 @@ public class EliteTelegraphRenderer
             Debug.LogWarning("[EliteTelegraphRenderer] URP Unlit 셰이더를 찾지 못했습니다.");
             return;
         }
+
+        _segments = segments;
+        _edgeWidth = edgeWidth;
 
         var rootObject = new GameObject("EliteTelegraph (Runtime)");
         _root = rootObject.transform;
@@ -64,7 +74,8 @@ public class EliteTelegraphRenderer
         _root.gameObject.SetActive(false);
     }
 
-    public void Setup(EliteAttack.AttackShape shape, float radius, float distance, float length)
+    // fanAngle 은 부채꼴(Fan) 모양에서만 쓰는 전체 각도(도)다.
+    public void Setup(EliteAttack.AttackShape shape, float radius, float distance, float length, float fanAngle)
     {
         _shape = shape;
         _radius = radius;
@@ -73,6 +84,11 @@ public class EliteTelegraphRenderer
 
         if (_root != null)
         {
+            if (shape == EliteAttack.AttackShape.Fan)
+            {
+                EnsureSectorMeshes(fanAngle);
+            }
+
             _root.gameObject.SetActive(true);
             SelectMeshes();
         }
@@ -86,14 +102,22 @@ public class EliteTelegraphRenderer
         }
     }
 
-    public void RefreshTransform(Vector3 position, Vector3 forward, Quaternion rotation, float groundOffset)
+    // 예고 루트는 엘리트의 자식이라 반지름·길이는 엘리트 스케일을 그대로 물려받는다.
+    // 판정 중심까지의 거리만 월드 좌표로 직접 계산하므로 여기에 크기 배율(sizeScale)을 곱한다.
+    public void RefreshTransform(
+        Vector3 position,
+        Vector3 forward,
+        Quaternion rotation,
+        float groundOffset,
+        float sizeScale
+    )
     {
         if (_root == null)
         {
             return;
         }
 
-        _root.position = position + Vector3.up * groundOffset + forward * _distance;
+        _root.position = position + Vector3.up * groundOffset + forward * (_distance * sizeScale);
         _root.rotation = rotation;
     }
 
@@ -146,18 +170,50 @@ public class EliteTelegraphRenderer
         if (_discMesh != null) Object.Destroy(_discMesh);
         if (_laneMesh != null) Object.Destroy(_laneMesh);
         if (_laneFrameMesh != null) Object.Destroy(_laneFrameMesh);
+        if (_sectorMesh != null) Object.Destroy(_sectorMesh);
+        if (_sectorFrameMesh != null) Object.Destroy(_sectorFrameMesh);
 
         if (_edgeMaterial != null) Object.Destroy(_edgeMaterial);
         if (_fillMaterial != null) Object.Destroy(_fillMaterial);
         if (_pulseMaterial != null) Object.Destroy(_pulseMaterial);
     }
 
+    private void EnsureSectorMeshes(float angle)
+    {
+        if (_sectorMesh != null && Mathf.Approximately(_sectorAngle, angle))
+        {
+            return;
+        }
+
+        if (_sectorMesh != null) Object.Destroy(_sectorMesh);
+        if (_sectorFrameMesh != null) Object.Destroy(_sectorFrameMesh);
+
+        // 원 전체의 선분 수를 각도 비율만큼 나눠 써서 호의 매끄러움을 원과 맞춘다.
+        int arcSegments = Mathf.Max(1, Mathf.CeilToInt(_segments * angle / 360f));
+        _sectorMesh = EliteTelegraphMesh.CreateSector(arcSegments, angle);
+        _sectorFrameMesh = EliteTelegraphMesh.CreateSectorFrame(arcSegments, angle, _edgeWidth);
+        _sectorAngle = angle;
+    }
+
     private void SelectMeshes()
     {
-        bool lane = _shape == EliteAttack.AttackShape.Projectile;
-        _edgeTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneFrameMesh : _ringMesh;
-        _fillTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneMesh : _discMesh;
-        _pulseTransform.GetComponent<MeshFilter>().sharedMesh = lane ? _laneFrameMesh : _ringMesh;
+        Mesh edge = _ringMesh;
+        Mesh fill = _discMesh;
+
+        if (_shape == EliteAttack.AttackShape.Projectile)
+        {
+            edge = _laneFrameMesh;
+            fill = _laneMesh;
+        }
+        else if (_shape == EliteAttack.AttackShape.Fan)
+        {
+            edge = _sectorFrameMesh;
+            fill = _sectorMesh;
+        }
+
+        _edgeTransform.GetComponent<MeshFilter>().sharedMesh = edge;
+        _fillTransform.GetComponent<MeshFilter>().sharedMesh = fill;
+        _pulseTransform.GetComponent<MeshFilter>().sharedMesh = edge;
     }
 
     private Transform CreateRenderer(string name, Mesh mesh, Shader shader, out Material material)
