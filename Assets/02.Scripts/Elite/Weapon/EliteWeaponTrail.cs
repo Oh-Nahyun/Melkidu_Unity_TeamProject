@@ -1,9 +1,6 @@
 using UnityEngine;
 
-// 근접 낫 공격의 궤적 효과.
-// 낫 궤적 공격(AttackShape.WeaponTrace)의 판정 창이 열려 있는 동안만 낫 날에 붙인 트레일을 켠다.
-// 판정 창은 타격이 끝나거나 패링·그로기·사망으로 끊길 때 닫히므로, 그때마다 트레일도 같이 꺼진다.
-// 트레일(VFX_EliteScytheTrail 프리팹)은 낫 날의 기준점 아래에 두고 인스펙터에서 연결한다.
+// 낫 궤적 공격의 판정 창이 열려 있는 동안만 낫 트레일을 켠다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteWeaponTrail : MonoBehaviour
 {
@@ -56,7 +53,6 @@ public class EliteWeaponTrail : MonoBehaviour
         _trail.emitting = isSwinging;
     }
 
-    // 지금 낫 궤적 공격의 판정 창이 열려 있는지.
     private bool IsSwinging()
     {
         EliteAttack attack = _rig.Attack;

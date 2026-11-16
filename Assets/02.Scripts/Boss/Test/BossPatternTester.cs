@@ -10,6 +10,7 @@ public class BossPatternTester : MonoBehaviour
 {
     private const string IntervalMethodName = "PatternIntervalCoroutine";
     private const string StateMachineFieldName = "_stateMachine";
+    private const string CurrentPhaseFieldName = "_currentPhase";
 
     private const float GuiMargin = 10f;
     private const float GuiWidth = 360f;
@@ -58,6 +59,16 @@ public class BossPatternTester : MonoBehaviour
     // 그로기에 들어갈 수 있는 상태(전투 중)인지 확인하기 위한 BossController의 상태 머신 필드
     private FieldInfo _stateMachineField;
 
+    // 검 던지기 패턴을 1페이즈·2페이즈로 번갈아 보기 위해 바꾸는 BossController의 현재 페이즈 필드
+    private FieldInfo _currentPhaseField;
+
+    // 다음 검 던지기를 2페이즈(오른손 → 왼손)로 실행할지 여부. 누를 때마다 번갈아 바뀐다
+    private bool _isNextSwordThrowPhase2;
+
+    // 테스트 중 페이즈를 임시로 바꿨는지와 되돌릴 원래 페이즈
+    private bool _hasPhaseOverride;
+    private BossPhase _originalPhase;
+
     // 패턴 종류별로 실제 실행할 패턴 컴포넌트
     private readonly Dictionary<BossPatternType, BossPatternBase> _patterns =
         new Dictionary<BossPatternType, BossPatternBase>();
@@ -94,6 +105,11 @@ public class BossPatternTester : MonoBehaviour
 
         _stateMachineField = typeof(BossController).GetField(
             StateMachineFieldName,
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
+
+        _currentPhaseField = typeof(BossController).GetField(
+            CurrentPhaseFieldName,
             BindingFlags.Instance | BindingFlags.NonPublic
         );
 
@@ -187,17 +203,48 @@ public class BossPatternTester : MonoBehaviour
         _isGroggyRequested = false;
         _bossController.enabled = false;
 
-        _patternCoroutine = StartCoroutine(RunPatternCoroutine(patternType, pattern));
+        string phaseLabel = ApplySwordThrowPhase(patternType);
+
+        _patternCoroutine = StartCoroutine(RunPatternCoroutine(patternType, pattern, phaseLabel));
     }
 
-    private IEnumerator RunPatternCoroutine(BossPatternType patternType, BossPatternBase pattern)
+    // 검 던지기는 누를 때마다 1페이즈(오른손만)와 2페이즈(오른손 → 왼손)를 번갈아 실행한다
+    private string ApplySwordThrowPhase(BossPatternType patternType)
+    {
+        if (patternType != BossPatternType.DodgeSwordThrow || _currentPhaseField == null) return string.Empty;
+
+        BossPhase phase = _isNextSwordThrowPhase2 ? BossPhase.Phase2 : BossPhase.Phase1;
+        _isNextSwordThrowPhase2 = !_isNextSwordThrowPhase2;
+
+        if (!_hasPhaseOverride)
+        {
+            _originalPhase = _bossController.CurrentPhase;
+            _hasPhaseOverride = true;
+        }
+
+        _currentPhaseField.SetValue(_bossController, phase);
+
+        return (phase == BossPhase.Phase2) ? " (2페이즈: 오른손 → 왼손)" : " (1페이즈: 오른손)";
+    }
+
+    // 테스트로 바꾼 페이즈를 원래대로 되돌린다
+    private void RestorePhase()
+    {
+        if (!_hasPhaseOverride) return;
+
+        _hasPhaseOverride = false;
+        _currentPhaseField.SetValue(_bossController, _originalPhase);
+    }
+
+    private IEnumerator RunPatternCoroutine(BossPatternType patternType, BossPatternBase pattern, string phaseLabel)
     {
         _runningPattern = pattern;
-        SetStatus($"{patternType} 실행 중");
+        SetStatus($"{patternType}{phaseLabel} 실행 중");
 
         yield return pattern.Execute();
 
         _runningPattern = null;
+        RestorePhase();
 
         if (_runIntervalAfterPattern && _intervalMethod != null)
         {
@@ -224,6 +271,8 @@ public class BossPatternTester : MonoBehaviour
             _runningPattern.Cancel();
             _runningPattern = null;
         }
+
+        RestorePhase();
     }
 
     // G 키 요청. 스폰 대기·그로기 회복·저항 시간처럼 지금 그로기에 들어갈 수 없으면 예약해 두고, 가능해지는 순간 실행한다
@@ -301,7 +350,8 @@ public class BossPatternTester : MonoBehaviour
             if (!Enum.IsDefined(typeof(BossPatternType), patternType)) break;
 
             string state = _patterns.ContainsKey(patternType) ? string.Empty : " (없음)";
-            builder.AppendLine($"{i + 1}: {patternType}{state}");
+            string note = (patternType == BossPatternType.DodgeSwordThrow) ? " (누를 때마다 1·2페이즈 번갈아)" : string.Empty;
+            builder.AppendLine($"{i + 1}: {patternType}{state}{note}");
             _guideLineCount++;
         }
 

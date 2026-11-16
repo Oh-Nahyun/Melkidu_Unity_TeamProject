@@ -14123,6 +14123,7 @@ GameObject:
   - component: {fileID: 4946122119745659724}
   - component: {fileID: 2032606509225172893}
   - component: {fileID: 9186112443084276924}
+  - component: {fileID: 5145395064483331398}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14319,6 +14320,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
   - {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
   - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
+  - {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
   _phase2Patterns: []
   _minIntervalTime: 1
   _maxIntervalTime: 2.5
@@ -14485,6 +14487,30 @@ MonoBehaviour:
   _cornerCheckDistance: 2.5
   _hitCountThreshold: 4
   _hitCountResetTime: 3
+  _maxStepWaitTime: 5
+--- !u!114 &5145395064483331398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 385f8a1c7f233b241846034a91bcec5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossDodgeSwordThrowPattern
+  _patternData: {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
+  _rightHandSword: {fileID: 7301249503985657400}
+  _rightReleaseTiming: 0.1
+  _leftHandSword: {fileID: 0}
+  _leftReleaseTiming: 0.1
+  _swordSpeed: 18
+  _swordRange: 25
+  _swordHitRadius: 0.5
+  _swordSpinSpeed: 1350
+  _aimHeight: 1
+  _ignoresDashInvincibility: 0
   _maxStepWaitTime: 5
 --- !u!1 &7522340828160000127
 GameObject:

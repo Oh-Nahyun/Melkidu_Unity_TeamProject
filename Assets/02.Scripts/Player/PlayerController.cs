@@ -65,10 +65,12 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.CameraFocusDownEvent += OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
+        _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
         _playerStateMachine.StateChangeEvent += OnStateChanged;
+        _playerCombat.AttackHeldEvent += OnAttackHeld;
     }
 
     private void OnDisable()
@@ -83,10 +85,12 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.CameraFocusDownEvent -= OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
+        _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
+        _playerCombat.AttackHeldEvent -= OnAttackHeld;
     }
 
     private void OnAttackDown()
@@ -96,21 +100,24 @@ public class PlayerController : MonoBehaviour
         _playerCombat.BeginAttackPress();
     }
 
+    private void OnAttackHeld()
+    {
+        _playerStateMachine.TryChangeState(PlayerState.Charge);
+    }
+
     private void OnAttackUp()
     {
         if (!_playerCombat.IsPressing) return;
 
-        _playerCombat.EndAttackPress();
-
-        if (_playerStateMachine.CurrentState == PlayerState.Charge)
+        PlayerState nextPlayerState = _playerCombat.EndAttackPress() switch
         {
-            _playerStateMachine.TryChangeState(_playerCombat.IsChargeReady
-                ? PlayerState.ChargeAttack
-                : PlayerState.Locomotion);
-            return;
-        }
+            PlayerAttackType.ComboAttack => PlayerState.ComboAttack,
+            PlayerAttackType.ChargeCancel => PlayerState.Locomotion,
+            PlayerAttackType.ChargeAttack => PlayerState.ChargeAttack,
+            _ => PlayerState.Locomotion
+        };
 
-        _playerStateMachine.TryChangeState(PlayerState.ComboAttack);
+        _playerStateMachine.TryChangeState(nextPlayerState);
     }
 
     private void OnGuardDown()
@@ -153,11 +160,11 @@ public class PlayerController : MonoBehaviour
     private void OnWeaponSwitchDown()
     {
         // 1. 게이지 확인
-        if (!_playerDualBlade.IsGaugeFull)
-        {
-            Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
-            return;
-        }
+        // if (!_playerDualBlade.IsGaugeFull)
+        // {
+        //     Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
+        //     return;
+        // }
 
         _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
@@ -173,6 +180,15 @@ public class PlayerController : MonoBehaviour
     private void OnAttackEnded()
     {
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    // 공격 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
+    private void OnAttackHit()
+    {
+        if (!IsAttackingState()) return;
+
+        int hitEnemyCount = _playerCombat.PerformHit(_playerDualBlade.IsDualBladeMode);
+        _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
     }
 
     private void OnParrySuccessEnded()
@@ -201,6 +217,11 @@ public class PlayerController : MonoBehaviour
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);
         _playerTargeting.ReleaseLockOn();
+    }
+
+    private bool IsAttackingState()
+    {
+        return _playerStateMachine.CurrentState is PlayerState.ComboAttack or PlayerState.ChargeAttack;
     }
 
     private bool IsGuardingState()
@@ -246,6 +267,7 @@ public class PlayerController : MonoBehaviour
                 _playerParry.BeginGuard();
                 break;
             case PlayerState.WeaponSwitch:
+                _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
                 // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
                 _playerHealth.ApplyWeaponSwitchInvincible();
@@ -344,7 +366,6 @@ public class PlayerController : MonoBehaviour
 
         _playerTurn.UpdateTurn(_playerMovement.IsMoving);
 
-        if (_playerCombat.IsDecisionTimeOver) _playerStateMachine.TryChangeState(PlayerState.Charge);
         if (_playerDualBlade.IsDualBladeTimeOver) _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
 

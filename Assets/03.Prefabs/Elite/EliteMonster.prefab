@@ -4239,6 +4239,7 @@ GameObject:
   - component: {fileID: 2074339139147095635}
   - component: {fileID: 5709648157582948494}
   - component: {fileID: 5491797646185416756}
+  - component: {fileID: 2558462100348907030}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4644,6 +4645,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponTrail
   _trail: {fileID: 387828312159914874}
   _width: 0.6
+--- !u!114 &2558462100348907030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d661d0d832177394e8549b66e3b26af3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteFootstepDust
+  _dustPrefab: {fileID: 1979879230584702664, guid: f1d7076f6af056d49972bfc7d29a464f, type: 3}
+  _particlesPerStep: 6
+  _feet:
+  - {fileID: 5650900721287264283}
+  - {fileID: 3390538090436398041}
+  _plantHeight: 0.1
+  _liftHeight: 0.14
+  _minMoveSpeed: 0.5
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0

@@ -89,6 +89,8 @@ public class BossController : MonoBehaviour
     /// </summary>
     private BossPhase _currentPhase = BossPhase.Phase1;
 
+    public BossPhase CurrentPhase => _currentPhase;
+
     /// <summary>
     /// 보스 스폰 시 실행되는 코루틴
     /// </summary>

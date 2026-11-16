@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
 
-// 엘리트의 피격 / 체력 / 사망 처리.
-// 기획상 맞아도 피격 모션으로 전환하지 않는다. 피격 연출은 Damaged 이벤트를 받는 EliteHitEffect 가 맡는다.
+// 엘리트 피격·체력·사망. 기획상 피격 모션은 없고 피격 연출은 EliteHitEffect 가 맡는다.
 [RequireComponent(typeof(EliteRig))]
 [RequireComponent(typeof(EliteMotor))]
 public class EliteDamageable : MonoBehaviour, IDamageable
@@ -25,8 +24,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     public float Health => _health;
     public float MaxHealth => _maxHealth;
 
-    // 데미지가 들어간 직후 알린다. 맞을 때마다 발생하고, 치명타도 사망 처리 전에 발생한다.
-    // 피격 이펙트(EliteHitEffect)가 구독한다.
+    // 치명타도 사망 처리 전에 발생한다.
     public event Action<DamageInfo> Damaged;
 
     private void Awake()
@@ -38,7 +36,6 @@ public class EliteDamageable : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo damageInfo)
     {
-        // 무적(격노 표효 중)이면 데미지도 피격 연출도 없다.
         if (_dead || _rig.IsInvulnerable)
         {
             return;
@@ -57,7 +54,6 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     {
         _dead = true;
 
-        // 사망 연출/상태 전환은 EliteRig 가 한 번에 처리한다.
         _rig.NotifyDeath();
         _rig.Motor.StopMoving();
 
@@ -72,7 +68,6 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         _rig.Agent.enabled = false;
         _rig.Motor.enabled = false;
 
-        // 시체는 더 이상 공격 대상이 아니도록 레이어를 바꾼다.
         gameObject.layer = _corpseLayer;
     }
 }

@@ -2,10 +2,8 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 런타임에 만드는 반투명 이펙트 재질 (예고 표시, 검기).
-// 프로젝트에 머티리얼 에셋을 추가하지 않기 위해 공통으로 쓴다.
 public static class EliteEffectMaterial
 {
-    // additive 가 true 면 빛이 더해지는 발광 느낌, false 면 일반 반투명.
     public static Material CreateTransparent(Shader shader, string name, bool additive)
     {
         var material = new Material(shader)
