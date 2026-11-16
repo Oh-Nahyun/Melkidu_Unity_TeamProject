@@ -1,0 +1,211 @@
+using System.Collections;
+using UnityEngine;
+
+public class BossDodgeSwordThrowPattern : BossPatternBase
+{
+    [Header("오른손에 든 검")]
+    [SerializeField] private GameObject _rightHandSword;
+
+    [Header("오른손 던지기 애니메이션에서 검을 놓는 시점")]
+    [SerializeField, Range(0f, 1f)] private float _rightReleaseTiming = 0.1f;
+
+    [Header("왼손에 든 검")]
+    [SerializeField] private GameObject _leftHandSword;
+
+    [Header("왼손 던지기 애니메이션에서 검을 놓는 시점")]
+    [SerializeField, Range(0f, 1f)] private float _leftReleaseTiming = 0.1f;
+
+    [Header("검 속도")]
+    [SerializeField, Min(0f)] private float _swordSpeed = 18f;
+
+    [Header("검 사거리")]
+    [SerializeField, Min(0f)] private float _swordRange = 25f;
+
+    [Header("검 피격 판정 반지름")]
+    [SerializeField, Min(0f)] private float _swordHitRadius = 0.5f;
+
+    [Header("검이 날아가며 도는 속도")]
+    [SerializeField] private float _swordSpinSpeed = 1350f;
+
+    [Header("검을 바닥과 평행하게 눕히는 외형 회전값")]
+    [SerializeField] private Vector3 _swordFlatRotationEuler = new Vector3(0f, 0f, 90f);
+
+    [Header("조준할 플레이어 몸 높이")]
+    [SerializeField, Min(0f)] private float _aimHeight = 1f;
+
+    [Header("대시 무적 중인 플레이어도 맞힐지 여부")]
+    [SerializeField] private bool _ignoresDashInvincibility;
+
+    [Header("한 단계(회피·던지기)를 기다리는 최대 시간")]
+    [SerializeField] private float _maxStepWaitTime = 5f;
+
+    /// <summary>
+    /// 회피 방향 검사에 쓰는 장애물 레이어
+    /// </summary>
+    private static readonly int ObstacleLayerMask = (1 << Layers.Environment) | (1 << Layers.Barrier);
+
+    /// <summary>
+    /// 보스 애니메이터 파라미터 해쉬값
+    /// </summary>
+    private static readonly int UseSwordThrowHash = Animator.StringToHash("UseSwordThrow");
+
+    private static readonly int IsDualSwordThrowHash = Animator.StringToHash("IsDualSwordThrow");
+    private static readonly int SwordThrowRightStateHash = Animator.StringToHash("SwordThrowRight");
+    private static readonly int SwordThrowLeftStateHash = Animator.StringToHash("SwordThrowLeft");
+
+    /// <summary>
+    /// 보스 컨트롤러 클래스
+    /// </summary>
+    private BossController _bossController;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        _bossController = GetComponentInParent<BossController>();
+    }
+
+    protected override IEnumerator RunPattern()
+    {
+        BossMove.Stop();
+
+        yield return DodgeAway();
+
+        bool isDualThrow = IsPhase2();
+
+        Animator.SetBool(IsDualSwordThrowHash, isDualThrow);
+        Animator.SetTrigger(UseSwordThrowHash);
+
+        yield return ThrowAt(SwordThrowRightStateHash, _rightReleaseTiming, _rightHandSword, HumanBodyBones.RightHand);
+
+        if (isDualThrow)
+        {
+            GameObject leftSword = (_leftHandSword != null) ? _leftHandSword : _rightHandSword;
+
+            yield return ThrowAt(SwordThrowLeftStateHash, _leftReleaseTiming, leftSword, HumanBodyBones.LeftHand);
+        }
+
+        yield return WaitWhileState(isDualThrow ? SwordThrowLeftStateHash : SwordThrowRightStateHash);
+    }
+
+    protected override void CleanUp()
+    {
+        Animator.ResetTrigger(UseSwordThrowHash);
+        Animator.SetBool(IsDualSwordThrowHash, false);
+        BossMove.Stop();
+
+        SetHeldSwordVisible(_rightHandSword, true);
+        SetHeldSwordVisible(_leftHandSword, true);
+    }
+
+    private bool IsPhase2()
+    {
+        return _bossController != null && _bossController.CurrentPhase == BossPhase.Phase2;
+    }
+
+    private IEnumerator DodgeAway()
+    {
+        float timeoutTime = Time.time + _maxStepWaitTime;
+
+        while (!BossMove.Dodge(ObstacleLayerMask) && Time.time < timeoutTime)
+        {
+            yield return null;
+        }
+    }
+
+    private IEnumerator ThrowAt(int stateHash, float releaseTiming, GameObject heldSword, HumanBodyBones hand)
+    {
+        float timeoutTime = Time.time + _maxStepWaitTime;
+
+        while (!HasReachedProgress(stateHash, releaseTiming) && Time.time < timeoutTime)
+        {
+            BossMove.LookAtPlayer();
+            yield return null;
+        }
+
+        if (!HasReachedProgress(stateHash, releaseTiming)) yield break;
+
+        ThrowSword(heldSword, hand);
+    }
+
+    private bool HasReachedProgress(int stateHash, float timing)
+    {
+        AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);
+
+        if (Animator.IsInTransition(0))
+        {
+            AnimatorStateInfo nextStateInfo = Animator.GetNextAnimatorStateInfo(0);
+
+            if (nextStateInfo.shortNameHash == stateHash) return nextStateInfo.normalizedTime >= timing;
+        }
+
+        return stateInfo.shortNameHash == stateHash && stateInfo.normalizedTime >= timing;
+    }
+
+    private void ThrowSword(GameObject heldSword, HumanBodyBones hand)
+    {
+        Vector3 origin = GetThrowOrigin(heldSword, hand);
+        Vector3 direction = BossMove.transform.forward;
+
+        if (BossMove.TryGetPlayerPosition(out Vector3 playerPosition))
+        {
+            Vector3 toTarget = playerPosition + Vector3.up * _aimHeight - origin;
+
+            if (toTarget.sqrMagnitude > Mathf.Epsilon)
+            {
+                direction = toTarget.normalized;
+            }
+        }
+
+        var settings = new BossThrownSwordSettings(
+            GetDamage(),
+            _swordSpeed,
+            _swordRange,
+            _swordHitRadius,
+            _swordSpinSpeed,
+            _swordFlatRotationEuler,
+            _ignoresDashInvincibility
+        );
+
+        BossThrownSword.Spawn(heldSword, origin, direction, settings);
+
+        SetHeldSwordVisible(heldSword, false);
+    }
+
+    private Vector3 GetThrowOrigin(GameObject heldSword, HumanBodyBones hand)
+    {
+        if (heldSword != null && heldSword.activeInHierarchy && heldSword.TryGetComponent(out Renderer swordRenderer))
+        {
+            return swordRenderer.bounds.center;
+        }
+
+        Transform handTransform = Animator.isHuman ? Animator.GetBoneTransform(hand) : null;
+
+        return (handTransform != null) ? handTransform.position : BossMove.transform.position + Vector3.up * _aimHeight;
+    }
+
+    private static void SetHeldSwordVisible(GameObject heldSword, bool isVisible)
+    {
+        if (heldSword == null) return;
+
+        heldSword.SetActive(isVisible);
+    }
+
+    private float GetDamage()
+    {
+        return (PatternData != null) ? PatternData.Damage : 0f;
+    }
+
+    private IEnumerator WaitWhileState(int stateHash)
+    {
+        float timeoutTime = Time.time + _maxStepWaitTime;
+
+        while (Time.time < timeoutTime)
+        {
+            bool isTargetState = Animator.GetCurrentAnimatorStateInfo(0).shortNameHash == stateHash;
+
+            if (!isTargetState && !Animator.IsInTransition(0)) yield break;
+
+            yield return null;
+        }
+    }
+}
