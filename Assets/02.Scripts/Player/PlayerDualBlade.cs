@@ -22,13 +22,13 @@ public class PlayerDualBlade : MonoBehaviour
     private float _gauge;
     private bool _hasEnteredWeaponSwitch;
     private float _currentDualBladeTime;
-    private bool _isDualBladeState;
+    private bool _isDualBladeMode;
 
     public float Gauge => _gauge;
     public float MaxGauge => _maxGauge;
     public bool IsGaugeFull => _gauge >= _maxGauge;
-    public bool IsDualBladeState => _isDualBladeState;
-    public bool IsDualBladeTimeOver => _isDualBladeState && _currentDualBladeTime <= 0;
+    public bool IsDualBladeMode => _isDualBladeMode;
+    public bool IsDualBladeTimeOver => IsDualBladeMode && _currentDualBladeTime <= 0;
 
     public event Action<float, float> GaugeChangedEvent;
 
@@ -39,7 +39,7 @@ public class PlayerDualBlade : MonoBehaviour
 
     private void Update()
     {
-        if (!_isDualBladeState) return;
+        if (!IsDualBladeMode) return;
 
         _currentDualBladeTime = Mathf.Max(0f, _currentDualBladeTime - Time.deltaTime);
     }
@@ -69,10 +69,11 @@ public class PlayerDualBlade : MonoBehaviour
     {
         _hasEnteredWeaponSwitch = false;
 
-        bool nextBladeState = !_isDualBladeState;
+        _isDualBladeMode = !_isDualBladeMode;
 
-        _weaponSocketL.SetActive(nextBladeState);
-        _playerAnimation.PlayWeaponSwitchAnimation(nextBladeState);
+        _weaponSocketL.SetActive(_isDualBladeMode);
+        _playerAnimation.SetAnimatorControllerOfWeaponMode(_isDualBladeMode);
+        _playerAnimation.PlayWeaponSwitchAnimation(_isDualBladeMode);
     }
 
     public bool CheckWeaponSwitchFinished()
@@ -89,8 +90,7 @@ public class PlayerDualBlade : MonoBehaviour
     public void EndWeaponSwitch()
     {
         _hasEnteredWeaponSwitch = false;
-        _isDualBladeState = !_isDualBladeState;
 
-        if (_isDualBladeState) _currentDualBladeTime = _initialDualBladeTime;
+        if (IsDualBladeMode) _currentDualBladeTime = _initialDualBladeTime;
     }
 }

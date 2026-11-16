@@ -3,6 +3,18 @@ using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
 {
+    [Header("쌍검 애니메이터 컨트롤러")]
+    [SerializeField] private AnimatorOverrideController _dualBladeController;
+
+    [Header("설정값")]
+    [SerializeField] private float _walkBlendValue = 0.5f;
+
+    [SerializeField] private float _runBlendValue = 1f;
+    [SerializeField] private float _animationDampTime = 0.1f;
+    [SerializeField] private float _modelReturnSpeed = 360f;
+
+    [SerializeField] private float _maxChargePoseTime = 0.2f;
+
     // 애니메이터 파라미터 값
     private static readonly int MoveXHash = Animator.StringToHash("MoveX");
     private static readonly int MoveYHash = Animator.StringToHash("MoveY");
@@ -28,17 +40,12 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeadHash = Animator.StringToHash("Dead");
 
-    [Header("설정값")]
-    [SerializeField] private float _walkBlendValue = 0.5f;
-
-    [SerializeField] private float _runBlendValue = 1f;
-    [SerializeField] private float _animationDampTime = 0.1f;
-    [SerializeField] private float _modelReturnSpeed = 360f;
-
-    [SerializeField] private float _maxChargePoseTime = 0.2f;
-
+    // 컴포넌트
     private Animator _animator;
     private Transform _modelTransform;
+    private RuntimeAnimatorController _oneHandController;
+
+    // 필드값
     private Quaternion _modelBaseRotation;
     private bool _isReturningModel;
     private const int BaseLayerIndex = 0;
@@ -50,6 +57,7 @@ public class PlayerAnimation : MonoBehaviour
         _animator = GetComponentInChildren<Animator>();
         _modelTransform = _animator.transform;
         _modelBaseRotation = _modelTransform.localRotation;
+        _oneHandController = _animator.runtimeAnimatorController;
     }
 
     private void Update()
@@ -193,5 +201,15 @@ public class PlayerAnimation : MonoBehaviour
             : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
 
         return stateInfo.tagHash == tagHash;
+    }
+
+    public void SetAnimatorControllerOfWeaponMode(bool isDualBladeMode)
+    {
+        RuntimeAnimatorController nextController = isDualBladeMode ? _dualBladeController : _oneHandController;
+
+        if (nextController == null) return;
+        if (_animator.runtimeAnimatorController == nextController) return;
+
+        _animator.runtimeAnimatorController = nextController;
     }
 }
