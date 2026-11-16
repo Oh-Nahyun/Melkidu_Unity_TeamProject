@@ -82,15 +82,15 @@ public class NormalMonsterMove : MonoBehaviour
         _defaultAvoidancePriority = _agent.avoidancePriority;
     }
 
-    // 풀에서 다시 꺼낼 때도 호출된다. 기획 수치(NormalMonsterStat)를 반영한다.
+    // 풀에서 다시 꺼낼 때도 호출된다. 이번에 나온 크기에 맞춘 속도·공격 거리를 반영한다.
+    // NormalMonster가 실행 순서상 먼저 OnEnable에서 크기를 정하므로 여기서는 결과만 읽는다.
     // 정지 거리는 NavMeshAgent.stoppingDistance에 맡기지 않고 UpdateChase에서 직접 판단한다.
     // stoppingDistance는 그 거리에서 감속을 시작할 뿐이라 더 파고들고, 장애물 회피를 켠 에이전트는 목적지까지 그대로 갔다.
     private void OnEnable()
     {
-        NormalMonsterStat stat = _monster.Stat;
-        _walkSpeed = stat.WalkSpeed;
-        _runSpeed = stat.MoveSpeed;
-        _stopDistance = stat.AttackRange;
+        _walkSpeed = _monster.WalkSpeed;
+        _runSpeed = _monster.MoveSpeed;
+        _stopDistance = _monster.AttackRange;
 
         // 걷기에서 시작한다. 달려야 하면 AI 상태가 SetRunning으로 알린다.
         _isRunning = false;

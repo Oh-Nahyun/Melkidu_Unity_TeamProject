@@ -134,6 +134,19 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _surroundMoveSpeed = 1f;
 
+    // 기본값은 기획 확정 전 예시 수치다. 0.6(프리팹 기본 스케일)이 절반, 0.5와 0.7이 4분의 1씩 나온다.
+    // 체력·공격력·속도는 NormalMonster가 이 배율을 곱해서 돌려준다. 위의 기본 능력치는 0.6 기준 값이다.
+    [Header("크기 종류")]
+
+    [Tooltip("풀에서 나올 때마다 가중치에 따라 하나를 골라 스케일과 능력치 배율을 적용한다. 비워 두면 프리팹 스케일과 기본 능력치 그대로 나온다")]
+    [SerializeField]
+    private NormalMonsterSizeVariant[] _sizeVariants =
+    {
+        new NormalMonsterSizeVariant(0.5f, 1f, 0.7f, 0.7f, 1.2f),
+        new NormalMonsterSizeVariant(0.6f, 2f, 1f, 1f, 1f),
+        new NormalMonsterSizeVariant(0.7f, 1f, 1.4f, 1.3f, 0.85f),
+    };
+
     public float MaxHealth => _maxHealth;
     public float MoveSpeed => _moveSpeed;
 
@@ -167,6 +180,37 @@ public class NormalMonsterStat : ScriptableObject
     public float SurroundMinDistance => _surroundMinDistance;
     public float SurroundMaxDistance => _surroundMaxDistance;
     public float SurroundMoveSpeed => _surroundMoveSpeed;
+
+    // 크기 종류 표에서 가중치에 따라 하나를 고른다. 표가 비었거나 가중치 합이 0이면 false를 돌려준다.
+    public bool TryPickSizeVariant(out NormalMonsterSizeVariant variant)
+    {
+        variant = default;
+        if (_sizeVariants == null)
+            return false;
+
+        float totalWeight = 0f;
+        for (int i = 0; i < _sizeVariants.Length; i++)
+        {
+            totalWeight += _sizeVariants[i].Weight;
+        }
+
+        if (totalWeight <= 0f)
+            return false;
+
+        // 0 ~ 가중치 합 사이에서 뽑은 값이 어느 종류의 구간에 들어가는지 찾는다.
+        float pick = Random.Range(0f, totalWeight);
+        for (int i = 0; i < _sizeVariants.Length; i++)
+        {
+            pick -= _sizeVariants[i].Weight;
+            if (pick < 0f || i == _sizeVariants.Length - 1)
+            {
+                variant = _sizeVariants[i];
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // 넉백 종류에 맞는 넉백 거리(m)를 돌려준다. 밀어내지 않는 공격이면 0이다.
     public float GetKnockbackDistance(KnockbackType knockback)
