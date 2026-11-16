@@ -69,6 +69,7 @@ public class PlayerController : MonoBehaviour
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
         _playerStateMachine.StateChangeEvent += OnStateChanged;
+        _playerCombat.AttackHeldEvent += OnAttackHeld;
     }
 
     private void OnDisable()
@@ -87,6 +88,7 @@ public class PlayerController : MonoBehaviour
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
+        _playerCombat.AttackHeldEvent -= OnAttackHeld;
     }
 
     private void OnAttackDown()
@@ -94,6 +96,11 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.Locomotion) return;
 
         _playerCombat.BeginAttackPress();
+    }
+
+    private void OnAttackHeld()
+    {
+        _playerStateMachine.TryChangeState(PlayerState.Charge);
     }
 
     private void OnAttackUp()
@@ -341,7 +348,6 @@ public class PlayerController : MonoBehaviour
 
         _playerTurn.UpdateTurn(_playerMovement.IsMoving);
 
-        if (_playerCombat.IsDecisionTimeOver) _playerStateMachine.TryChangeState(PlayerState.Charge);
         if (_playerDualBlade.IsDualBladeTimeOver) _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
 
