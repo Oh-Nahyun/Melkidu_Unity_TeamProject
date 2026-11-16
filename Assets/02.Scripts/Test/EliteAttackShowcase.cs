@@ -31,8 +31,8 @@ public class EliteAttackShowcase : MonoBehaviour
     [Tooltip("머리 위에 공격 이름을 띄울지")]
     [SerializeField] private bool _showLabel = true;
 
-    [Tooltip("이름표를 띄울 높이 (엘리트 발밑 기준, m)")]
-    [SerializeField] private float _labelHeight = 7f;
+    [Tooltip("이름표를 띄울 높이 (엘리트 발밑 기준, m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _labelHeight = 2.3f;
 
     private EliteRig _rig;
     private Coroutine _loopRoutine;
@@ -44,6 +44,9 @@ public class EliteAttackShowcase : MonoBehaviour
     // 시연 카메라(EliteShowcaseCamera)가 순서를 정하고 이름을 띄울 때 읽는다.
     public int AttackIndex => _attackIndex;
     public string Label => _label;
+
+    // 시연 카메라가 바라보는 높이와 거리를 엘리트 크기에 맞출 때 읽는다.
+    public float SizeScale => _rig.SizeScale;
 
     private void Awake()
     {
@@ -106,17 +109,13 @@ public class EliteAttackShowcase : MonoBehaviour
         }
     }
 
-    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 무기 발광, 경고음)을 보여준다.
+    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 경고음)을 보여준다.
+    // 타격 직전의 무기 번쩍임은 BeginAttack 뒤에 EliteAttack 이 알아서 재생한다.
     private void BeginTelegraph(EliteAttackData attack)
     {
         if (_rig.Telegraph != null && _telegraphDuration > 0f)
         {
             _rig.Telegraph.Begin(attack, _telegraphDuration);
-        }
-
-        if (_rig.WeaponGlow != null)
-        {
-            _rig.WeaponGlow.Charge(attack.UsesDangerWarning);
         }
 
         if (_rig.Sound != null)
@@ -179,7 +178,7 @@ public class EliteAttackShowcase : MonoBehaviour
         if (view == null)
             return;
 
-        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * _labelHeight);
+        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * (_labelHeight * _rig.SizeScale));
         if (screen.z <= 0f)
             return;
 

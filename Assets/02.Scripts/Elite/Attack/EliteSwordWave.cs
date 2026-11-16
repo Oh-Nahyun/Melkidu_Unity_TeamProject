@@ -26,10 +26,11 @@ public class EliteSwordWave : MonoBehaviour
     private Vector3 _direction;
     private GameObject _hitVfx;
 
-    // 외형·명중 효과 프리팹의 크기 배율(EliteAttackData.VfxScale). 판정 반지름과는 별개다.
+    // 외형·명중 효과 프리팹의 크기 배율(EliteAttackData.VfxScale × 엘리트 크기 배율). 판정 반지름과는 별개다.
     private float _vfxScale = 1f;
     private bool _pierce;
     private bool _ignoresDashInvincibility;
+    private KnockbackType _knockback;
     private bool _initialized;
 
     private Mesh _mesh;
@@ -41,8 +42,14 @@ public class EliteSwordWave : MonoBehaviour
     public event Action<EliteSwordWave> Destroyed;
 
     // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteRig 하나뿐이다.
+    // sizeScale 은 엘리트 크기 배율(EliteRig.SizeScale)이다. 검기는 엘리트의 자식이 아니라서 폭·사거리·속도·외형에 직접 곱한다.
     public static EliteSwordWave Spawn(
-        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack,
+        Vector3 position,
+        Quaternion rotation,
+        LayerMask targetMask,
+        float sizeScale
+    )
     {
         if (attack == null)
         {
@@ -54,17 +61,19 @@ public class EliteSwordWave : MonoBehaviour
         waveObject.transform.SetPositionAndRotation(position, rotation);
 
         EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
-        wave.Initialize(attack, targetMask);
+        wave.Initialize(attack, targetMask, sizeScale);
 
         return wave;
     }
 
-    private void Initialize(EliteAttackData attack, LayerMask targetMask)
+    private void Initialize(EliteAttackData attack, LayerMask targetMask, float sizeScale)
     {
         _damage = attack.Damage;
-        _speed = Mathf.Max(1f, attack.ProjectileSpeed);
-        _range = Mathf.Max(0.5f, attack.ProjectileRange);
-        _radius = Mathf.Max(0.1f, attack.Radius);
+
+        // 사거리가 늘어난 만큼 속도도 같이 키워야 끝까지 날아가는 시간이 크기와 상관없이 같다.
+        _speed = Mathf.Max(1f, attack.ProjectileSpeed) * sizeScale;
+        _range = Mathf.Max(0.5f, attack.ProjectileRange) * sizeScale;
+        _radius = Mathf.Max(0.1f, attack.Radius) * sizeScale;
         _targetMask = targetMask;
         _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
         _color = attack.UsesDangerWarning
@@ -72,9 +81,10 @@ public class EliteSwordWave : MonoBehaviour
             : new Color(1f, 0.78f, 0.3f, 1f);
         _direction = transform.forward;
         _hitVfx = attack.ProjectileHitVfx;
-        _vfxScale = attack.VfxScale;
+        _vfxScale = attack.VfxScale * sizeScale;
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
+        _knockback = attack.Knockback;
 
         if (attack.ProjectileVisual != null)
         {
@@ -89,7 +99,7 @@ public class EliteSwordWave : MonoBehaviour
         }
         else
         {
-            CreateVisual(attack);
+            CreateVisual(attack, sizeScale);
         }
 
         _initialized = true;
@@ -153,7 +163,7 @@ public class EliteSwordWave : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private void CreateVisual(EliteAttackData attack)
+    private void CreateVisual(EliteAttackData attack, float sizeScale)
     {
         var shader = Shader.Find("Universal Render Pipeline/Unlit");
 
@@ -177,7 +187,7 @@ public class EliteSwordWave : MonoBehaviour
         meshRenderer.sharedMaterial = _material;
 
         // 메시는 폭 2 / 높이 1 / 길이(곡률) 1 기준이라 반지름과 높이만 곱한다.
-        transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height), _radius);
+        transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height) * sizeScale, _radius);
     }
 
     // 닿은 대상에게 한 번씩 데미지를 준다. 이번 프레임에 새로 맞힌 대상이 있으면 true.
@@ -196,7 +206,8 @@ public class EliteSwordWave : MonoBehaviour
             }
 
             _damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility));
+            damageable.TakeDamage(new DamageInfo(
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback));
             hitAny = true;
         }
 
