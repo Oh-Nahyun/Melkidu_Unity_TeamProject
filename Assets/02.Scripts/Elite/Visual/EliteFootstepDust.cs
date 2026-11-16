@@ -1,10 +1,7 @@
 using System;
 using UnityEngine;
 
-// 엘리트가 걷거나 뛸 때 발이 땅에 닿는 순간 발밑에 먼지를 일으킨다.
-// 발 뼈의 높이로 착지를 판정한다. 발이 들림 높이 위로 올라갔다가 착지 높이 아래로 내려오면 한 걸음이다.
-// 파티클 시스템 하나를 엘리트 자식으로 만들어 두고, 걸음마다 그 발 위치로 옮겨 Emit 한다(매 걸음 생성·파괴하지 않는다).
-// 파티클은 월드 공간에서 시뮬레이션되므로 엘리트가 지나간 자리에 남아 퍼진다.
+// 이동 중 발이 땅에 닿을 때 발밑에 먼지를 일으킨다. 발 뼈 높이로 착지를 판정한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteFootstepDust : MonoBehaviour
 {
@@ -32,7 +29,6 @@ public class EliteFootstepDust : MonoBehaviour
     private EliteRig _rig;
     private ParticleSystem _dust;
 
-    // 발마다 지금 들려 있는지. 들려 있다가 착지 높이 아래로 내려올 때 한 번만 먼지를 일으킨다.
     private bool[] _isLifted;
 
     private void Awake()
@@ -101,8 +97,6 @@ public class EliteFootstepDust : MonoBehaviour
         return motor.Agent.velocity.sqrMagnitude >= _minMoveSpeed * _minMoveSpeed;
     }
 
-    // 발 바로 아래 지면에서 먼지를 뿜는다.
-    // 먼지는 엘리트의 자식이고 계층 스케일을 따르므로, 엘리트가 커지면 먼지도 같이 커진다.
     private void Emit(Vector3 footPosition, float groundY)
     {
         _dust.transform.SetPositionAndRotation(

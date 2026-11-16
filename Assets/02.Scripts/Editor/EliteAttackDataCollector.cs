@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// 엘리트 공격 데이터(EliteAttackData) 폴더를 지켜보다가, 에셋이 추가·삭제·이동되면 엘리트 프리팹의 공격 목록(EliteAttack._attacks)을 다시 채운다.
+// 공격 데이터 폴더의 에셋이 바뀌면 엘리트 프리팹의 공격 목록(EliteAttack._attacks)을 파일 이름 순으로 다시 채운다.
 // Tools > Elite > 공격 데이터 목록 새로고침 으로 직접 실행할 수도 있다.
-// - 폴더 안 에셋을 파일 이름 순으로 넣는다. 이름 앞에 Attack01_, Attack02_ 처럼 두 자리 번호를 붙여 순서를 정한다.
-// - 03.Prefabs 아래에서 루트에 EliteAttack 이 있는 프리팹만 고친다. 목록이 이미 같으면 저장하지 않는다.
+// - 순서는 파일 이름 앞의 Attack01_ 같은 두 자리 번호로 정한다.
 public class EliteAttackDataCollector : AssetPostprocessor
 {
     public const string AttackFolder = "Assets/11.ScriptableObjects/Elite/Attack";
@@ -73,7 +72,6 @@ public class EliteAttackDataCollector : AssetPostprocessor
         }
     }
 
-    // 폴더 안 EliteAttackData 를 파일 경로 순으로 모은다.
     private static EliteAttackData[] LoadAttacks()
     {
         var paths = new List<string>();

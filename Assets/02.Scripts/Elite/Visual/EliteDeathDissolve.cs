@@ -162,9 +162,7 @@ public class EliteDeathDissolve : MonoBehaviour
         targetRenderer.SetPropertyBlock(_propertyBlock);
     }
 
-    // 원본 머티리얼의 표면 속성을 디졸브 머티리얼로 옮긴다.
-    // DissolveShader 의 Burn 머티리얼은 메인 텍스처만 받는다.
-    // Elite/DissolveLit 머티리얼은 스페큘러·스무스니스·노멀까지 받아서 원본과 같은 질감으로 디졸브한다.
+    // Burn 머티리얼은 메인 텍스처만, Elite/DissolveLit 은 스페큘러·노멀까지 받는다.
     private static void CopySurfaceProperties(Material source, Material target)
     {
         if (source == null)

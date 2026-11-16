@@ -3,16 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 엘리트의 투사체 (HorizontalAttack 의 검기, 돌 투사체 등).
-// EliteAttack 이 AnimEvent_HitOn 에서 띄우고, 날아가면서 닿은 대상을 한 번씩 공격한다.
-// 공격 데이터에 외형 프리팹(ProjectileVisual)이 없으면 검기 메시와 재질을 런타임에 만든다.
+// 엘리트 투사체. 외형 프리팹(ProjectileVisual)이 없으면 검기 메시를 런타임에 만든다.
 public class EliteSwordWave : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     private const int Segments = 10;
 
-    // 명중 효과(일반 파티클)를 지우기까지의 시간(초).
     private const float HitVfxLifetime = 2f;
 
     private readonly List<IDamageable> _damaged = new List<IDamageable>();
@@ -26,7 +23,6 @@ public class EliteSwordWave : MonoBehaviour
     private Vector3 _direction;
     private GameObject _hitVfx;
 
-    // 외형·명중 효과 프리팹의 크기 배율(EliteAttackData.VfxScale × 엘리트 크기 배율). 판정 반지름과는 별개다.
     private float _vfxScale = 1f;
     private bool _pierce;
     private bool _ignoresDashInvincibility;
@@ -38,11 +34,9 @@ public class EliteSwordWave : MonoBehaviour
     private Color _color;
     private float _traveled;
 
-    // 검기가 사라질 때 알린다. EliteRig 가 목록에서 제거하는 데 쓴다.
     public event Action<EliteSwordWave> Destroyed;
 
-    // 공격 데이터를 그대로 받아 검기를 만든다. 호출하는 쪽은 EliteRig 하나뿐이다.
-    // sizeScale 은 엘리트 크기 배율(EliteRig.SizeScale)이다. 검기는 엘리트의 자식이 아니라서 폭·사거리·속도·외형에 직접 곱한다.
+    // 검기는 엘리트의 자식이 아니라서 sizeScale 을 폭·사거리·속도·외형에 직접 곱한다.
     public static EliteSwordWave Spawn(
         EliteAttackData attack,
         Vector3 position,
@@ -134,7 +128,6 @@ public class EliteSwordWave : MonoBehaviour
         transform.position += _direction * step;
         _traveled += step;
 
-        // 벽에 닿으면 사라진다. (바닥/환경 레이어만 검사한다)
         if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
         {
             Finish();
@@ -155,7 +148,6 @@ public class EliteSwordWave : MonoBehaviour
         }
     }
 
-    // 벽·대상에 맞거나 사거리 끝에 닿아 사라진다. 명중 효과가 있으면 그 자리에 띄운다.
     private void Finish()
     {
         EliteVfx.SpawnParticle(
@@ -190,7 +182,6 @@ public class EliteSwordWave : MonoBehaviour
         transform.localScale = new Vector3(_radius, Mathf.Max(0.3f, attack.Height) * sizeScale, _radius);
     }
 
-    // 닿은 대상에게 한 번씩 데미지를 준다. 이번 프레임에 새로 맞힌 대상이 있으면 true.
     private bool TryDamage()
     {
         Collider[] hits = Physics.OverlapSphere(
@@ -221,7 +212,6 @@ public class EliteSwordWave : MonoBehaviour
             return;
         }
 
-        // 날아가는 끝부분에서 서서히 사라진다.
         float fadeRange = Mathf.Max(0.1f, _range * 0.2f);
         float alpha = Mathf.Clamp01((_range - _traveled) / fadeRange);
 
@@ -230,8 +220,7 @@ public class EliteSwordWave : MonoBehaviour
         _material.SetColor(BaseColorId, color);
     }
 
-    // 세로로 세운 [^] 모양 띠. 가운데가 앞으로 튀어나와 날아가는 방향이 읽힌다.
-    // 로컬 +Z 가 진행 방향이고, 플레이어 쪽에서는 뒷면을 보므로 양면으로 그린다.
+    // 세로로 세운 [^] 모양 띠. 플레이어 쪽에서는 뒷면을 보므로 양면으로 그린다.
     private static Mesh CreateWaveMesh(int segments)
     {
         segments = Mathf.Max(2, segments);

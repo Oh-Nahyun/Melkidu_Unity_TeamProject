@@ -13,7 +13,6 @@ public class EliteAttackSelector
     private readonly float _telegraphCancelRange;
     private readonly float _rageTelegraphMultiplier;
 
-    // 거리 조건에 맞는 공격 인덱스. 고를 때마다 다시 채우며, 매번 새로 할당하지 않도록 재사용한다.
     private readonly List<int> _candidates = new List<int>();
 
     private EliteAttackData _telegraphAttack;
@@ -27,7 +26,7 @@ public class EliteAttackSelector
 
     public bool CanAttack => Time.time >= _nextAttackTime;
 
-    // 예고 중 플레이어가 이 거리보다 멀어지면 취소한다. 원거리 공격은 그 공격의 최대 사용 거리까지 허용한다.
+    // 원거리 공격은 그 공격의 최대 사용 거리까지 허용한다.
     public float TelegraphCancelRange => _telegraphAttack != null
         ? Mathf.Max(_telegraphCancelRange, _telegraphAttack.MaxUseDistance)
         : _telegraphCancelRange;
@@ -43,14 +42,12 @@ public class EliteAttackSelector
         _rageTelegraphMultiplier = rageTelegraphMultiplier;
     }
 
-    // 지금 상태(일반/격노)의 공격 풀에서 지금 거리로 고를 수 있는 공격이 있는지.
     public bool HasUsableAttack(float distance, bool isRaging)
     {
         CollectCandidates(distance, isRaging);
         return _candidates.Count > 0;
     }
 
-    // 지금 상태(일반/격노)의 공격 풀에서 거리에 맞는 공격을 무작위로 골라 예고를 시작한다. 고를 공격이 없으면 false 를 돌려준다.
     public bool TryStartTelegraph(bool isRaging, Vector3 targetPosition, float distance)
     {
         CollectCandidates(distance, isRaging);
@@ -150,9 +147,7 @@ public class EliteAttackSelector
         _nextAttackTime = Time.time + duration;
     }
 
-    // 지금 상태의 공격 풀(UseInNormal / UseInRage 체크)에 들어 있고, 플레이어 거리가 사용 거리 안인 공격만 후보로 모은다.
-    // 직전에 쓴 공격은 연달아 고르지 않는다. 원거리에서 쓸 수 있는 공격이 직전 공격 하나뿐이면 후보가 비어, AI 는 다가가서 근접 공격을 고른다.
-    // 단, 풀에 공격이 하나뿐이면 같은 공격을 계속 쓴다(빼면 영영 공격하지 못한다).
+    // 직전 공격은 연달아 고르지 않는다. 단, 풀에 공격이 하나뿐이면 계속 쓴다.
     private void CollectCandidates(float distance, bool isRaging)
     {
         _candidates.Clear();

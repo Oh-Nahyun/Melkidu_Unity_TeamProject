@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// EliteTelegraph 의 런타임 렌더러 오브젝트 구성, 절차적 메시/재질 생성 및 파괴, 시각적 갱신을 전담하는 렌더러 클래스.
+// EliteTelegraph 의 메시·재질 생성과 표시 갱신.
 public class EliteTelegraphRenderer
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -74,7 +74,6 @@ public class EliteTelegraphRenderer
         _root.gameObject.SetActive(false);
     }
 
-    // fanAngle 은 부채꼴(Fan) 모양에서만 쓰는 전체 각도(도)다.
     public void Setup(EliteAttack.AttackShape shape, float radius, float distance, float length, float fanAngle)
     {
         _shape = shape;
@@ -102,8 +101,7 @@ public class EliteTelegraphRenderer
         }
     }
 
-    // 예고 루트는 엘리트의 자식이라 반지름·길이는 엘리트 스케일을 그대로 물려받는다.
-    // 판정 중심까지의 거리만 월드 좌표로 직접 계산하므로 여기에 크기 배율(sizeScale)을 곱한다.
+    // 예고 루트는 엘리트의 자식이라 크기는 스케일을 물려받고, 거리만 월드 좌표로 계산하므로 sizeScale 을 곱한다.
     public void RefreshTransform(
         Vector3 position,
         Vector3 forward,
@@ -188,7 +186,6 @@ public class EliteTelegraphRenderer
         if (_sectorMesh != null) Object.Destroy(_sectorMesh);
         if (_sectorFrameMesh != null) Object.Destroy(_sectorFrameMesh);
 
-        // 원 전체의 선분 수를 각도 비율만큼 나눠 써서 호의 매끄러움을 원과 맞춘다.
         int arcSegments = Mathf.Max(1, Mathf.CeilToInt(_segments * angle / 360f));
         _sectorMesh = EliteTelegraphMesh.CreateSector(arcSegments, angle);
         _sectorFrameMesh = EliteTelegraphMesh.CreateSectorFrame(arcSegments, angle, _edgeWidth);
