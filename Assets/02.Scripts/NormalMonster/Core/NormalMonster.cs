@@ -6,6 +6,9 @@ public class NormalMonster : MonoBehaviour
 
     private float _health;
 
+    // 같은 몬스터의 이동·AI 컴포넌트가 기획 수치를 읽는 데 쓴다.
+    public NormalMonsterStat Stat => _stat;
+
     public float Health => _health;
     public bool IsDead => _health <= 0f;
 

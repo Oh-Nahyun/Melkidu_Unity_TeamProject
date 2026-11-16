@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 
 // 테스트 전용: 마우스 왼쪽 클릭 레이캐스트로 몬스터에게 피해를 주고, 입은 피해와 현재 체력을 로그로 남긴다.
@@ -75,11 +76,14 @@ public class NormalMonsterClickDamageTester : MonoBehaviour
                 bounds.Encapsulate(meshRenderer.bounds);
             }
 
+            // 높이는 메시 크기에 맞추고, 반지름은 NavMeshAgent(프리팹 0.8)와 같게 해 몸통 축에 세운다.
+            // 메시 폭(팔·꼬리 포함)으로 잡으면 공격 거리보다 커져서, 다가온 몬스터가 플레이어를 계속 밀어낸다.
             Transform root = monster.transform;
+            float centerHeight = root.InverseTransformPoint(bounds.center).y;
             CapsuleCollider capsule = monster.gameObject.AddComponent<CapsuleCollider>();
-            capsule.center = root.InverseTransformPoint(bounds.center);
+            capsule.center = new Vector3(0f, centerHeight, 0f);
             capsule.height = bounds.size.y / root.lossyScale.y;
-            capsule.radius = Mathf.Max(bounds.size.x, bounds.size.z) * 0.5f / root.lossyScale.x;
+            capsule.radius = monster.GetComponent<NavMeshAgent>().radius;
         }
     }
 }
