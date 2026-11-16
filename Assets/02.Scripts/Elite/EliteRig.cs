@@ -125,7 +125,7 @@ public class EliteRig : MonoBehaviour
         AttackInterrupted?.Invoke();
     }
 
-    // 예고/발광을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.
+    // 예고/무기 번쩍임을 즉시 끈다. 피격, 그로기, 예고 취소에서 쓴다.
     public void CancelEffects()
     {
         if (Telegraph != null)
@@ -144,7 +144,7 @@ public class EliteRig : MonoBehaviour
         }
     }
 
-    // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 발광은 꺼진다.
+    // 공격이 정상 종료됐을 때. 예고는 서서히 사라지고 무기 번쩍임은 꺼진다.
     public void EndEffects()
     {
         if (Telegraph != null)

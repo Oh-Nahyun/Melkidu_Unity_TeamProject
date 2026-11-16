@@ -109,17 +109,13 @@ public class EliteAttackShowcase : MonoBehaviour
         }
     }
 
-    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 무기 발광, 경고음)을 보여준다.
+    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 경고음)을 보여준다.
+    // 타격 직전의 무기 번쩍임은 BeginAttack 뒤에 EliteAttack 이 알아서 재생한다.
     private void BeginTelegraph(EliteAttackData attack)
     {
         if (_rig.Telegraph != null && _telegraphDuration > 0f)
         {
             _rig.Telegraph.Begin(attack, _telegraphDuration);
-        }
-
-        if (_rig.WeaponGlow != null)
-        {
-            _rig.WeaponGlow.Charge(attack.UsesDangerWarning);
         }
 
         if (_rig.Sound != null)

@@ -74,7 +74,24 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceGroundMargin = 0.5f;
 
+    // 공격 클립 하나의 타격 시각표. 클립의 AnimEvent_HitOn 이벤트에서 읽는다.
+    private readonly struct HitTimeline
+    {
+        // 타격 판정이 열리는 시각 (클립 시간, 초). 빠른 순서로 들어 있다.
+        public readonly float[] HitTimes;
+        public readonly float ClipLength;
+
+        public HitTimeline(float[] hitTimes, float clipLength)
+        {
+            HitTimes = hitTimes;
+            ClipLength = clipLength;
+        }
+    }
+
     private readonly Dictionary<int, EliteAttackData> _attackByState = new Dictionary<int, EliteAttackData>();
+
+    // 공격 상태별 타격 시각표. 클립의 이벤트 배열은 읽을 때마다 복사되므로 상태에 처음 들어갈 때 한 번만 읽어 둔다.
+    private readonly Dictionary<int, HitTimeline> _timelineByState = new Dictionary<int, HitTimeline>();
 
     // 공격 인덱스별 애니메이터 상태(트리거) 해시. StateName 에서 한 번만 만든다.
     private int[] _stateHashes = Array.Empty<int>();
@@ -98,6 +115,15 @@ public class EliteAttack : MonoBehaviour
     // 그로기 진입 등으로 공격이 끊긴 뒤에는 다음 공격이 시작될 때까지 남은 애니메이션 이벤트를 무시한다.
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 아직 발생할 수 있다.
     private bool _attackCancelled;
+
+    // 타격 직전 번쩍임(EliteWeaponGlow) 예약. 공격을 시작하면 켜지고, 마지막 타격까지 번쩍였거나 공격이 끊기면 꺼진다.
+    private bool _hitCueArmed;
+
+    // 이번 공격의 애니메이터 상태에 들어간 적이 있는지. 들어가기 전(트리거만 넣은 프레임)과 끝난 뒤를 구분한다.
+    private bool _hitCueEntered;
+
+    // 다음에 번쩍일 타격의 번호 (타격 시각표의 인덱스).
+    private int _nextCueIndex;
 
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
@@ -170,6 +196,8 @@ public class EliteAttack : MonoBehaviour
 
     private void Update()
     {
+        TickHitCue();
+
         if (!_hitWindowOpen || _animator == null)
         {
             return;
@@ -213,10 +241,13 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    // 새 공격 애니메이션을 시작할 때 호출한다. 이전 공격이 패링으로 끊겼던 기록을 지운다.
+    // 새 공격 애니메이션을 시작할 때 호출한다. 이전 공격이 패링으로 끊겼던 기록을 지우고 타격 직전 번쩍임을 예약한다.
     public void BeginAttack()
     {
         _attackCancelled = false;
+        _hitCueArmed = true;
+        _hitCueEntered = false;
+        _nextCueIndex = 0;
     }
 
     public void AnimEvent_HitOn()
@@ -253,11 +284,6 @@ public class EliteAttack : MonoBehaviour
         if (_rig.Telegraph != null)
         {
             _rig.Telegraph.Impact(GetNextHitDelay(stateHash));
-        }
-
-        if (_rig.WeaponGlow != null)
-        {
-            _rig.WeaponGlow.Flash();
         }
 
         if (_rig.Sound != null)
@@ -387,6 +413,7 @@ public class EliteAttack : MonoBehaviour
     {
         _hitWindowOpen = false;
         _attackCancelled = true;
+        _hitCueArmed = false;
         _trace.End();
     }
 
@@ -404,41 +431,141 @@ public class EliteAttack : MonoBehaviour
         return false;
     }
 
+    // 타격 판정이 열리기 직전에 무기를 번쩍인다. 콤보는 타격마다 한 번씩 번쩍인다.
+    // 번쩍임 길이만큼 앞서 시작하므로, 번쩍임이 끝나는 순간에 판정이 열린다.
+    private void TickHitCue()
+    {
+        if (!_hitCueArmed || _animator == null)
+        {
+            return;
+        }
+
+        EliteWeaponGlow glow = _rig.WeaponGlow;
+        if (glow == null || _rig.IsDead)
+        {
+            _hitCueArmed = false;
+            return;
+        }
+
+        EliteAttackData attack = ResolveAttack(out int stateHash);
+        if (attack == null)
+        {
+            // 공격 상태에 들어갔다가 나왔으면 끝난 공격이다. 아직 들어가기 전이면 기다린다.
+            if (_hitCueEntered)
+            {
+                _hitCueArmed = false;
+            }
+
+            return;
+        }
+
+        _hitCueEntered = true;
+
+        if (!TryGetPlayback(stateHash, out HitTimeline timeline, out float now, out float playbackSpeed))
+        {
+            return;
+        }
+
+        if (_nextCueIndex >= timeline.HitTimes.Length)
+        {
+            _hitCueArmed = false;
+            return;
+        }
+
+        float remaining = (timeline.HitTimes[_nextCueIndex] - now) / playbackSpeed;
+        if (remaining > glow.FlashDuration)
+        {
+            return;
+        }
+
+        _nextCueIndex++;
+
+        // 이미 지나간 타격은 번쩍이지 않고 다음 타격으로 넘어간다.
+        if (remaining > 0f)
+        {
+            glow.Flash(attack.UsesDangerWarning, GetAnchor(attack.VfxSource));
+        }
+    }
+
     // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
     // 콤보 타수와 간격은 클립의 애니메이션 이벤트에서 읽으므로 따로 설정할 필요가 없다.
     private float GetNextHitDelay(int stateHash)
     {
-        bool isNextState = _animator.IsInTransition(0)
-            && _animator.GetNextAnimatorStateInfo(0).shortNameHash == stateHash;
-        AnimatorStateInfo state = isNextState
-            ? _animator.GetNextAnimatorStateInfo(0)
-            : _animator.GetCurrentAnimatorStateInfo(0);
+        if (!TryGetPlayback(stateHash, out HitTimeline timeline, out float now, out float playbackSpeed))
+            return 0f;
+
+        foreach (float hitTime in timeline.HitTimes)
+        {
+            // 지금 처리 중인 HitOn 자신은 건너뛴다.
+            if (hitTime > now + NextHitEpsilon)
+                return (hitTime - now) / playbackSpeed;
+        }
+
+        return 0f;
+    }
+
+    // 지금 재생 중인 공격 상태의 타격 시각표, 현재 클립 시간(초), 재생 속도를 구한다.
+    // 그 상태가 재생 중이 아니거나 멈춰 있으면 false 를 돌려준다.
+    private bool TryGetPlayback(int stateHash, out HitTimeline timeline, out float now, out float playbackSpeed)
+    {
+        timeline = default;
+        now = 0f;
+        playbackSpeed = 0f;
+
+        AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
+        bool isNextState = false;
+
+        if (state.shortNameHash != stateHash)
+        {
+            if (!_animator.IsInTransition(0))
+                return false;
+
+            state = _animator.GetNextAnimatorStateInfo(0);
+            if (state.shortNameHash != stateHash)
+                return false;
+
+            isNextState = true;
+        }
+
+        playbackSpeed = state.speed * state.speedMultiplier * _animator.speed;
+        if (playbackSpeed <= 0f)
+            return false;
+
+        if (!TryGetTimeline(stateHash, isNextState, out timeline))
+            return false;
+
+        now = Mathf.Repeat(state.normalizedTime, 1f) * timeline.ClipLength;
+        return true;
+    }
+
+    // 공격 상태의 타격 시각표를 돌려준다. 처음 한 번만 클립 이벤트에서 읽고 그 뒤로는 보관한 것을 쓴다.
+    private bool TryGetTimeline(int stateHash, bool isNextState, out HitTimeline timeline)
+    {
+        if (_timelineByState.TryGetValue(stateHash, out timeline))
+            return true;
+
         AnimatorClipInfo[] clips = isNextState
             ? _animator.GetNextAnimatorClipInfo(0)
             : _animator.GetCurrentAnimatorClipInfo(0);
 
         if (clips.Length == 0 || clips[0].clip == null)
-            return 0f;
+            return false;
 
         AnimationClip clip = clips[0].clip;
-        float playbackSpeed = state.speed * state.speedMultiplier * _animator.speed;
-        if (playbackSpeed <= 0f)
-            return 0f;
-
-        float now = Mathf.Repeat(state.normalizedTime, 1f) * clip.length;
-        float nextHitTime = float.MaxValue;
+        var hitTimes = new List<float>();
 
         foreach (AnimationEvent animationEvent in clip.events)
         {
-            if (animationEvent.functionName == nameof(AnimEvent_HitOn)
-                && animationEvent.time > now + NextHitEpsilon
-                && animationEvent.time < nextHitTime)
+            if (animationEvent.functionName == nameof(AnimEvent_HitOn))
             {
-                nextHitTime = animationEvent.time;
+                hitTimes.Add(animationEvent.time);
             }
         }
 
-        return nextHitTime == float.MaxValue ? 0f : (nextHitTime - now) / playbackSpeed;
+        hitTimes.Sort();
+        timeline = new HitTimeline(hitTimes.ToArray(), clip.length);
+        _timelineByState[stateHash] = timeline;
+        return true;
     }
 
     private EliteAttackData ResolveAttack(out int stateHash)
