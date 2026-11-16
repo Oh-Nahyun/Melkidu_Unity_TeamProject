@@ -13,6 +13,7 @@ public enum PlayerState
     Skill,        // 스킬
     WeaponSwitch, // 무기 전환
     Hit,          // 피격
+    GuardBreak,   // 가드 브레이크
     Dead          // 사망
 }
 
@@ -68,6 +69,9 @@ public class PlayerStateMachine
 
             case PlayerState.ChargeAttack:
                 return currentState == PlayerState.Charge;
+
+            case PlayerState.GuardBreak:
+                return currentState is PlayerState.Parry or PlayerState.Guard;
 
             case PlayerState.Hit:
             case PlayerState.Dead:
