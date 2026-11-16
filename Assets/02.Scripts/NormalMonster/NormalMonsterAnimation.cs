@@ -96,10 +96,15 @@ public class NormalMonsterAnimation : MonoBehaviour
     public bool IsSpawnPlaying => IsInOrEnteringState(SpawnRiseStateHash) || IsInOrEnteringState(SpawnSettleStateHash);
 
     // 디버그·테스트 표시용 Base Layer 현재 상태 이름. 전환 중이면 다음 상태 이름을 돌려준다.
+    // Animator가 아직 준비되지 않았으면(재생 첫 프레임, 몬스터가 꺼져 풀에 있을 때) 알 수 없음으로 돌려준다.
+    // 그 상태에서 상태 정보를 읽으면 "Animator is not playing an AnimatorController" 경고가 매 프레임 쌓인다.
     public string CurrentStateName
     {
         get
         {
+            if (_animator == null || !_animator.isInitialized)
+                return UnknownStateName;
+
             AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
                 ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
                 : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5786624343110719257}
   - component: {fileID: 7267232662531153272}
   m_Layer: 0
-  m_Name: AttackManager
+  m_Name: '@AttackManager'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -52,4 +52,4 @@ MonoBehaviour:
   _orbitReverseIntervalMax: 7
   _innerRingRatio: 0.25
   _outerRingRatio: 0.75
-  _showDebugGui: 1
+  _showDebugGui: 0
