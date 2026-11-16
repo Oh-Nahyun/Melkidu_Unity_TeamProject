@@ -1511,6 +1511,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleZone
   _waveData: {fileID: 11400000, guid: 1faab0e7ff0f1d04db7e0814080553f1, type: 2}
+  _bossPrefab: {fileID: 0}
+  _bossSpawnPoint: {fileID: 0}
   _stageZone: {fileID: 0}
   _entranceBlockers: []
   _spawnPoints:
@@ -3214,7 +3216,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9090489698086589909, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -134
+      value: -98.3
       objectReference: {fileID: 0}
     - target: {fileID: 9090489698086589909, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3222,7 +3224,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9090489698086589909, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1058.7
+      value: -1219
       objectReference: {fileID: 0}
     - target: {fileID: 9090489698086589909, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19123,7 +19125,7 @@ Transform:
   m_GameObject: {fileID: 459236274}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -133, y: 76.7, z: -1061.6}
+  m_LocalPosition: {x: -97.3, y: 76.7, z: -1221.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27393,6 +27395,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleZone
   _waveData: {fileID: 11400000, guid: be163838e037ea143b2167579d133ec5, type: 2}
+  _bossPrefab: {fileID: 0}
+  _bossSpawnPoint: {fileID: 0}
   _stageZone: {fileID: 0}
   _entranceBlockers: []
   _spawnPoints:
