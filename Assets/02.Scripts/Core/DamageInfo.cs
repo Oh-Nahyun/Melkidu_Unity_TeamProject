@@ -10,7 +10,10 @@ public enum KnockbackType
     Charge,
 
     // 쌍검 상태 기술인 회전 베기
-    Spin
+    Spin,
+
+    // 엘리트의 점프 내려찍기
+    EliteSlam
 }
 
 public struct DamageInfo

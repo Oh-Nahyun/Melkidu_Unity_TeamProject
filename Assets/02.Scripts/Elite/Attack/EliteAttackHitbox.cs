@@ -8,6 +8,9 @@ public static class EliteAttackHitbox
     // 부채꼴 기즈모의 호를 나누는 선분 수.
     private const int FanGizmoSegments = 16;
 
+    // 이보다 짧은 방향 벡터는 방향을 정할 수 없는 것으로 본다(대상이 엘리트 중심에 겹쳐 있을 때).
+    private const float MinDirectionSqr = 0.0001f;
+
     // 공격 판정 범위 내 대상들에게 데미지를 입힌다.
     // 투사체(EliteSwordWave)와 낫 궤적(EliteWeaponTrace)은 닿는 순간 각자 데미지를 주므로 여기서는 다루지 않는다.
     // damaged 를 넘기면 그 목록에 이미 있는 대상은 건너뛰고, 새로 맞힌 대상을 목록에 더한다.
@@ -44,8 +47,29 @@ public static class EliteAttackHitbox
             }
 
             damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(attack.Damage, hit.bounds.center, origin.forward, false, attack.IsHeavy));
+            damageable.TakeDamage(new DamageInfo(
+                attack.Damage,
+                hit.bounds.center,
+                GetHitDirection(origin, attack, hit.bounds.center),
+                false,
+                attack.IsHeavy,
+                attack.Knockback
+            ));
         }
+    }
+
+    // 맞은 쪽이 밀려나고 피격 모션을 고르는 방향(공격자 → 맞은 쪽, 수평).
+    // 엘리트 둘레 범위 공격(AroundSelf)은 엘리트 중심에서 바깥으로, 나머지는 엘리트 정면이다.
+    private static Vector3 GetHitDirection(Transform origin, EliteAttackData attack, Vector3 hitPoint)
+    {
+        if (attack.Shape != EliteAttack.AttackShape.AroundSelf)
+        {
+            return origin.forward;
+        }
+
+        Vector3 outward = hitPoint - origin.position;
+        outward.y = 0f;
+        return outward.sqrMagnitude > MinDirectionSqr ? outward.normalized : origin.forward;
     }
 
     // 빔(Line)은 레인 전체를 캡슐로, 나머지는 판정 중심의 구로 검사한다.

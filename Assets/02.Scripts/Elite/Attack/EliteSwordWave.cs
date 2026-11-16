@@ -30,6 +30,7 @@ public class EliteSwordWave : MonoBehaviour
     private float _vfxScale = 1f;
     private bool _pierce;
     private bool _ignoresDashInvincibility;
+    private KnockbackType _knockback;
     private bool _initialized;
 
     private Mesh _mesh;
@@ -83,6 +84,7 @@ public class EliteSwordWave : MonoBehaviour
         _vfxScale = attack.VfxScale * sizeScale;
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
+        _knockback = attack.Knockback;
 
         if (attack.ProjectileVisual != null)
         {
@@ -204,7 +206,8 @@ public class EliteSwordWave : MonoBehaviour
             }
 
             _damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility));
+            damageable.TakeDamage(new DamageInfo(
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback));
             hitAny = true;
         }
 

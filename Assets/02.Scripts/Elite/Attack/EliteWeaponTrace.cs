@@ -34,6 +34,7 @@ public class EliteWeaponTrace
     private Vector3[] _current;
     private float _damage;
     private bool _ignoresDashInvincibility;
+    private KnockbackType _knockback;
     private LayerMask _targetMask;
     private bool _hasPrevious;
 
@@ -95,6 +96,7 @@ public class EliteWeaponTrace
 
         _damage = attack.Damage;
         _ignoresDashInvincibility = attack.IsHeavy;
+        _knockback = attack.Knockback;
         _targetMask = targetMask;
         _checked.Clear();
         _damaged.Clear();
@@ -220,7 +222,8 @@ public class EliteWeaponTrace
         }
 
         _damaged.Add(damageable);
-        damageable.TakeDamage(new DamageInfo(_damage, hit.bounds.center, direction, false, _ignoresDashInvincibility));
+        damageable.TakeDamage(new DamageInfo(
+            _damage, hit.bounds.center, direction, false, _ignoresDashInvincibility, _knockback));
         return true;
     }
 

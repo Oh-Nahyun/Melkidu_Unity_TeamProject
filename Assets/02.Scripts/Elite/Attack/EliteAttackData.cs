@@ -54,6 +54,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최대 거리 (m). 예고 중 플레이어가 이보다 멀어지면 취소 기준도 늘어난다.")]
     [SerializeField] private float _maxUseDistance = 3f;
 
+    [Tooltip("맞은 쪽을 밀어내는 종류. 밀려나는 거리와 넉백 여부는 맞은 쪽이 정한다. 밀어내지 않으면 None.")]
+    [SerializeField] private KnockbackType _knockback = KnockbackType.None;
+
     [Header("마무리 타격")]
     [Tooltip("콤보의 마지막 타격(AnimEvent_HitOn)에서 함께 발동할 공격. 그 공격의 바닥 예고·땅 속성 효과·충격음·범위 판정이 이 공격의 판정에 더해진다. 비우면 없다.")]
     [SerializeField] private EliteAttackData _finisher;
@@ -102,6 +105,7 @@ public class EliteAttackData : ScriptableObject
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;
     public bool IsHeavy => _isHeavy;
+    public KnockbackType Knockback => _knockback;
 
     // 예고를 위험(빨간) 색·경고음으로 보여줄지. 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
     public bool UsesDangerWarning => _isHeavy || !_parryable;
