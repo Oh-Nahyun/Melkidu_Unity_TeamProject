@@ -12,6 +12,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int ParryHash = Animator.StringToHash("Parry");
     private static readonly int GroggyHash = Animator.StringToHash("Groggy");
+    private static readonly int SurroundHash = Animator.StringToHash("Surround");
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int TurnHash = Animator.StringToHash("Turn");
 
@@ -22,6 +23,7 @@ public class NormalMonsterAnimation : MonoBehaviour
     private const string AttackStateName = "NormalMonster_Punch2";
     private const string ParriedStateName = "NormalMonster_Punch2_Reverse";
     private const string GroggyStateName = "NormalMonster_Idle3";
+    private const string SurroundStateName = "NormalMonster_Walk2";
 
     // 소환 모션은 두 상태가 이어진다. 땅에서 올라오고(Come-out1) → 팔을 들었다 내린 뒤(Come-out2) → Locomotion.
     private const string SpawnRiseStateName = "NormalMonster_Come-out1";
@@ -54,6 +56,7 @@ public class NormalMonsterAnimation : MonoBehaviour
         AttackStateName,
         ParriedStateName,
         GroggyStateName,
+        SurroundStateName,
         SpawnRiseStateName,
         SpawnSettleStateName,
     };
@@ -206,6 +209,14 @@ public class NormalMonsterAnimation : MonoBehaviour
     public void SetGroggy(bool isGroggy)
     {
         _animator.SetBool(GroggyHash, isGroggy);
+    }
+
+    // 맴돌기 걷기 모션(Walk2)을 켜고 끈다. true인 동안 Locomotion 대신 Walk2를 반복하고, false면 Locomotion으로 돌아간다.
+    // Walk2에서도 피격·넉백·사망 모션으로 바로 넘어간다. 공격은 Locomotion으로 돌아온 뒤에만 시작한다.
+    // AI의 Surround 상태가 들어갈 때 true, 나갈 때 false로 넣는다.
+    public void SetSurround(bool isSurrounding)
+    {
+        _animator.SetBool(SurroundHash, isSurrounding);
     }
 
     // 이동 속도를 Locomotion 블렌드에 반영한다. 0 = Idle, 0.5 = Walk, 1 = Run.

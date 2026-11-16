@@ -27,8 +27,35 @@ public class NormalMonsterMove : MonoBehaviour
     [SerializeField, Min(MinKnockbackDuration)]
     private float _knockbackDuration = 0.2f;
 
+    [Tooltip("맴돌 때 도는 방향(시계/반시계)을 바꾸는 간격의 최소·최대(초). 그 사이에서 무작위로 정한다")]
+    [SerializeField, Min(0f)]
+    private float _surroundTurnIntervalMin = 2f;
+
+    [SerializeField, Min(0f)]
+    private float _surroundTurnIntervalMax = 4f;
+
+    [Tooltip("맴돌기 반경이 목표 반경에서 이 거리(m)만큼 벗어나면 안쪽·바깥쪽으로 최대 세기로 붙는다")]
+    [SerializeField, Min(MinRadiusCorrectionDistance)]
+    private float _surroundRadiusCorrectionDistance = 1f;
+
     // 넉백 시간의 최소값(초). 0으로 나누지 않게 한다.
     private const float MinKnockbackDuration = 0.01f;
+
+    // 반경 보정 거리의 최소값(m). 0으로 나누지 않게 한다.
+    private const float MinRadiusCorrectionDistance = 0.01f;
+
+    // 맴돌다가 이번 프레임에 가려던 거리의 이 비율보다 덜 움직였으면 벽이나 NavMesh 끝에 막힌 것으로 본다.
+    private const float SurroundBlockedMoveRatio = 0.5f;
+
+    // 막혀서 방향을 바꾼 뒤, 이 시간(초) 동안은 다시 막혀도 방향을 바꾸지 않는다. 구석에서 방향이 매 프레임 뒤집히지 않게 한다.
+    private const float SurroundBlockedTurnCooldown = 0.5f;
+
+    // 시계 방향(위에서 볼 때)과 반시계 방향을 나타내는 부호.
+    private const float ClockwiseSign = -1f;
+    private const float CounterClockwiseSign = 1f;
+
+    // 처음 도는 방향을 반반 확률로 고른다.
+    private const float HalfChance = 0.5f;
 
     // 밀어낼 방향 벡터가 이보다 짧으면 방향을 정할 수 없으므로 밀지 않는다.
     private const float MinDirectionSqrMagnitude = 0.0001f;
@@ -61,6 +88,20 @@ public class NormalMonsterMove : MonoBehaviour
     // 넉백으로 밀려나는 속도(m/s)와 남은 시간(초).
     private Vector3 _knockbackVelocity;
     private float _knockbackRemaining;
+
+    // 맴도는 중이면 true. 대상이 파괴되면 _surroundTarget만으로는 구분할 수 없어 따로 둔다.
+    private bool _isSurrounding;
+    private Transform _surroundTarget;
+
+    // 이번 맴돌기에서 유지하려는 반경(m). 최소·최대 맴돌기 거리 사이에서 시작할 때 정한다.
+    private float _surroundRadius;
+
+    // 도는 방향. CounterClockwiseSign 또는 ClockwiseSign.
+    private float _surroundDirection;
+
+    // 다음에 도는 방향을 바꿀 시각과, 막혀서 방향을 바꿀 수 있게 되는 시각.
+    private float _nextSurroundTurnTime;
+    private float _surroundBlockedTurnReadyTime;
 
     // 넉백으로 밀려나는 중이면 true.
     public bool IsKnockedBack => _knockbackRemaining > 0f;
@@ -105,6 +146,10 @@ public class NormalMonsterMove : MonoBehaviour
         {
             UpdateChase();
         }
+        else if (_isSurrounding)
+        {
+            UpdateSurround();
+        }
 
         // 멈춘 뒤에도 계속 넘겨야 Speed가 0까지 부드럽게 내려간다.
         _animation.SetSpeed(GetSpeed01());
@@ -138,12 +183,33 @@ public class NormalMonsterMove : MonoBehaviour
         _isRunning = isRunning;
     }
 
-    // 추적과 넉백을 끝내고 그 자리에서 멈춘다. 추적 중이 아니어도 호출할 수 있다.
+    // 대상 주위를 둥글게 돈다. 추적 중이었으면 추적을 멈춘다. 대상이 없으면 멈춘다.
+    // 반경은 NormalMonsterStat의 최소·최대 맴돌기 거리 사이에서 무작위로 정하고, 그 반경을 유지하며 옆으로 돈다.
+    // 경로를 쓰지 않고 에이전트를 직접 옮긴다. 그래서 desiredVelocity가 0이라 NormalMonsterFacing은 계속 대상을 바라본다.
+    // 벽이나 NavMesh 끝에 막히면 반대 방향으로 돈다. 다른 몬스터와 겹치지 않게 피하는 처리는 아직 없다.
+    public void StartSurround(Transform target)
+    {
+        Stop();
+        if (target == null)
+            return;
+
+        NormalMonsterStat stat = _monster.Stat;
+        _isSurrounding = true;
+        _surroundTarget = target;
+        _surroundRadius = Random.Range(stat.SurroundMinDistance, stat.SurroundMaxDistance);
+        _surroundDirection = Random.value < HalfChance ? ClockwiseSign : CounterClockwiseSign;
+        _surroundBlockedTurnReadyTime = Time.time;
+        ScheduleSurroundTurn();
+    }
+
+    // 추적·맴돌기·넉백을 끝내고 그 자리에서 멈춘다. 움직이는 중이 아니어도 호출할 수 있다.
     public void Stop()
     {
         _isChasing = false;
         _chaseTarget = null;
         _isHolding = false;
+        _isSurrounding = false;
+        _surroundTarget = null;
         _knockbackRemaining = 0f;
 
         HaltAgent();
@@ -233,6 +299,78 @@ public class NormalMonsterMove : MonoBehaviour
             _destination = targetPosition;
             _hasDestination = true;
         }
+    }
+
+    // 맴도는 중 매 프레임 호출한다. 대상 둘레의 접선 방향으로 가면서 목표 반경 쪽으로 조금씩 붙는다.
+    private void UpdateSurround()
+    {
+        // 맴도는 도중 대상이 파괴되면 스스로 멈춘다.
+        if (_surroundTarget == null)
+        {
+            Stop();
+            return;
+        }
+
+        if (!IsAgentReady())
+            return;
+
+        // 1. 대상에서 몬스터로 향하는 수평 방향과 현재 반경을 구한다. 대상과 같은 위치면 몬스터 뒤쪽을 바깥으로 본다.
+        Vector3 fromTarget = transform.position - _surroundTarget.position;
+        fromTarget.y = 0f;
+        float radius = fromTarget.magnitude;
+        Vector3 outward = radius * radius < MinDirectionSqrMagnitude ? -transform.forward : fromTarget / radius;
+
+        // 2. 정해진 시간마다 도는 방향을 바꾼다. 한 방향으로만 계속 돌면 기계적으로 보이기 때문이다.
+        if (Time.time >= _nextSurroundTurnTime)
+        {
+            ReverseSurroundDirection();
+        }
+
+        // 3. 접선 방향과 반경 보정 방향을 합친다. 최소·최대 거리 밖이면 최대 세기로 안쪽·바깥쪽으로 붙는다.
+        NormalMonsterStat stat = _monster.Stat;
+        float radialWeight;
+        if (radius < stat.SurroundMinDistance)
+        {
+            radialWeight = 1f;
+        }
+        else if (radius > stat.SurroundMaxDistance)
+        {
+            radialWeight = -1f;
+        }
+        else
+        {
+            radialWeight = Mathf.Clamp((_surroundRadius - radius) / _surroundRadiusCorrectionDistance, -1f, 1f);
+        }
+
+        Vector3 tangent = Vector3.Cross(Vector3.up, outward) * _surroundDirection;
+        Vector3 moveDirection = (tangent + outward * radialWeight).normalized;
+        Vector3 delta = moveDirection * (stat.SurroundMoveSpeed * Time.deltaTime);
+
+        // 4. 에이전트를 옮긴다. NavMesh 밖으로는 나가지 않으므로 벽이나 끝에서는 덜 움직인다.
+        Vector3 before = transform.position;
+        _agent.Move(delta);
+
+        // 5. 가려던 거리보다 많이 덜 움직였으면 막힌 것으로 보고 반대로 돈다.
+        Vector3 moved = transform.position - before;
+        moved.y = 0f;
+        float blockedSqrDistance = delta.sqrMagnitude * SurroundBlockedMoveRatio * SurroundBlockedMoveRatio;
+        if (moved.sqrMagnitude < blockedSqrDistance && Time.time >= _surroundBlockedTurnReadyTime)
+        {
+            ReverseSurroundDirection();
+            _surroundBlockedTurnReadyTime = Time.time + SurroundBlockedTurnCooldown;
+        }
+    }
+
+    // 도는 방향을 뒤집고, 다음에 방향을 바꿀 시각을 다시 정한다.
+    private void ReverseSurroundDirection()
+    {
+        _surroundDirection = -_surroundDirection;
+        ScheduleSurroundTurn();
+    }
+
+    private void ScheduleSurroundTurn()
+    {
+        _nextSurroundTurnTime = Time.time + Random.Range(_surroundTurnIntervalMin, _surroundTurnIntervalMax);
     }
 
     // 경로를 지우고 그 자리에 세운다. 추적 여부(_isChasing)는 바꾸지 않는다.

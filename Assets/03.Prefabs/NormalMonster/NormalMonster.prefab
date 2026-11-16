@@ -434,7 +434,7 @@ GameObject:
   - component: {fileID: 2834133099213924631}
   m_Layer: 9
   m_Name: NormalMonster
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -449,8 +449,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8915847218656733037}
   m_Father: {fileID: 0}
@@ -573,6 +573,10 @@ MonoBehaviour:
   _repathDistance: 0.3
   _resumeMargin: 0.3
   _paceChangeDuration: 1
+  _knockbackDuration: 0.2
+  _surroundTurnIntervalMin: 6
+  _surroundTurnIntervalMax: 8
+  _surroundRadiusCorrectionDistance: 1
 --- !u!114 &4223689984327677372
 MonoBehaviour:
   m_ObjectHideFlags: 0

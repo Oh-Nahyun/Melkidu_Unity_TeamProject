@@ -130,6 +130,10 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _surroundMaxDistance = 4f;
 
+    [Tooltip("맴돌 때 이동 속도 (m/s). 기본값은 Walk2 모션 보폭(약 1m/s)에 맞춘 값이다. 크게 바꾸면 발이 미끄러져 보인다")]
+    [SerializeField, Min(0f)]
+    private float _surroundMoveSpeed = 1f;
+
     public float MaxHealth => _maxHealth;
     public float MoveSpeed => _moveSpeed;
 
@@ -162,6 +166,7 @@ public class NormalMonsterStat : ScriptableObject
 
     public float SurroundMinDistance => _surroundMinDistance;
     public float SurroundMaxDistance => _surroundMaxDistance;
+    public float SurroundMoveSpeed => _surroundMoveSpeed;
 
     // 넉백 종류에 맞는 넉백 거리(m)를 돌려준다. 밀어내지 않는 공격이면 0이다.
     public float GetKnockbackDistance(KnockbackType knockback)

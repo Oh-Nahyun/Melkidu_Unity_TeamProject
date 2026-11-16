@@ -64,12 +64,13 @@ public class NormalMonsterAI : MonoBehaviour
     // 현재 상태 종류. HasCurrentState가 true일 때만 의미가 있다.
     public NormalMonsterStateType CurrentStateType => _currentStateType;
 
-    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 애니메이션·이동·회전·공격 컴포넌트와 타깃을 이 클래스를 통해서만 얻는다.
+    // 아래 프로퍼티는 상태 클래스가 쓴다. 상태는 애니메이션·이동·회전·공격 컴포넌트와 타깃, 기획 수치를 이 클래스를 통해서만 얻는다.
     public NormalMonsterAnimation Animation => _animation;
     public NormalMonsterMove Move => _move;
     public NormalMonsterFacing Facing => _facing;
     public NormalMonsterAttack Attack => _attack;
     public NormalMonsterStagger Stagger => _stagger;
+    public NormalMonsterStat Stat => _monster.Stat;
     public Transform Target => _target;
 
     // 타깃이 있고 씬에서 활성 상태면 true. 타깃이 파괴되거나 꺼지면 false다.
