@@ -38,3 +38,19 @@ MonoBehaviour:
   _surroundMinDistance: 2
   _surroundMaxDistance: 4
   _surroundMoveSpeed: 1
+  _sizeVariants:
+  - _scale: 0.5
+    _weight: 1
+    _healthMultiplier: 0.7
+    _damageMultiplier: 0.7
+    _speedMultiplier: 1.2
+  - _scale: 0.6
+    _weight: 2
+    _healthMultiplier: 1
+    _damageMultiplier: 1
+    _speedMultiplier: 1
+  - _scale: 0.7
+    _weight: 1
+    _healthMultiplier: 1.4
+    _damageMultiplier: 1.3
+    _speedMultiplier: 0.85
