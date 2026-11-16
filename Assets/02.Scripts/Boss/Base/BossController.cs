@@ -165,7 +165,7 @@ public class BossController : MonoBehaviour
             FilterPatterns(_phase2Patterns, false)
         );
     }
-    
+
     private BossPatternDataSO[] FilterPatterns(BossPatternDataSO[] patterns, bool isConditional)
     {
         var result = new List<BossPatternDataSO>();
