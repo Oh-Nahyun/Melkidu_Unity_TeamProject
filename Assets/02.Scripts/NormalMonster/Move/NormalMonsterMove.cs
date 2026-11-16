@@ -4,7 +4,7 @@ using UnityEngine.AI;
 // 일반 몬스터의 이동을 담당한다. NavMeshAgent를 감싸고, AI 상태는 이 클래스의 명령(StartChase·SetRunning·Stop)만 호출한다.
 // 언제 움직이고 언제 멈출지, 걸을지 달릴지는 AI 상태가 정한다. 이 클래스는 AI 상태를 모른다.
 // 추적 중에는 대상과 공격 거리 안으로 들어오면 스스로 멈춰 서고, 대상이 다시 멀어지면 이어서 쫓는다.
-// 걷기와 달리기는 최고 속도만 다르다. 바꿀 때는 최고 속도를 서서히 옮겨서 걷기·달리기 애니메이션이 자연스럽게 섞이게 한다.
+// 걷기와 달리기는 최고 속도만 다르다. 달리기로 바꿀 때는 바로 올리고, 걷기로 바꿀 때만 서서히 내려 애니메이션이 자연스럽게 섞이게 한다.
 // 회전은 하지 않는다(NormalMonsterFacing 담당). 실제 이동 속도는 매 프레임 NormalMonsterAnimation.SetSpeed로 넘긴다.
 [RequireComponent(typeof(NormalMonster))]
 [RequireComponent(typeof(NormalMonsterAnimation))]
@@ -19,7 +19,7 @@ public class NormalMonsterMove : MonoBehaviour
     [SerializeField, Min(0f)]
     private float _resumeMargin = 0.3f;
 
-    [Tooltip("걷기 속도와 달리기 속도 사이를 오가는 데 걸리는 시간(초). 0이면 바로 바뀐다")]
+    [Tooltip("달리기 속도에서 걷기 속도로 줄이는 데 걸리는 시간(초). 0이면 바로 바뀐다. 빨라질 때는 항상 바로 바뀐다")]
     [SerializeField, Min(0f)]
     private float _paceChangeDuration = 1f;
 
@@ -213,12 +213,13 @@ public class NormalMonsterMove : MonoBehaviour
         _knockbackRemaining = _knockbackDuration;
     }
 
-    // 에이전트의 최고 속도를 목표 속도 쪽으로 조금씩 옮긴다.
-    // 실제 속도가 따라 바뀌고, 그 속도를 애니메이션에 넘기므로 걷기와 달리기가 끊기지 않고 섞인다.
+    // 에이전트의 최고 속도를 목표 속도로 맞춘다.
+    // 빨라질 때는 바로 올린다. 탐지 거리 안이면 스폰 직후나 맴돌기에서 추적으로 바뀐 직후에도 바로 달리기 모션이 나오게 하기 위해서다.
+    // 느려질 때만 _paceChangeDuration에 걸쳐 조금씩 내려서 달리기에서 걷기로 끊기지 않고 섞이게 한다.
     private void UpdateMaxSpeed()
     {
         float targetSpeed = GetTargetMaxSpeed();
-        if (_paceChangeDuration <= 0f)
+        if (_paceChangeDuration <= 0f || targetSpeed >= _agent.speed)
         {
             _agent.speed = targetSpeed;
             return;
