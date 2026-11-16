@@ -205,7 +205,7 @@ public class PlayerCombat : MonoBehaviour
 
     public void UpdateCharge()
     {
-        float ratio = (Time.time - _pressStartTime + _attackDecisionTime) / _chargeReadyTime;
+        float ratio = (Time.time - (_pressStartTime + _attackDecisionTime)) / _chargeReadyTime;
         _playerAnimation.SetChargeProgress(ratio);
     }
 
