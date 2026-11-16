@@ -33,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
     private float _moveSpeed;   // 현재 이동 속도
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
+    private Vector3 _finalPosition;
 
     // 공격 순간 회전 값
     private Quaternion _attackTargetRotation;   // 공격 시작 순간에 저장한 목표 방향
@@ -46,6 +47,15 @@ public class PlayerMovement : MonoBehaviour
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerCamera = GetComponent<PlayerCamera>();
     }
+
+    private void LateUpdate()
+    {
+        ApplyGravity();
+        _finalPosition.y = _yVelocity * Time.deltaTime;
+        _characterController.Move(_finalPosition);
+        _finalPosition = Vector3.zero;
+    }
+
 
     public void Move(Vector2 moveInput, bool isRunning)
     {
@@ -62,14 +72,10 @@ public class PlayerMovement : MonoBehaviour
         // 3. 속도 설정
         _moveSpeed = isRunning ? _runSpeed : _walkSpeed;
 
-        // 4. 중력 적용
-        ApplyGravity();
+        // 4. 이동
+        _finalPosition += direction * (_moveSpeed * Time.deltaTime);
 
-        // 5. 이동
-        Vector3 velocity = direction * _moveSpeed + Vector3.up * _yVelocity;
-        _characterController.Move(velocity * Time.deltaTime);
-
-        // 6. 애니메이션 적용
+        // 5. 애니메이션 적용
         _playerAnimation.SetLocomotionAnimation(moveInput, isRunning, _isMoving);
     }
 
@@ -90,7 +96,7 @@ public class PlayerMovement : MonoBehaviour
     public void ApplyRootMotion(Vector3 deltaPosition)
     {
         deltaPosition.y = 0f;
-        _characterController.Move(deltaPosition);
+        _finalPosition += deltaPosition;
     }
 
     private void ApplyGravity()
