@@ -11,9 +11,6 @@ public class BossMove : MonoBehaviour
     [Header("회전 속도")]
     [SerializeField] private float _rotationSpeed = 10f;
 
-    [Header("회전 궤도 반지름")]
-    [SerializeField] private float _orbitRadius = 5f;
-
     [Header("회전 방향")]
     [SerializeField] private bool _clockwise = true;
 
@@ -37,6 +34,12 @@ public class BossMove : MonoBehaviour
 
     [Header("회피 점프 높이")]
     [SerializeField] private float _dodgeJumpHeight = 1f;
+
+    [Header("회피 착지 동작이 끝났다고 보는 시점")]
+    [SerializeField, Range(0f, 1f)] private float _dodgeLandingEndTiming = 0.7f;
+
+    [Header("회피 착지 동작을 기다리는 최대 시간")]
+    [SerializeField, Min(0f)] private float _maxDodgeLandingWaitTime = 2f;
 
     /// <summary>
     /// 보스로부터 플레이어까지의 수평 거리
@@ -75,6 +78,41 @@ public class BossMove : MonoBehaviour
     private float _dodgeElapsedTime;
 
     /// <summary>
+    /// 회피 이동이 끝나고 착지 동작이 끝나기를 기다리는 중인지 확인용 변수
+    /// </summary>
+    private bool _isDodgeLanding;
+
+    /// <summary>
+    /// 착지 동작을 기다리는 것을 그만두는 시각
+    /// </summary>
+    private float _dodgeLandingTimeoutTime;
+
+    /// <summary>
+    /// 애니메이터의 원래 루트 모션 적용 여부
+    /// </summary>
+    private bool _defaultApplyRootMotion;
+
+    /// <summary>
+    /// 돌진 중인지 확인용 변수
+    /// </summary>
+    private bool _isDashing;
+
+    /// <summary>
+    /// 마지막으로 Dash를 호출한 프레임
+    /// </summary>
+    private int _lastDashFrame;
+
+    /// <summary>
+    /// 플레이어 주위를 걷는 중인지 확인용 변수
+    /// </summary>
+    private bool _isWalking;
+
+    /// <summary>
+    /// 이번 걷기에서 유지할 플레이어와의 거리
+    /// </summary>
+    private float _currentOrbitRadius;
+
+    /// <summary>
     /// 은신 중인지 확인용 변수
     /// </summary>
     private bool _isStealthed;
@@ -102,6 +140,11 @@ public class BossMove : MonoBehaviour
     private const float ObstacleCheckHeight = 1f;
 
     /// <summary>
+    /// 회피 방향 후보
+    /// </summary>
+    private static readonly float[] DodgeDirectionAngles = { 0f, 45f, -45f, 90f, -90f };
+
+    /// <summary>
     /// 보스 애니메이터
     /// </summary>
     private Animator _animator;
@@ -114,12 +157,32 @@ public class BossMove : MonoBehaviour
     private static readonly int IsMoveClockwiseHash = Animator.StringToHash("IsMoveClockwise");
     private static readonly int UseDodgeHash = Animator.StringToHash("UseDodge");
     private static readonly int IsDodgingHash = Animator.StringToHash("IsDodging");
+    private static readonly int DodgeStartStateHash = Animator.StringToHash("DodgeStart");
+    private static readonly int DodgingStateHash = Animator.StringToHash("Dodging");
+    private static readonly int DodgeEndStateHash = Animator.StringToHash("DodgeEnd");
 
     private void Awake()
     {
         _player = GameObject.FindWithTag("Player").transform;
         _animator = GetComponent<Animator>();
         _renderers = GetComponentsInChildren<Renderer>(true);
+        _defaultApplyRootMotion = _animator.applyRootMotion;
+    }
+
+    private void LateUpdate()
+    {
+        RestoreRootMotionAfterDash();
+    }
+
+    private void RestoreRootMotionAfterDash()
+    {
+        if (!_isDashing || Time.frameCount == _lastDashFrame) return;
+
+        _isDashing = false;
+
+        if (_isDodging || _isDodgeLanding) return;
+
+        _animator.applyRootMotion = _defaultApplyRootMotion;
     }
 
     public void Stop()
@@ -134,6 +197,10 @@ public class BossMove : MonoBehaviour
         }
 
         _isDodging = false;
+        _isDodgeLanding = false;
+        _isWalking = false;
+        _isDashing = false;
+        _animator.applyRootMotion = _defaultApplyRootMotion;
         _animator.ResetTrigger(UseDodgeHash);
         _animator.SetBool(CanChaseHash, false);
         _animator.SetBool(IsDodgingHash, false);
@@ -143,11 +210,22 @@ public class BossMove : MonoBehaviour
     {
         if (_player == null) return;
 
+        if (!_isWalking)
+        {
+            StartWalk();
+        }
+
         MoveAroundPlayer();
         LookAtPlayer();
 
         _animator.SetBool(CanChaseHash, true);
         _animator.SetBool(IsMoveClockwiseHash, _clockwise);
+    }
+
+    private void StartWalk()
+    {
+        _isWalking = true;
+        _currentOrbitRadius = DistanceToPlayer;
     }
 
     private void MoveAroundPlayer()
@@ -161,7 +239,7 @@ public class BossMove : MonoBehaviour
         tangent = (_clockwise) ? tangent : -tangent;
 
         float distance = direction.magnitude;
-        Vector3 radialDirection = -direction.normalized * (distance - _orbitRadius);
+        Vector3 radialDirection = -direction.normalized * (distance - _currentOrbitRadius);
         Vector3 moveDirection = tangent + radialDirection;
 
         transform.position += moveDirection * _moveSpeed * Time.deltaTime;
@@ -185,6 +263,10 @@ public class BossMove : MonoBehaviour
     {
         if (_player == null) return true;
 
+        _isDashing = true;
+        _lastDashFrame = Time.frameCount;
+        _animator.applyRootMotion = false;
+
         Vector3 direction = _player.position - transform.position;
         direction.y = 0f;
 
@@ -205,9 +287,16 @@ public class BossMove : MonoBehaviour
 
     public bool Dodge()
     {
+        return Dodge(0);
+    }
+
+    public bool Dodge(int obstacleMask)
+    {
+        if (_isDodgeLanding) return UpdateDodgeLanding();
+
         if (!_isDodging)
         {
-            StartDodge();
+            StartDodge(obstacleMask);
         }
 
         _dodgeElapsedTime += Time.deltaTime;
@@ -225,10 +314,48 @@ public class BossMove : MonoBehaviour
 
         _isDodging = false;
         _animator.SetBool(IsDodgingHash, false);
+
+        _isDodgeLanding = true;
+        _dodgeLandingTimeoutTime = Time.time + _maxDodgeLandingWaitTime;
+        return false;
+    }
+
+    private bool UpdateDodgeLanding()
+    {
+        if (_player != null)
+        {
+            LookAtPlayer();
+        }
+
+        if (!IsDodgeLandingFinished() && Time.time < _dodgeLandingTimeoutTime) return false;
+
+        _isDodgeLanding = false;
+        _animator.applyRootMotion = _defaultApplyRootMotion;
         return true;
     }
 
-    private void StartDodge()
+    private bool IsDodgeLandingFinished()
+    {
+        if (_animator.IsInTransition(0))
+        {
+            return !IsDodgeState(_animator.GetNextAnimatorStateInfo(0).shortNameHash);
+        }
+
+        AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
+
+        if (stateInfo.shortNameHash == DodgeEndStateHash) return stateInfo.normalizedTime >= _dodgeLandingEndTiming;
+
+        return !IsDodgeState(stateInfo.shortNameHash);
+    }
+
+    private static bool IsDodgeState(int stateHash)
+    {
+        return stateHash == DodgeStartStateHash
+               || stateHash == DodgingStateHash
+               || stateHash == DodgeEndStateHash;
+    }
+
+    private void StartDodge(int obstacleMask)
     {
         Vector3 awayDirection = -transform.forward;
 
@@ -244,14 +371,35 @@ public class BossMove : MonoBehaviour
         }
 
         awayDirection.y = 0f;
+        awayDirection = FindOpenDodgeDirection(awayDirection.normalized, obstacleMask);
 
         _dodgeStartPosition = transform.position;
-        _dodgeEndPosition = transform.position + awayDirection.normalized * _dodgeDistance;
+        _dodgeEndPosition = transform.position + awayDirection * _dodgeDistance;
         _dodgeElapsedTime = 0f;
         _isDodging = true;
-
+        _isWalking = false;
+        _animator.applyRootMotion = false;
         _animator.SetTrigger(UseDodgeHash);
         _animator.SetBool(IsDodgingHash, true);
+    }
+
+    private Vector3 FindOpenDodgeDirection(Vector3 awayDirection, int obstacleMask)
+    {
+        if (obstacleMask == 0) return awayDirection;
+
+        Vector3 origin = transform.position + Vector3.up * ObstacleCheckHeight;
+
+        foreach (float angle in DodgeDirectionAngles)
+        {
+            Vector3 direction = Quaternion.Euler(0f, angle, 0f) * awayDirection;
+
+            if (!Physics.Raycast(origin, direction, _dodgeDistance, obstacleMask, QueryTriggerInteraction.Ignore))
+            {
+                return direction;
+            }
+        }
+
+        return awayDirection;
     }
 
     public void EnterStealth(float distanceFromPlayer)
