@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// EliteAttack 의 범위 판정·데미지·기즈모. 공격 데이터 수치는 엘리트 크기 1 기준이라 sizeScale 을 곱한다.
+// EliteAttack 의 범위 판정·데미지와 판정 위치 계산. 공격 데이터 수치는 엘리트 크기 1 기준이라 sizeScale 을 곱한다.
 public static class EliteAttackHitbox
 {
-    private const int FanGizmoSegments = 16;
-
     // 이보다 짧은 방향 벡터는 방향을 정할 수 없는 것으로 본다(대상이 엘리트 중심에 겹쳐 있을 때).
     private const float MinDirectionSqr = 0.0001f;
 
@@ -135,97 +133,5 @@ public static class EliteAttackHitbox
         return origin.position
             + Vector3.up * (attack.Height * sizeScale)
             + origin.forward * (attack.Distance * sizeScale);
-    }
-
-    public static void DrawGizmos(Transform origin, EliteAttackData attack, float sizeScale)
-    {
-        if (attack == null)
-        {
-            return;
-        }
-
-        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.7f);
-
-        switch (attack.Shape)
-        {
-            case EliteAttack.AttackShape.AroundSelf:
-                Gizmos.DrawWireSphere(GetHitCenter(origin, attack, sizeScale), attack.Radius * sizeScale);
-                break;
-
-            case EliteAttack.AttackShape.Projectile:
-            case EliteAttack.AttackShape.Line:
-                DrawProjectileGizmo(origin, attack, sizeScale);
-                break;
-
-            case EliteAttack.AttackShape.Fan:
-                DrawFanGizmo(origin, attack, sizeScale);
-                break;
-
-            // 낫 궤적은 고정된 범위가 없다. 기준점은 DrawTraceGizmos 가 그린다.
-            case EliteAttack.AttackShape.WeaponTrace:
-                break;
-
-            default:
-                Gizmos.DrawWireSphere(GetHitCenter(origin, attack, sizeScale), attack.Radius * sizeScale);
-                break;
-        }
-    }
-
-    public static void DrawTraceGizmos(Transform[] points, float radius)
-    {
-        if (points == null)
-        {
-            return;
-        }
-
-        Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.9f);
-        Transform previous = null;
-
-        foreach (Transform point in points)
-        {
-            if (point == null)
-            {
-                continue;
-            }
-
-            Gizmos.DrawWireSphere(point.position, radius);
-
-            if (previous != null)
-            {
-                Gizmos.DrawLine(previous.position, point.position);
-            }
-
-            previous = point;
-        }
-    }
-
-    private static void DrawFanGizmo(Transform origin, EliteAttackData attack, float sizeScale)
-    {
-        Vector3 apex = GetHitCenter(origin, attack, sizeScale);
-        float radius = attack.Radius * sizeScale;
-        float halfAngle = attack.FanAngle * 0.5f;
-        Vector3 previous = apex;
-
-        for (int i = 0; i <= FanGizmoSegments; i++)
-        {
-            float angle = Mathf.Lerp(-halfAngle, halfAngle, (float)i / FanGizmoSegments);
-            Vector3 point = apex + Quaternion.AngleAxis(angle, Vector3.up) * origin.forward * radius;
-            Gizmos.DrawLine(previous, point);
-            previous = point;
-        }
-
-        Gizmos.DrawLine(previous, apex);
-    }
-
-    private static void DrawProjectileGizmo(Transform origin, EliteAttackData attack, float sizeScale)
-    {
-        Vector3 start = GetProjectileOrigin(origin, attack, sizeScale);
-        Vector3 end = GetAttackEnd(origin, attack, sizeScale);
-        Vector3 right = origin.right * (attack.Radius * sizeScale);
-
-        Gizmos.DrawLine(start - right, end - right);
-        Gizmos.DrawLine(start + right, end + right);
-        Gizmos.DrawLine(start - right, start + right);
-        Gizmos.DrawLine(end - right, end + right);
     }
 }

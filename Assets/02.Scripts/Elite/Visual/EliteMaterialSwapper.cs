@@ -7,17 +7,10 @@ using UnityEngine;
 // 엘리트는 머티리얼이 body / weapons 두 종류뿐이라 이름으로 슬롯을 구분한다.
 public class EliteMaterialSwapper : MonoBehaviour
 {
-    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
-    private static readonly int SpecGlossMapId = Shader.PropertyToID("_SpecGlossMap");
-    private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
     private static readonly int RageBaseMapId = Shader.PropertyToID("_RageBaseMap");
     private static readonly int RageSpecGlossMapId = Shader.PropertyToID("_RageSpecGlossMap");
     private static readonly int RageBumpMapId = Shader.PropertyToID("_RageBumpMap");
     private static readonly int RageBlendId = Shader.PropertyToID("_RageBlend");
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly int SpecColorId = Shader.PropertyToID("_SpecColor");
-    private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-    private static readonly int BumpScaleId = Shader.PropertyToID("_BumpScale");
 
     [Header("세트4 머티리얼")]
     [Tooltip("M_body_set_4")]
@@ -279,17 +272,17 @@ public class EliteMaterialSwapper : MonoBehaviour
             hideFlags = HideFlags.DontSave,
         };
 
-        CopyTexture(set1, BaseMapId, blend, BaseMapId);
-        CopyTexture(set1, SpecGlossMapId, blend, SpecGlossMapId);
-        CopyTexture(set1, BumpMapId, blend, BumpMapId);
-        CopyTexture(set4, BaseMapId, blend, RageBaseMapId);
-        CopyTexture(set4, SpecGlossMapId, blend, RageSpecGlossMapId);
-        CopyTexture(set4, BumpMapId, blend, RageBumpMapId);
+        int baseMapId = EliteMaterialUtility.BaseMapId;
+        int specGlossMapId = EliteMaterialUtility.SpecGlossMapId;
+        int bumpMapId = EliteMaterialUtility.BumpMapId;
 
-        CopyColor(set1, blend, BaseColorId);
-        CopyColor(set1, blend, SpecColorId);
-        CopyFloat(set1, blend, SmoothnessId);
-        CopyFloat(set1, blend, BumpScaleId);
+        EliteMaterialUtility.CopyTexture(set1, baseMapId, blend, baseMapId);
+        EliteMaterialUtility.CopyTexture(set1, specGlossMapId, blend, specGlossMapId);
+        EliteMaterialUtility.CopyTexture(set1, bumpMapId, blend, bumpMapId);
+        EliteMaterialUtility.CopyTexture(set4, baseMapId, blend, RageBaseMapId);
+        EliteMaterialUtility.CopyTexture(set4, specGlossMapId, blend, RageSpecGlossMapId);
+        EliteMaterialUtility.CopyTexture(set4, bumpMapId, blend, RageBumpMapId);
+        EliteMaterialUtility.CopySurfaceValues(set1, blend);
 
         _blendInstances.Add(blend);
         return blend;
@@ -306,30 +299,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         }
 
         _blendInstances.Clear();
-    }
-
-    private static void CopyTexture(Material source, int sourceId, Material target, int targetId)
-    {
-        if (source.HasProperty(sourceId))
-        {
-            target.SetTexture(targetId, source.GetTexture(sourceId));
-        }
-    }
-
-    private static void CopyColor(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId))
-        {
-            target.SetColor(propertyId, source.GetColor(propertyId));
-        }
-    }
-
-    private static void CopyFloat(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId))
-        {
-            target.SetFloat(propertyId, source.GetFloat(propertyId));
-        }
     }
 
     private static bool HasName(Material material, string keyword)

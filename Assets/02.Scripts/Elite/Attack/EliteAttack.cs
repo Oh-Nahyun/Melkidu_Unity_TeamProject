@@ -329,7 +329,7 @@ public class EliteAttack : MonoBehaviour
         EliteRig rig = _rig != null ? _rig : GetComponent<EliteRig>();
         float sizeScale = rig.SizeScale;
 
-        EliteAttackHitbox.DrawGizmos(transform, attack, sizeScale);
-        EliteAttackHitbox.DrawTraceGizmos(_tracePoints, _traceRadius * sizeScale);
+        EliteAttackGizmos.DrawRange(transform, attack, sizeScale);
+        EliteAttackGizmos.DrawTrace(_tracePoints, _traceRadius * sizeScale);
     }
 }

@@ -6,14 +6,7 @@ public class EliteDeathDissolve : MonoBehaviour
 {
     private static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
     private static readonly int MainTextureId = Shader.PropertyToID("_MainTexture");
-    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
     private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly int SpecColorId = Shader.PropertyToID("_SpecColor");
-    private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-    private static readonly int BumpScaleId = Shader.PropertyToID("_BumpScale");
-    private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
-    private static readonly int SpecGlossMapId = Shader.PropertyToID("_SpecGlossMap");
     private const string NormalMapKeyword = "_NORMALMAP";
     private const string SpecGlossMapKeyword = "_METALLICSPECGLOSSMAP";
     private const float VisibleCutoff = 1f;
@@ -178,59 +171,30 @@ public class EliteDeathDissolve : MonoBehaviour
                 target.SetTexture(MainTextureId, mainTexture);
             }
 
-            if (target.HasProperty(BaseMapId))
+            if (target.HasProperty(EliteMaterialUtility.BaseMapId))
             {
-                target.SetTexture(BaseMapId, mainTexture);
+                target.SetTexture(EliteMaterialUtility.BaseMapId, mainTexture);
             }
         }
 
         // Elite/DissolveLit 만 가진 속성이다. 없으면 Burn 머티리얼이므로 여기까지만 한다.
-        if (!target.HasProperty(SpecGlossMapId))
+        if (!target.HasProperty(EliteMaterialUtility.SpecGlossMapId))
         {
             return;
         }
 
-        CopyColor(source, target, BaseColorId);
-        CopyColor(source, target, SpecColorId);
-        CopyFloat(source, target, SmoothnessId);
-        CopyFloat(source, target, BumpScaleId);
+        EliteMaterialUtility.CopySurfaceValues(source, target);
 
         // 맵이 있을 때만 키워드를 켠다. 키워드는 런타임에 바꿔도 되도록 셰이더가 multi_compile 로 선언했다.
-        Texture bumpMap = source.HasProperty(BumpMapId) ? source.GetTexture(BumpMapId) : null;
-        target.SetTexture(BumpMapId, bumpMap);
-        SetKeyword(target, NormalMapKeyword, bumpMap != null);
-
-        Texture specGlossMap = source.HasProperty(SpecGlossMapId) ? source.GetTexture(SpecGlossMapId) : null;
-        target.SetTexture(SpecGlossMapId, specGlossMap);
-        SetKeyword(target, SpecGlossMapKeyword, specGlossMap != null);
+        CopyMapWithKeyword(source, target, EliteMaterialUtility.BumpMapId, NormalMapKeyword);
+        CopyMapWithKeyword(source, target, EliteMaterialUtility.SpecGlossMapId, SpecGlossMapKeyword);
     }
 
-    private static void SetKeyword(Material material, string keyword, bool enabled)
+    private static void CopyMapWithKeyword(Material source, Material target, int mapId, string keyword)
     {
-        if (enabled)
-        {
-            material.EnableKeyword(keyword);
-        }
-        else
-        {
-            material.DisableKeyword(keyword);
-        }
-    }
-
-    private static void CopyColor(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId) && target.HasProperty(propertyId))
-        {
-            target.SetColor(propertyId, source.GetColor(propertyId));
-        }
-    }
-
-    private static void CopyFloat(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId) && target.HasProperty(propertyId))
-        {
-            target.SetFloat(propertyId, source.GetFloat(propertyId));
-        }
+        Texture map = source.HasProperty(mapId) ? source.GetTexture(mapId) : null;
+        target.SetTexture(mapId, map);
+        EliteMaterialUtility.SetKeyword(target, keyword, map != null);
     }
 
     private static Texture GetMainTexture(Material material)
@@ -240,9 +204,10 @@ public class EliteDeathDissolve : MonoBehaviour
             return null;
         }
 
-        if (material.HasProperty(BaseMapId) && material.GetTexture(BaseMapId) != null)
+        int baseMapId = EliteMaterialUtility.BaseMapId;
+        if (material.HasProperty(baseMapId) && material.GetTexture(baseMapId) != null)
         {
-            return material.GetTexture(BaseMapId);
+            return material.GetTexture(baseMapId);
         }
 
         if (material.HasProperty(MainTexId) && material.GetTexture(MainTexId) != null)
