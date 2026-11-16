@@ -13,7 +13,7 @@ public class EliteRageAura : MonoBehaviour
     // 크기 0 인 행렬을 피하기 위한 최소 등장 정도.
     private const float MinAppear = 0.001f;
 
-    [Tooltip("격노 중 몸에 붙일 오라 효과 (EarthAura)")]
+    [Tooltip("격노 중 몸에 붙일 오라 효과. EarthAura 에서 돌(FlyingRocks)을 끄고 높이를 엘리트 키에 맞춘 Variant(VFX_EliteRageAura)를 쓴다.")]
     [SerializeField] private GameObject _auraPrefab;
 
     [Tooltip("오라 크기(반경). 효과의 RadiusFactor 와 곱해진다. 엘리트 자식으로 붙으므로 엘리트 스케일이 한 번 더 곱해진다(엘리트가 커지면 오라도 같이 커진다).")]
