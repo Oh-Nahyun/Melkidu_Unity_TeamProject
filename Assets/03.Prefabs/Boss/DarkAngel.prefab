@@ -14119,6 +14119,10 @@ GameObject:
   - component: {fileID: 3910649129283835146}
   - component: {fileID: 2611025075938154757}
   - component: {fileID: 2032606509225172893}
+  - component: {fileID: 9186112443084276924}
+  - component: {fileID: 4946122119745659724}
+  - component: {fileID: 687259637072432484}
+  - component: {fileID: 8032309834931297249}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14255,6 +14259,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
+  - {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
+  - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
   _phase2Patterns: []
   _minIntervalTime: 1
   _maxIntervalTime: 2.5
@@ -14263,6 +14269,8 @@ MonoBehaviour:
   _bodyCollider: {fileID: 3910649129283835146}
   _hitSound: {fileID: 0}
   _deathSound: {fileID: 0}
+  _grogging2Clip: {fileID: 0}
+  _maxGroggyRecoveryWaitTime: 5
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14278,12 +14286,13 @@ MonoBehaviour:
   _player: {fileID: 0}
   _moveSpeed: 1.8
   _rotationSpeed: 10
-  _orbitRadius: 5
   _clockwise: 1
   _dashSpeed: 10
   _dodgeDistance: 4
   _dodgeDuration: 0.5
   _dodgeJumpHeight: 1
+  _dodgeLandingEndTiming: 0.7
+  _maxDodgeLandingWaitTime: 2
 --- !u!114 &3267308074314484585
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14413,6 +14422,70 @@ MonoBehaviour:
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
   _maxStepWaitTime: 5
+--- !u!114 &9186112443084276924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3179dcfe92da4c34ea72b13cbf2ead46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStealthDodgePattern
+  _patternData: {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
+  _cornerCheckDistance: 2.5
+  _hitCountThreshold: 4
+  _hitCountResetTime: 3
+  _maxStepWaitTime: 5
+--- !u!114 &4946122119745659724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda492ecaa13f2e4dafda8432df19d84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSlamAttackPattern
+  _patternData: {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
+  _impactTiming: 0.52
+  _turnDuration: 0.3
+  _hitForwardDistance: 1.2
+  _hitHeight: 0.5
+  _hitRadius: 1.2
+  _ignoresDashInvincibility: 0
+  _maxAttackWaitTime: 5
+--- !u!114 &687259637072432484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParryStack
+  _threshold: 5
+  _groggyDuration: 4
+  _resistDuration: 1
+--- !u!114 &8032309834931297249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 107b552740cb87849a78da7073c26f21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossParryable
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
