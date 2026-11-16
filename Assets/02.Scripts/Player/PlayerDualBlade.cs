@@ -11,6 +11,7 @@ public class PlayerDualBlade : MonoBehaviour
     [SerializeField] private float _maxGauge = 100f;
 
     [SerializeField] private float _parryGaugeReward = 10f;
+    [SerializeField] private float _attackHitGaugeReward = 1f;
     [SerializeField] private float _hitGaugePenalty = 10f;
     [SerializeField] private float _maxDualBladeTime = 15f;
     [SerializeField] private float _initialDualBladeTime = 10f;
@@ -47,6 +48,14 @@ public class PlayerDualBlade : MonoBehaviour
     public void ApplyParryReward()
     {
         ChangeGauge(_parryGaugeReward);
+    }
+
+    // 한 번의 판정에 맞은 적 수만큼 게이지를 채운다
+    public void ApplyAttackHitReward(int hitCount)
+    {
+        if (hitCount <= 0) return;
+
+        ChangeGauge(_attackHitGaugeReward * hitCount);
     }
 
     public void ApplyHitPenalty()

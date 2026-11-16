@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum PlayerAttackType
@@ -7,6 +8,61 @@ public enum PlayerAttackType
     ComboAttack,
     ChargeCancel,
     ChargeAttack
+}
+
+// 타격 이벤트 1회에 적용하는 판정 범위와 피해
+[Serializable]
+public struct AttackHitData
+{
+    [SerializeField] private float _damage;
+    [SerializeField] private float _radius;
+    [SerializeField, Range(0f, 360f)] private float _angle;
+    [SerializeField] private float _forwardOffset;
+    [SerializeField] private KnockbackType _knockback;
+
+    public float Damage => _damage;
+    public float Radius => _radius;
+    public float Angle => _angle;
+    public float ForwardOffset => _forwardOffset;
+    public KnockbackType Knockback => _knockback;
+
+    public AttackHitData(
+        float damage,
+        float radius,
+        float angle,
+        float forwardOffset,
+        KnockbackType knockback
+    )
+    {
+        _damage = damage;
+        _radius = radius;
+        _angle = angle;
+        _forwardOffset = forwardOffset;
+        _knockback = knockback;
+    }
+}
+
+// 무기 하나의 연격 타별 판정과 강공격 판정
+[Serializable]
+public struct WeaponAttackData
+{
+    [SerializeField] private AttackHitData[] _comboHits;
+    [SerializeField] private AttackHitData _chargeHit;
+
+    public AttackHitData ChargeHit => _chargeHit;
+
+    public WeaponAttackData(AttackHitData[] comboHits, AttackHitData chargeHit)
+    {
+        _comboHits = comboHits;
+        _chargeHit = chargeHit;
+    }
+
+    public bool TryGetComboHit(int comboIndex, out AttackHitData hit)
+    {
+        bool isValid = _comboHits != null && comboIndex >= 0 && comboIndex < _comboHits.Length;
+        hit = isValid ? _comboHits[comboIndex] : default;
+        return isValid;
+    }
 }
 
 [RequireComponent(typeof(PlayerAnimation))]
@@ -20,6 +76,33 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float _attackDecisionTime = 0.2f;
     [SerializeField] private float _chargeReadyTime = 0.5f;
 
+    [Header("공격 판정")]
+    [SerializeField] private float _hitCenterHeight = 1f;
+
+    [SerializeField]
+    private WeaponAttackData _oneHandAttack = new WeaponAttackData(
+        new[]
+        {
+            new AttackHitData(10f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(10f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(10f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(16f, 1.5f, 120f, 1f, KnockbackType.None)
+        },
+        new AttackHitData(25f, 1.8f, 150f, 1f, KnockbackType.Charge)
+    );
+
+    [SerializeField]
+    private WeaponAttackData _dualBladeAttack = new WeaponAttackData(
+        new[]
+        {
+            new AttackHitData(6f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(6f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(6f, 1.5f, 120f, 1f, KnockbackType.None),
+            new AttackHitData(6f, 1.5f, 120f, 1f, KnockbackType.None)
+        },
+        new AttackHitData(18f, 3f, 360f, 0f, KnockbackType.Spin)
+    );
+
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
 
@@ -30,6 +113,13 @@ public class PlayerCombat : MonoBehaviour
     private bool _isPressing;
     private float _pressStartTime;
     private Coroutine _attackHeldRoutine;
+
+    // 공격 판정
+    private const int MaxHitTargets = 16;
+    private const int HitMask = (1 << Layers.Enemy) | (1 << Layers.Destructible);
+    private readonly Collider[] _hitColliders = new Collider[MaxHitTargets];
+    private readonly List<IDamageable> _hitTargets = new List<IDamageable>(MaxHitTargets);
+    private bool _isChargeAttack;
 
     public event Action AttackHeldEvent;
 
@@ -73,6 +163,8 @@ public class PlayerCombat : MonoBehaviour
     // ==========================
     public void StartComboAttack()
     {
+        _isChargeAttack = false;
+
         // 1. 콤보 공격 제한 시간 체크 및 갱신
         float elapsed = _pressStartTime - _lastAttackTime;
         bool isComboEnded = elapsed > _nextComboLimitTime;
@@ -124,11 +216,77 @@ public class PlayerCombat : MonoBehaviour
 
     public void StartChargeAttack()
     {
+        _isChargeAttack = true;
         _playerAnimation.PlayHeavyAttackAnimation();
     }
 
     public void EndAttack()
     {
         _lastAttackTime = Time.time;
+    }
+
+    // ==========================
+    // 4. 공격 판정
+    // ==========================
+    // 현재 공격의 판정 범위 안 대상에게 피해를 주고, 맞은 적(Enemy 레이어) 수를 돌려준다
+    public int PerformHit(bool isDualBlade)
+    {
+        if (!TryGetCurrentHit(isDualBlade, out AttackHitData hit))
+        {
+            Debug.LogWarning($"[PlayerCombat] - {_currentComboIndex}타 판정 데이터가 없습니다.");
+            return 0;
+        }
+
+        Vector3 origin = transform.position + Vector3.up * _hitCenterHeight;
+        Vector3 center = origin + transform.forward * hit.ForwardOffset;
+        int count = Physics.OverlapSphereNonAlloc(
+            center,
+            hit.Radius,
+            _hitColliders,
+            HitMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        _hitTargets.Clear();
+        int hitEnemyCount = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider hitCollider = _hitColliders[i];
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+            if (target == null || _hitTargets.Contains(target)) continue;
+
+            Vector3 toTarget = hitCollider.bounds.center - transform.position;
+            toTarget.y = 0f;
+            if (!IsInAttackAngle(toTarget, hit.Angle)) continue;
+
+            _hitTargets.Add(target);
+
+            Vector3 hitPoint = hitCollider.bounds.ClosestPoint(origin);
+            Vector3 hitDirection = toTarget.sqrMagnitude > Mathf.Epsilon ? toTarget.normalized : transform.forward;
+            target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, hitDirection, isDualBlade, false, hit.Knockback));
+            Debug.Log($"[PlayerCombat] - {hitCollider.name} 적중, 피해 {hit.Damage}");
+
+            if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
+        }
+
+        return hitEnemyCount;
+    }
+
+    private bool TryGetCurrentHit(bool isDualBlade, out AttackHitData hit)
+    {
+        WeaponAttackData weaponAttack = isDualBlade ? _dualBladeAttack : _oneHandAttack;
+
+        if (!_isChargeAttack) return weaponAttack.TryGetComboHit(_currentComboIndex, out hit);
+
+        hit = weaponAttack.ChargeHit;
+        return true;
+    }
+
+    private bool IsInAttackAngle(Vector3 toTarget, float angle)
+    {
+        if (toTarget.sqrMagnitude <= Mathf.Epsilon) return true;
+
+        return Vector3.Angle(transform.forward, toTarget) <= angle * 0.5f;
     }
 }

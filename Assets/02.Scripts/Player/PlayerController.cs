@@ -65,6 +65,7 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.CameraFocusDownEvent += OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
+        _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
@@ -84,6 +85,7 @@ public class PlayerController : MonoBehaviour
         _playerInputReader.CameraFocusDownEvent -= OnCameraFocusDown;
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
+        _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
@@ -180,6 +182,15 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
+    // 공격 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
+    private void OnAttackHit()
+    {
+        if (!IsAttackingState()) return;
+
+        int hitEnemyCount = _playerCombat.PerformHit(_playerDualBlade.IsDualBladeMode);
+        _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
+    }
+
     private void OnParrySuccessEnded()
     {
         if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
@@ -206,6 +217,11 @@ public class PlayerController : MonoBehaviour
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);
         _playerTargeting.ReleaseLockOn();
+    }
+
+    private bool IsAttackingState()
+    {
+        return _playerStateMachine.CurrentState is PlayerState.ComboAttack or PlayerState.ChargeAttack;
     }
 
     private bool IsGuardingState()
