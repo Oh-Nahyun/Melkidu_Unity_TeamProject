@@ -174,6 +174,13 @@ public class BossMove : MonoBehaviour
         RestoreRootMotionAfterDash();
     }
 
+    public bool TryGetPlayerPosition(out Vector3 position)
+    {
+        position = (_player != null) ? _player.position : Vector3.zero;
+
+        return _player != null;
+    }
+
     private void RestoreRootMotionAfterDash()
     {
         if (!_isDashing || Time.frameCount == _lastDashFrame) return;
