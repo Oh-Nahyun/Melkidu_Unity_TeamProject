@@ -1,29 +1,26 @@
 using UnityEngine;
 
-// 웨이브 표시는 시작할 때 숨겨 두고, 웨이브 시작 영역(WaveStartArea)에 닿으면 첫 웨이브로 나타낸다.
-// 다음 웨이브로 넘어가는 시점은 웨이브 스포너가 정하므로, 스포너가 생기면 ShowWave를 부른다.
+// 웨이브 표시는 시작할 때 숨겨 두고, BattleZone(잡몹 담당)의 웨이브가 시작될 때마다 그 웨이브로 넘긴다.
+// BattleZone은 웨이브 번호를 1부터 세고, UI_WaveIndicator는 0부터 받으므로 1을 빼서 넘긴다.
+// 구역을 클리어하면 웨이브 점은 클리어 연출(StageClearSequence)이 불태워 없앤다.
 public class UI_WaveHudBinder : MonoBehaviour
 {
     [SerializeField]
     private UI_WaveIndicator _waveIndicator;
 
     [SerializeField]
-    private WaveStartArea[] _waveStartAreas;
-
-    [Tooltip("구역 하나의 웨이브 수 (기획: 스테이지마다 2)")]
-    [SerializeField, Min(1)]
-    private int _waveCount = 2;
+    private BattleZone[] _battleZones;
 
     private void OnEnable()
     {
-        foreach (WaveStartArea area in _waveStartAreas)
-            area.WaveStartRequested += HandleWaveStartRequested;
+        foreach (BattleZone zone in _battleZones)
+            zone.OnWaveStarted += HandleWaveStarted;
     }
 
     private void OnDisable()
     {
-        foreach (WaveStartArea area in _waveStartAreas)
-            area.WaveStartRequested -= HandleWaveStartRequested;
+        foreach (BattleZone zone in _battleZones)
+            zone.OnWaveStarted -= HandleWaveStarted;
     }
 
     // 웨이브가 시작되기 전에는 점도, 웨이브 숫자도 보이지 않게 한다
@@ -33,15 +30,10 @@ public class UI_WaveHudBinder : MonoBehaviour
             _waveIndicator.Hide();
     }
 
-    // index: 지금 웨이브(0부터)
-    public void ShowWave(int index)
+    // waveNumber: 지금 웨이브(1부터), waveCount: 전체 웨이브 수
+    private void HandleWaveStarted(int waveNumber, int waveCount)
     {
         if (_waveIndicator != null)
-            _waveIndicator.SetWave(index, _waveCount);
-    }
-
-    private void HandleWaveStartRequested(WaveStartArea area)
-    {
-        ShowWave(0);
+            _waveIndicator.SetWave(waveNumber - 1, waveCount);
     }
 }
