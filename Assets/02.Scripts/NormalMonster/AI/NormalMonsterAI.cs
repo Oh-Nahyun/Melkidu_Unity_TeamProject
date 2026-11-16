@@ -34,6 +34,9 @@ public class NormalMonsterAI : MonoBehaviour
     private NormalMonsterAttack _attack;
     private ParryStack _parryStack;
 
+    // 웨이브에 사망을 알리는 컴포넌트. 웨이브 밖(테스트 씬 배치 등)에서 쓰면 없을 수 있다.
+    private WaveMember _waveMember;
+
     // 추적·공격 대상. TryFindTarget이 찾아 넣고, 비활성화될 때 비운다.
     private Transform _target;
 
@@ -96,6 +99,15 @@ public class NormalMonsterAI : MonoBehaviour
     // 패링 누적으로 그로기 중이면 true. 남은 시간은 ParryStack이 관리한다.
     public bool IsGroggy => _parryStack.IsGroggy;
 
+    // 웨이브에 사망을 알린다. Dead 상태가 들어갈 때 호출한다. WaveMember가 한 번만 알리게 막는다.
+    public void ReportDeathToWave()
+    {
+        if (_waveMember != null)
+        {
+            _waveMember.NotifyDied();
+        }
+    }
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -104,6 +116,7 @@ public class NormalMonsterAI : MonoBehaviour
         _facing = GetComponent<NormalMonsterFacing>();
         _attack = GetComponent<NormalMonsterAttack>();
         _parryStack = GetComponent<ParryStack>();
+        _waveMember = GetComponent<WaveMember>();
 
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
         _stateMachine = new NormalMonsterStateMachine();

@@ -432,6 +432,7 @@ GameObject:
   - component: {fileID: 4223689984327677372}
   - component: {fileID: 1641319600148885275}
   - component: {fileID: 2834133099213924631}
+  - component: {fileID: 7278648904251516034}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -628,6 +629,18 @@ MonoBehaviour:
   _telegraphAnchor: {fileID: 4505880413025836031}
   _hitCenterHeight: 1
   _aimTolerance: 10
+--- !u!114 &7278648904251516034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60142f3ba0141dc4ca474d22810515e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveMember
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
