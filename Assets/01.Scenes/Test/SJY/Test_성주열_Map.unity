@@ -3264,6 +3264,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9090489698086589909, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
   m_PrefabInstance: {fileID: 73656257}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &73656259 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4172839506172839501, guid: 7a874e8807bcc3d42976ac76b8c2adc4, type: 3}
+  m_PrefabInstance: {fileID: 73656257}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353a2fa8da79ae2428092800617052d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
 --- !u!4 &73704428 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030998502, guid: abc00000000014135516093037702627, type: 3}
@@ -4252,7 +4263,7 @@ Transform:
   m_GameObject: {fileID: 99733335}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 41.1, y: -6.3, z: 1.7}
+  m_LocalPosition: {x: 39.1, y: -6.3, z: 3.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31774,6 +31785,8 @@ MonoBehaviour:
   _waveStartAreas:
   - {fileID: 646649726}
   - {fileID: 26225072}
+  _autoKillInterval: 0.5
+  _showKeyGuide: 1
 --- !u!4 &752958195
 Transform:
   m_ObjectHideFlags: 0
@@ -632577,7 +632590,7 @@ Transform:
   m_GameObject: {fileID: 1299896704}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 46.3, y: -6.3, z: -8.7}
+  m_LocalPosition: {x: 46.3, y: -6.3, z: -6.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -647593,6 +647606,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_BossBarBinder
   _bar: {fileID: 1397094406}
+  _battleZones: []
   _startTarget: {fileID: 0}
   _displayName: "\uAC80\uC740 \uB0A0\uAC1C\uC758 \uC5D0\uB808\uBCF4\uC2A4"
   _title: "\uCD94\uB77D\uD55C \uC218\uD638\uC790"
@@ -647609,6 +647623,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_EliteBarBinder
   _bar: {fileID: 1185369899}
+  _battleZones:
+  - {fileID: 646649730}
+  - {fileID: 26225076}
   _startTarget: {fileID: 0}
   _displayName: "\uD0C0\uB77D\uD55C \uAC80\uADC0"
 --- !u!114 &1620187199
@@ -647624,6 +647641,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_PlayerHudBinder
   _playerHealth: {fileID: 1598966592}
+  _playerStamina: {fileID: 73656259}
   _playerDualBlade: {fileID: 1598966591}
   _hpBar: {fileID: 2113831809}
   _staminaBar: {fileID: 987930982}
@@ -669318,7 +669336,7 @@ Transform:
   m_GameObject: {fileID: 2114499856}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.2, y: -0.1, z: 2}
+  m_LocalPosition: {x: 11.2, y: 0.1, z: -4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

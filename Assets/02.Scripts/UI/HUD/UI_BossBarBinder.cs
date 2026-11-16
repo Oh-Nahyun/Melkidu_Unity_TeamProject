@@ -2,13 +2,18 @@ using UnityEngine;
 
 // 보스를 화면 위 보스 바에 연결한다.
 // Bind로 대상을 정하면 바가 나타나고, 체력 · 패링 누적 · 그로기를 따라가다가 처치되면 바가 불타서 사라진다.
-// 보스 등장 연출을 시작하는 쪽이 Bind를 부른다. 씬에 미리 놓은 보스는 _startTarget에 넣으면 시작할 때 연결한다.
+// _battleZones(잡몹 담당 BattleZone)가 보스를 만들면 그 보스에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
+// 씬에 미리 놓은 보스는 _startTarget에 넣으면 시작할 때 연결한다.
 public class UI_BossBarBinder : MonoBehaviour
 {
     [SerializeField]
     private UI_EliteBar _bar;
 
-    [Tooltip("시작할 때 바로 연결할 보스. 등장 연출에서 Bind를 부르면 비워 둔다")]
+    [Tooltip("보스를 만드는 구역들")]
+    [SerializeField]
+    private BattleZone[] _battleZones;
+
+    [Tooltip("시작할 때 바로 연결할 보스. 구역이 만드는 보스는 비워 둔다")]
     [SerializeField]
     private BossHealth _startTarget;
 
@@ -27,8 +32,23 @@ public class UI_BossBarBinder : MonoBehaviour
             Bind(_startTarget);
     }
 
+    private void OnEnable()
+    {
+        foreach (BattleZone zone in _battleZones)
+        {
+            zone.OnBossAppeared += HandleBossAppeared;
+            zone.OnZoneReset += HandleZoneReset;
+        }
+    }
+
     private void OnDisable()
     {
+        foreach (BattleZone zone in _battleZones)
+        {
+            zone.OnBossAppeared -= HandleBossAppeared;
+            zone.OnZoneReset -= HandleZoneReset;
+        }
+
         Unbind();
     }
 
@@ -69,6 +89,20 @@ public class UI_BossBarBinder : MonoBehaviour
 
         _target = null;
         _parryStack = null;
+    }
+
+    private void HandleBossAppeared(GameObject boss)
+    {
+        Bind(boss.GetComponentInChildren<BossHealth>());
+    }
+
+    private void HandleZoneReset()
+    {
+        if (_target == null)
+            return;
+
+        _bar.Hide();
+        Unbind();
     }
 
     private void HandleHealthChanged(float current, float max)

@@ -3,13 +3,17 @@ using UnityEngine;
 // 플레이어 쪽 이벤트를 HUD(체력 바 · 쌍검 게이지 · 화면 테두리)에 연결한다.
 // - 체력: PlayerHealth.HealthChangedEvent → 체력 바. 줄어들면 바가 흔들리고 화면 테두리가 번쩍인다
 //   (대시로 피할 수 없는 강공격에 맞았으면 붉은 테두리)
+// - 스테미나: PlayerStamina.StaminaChangedEvent → 스테미나 바
 // - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 충전량. 쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
-// 스테미나와 쌍검 남은 시간은 플레이어 쪽에 값이 아직 없어 연결하지 않았다. 스테미나 바는 가득 찬 상태로 둔다.
+// 쌍검 남은 시간은 플레이어 쪽에 값을 읽을 곳이 아직 없어 연결하지 않았다.
 public class UI_PlayerHudBinder : MonoBehaviour
 {
     [Header("플레이어")]
     [SerializeField]
     private PlayerHealth _playerHealth;
+
+    [SerializeField]
+    private PlayerStamina _playerStamina;
 
     [SerializeField]
     private PlayerDualBlade _playerDualBlade;
@@ -18,7 +22,6 @@ public class UI_PlayerHudBinder : MonoBehaviour
     [SerializeField]
     private UI_ResourceBar _hpBar;
 
-    [Tooltip("스테미나 시스템이 생기기 전까지 가득 찬 상태로만 보여 준다")]
     [SerializeField]
     private UI_ResourceBar _staminaBar;
 
@@ -44,6 +47,9 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _playerHealth.HealthChangedEvent += HandleHealthChanged;
         }
 
+        if (_playerStamina != null)
+            _playerStamina.StaminaChangedEvent += HandleStaminaChanged;
+
         if (_playerDualBlade != null)
             _playerDualBlade.GaugeChangedEvent += HandleGaugeChanged;
     }
@@ -55,6 +61,9 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _playerHealth.DamageReceivedEvent -= HandleDamageReceived;
             _playerHealth.HealthChangedEvent -= HandleHealthChanged;
         }
+
+        if (_playerStamina != null)
+            _playerStamina.StaminaChangedEvent -= HandleStaminaChanged;
 
         if (_playerDualBlade != null)
             _playerDualBlade.GaugeChangedEvent -= HandleGaugeChanged;
@@ -69,8 +78,8 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _hpBar.SetImmediate(_healthRatio);
         }
 
-        if (_staminaBar != null)
-            _staminaBar.SetImmediate(1f);
+        if (_playerStamina != null && _staminaBar != null)
+            _staminaBar.SetImmediate(GetRatio(_playerStamina.CurrentStamina, _playerStamina.MaxStamina));
 
         if (_playerDualBlade != null && _gauge != null)
             _gauge.SetCharge(GetRatio(_playerDualBlade.Gauge, _playerDualBlade.MaxGauge));
@@ -123,6 +132,12 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _screenBorder.PlayHit();
 
         _screenBorder.SetLowHp(ratio <= _lowHpThreshold);
+    }
+
+    private void HandleStaminaChanged(float current, float max)
+    {
+        if (_staminaBar != null)
+            _staminaBar.SetValue(GetRatio(current, max));
     }
 
     private void HandleGaugeChanged(float gauge, float max)

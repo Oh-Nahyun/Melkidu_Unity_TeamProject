@@ -23,6 +23,8 @@ GameObject:
   - component: {fileID: 6549557571322280222}
   - component: {fileID: 8347534087914876472}
   - component: {fileID: 5293862010057565989}
+  - component: {fileID: 4172839506172839501}
+  - component: {fileID: 4172839506172839502}
   m_Layer: 8
   m_Name: Player_Stage
   m_TagString: Player
@@ -816,3 +818,34 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8641066529284345167, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
   m_PrefabInstance: {fileID: 7592324801100999720}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4172839506172839501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353a2fa8da79ae2428092800617052d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  _maxStamina: 100
+  _regenDelay: 1
+  _regenPerSecond: 30
+  _dashCost: 25
+  _chargeCostPerSecond: 20
+  _parryableGuardCostMultiplier: 3
+--- !u!114 &4172839506172839502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fcb0e85fa78de4b9a480d6b819ca1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBattleTracker
+  _isAlwaysInBattle: 0
