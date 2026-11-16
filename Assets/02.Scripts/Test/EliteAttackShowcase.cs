@@ -31,8 +31,8 @@ public class EliteAttackShowcase : MonoBehaviour
     [Tooltip("머리 위에 공격 이름을 띄울지")]
     [SerializeField] private bool _showLabel = true;
 
-    [Tooltip("이름표를 띄울 높이 (엘리트 발밑 기준, m)")]
-    [SerializeField] private float _labelHeight = 7f;
+    [Tooltip("이름표를 띄울 높이 (엘리트 발밑 기준, m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _labelHeight = 2.3f;
 
     private EliteRig _rig;
     private Coroutine _loopRoutine;
@@ -44,6 +44,9 @@ public class EliteAttackShowcase : MonoBehaviour
     // 시연 카메라(EliteShowcaseCamera)가 순서를 정하고 이름을 띄울 때 읽는다.
     public int AttackIndex => _attackIndex;
     public string Label => _label;
+
+    // 시연 카메라가 바라보는 높이와 거리를 엘리트 크기에 맞출 때 읽는다.
+    public float SizeScale => _rig.SizeScale;
 
     private void Awake()
     {
@@ -179,7 +182,7 @@ public class EliteAttackShowcase : MonoBehaviour
         if (view == null)
             return;
 
-        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * _labelHeight);
+        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * (_labelHeight * _rig.SizeScale));
         if (screen.z <= 0f)
             return;
 
