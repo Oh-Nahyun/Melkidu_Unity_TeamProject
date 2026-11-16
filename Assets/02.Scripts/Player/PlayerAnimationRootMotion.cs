@@ -27,23 +27,15 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     {
         _playerRoot.rotation *= _animator.deltaRotation;
 
-        if (IsRootMotionState())
-        {
-            Vector3 deltaPosition = _animator.deltaPosition;
-
-            if (_animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash == DashTagHash)
-            {
-                deltaPosition = _playerDash.RedirectRootMotion(deltaPosition);
-            }
-
-            _playerMovement.ApplyRootMotion(deltaPosition);
-        }
-    }
-
-    private bool IsRootMotionState()
-    {
         int tagHash = _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash;
 
-        return tagHash == AttackTagHash || tagHash == DashTagHash;
+        if (tagHash == AttackTagHash)
+        {
+            _playerMovement.ApplyAttackRootMotion(_animator.deltaPosition);
+        }
+        else if (tagHash == DashTagHash)
+        {
+            _playerMovement.ApplyRootMotion(_playerDash.RedirectRootMotion(_animator.deltaPosition));
+        }
     }
 }
