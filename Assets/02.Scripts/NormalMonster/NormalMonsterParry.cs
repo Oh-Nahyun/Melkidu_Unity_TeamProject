@@ -69,6 +69,12 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
         if (result != ParryResult.Blocked)
         {
             _animation.PlayParried();
+
+            // 주변 잡몹을 밀쳐낸다. 반경·거리는 NormalMonsterStat에 있고, AttackManager가 없는 씬에서는 밀쳐내지 않는다.
+            if (AttackManager.Instance != null)
+            {
+                AttackManager.Instance.PushAround(_monster);
+            }
         }
 
         // 결과가 Blocked여도 이번 공격은 막힌 것이므로 피해가 들어가지 않게 알린다.
