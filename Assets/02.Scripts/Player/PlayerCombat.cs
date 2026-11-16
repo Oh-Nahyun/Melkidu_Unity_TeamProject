@@ -17,7 +17,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private int _maxComboIndex = 4;
 
     [Header("강공격 설정값")]
-    [SerializeField] private float _attackDecisionTime = 0.35f;
+    [SerializeField] private float _attackDecisionTime = 0.2f;
     [SerializeField] private float _chargeReadyTime = 0.5f;
 
     // 컴포넌트
@@ -29,14 +29,12 @@ public class PlayerCombat : MonoBehaviour
     private int _currentComboIndex;
     private bool _isPressing;
     private float _pressStartTime;
-    private float _chargeStartTime;
     private Coroutine _attackHeldRoutine;
 
     public event Action AttackHeldEvent;
 
     public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
-    public bool IsDecisionTimeOver => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime;
 
     private void Awake()
     {
@@ -109,14 +107,13 @@ public class PlayerCombat : MonoBehaviour
     // ==========================
     public void StartCharge()
     {
-        _chargeStartTime = Time.time;
         _playerAnimation.SetChargeProgress(0f);
         _playerAnimation.PlayChargePoseAnimation(true);
     }
 
     public void UpdateCharge()
     {
-        float ratio = (Time.time - _chargeStartTime) / _chargeReadyTime;
+        float ratio = (Time.time - _pressStartTime + _attackDecisionTime) / _chargeReadyTime;
         _playerAnimation.SetChargeProgress(ratio);
     }
 

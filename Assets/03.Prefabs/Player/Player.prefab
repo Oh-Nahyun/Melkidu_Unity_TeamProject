@@ -135,6 +135,8 @@ MonoBehaviour:
   _animationDampTime: 0.1
   _modelReturnSpeed: 360
   _maxChargePoseTime: 0.2
+  _oneHandAttackSpeed: 0.8
+  _dualBladeAttackSpeed: 1
 --- !u!114 &8557826307106351305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,7 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   _nextComboLimitTime: 0.3
   _maxComboIndex: 4
-  _attackDecisionTime: 0.35
+  _attackDecisionTime: 0.2
   _chargeReadyTime: 0.5
 --- !u!114 &1260266109168476353
 MonoBehaviour:

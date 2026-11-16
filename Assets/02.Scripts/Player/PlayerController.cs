@@ -111,7 +111,8 @@ public class PlayerController : MonoBehaviour
         {
             PlayerAttackType.ComboAttack => PlayerState.ComboAttack,
             PlayerAttackType.ChargeCancel => PlayerState.Locomotion,
-            _ => PlayerState.ChargeAttack
+            PlayerAttackType.ChargeAttack => PlayerState.ChargeAttack,
+            _ => PlayerState.Locomotion
         };
 
         _playerStateMachine.TryChangeState(nextPlayerState);
@@ -250,6 +251,7 @@ public class PlayerController : MonoBehaviour
                 _playerParry.BeginGuard();
                 break;
             case PlayerState.WeaponSwitch:
+                _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
                 // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
                 _playerHealth.ApplyWeaponSwitchInvincible();
