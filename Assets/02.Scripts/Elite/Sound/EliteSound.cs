@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 엘리트가 내는 효과음을 재생한다.
-// 공격 휘두르기·충격음은 EliteAttackData 에 넣은 큐를 쓰고, 나머지 상태 소리는 이 컴포넌트의 큐를 쓴다.
-// 그로기와 사망은 이벤트를 구독해서 스스로 재생한다. 발소리는 SoundEmitter 와 애니메이션 이벤트가 담당한다.
+// 엘리트 효과음. 발소리는 SoundEmitter 와 애니메이션 이벤트가 담당한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteSound : MonoBehaviour
 {
@@ -37,7 +35,7 @@ public class EliteSound : MonoBehaviour
     private ParryStack _parryStack;
     private SoundHandle _rageAuraHandle;
 
-    // 패링으로 공격을 끊을 때 바로 멈출 수 있도록 공격 소리의 핸들을 기억한다.
+    // 패링으로 공격을 끊을 때 바로 멈추기 위한 핸들.
     private SoundHandle _attackWarningHandle;
     private SoundHandle _attackSwingHandle;
     private SoundHandle _attackImpactHandle;
@@ -70,7 +68,6 @@ public class EliteSound : MonoBehaviour
         _rageAuraHandle.Stop();
     }
 
-    // 공격 예고가 시작될 때. 강 공격(빨간 예고)이면 다른 소리를 낸다.
     public void PlayAttackWarning(EliteAttackData attack)
     {
         if (attack == null)
@@ -79,7 +76,6 @@ public class EliteSound : MonoBehaviour
         _attackWarningHandle = Play(attack.UsesDangerWarning ? _redAttackWarningCue : _attackWarningCue, transform.position);
     }
 
-    // 공격 판정이 열리는 순간(AnimEvent_HitOn). 휘두르기 소리는 몸에서, 충격음은 판정 중심에서 낸다.
     public void PlayAttackHit(EliteAttackData attack)
     {
         if (attack == null)
@@ -89,7 +85,6 @@ public class EliteSound : MonoBehaviour
         PlayAttackImpact(attack);
     }
 
-    // 충격음만 판정 중심에서 낸다. 콤보의 마무리 타격처럼 휘두르기 소리는 이미 낸 공격에 덧붙일 때 쓴다.
     public void PlayAttackImpact(EliteAttackData attack)
     {
         if (attack == null)
@@ -98,7 +93,6 @@ public class EliteSound : MonoBehaviour
         _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * (attack.Distance * _rig.SizeScale));
     }
 
-    // 공격 예고음·휘두르기·충격음을 바로 멈춘다. 패링으로 공격이 끊길 때 쓴다.
     public void StopAttackSounds()
     {
         _attackWarningHandle.Stop();
@@ -106,7 +100,6 @@ public class EliteSound : MonoBehaviour
         _attackImpactHandle.Stop();
     }
 
-    // 검기를 따라다니는 비행음을 낸다.
     public void PlaySwordWave(Transform wave)
     {
         if (wave == null || _swordWaveFlyCue == null || SoundManager.Instance == null)
@@ -120,7 +113,6 @@ public class EliteSound : MonoBehaviour
         Play(_hitReactionCue, transform.position);
     }
 
-    // 격노 진입. 포효를 내고 반복 오라 소리를 시작한다.
     public void StartRage()
     {
         Play(_rageRoarCue, transform.position);
@@ -132,7 +124,6 @@ public class EliteSound : MonoBehaviour
         _rageAuraHandle = SoundManager.Instance.Play(_rageAuraLoopCue, transform);
     }
 
-    // 격노가 풀리면 격노 오라 루프 소리를 끈다.
     public void StopRage()
     {
         _rageAuraHandle.Stop();

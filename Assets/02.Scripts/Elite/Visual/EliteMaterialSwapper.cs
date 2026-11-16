@@ -3,23 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 격노 연출용 런타임 머티리얼 교체 (세트1 ↔ 세트4).
-// 격노 진입: 표효 모션 동안 세트1과 세트4 텍스처를 섞는 머티리얼(Elite/RageBlendLit)로 서서히 바꾸고, 끝나면 세트4 머티리얼로 교체한다.
-// 격노 해제: 같은 방식으로 _revertDuration 동안 세트4 → 세트1 로 서서히 되돌린다.
+// 격노 연출용 머티리얼 교체 (세트1 ↔ 세트4). 전환 중에는 두 세트를 섞는 머티리얼(Elite/RageBlendLit)을 쓴다.
 // 엘리트는 머티리얼이 body / weapons 두 종류뿐이라 이름으로 슬롯을 구분한다.
 public class EliteMaterialSwapper : MonoBehaviour
 {
-    private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
-    private static readonly int SpecGlossMapId = Shader.PropertyToID("_SpecGlossMap");
-    private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
     private static readonly int RageBaseMapId = Shader.PropertyToID("_RageBaseMap");
     private static readonly int RageSpecGlossMapId = Shader.PropertyToID("_RageSpecGlossMap");
     private static readonly int RageBumpMapId = Shader.PropertyToID("_RageBumpMap");
     private static readonly int RageBlendId = Shader.PropertyToID("_RageBlend");
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly int SpecColorId = Shader.PropertyToID("_SpecColor");
-    private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-    private static readonly int BumpScaleId = Shader.PropertyToID("_BumpScale");
 
     [Header("세트4 머티리얼")]
     [Tooltip("M_body_set_4")]
@@ -46,7 +37,6 @@ public class EliteMaterialSwapper : MonoBehaviour
     private Material[][] _set4Materials;
     private Coroutine _revertRoutine;
 
-    // 목표 세트. true 면 세트4(격노), false 면 세트1. 섞는 중이면 이 세트로 가는 중이다.
     private bool _isSet4;
     private bool _isBlending;
 
@@ -102,8 +92,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         DestroyBlendMaterials();
     }
 
-    // 격노 표효 시작. 세트1과 세트4 를 섞는 머티리얼로 바꾼다. 이미 세트4 쪽이면 무시한다.
-    // 섞는 머티리얼이 없으면 바로 세트4 로 교체한다.
     public void BeginSet4Transition()
     {
         if (_isSet4)
@@ -115,7 +103,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         StartBlend(0f);
     }
 
-    // 세트4 로 바뀐 정도. 0 = 세트1, 1 = 세트4. 표효 진행도에 맞춰 매 프레임 호출한다.
     public void SetSet4Blend(float blend)
     {
         if (!_isBlending)
@@ -130,8 +117,7 @@ public class EliteMaterialSwapper : MonoBehaviour
         }
     }
 
-    // 세트4 전환을 끝내고 세트4 머티리얼로 교체한다. 표효가 끝나면 호출된다.
-    // 이미 끝난 뒤에 다시 불려도 다른 연출(사망 디졸브 등)이 바꾼 머티리얼을 덮어쓰지 않는다.
+    // 다시 불려도 다른 연출(사망 디졸브 등)이 바꾼 머티리얼을 덮어쓰지 않는다.
     public void CompleteSet4Transition()
     {
         if (_isSet4 && !_isBlending)
@@ -143,7 +129,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         FinishBlend();
     }
 
-    // 격노 해제. _revertDuration 동안 세트4 → 세트1 로 서서히 되돌린다. 이미 세트1 쪽이면 무시한다.
     public void BeginSet1Transition()
     {
         if (!_isSet4)
@@ -192,7 +177,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         FinishBlend();
     }
 
-    // 섞기용 머티리얼을 만들어 씌운다. 섞는 머티리얼이 없으면 목표 세트로 바로 교체한다.
     private void StartBlend(float initialBlend)
     {
         StopRevertRoutine();
@@ -225,7 +209,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         SetSet4Blend(initialBlend);
     }
 
-    // 섞기를 끝내고 목표 세트 머티리얼로 교체한다.
     private void FinishBlend()
     {
         StopRevertRoutine();
@@ -282,7 +265,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         return swapped;
     }
 
-    // 세트1 머티리얼의 표면 값에 세트4 텍스처를 더한 섞기용 머티리얼을 만든다.
     private Material CreateBlendMaterial(Material set1, Material set4)
     {
         var blend = new Material(_blendMaterial)
@@ -290,17 +272,17 @@ public class EliteMaterialSwapper : MonoBehaviour
             hideFlags = HideFlags.DontSave,
         };
 
-        CopyTexture(set1, BaseMapId, blend, BaseMapId);
-        CopyTexture(set1, SpecGlossMapId, blend, SpecGlossMapId);
-        CopyTexture(set1, BumpMapId, blend, BumpMapId);
-        CopyTexture(set4, BaseMapId, blend, RageBaseMapId);
-        CopyTexture(set4, SpecGlossMapId, blend, RageSpecGlossMapId);
-        CopyTexture(set4, BumpMapId, blend, RageBumpMapId);
+        int baseMapId = EliteMaterialUtility.BaseMapId;
+        int specGlossMapId = EliteMaterialUtility.SpecGlossMapId;
+        int bumpMapId = EliteMaterialUtility.BumpMapId;
 
-        CopyColor(set1, blend, BaseColorId);
-        CopyColor(set1, blend, SpecColorId);
-        CopyFloat(set1, blend, SmoothnessId);
-        CopyFloat(set1, blend, BumpScaleId);
+        EliteMaterialUtility.CopyTexture(set1, baseMapId, blend, baseMapId);
+        EliteMaterialUtility.CopyTexture(set1, specGlossMapId, blend, specGlossMapId);
+        EliteMaterialUtility.CopyTexture(set1, bumpMapId, blend, bumpMapId);
+        EliteMaterialUtility.CopyTexture(set4, baseMapId, blend, RageBaseMapId);
+        EliteMaterialUtility.CopyTexture(set4, specGlossMapId, blend, RageSpecGlossMapId);
+        EliteMaterialUtility.CopyTexture(set4, bumpMapId, blend, RageBumpMapId);
+        EliteMaterialUtility.CopySurfaceValues(set1, blend);
 
         _blendInstances.Add(blend);
         return blend;
@@ -317,30 +299,6 @@ public class EliteMaterialSwapper : MonoBehaviour
         }
 
         _blendInstances.Clear();
-    }
-
-    private static void CopyTexture(Material source, int sourceId, Material target, int targetId)
-    {
-        if (source.HasProperty(sourceId))
-        {
-            target.SetTexture(targetId, source.GetTexture(sourceId));
-        }
-    }
-
-    private static void CopyColor(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId))
-        {
-            target.SetColor(propertyId, source.GetColor(propertyId));
-        }
-    }
-
-    private static void CopyFloat(Material source, Material target, int propertyId)
-    {
-        if (source.HasProperty(propertyId))
-        {
-            target.SetFloat(propertyId, source.GetFloat(propertyId));
-        }
     }
 
     private static bool HasName(Material material, string keyword)

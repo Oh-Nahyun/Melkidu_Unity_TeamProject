@@ -3,10 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 엘리트가 맞을 때의 시각 연출.
-// 피격 지점에 임팩트 파티클을 띄우고, 몸 전체를 단색 머티리얼로 잠깐 바꿔 번쩍이게 한다.
-// 엘리트 머티리얼은 Emission 키워드가 꺼져 있어서 MaterialPropertyBlock 으로는 번쩍임을 만들 수 없다.
-// 그래서 머티리얼을 잠깐 교체했다가 되돌리는 방식을 쓴다. 패링 연출은 플레이어 쪽 담당이라 여기서 다루지 않는다.
+// 엘리트 피격 연출. 엘리트 머티리얼은 Emission 키워드가 꺼져 있어, 번쩍임은 머티리얼을 잠깐 교체해서 만든다.
 [RequireComponent(typeof(EliteRig))]
 [RequireComponent(typeof(EliteDamageable))]
 public class EliteHitEffect : MonoBehaviour
@@ -81,7 +78,7 @@ public class EliteHitEffect : MonoBehaviour
         }
     }
 
-    // 사망하면 머티리얼을 즉시 원래대로 돌린다. 디졸브가 원본 머티리얼을 기억하기 전에 정리해야 한다.
+    // 디졸브가 원본 머티리얼을 기억하기 전에 되돌려야 한다.
     private void OnDied()
     {
         CancelFlash();
@@ -108,7 +105,6 @@ public class EliteHitEffect : MonoBehaviour
         if (_flashMaterial == null || _targets.Length == 0)
             return;
 
-        // 이미 번쩍이는 중이면 머티리얼은 그대로 두고 타이머만 다시 시작한다.
         if (_flashRoutine != null)
         {
             StopCoroutine(_flashRoutine);

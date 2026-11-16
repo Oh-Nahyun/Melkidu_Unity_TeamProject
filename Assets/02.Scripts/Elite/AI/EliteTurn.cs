@@ -1,15 +1,12 @@
 using UnityEngine;
 
-// 엘리트 몬스터가 정지 상태에서 큰 각도를 회전할 때 발을 딛는 턴 애니메이션을 재생하고,
-// 애니메이션의 루트 회전량만큼 몸을 돌리는 컴포넌트.
-// OnAnimatorMove를 구현하므로 루트 모션은 이 스크립트가 처리한다. 이동은 NavMeshAgent가 담당한다.
+// 정지 상태에서 큰 각도로 돌 때 턴 애니메이션을 재생하고 루트 회전량만큼 몸을 돌린다. 루트 모션(OnAnimatorMove)은 이 스크립트가 처리한다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteTurn : MonoBehaviour
 {
     private static readonly int TurnLeftHash = Animator.StringToHash("TurnLeft");
     private static readonly int TurnRightHash = Animator.StringToHash("TurnRight");
 
-    // Animator Controller의 턴 상태에 붙인 태그.
     private static readonly int TurnTagHash = Animator.StringToHash("Turn");
 
     // 턴 클립 한 번이 회전시키는 최대 각도(도).
@@ -76,7 +73,6 @@ public class EliteTurn : MonoBehaviour
         }
     }
 
-    // 애니메이션의 이번 프레임 회전량을 요청 각도 비율로 줄여 적용하고, 남은 각도를 넘지 않게 자른다.
     private void ApplyTurnRotation(float deltaYaw)
     {
         float yaw = Mathf.DeltaAngle(0f, deltaYaw) * _turnScale;
@@ -93,8 +89,7 @@ public class EliteTurn : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, yaw, 0f) * transform.rotation;
     }
 
-    // 정지 상태에서 목표 위치로 턴이 필요한지 확인하고 턴을 시작한다.
-    // 턴이 시작되었거나 이미 턴 중이면 true를 반환한다.
+    // 턴이 시작됐거나 이미 턴 중이면 true.
     public bool TryTurn(Vector3 targetPosition)
     {
         if (_isTurning)
@@ -145,7 +140,7 @@ public class EliteTurn : MonoBehaviour
         return true;
     }
 
-    // 공격 예고나 피격 등으로 턴을 즉시 중단한다. 아직 소비되지 않은 턴 트리거도 지운다.
+    // 아직 소비되지 않은 턴 트리거도 지운다.
     public void CancelTurn()
     {
         ClearTurnTriggers();
@@ -153,7 +148,7 @@ public class EliteTurn : MonoBehaviour
         _remainingAngle = 0f;
     }
 
-    // 턴을 정상 종료한다. 시간 초과로 끝난 경우에도 남은 트리거가 나중에 턴 모션을 재생하지 않게 지운다.
+    // 시간 초과로 끝나도 남은 트리거가 나중에 턴을 재생하지 않게 지운다.
     private void EndTurn()
     {
         ClearTurnTriggers();

@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 엘리트 투사체. 날아가며 닿은 대상을 한 번씩 맞힌다. 외형 프리팹이 없으면 EliteSwordWaveVisual 이 검기를 그린다.
+public class EliteSwordWave : MonoBehaviour
+{
+    private const float HitVfxLifetime = 2f;
+
+    private readonly List<IDamageable> _damaged = new List<IDamageable>();
+
+    private float _damage;
+    private float _speed;
+    private float _range;
+    private float _radius;
+    private LayerMask _targetMask;
+    private LayerMask _obstacleMask;
+    private Vector3 _direction;
+    private GameObject _hitVfx;
+
+    private float _vfxScale = 1f;
+    private bool _pierce;
+    private bool _ignoresDashInvincibility;
+    private KnockbackType _knockback;
+    private bool _initialized;
+
+    private EliteSwordWaveVisual _visual;
+    private float _traveled;
+
+    public event Action<EliteSwordWave> Destroyed;
+
+    // 검기는 엘리트의 자식이 아니라서 sizeScale 을 폭·사거리·속도·외형에 직접 곱한다.
+    public static EliteSwordWave Spawn(
+        EliteAttackData attack,
+        Vector3 position,
+        Quaternion rotation,
+        LayerMask targetMask,
+        float sizeScale
+    )
+    {
+        if (attack == null)
+        {
+            return null;
+        }
+
+        var waveObject = new GameObject("EliteSwordWave (Runtime)");
+        waveObject.layer = Layers.Enemy;
+        waveObject.transform.SetPositionAndRotation(position, rotation);
+
+        EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
+        wave.Initialize(attack, targetMask, sizeScale);
+
+        return wave;
+    }
+
+    private void Initialize(EliteAttackData attack, LayerMask targetMask, float sizeScale)
+    {
+        _damage = attack.Damage;
+
+        // 사거리가 늘어난 만큼 속도도 같이 키워야 끝까지 날아가는 시간이 크기와 상관없이 같다.
+        _speed = Mathf.Max(1f, attack.ProjectileSpeed) * sizeScale;
+        _range = Mathf.Max(0.5f, attack.ProjectileRange) * sizeScale;
+        _radius = Mathf.Max(0.1f, attack.Radius) * sizeScale;
+        _targetMask = targetMask;
+        _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
+        _direction = transform.forward;
+        _hitVfx = attack.ProjectileHitVfx;
+        _vfxScale = attack.VfxScale * sizeScale;
+        _pierce = attack.ProjectilePierce;
+        _ignoresDashInvincibility = attack.IsHeavy;
+        _knockback = attack.Knockback;
+
+        if (attack.ProjectileVisual != null)
+        {
+            AttachVisualPrefab(attack.ProjectileVisual);
+        }
+        else
+        {
+            _visual = EliteSwordWaveVisual.Attach(gameObject, attack, _radius, sizeScale);
+        }
+
+        _initialized = true;
+    }
+
+    private void OnDestroy()
+    {
+        Destroyed?.Invoke(this);
+        _visual?.Destroy();
+    }
+
+    private void Update()
+    {
+        if (!_initialized)
+        {
+            return;
+        }
+
+        float step = _speed * Time.deltaTime;
+        Vector3 previous = transform.position;
+
+        transform.position += _direction * step;
+        _traveled += step;
+
+        if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
+        {
+            Finish();
+            return;
+        }
+
+        if (TryDamage() && !_pierce)
+        {
+            Finish();
+            return;
+        }
+
+        _visual?.UpdateFade(_traveled, _range);
+
+        if (_traveled >= _range)
+        {
+            Finish();
+        }
+    }
+
+    private void AttachVisualPrefab(GameObject prefab)
+    {
+        GameObject visual = Instantiate(prefab, transform);
+
+        // 프리팹에 저장된 위치 오프셋을 지워 외형을 판정 위치에 맞춘다(StonebulletProjectile 은 2.8m 어긋나 있다).
+        visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        EliteVfx.ApplyScale(visual, _vfxScale);
+
+        // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
+        EliteVfx.Activate(visual);
+    }
+
+    private void Finish()
+    {
+        EliteVfx.SpawnParticle(
+            _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+        Destroy(gameObject);
+    }
+
+    private bool TryDamage()
+    {
+        Collider[] hits = Physics.OverlapSphere(
+            transform.position, _radius, _targetMask, QueryTriggerInteraction.Ignore);
+        bool hitAny = false;
+
+        foreach (Collider hit in hits)
+        {
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+            if (damageable == null || _damaged.Contains(damageable))
+            {
+                continue;
+            }
+
+            _damaged.Add(damageable);
+            damageable.TakeDamage(new DamageInfo(
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback));
+            hitAny = true;
+        }
+
+        return hitAny;
+    }
+}
