@@ -14,6 +14,8 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private float _modelReturnSpeed = 360f;
 
     [SerializeField] private float _maxChargePoseTime = 0.2f;
+    [SerializeField] private float _oneHandAttackSpeed = 0.8f;
+    [SerializeField] private float _dualBladeAttackSpeed = 1.0f;
 
     // 애니메이터 파라미터 값
     private static readonly int MoveXHash = Animator.StringToHash("MoveX");
@@ -39,6 +41,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int HitYHash = Animator.StringToHash("HitY");
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeadHash = Animator.StringToHash("Dead");
+    private static readonly int ComboAttackSpeedHash = Animator.StringToHash("ComboAttackSpeed");
 
     // 컴포넌트
     private Animator _animator;
@@ -58,6 +61,11 @@ public class PlayerAnimation : MonoBehaviour
         _modelTransform = _animator.transform;
         _modelBaseRotation = _modelTransform.localRotation;
         _oneHandController = _animator.runtimeAnimatorController;
+        _animator.SetFloat(ComboAttackSpeedHash, _oneHandAttackSpeed);
+    }
+
+    private void Start()
+    {
     }
 
     private void Update()
@@ -70,10 +78,7 @@ public class PlayerAnimation : MonoBehaviour
             _modelReturnSpeed * Time.deltaTime
         );
 
-        if (_modelTransform.localRotation == _modelBaseRotation)
-        {
-            _isReturningModel = false;
-        }
+        if (_modelTransform.localRotation == _modelBaseRotation) _isReturningModel = false;
     }
 
     public void SetLocomotionAnimation(Vector2 input, bool isRunning, bool isMoving)
@@ -211,5 +216,7 @@ public class PlayerAnimation : MonoBehaviour
         if (_animator.runtimeAnimatorController == nextController) return;
 
         _animator.runtimeAnimatorController = nextController;
+
+        _animator.SetFloat(ComboAttackSpeedHash, isDualBladeMode ? _dualBladeAttackSpeed : _oneHandAttackSpeed);
     }
 }
