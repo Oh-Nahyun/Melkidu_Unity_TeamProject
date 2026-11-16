@@ -30,6 +30,10 @@ public class NormalMonsterChaseState : INormalMonsterState
         // 공격 거리까지 다가가 멈춰 섰고, 타깃을 정면으로 보고 있고, 공격 모션을 시작할 수 있으면 공격한다.
         // 아직 비스듬하면 NormalMonsterFacing이 타깃 쪽으로 몸을 돌릴 때까지 기다린다.
         // TODO: 공격 권한(동시 공격 수 제한)이 생기면 권한을 얻었을 때만 Attack으로, 못 얻으면 Surround로 전환한다.
+        // 스폰 직후 등장 연출 시간 동안은 다가가기만 하고 공격하지 않는다.
+        if (_ai.IsAttackBlocked)
+            return;
+
         if (_ai.Move.HasReachedTarget && _ai.Attack.CanBegin && _ai.Attack.IsAimedAt(_ai.Target.position))
         {
             _ai.ChangeState(NormalMonsterStateType.Attack);

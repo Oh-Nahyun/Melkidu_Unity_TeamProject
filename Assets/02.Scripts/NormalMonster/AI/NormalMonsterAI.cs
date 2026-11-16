@@ -37,6 +37,12 @@ public class NormalMonsterAI : MonoBehaviour
     // 웨이브에 사망을 알리는 컴포넌트. 웨이브 밖(테스트 씬 배치 등)에서 쓰면 없을 수 있다.
     private WaveMember _waveMember;
 
+    // 소환 모션이 끝난 뒤 공격하지 않고 기다리는 시간(초). 스폰한 쪽(BattleZone)이 넣는다. 기본 0.
+    private float _postSpawnAttackDelay;
+
+    // 이 시각 전에는 공격을 시작하지 않는다.
+    private float _attackBlockedUntil;
+
     // 추적·공격 대상. TryFindTarget이 찾아 넣고, 비활성화될 때 비운다.
     private Transform _target;
 
@@ -99,6 +105,22 @@ public class NormalMonsterAI : MonoBehaviour
     // 패링 누적으로 그로기 중이면 true. 남은 시간은 ParryStack이 관리한다.
     public bool IsGroggy => _parryStack.IsGroggy;
 
+    // 공격 금지 시간 중이면 true. Chase 상태가 공격으로 넘어가기 전에 확인한다.
+    public bool IsAttackBlocked => Time.time < _attackBlockedUntil;
+
+    // 소환 모션이 끝난 뒤 공격하지 않을 시간(초)을 정한다. 풀에서 꺼낸 직후 스폰한 쪽이 호출한다.
+    // 풀에서 다시 꺼내면 OnEnable에서 0으로 돌아가므로 매번 넣어야 한다.
+    public void SetPostSpawnAttackDelay(float seconds)
+    {
+        _postSpawnAttackDelay = Mathf.Max(0f, seconds);
+    }
+
+    // 소환 모션이 끝났을 때 Spawn 상태가 호출한다. 이때부터 공격 금지 시간을 센다.
+    public void BeginPostSpawnAttackDelay()
+    {
+        _attackBlockedUntil = Time.time + _postSpawnAttackDelay;
+    }
+
     // 웨이브에 사망을 알린다. Dead 상태가 들어갈 때 호출한다. WaveMember가 한 번만 알리게 막는다.
     public void ReportDeathToWave()
     {
@@ -142,6 +164,10 @@ public class NormalMonsterAI : MonoBehaviour
 
         // 이전 생애의 연속 경직 기록과 경직 면역이 남지 않게 한다.
         _stagger.Reset();
+
+        // 이전 생애의 공격 금지 설정이 남지 않게 한다. 스폰한 쪽이 꺼낸 뒤 다시 넣는다.
+        _postSpawnAttackDelay = 0f;
+        _attackBlockedUntil = 0f;
     }
 
     private void OnDisable()
