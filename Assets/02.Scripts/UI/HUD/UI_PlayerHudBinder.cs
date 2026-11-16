@@ -5,7 +5,8 @@ using UnityEngine;
 //   (대시로 피할 수 없는 강공격에 맞았으면 붉은 테두리)
 // - 스테미나: PlayerStamina.StaminaChangedEvent → 스테미나 바
 // - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 충전량. 쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
-// 쌍검 남은 시간은 플레이어 쪽에 값을 읽을 곳이 아직 없어 연결하지 않았다.
+// - 쌍검 남은 시간: 플레이어 쪽에 읽을 값이 아직 없어, 쌍검으로 바뀐 순간부터 _dualDuration만큼 줄어드는 것으로 흉내 낸다
+//   (플레이어 쪽에 남은 시간 값이 생기면 그 값으로 바꾼다)
 public class UI_PlayerHudBinder : MonoBehaviour
 {
     [Header("플레이어")]
@@ -31,6 +32,10 @@ public class UI_PlayerHudBinder : MonoBehaviour
     [SerializeField]
     private UI_ScreenBorder _screenBorder;
 
+    [Tooltip("쌍검 지속 시간 (초). PlayerDualBlade의 처음 쌍검 시간과 맞춘다")]
+    [SerializeField, Min(0.1f)]
+    private float _dualDuration = 10f;
+
     [Tooltip("체력 비율이 이 값 이하면 저체력 테두리를 켠다")]
     [SerializeField]
     private float _lowHpThreshold = 0.3f;
@@ -38,6 +43,7 @@ public class UI_PlayerHudBinder : MonoBehaviour
     private float _healthRatio = 1f;
     private bool _isLastHitHeavy;
     private bool _isDual;
+    private float _dualElapsed;
 
     private void OnEnable()
     {
@@ -91,10 +97,20 @@ public class UI_PlayerHudBinder : MonoBehaviour
             return;
 
         bool isDual = _playerDualBlade.IsDualBladeMode;
-        if (isDual == _isDual)
+        if (isDual != _isDual)
+            ChangeDual(isDual);
+
+        if (!_isDual)
             return;
 
+        _dualElapsed += Time.deltaTime;
+        _gauge.SetDualRemaining(1f - _dualElapsed / _dualDuration);
+    }
+
+    private void ChangeDual(bool isDual)
+    {
         _isDual = isDual;
+        _dualElapsed = 0f;
         if (isDual)
             _gauge.EnterDual();
         else
