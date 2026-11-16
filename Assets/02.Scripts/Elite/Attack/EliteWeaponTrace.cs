@@ -12,11 +12,16 @@ public class EliteWeaponTrace
     // 이보다 짧게 움직인 표본은 진행 방향을 정할 수 없어 회전 없는 상자로 검사한다.
     private const float MinTravelSqr = 0.0001f;
 
+    // 크기 배율이 0 이하로 들어와 판정 두께가 사라지는 것을 막는 하한.
+    private const float MinSizeScale = 0.01f;
+
     private readonly Transform _owner;
     private readonly Transform[] _points;
-    private readonly float _radius;
-    private readonly float _maxHeight;
-    private readonly float _groundMargin;
+
+    // 두께·높이 제한·지면 여유는 엘리트 크기 1 기준 값이다. 검사할 때 크기 배율(_sizeScale)을 곱한다.
+    private readonly float _baseRadius;
+    private readonly float _baseMaxHeight;
+    private readonly float _baseGroundMargin;
 
     // 기준점 사이를 판정 두께 간격으로 나눈 표본 수. 구간마다 몇 칸으로 나눴는지 기억한다.
     private readonly int[] _segmentSteps;
@@ -32,24 +37,33 @@ public class EliteWeaponTrace
     private LayerMask _targetMask;
     private bool _hasPrevious;
 
+    // 이번 검사에 쓰는 엘리트 크기 배율. Tick 마다 갱신하므로 공격 도중 크기가 바뀌어도 따라간다.
+    private float _sizeScale;
+
     public bool IsActive { get; private set; }
 
     // 기준점이 하나도 없으면 궤적을 만들 수 없다.
     public bool IsUsable => _points.Length > 0;
+
+    private float Radius => _baseRadius * _sizeScale;
+    private float MaxHeight => _baseMaxHeight * _sizeScale;
+    private float GroundMargin => _baseGroundMargin * _sizeScale;
 
     public EliteWeaponTrace(
         Transform owner,
         Transform[] points,
         float radius,
         float maxHeight,
-        float groundMargin
+        float groundMargin,
+        float sizeScale
     )
     {
         _owner = owner;
         _points = CollectValidPoints(points);
-        _radius = Mathf.Max(0.05f, radius);
-        _maxHeight = maxHeight;
-        _groundMargin = Mathf.Max(0f, groundMargin);
+        _baseRadius = Mathf.Max(0.05f, radius);
+        _baseMaxHeight = maxHeight;
+        _baseGroundMargin = Mathf.Max(0f, groundMargin);
+        _sizeScale = Mathf.Max(MinSizeScale, sizeScale);
 
         _segmentSteps = new int[Mathf.Max(0, _points.Length - 1)];
         int sampleCount = _points.Length > 0 ? 1 : 0;
@@ -57,8 +71,9 @@ public class EliteWeaponTrace
         for (int i = 0; i < _segmentSteps.Length; i++)
         {
             // 표본 간격이 판정 두께보다 넓으면 표본 사이로 대상이 빠져나간다.
+            // 기준점은 낫의 뼈대라 엘리트와 같이 커지고 두께도 같은 배율로 커지므로, 여기서 정한 칸 수는 크기가 바뀌어도 유효하다.
             float length = Vector3.Distance(_points[i].position, _points[i + 1].position);
-            _segmentSteps[i] = Mathf.Max(1, Mathf.CeilToInt(length / _radius));
+            _segmentSteps[i] = Mathf.Max(1, Mathf.CeilToInt(length / Radius));
             sampleCount += _segmentSteps[i];
         }
 
@@ -89,13 +104,15 @@ public class EliteWeaponTrace
     }
 
     // 지난 프레임부터 이번 프레임까지 낫이 지나간 자리를 검사한다. 새로 맞힌 대상이 있으면 true.
-    // 애니메이터가 뼈대를 움직인 뒤(LateUpdate)에 호출해야 한다.
-    public bool Tick()
+    // 애니메이터가 뼈대를 움직인 뒤(LateUpdate)에 호출해야 한다. sizeScale 은 지금의 엘리트 크기 배율이다.
+    public bool Tick(float sizeScale)
     {
         if (!IsActive)
         {
             return false;
         }
+
+        _sizeScale = Mathf.Max(MinSizeScale, sizeScale);
 
         Sample(_current);
 
@@ -144,7 +161,7 @@ public class EliteWeaponTrace
     private bool Sweep(Vector3 from, Vector3 to, float groundY)
     {
         // 머리 위로 높이 들어 올린 구간은 판정하지 않는다.
-        if (Mathf.Min(from.y, to.y) - groundY > _maxHeight)
+        if (Mathf.Min(from.y, to.y) - groundY > MaxHeight)
         {
             return false;
         }
@@ -153,13 +170,14 @@ public class EliteWeaponTrace
         travel.y = 0f;
         float distance = travel.magnitude;
 
-        float bottom = groundY - _groundMargin;
-        float top = Mathf.Max(Mathf.Max(from.y, to.y), groundY) + _radius;
+        float radius = Radius;
+        float bottom = groundY - GroundMargin;
+        float top = Mathf.Max(Mathf.Max(from.y, to.y), groundY) + radius;
 
         Vector3 center = (from + to) * 0.5f;
         center.y = (top + bottom) * 0.5f;
 
-        var halfExtents = new Vector3(_radius, (top - bottom) * 0.5f, distance * 0.5f + _radius);
+        var halfExtents = new Vector3(radius, (top - bottom) * 0.5f, distance * 0.5f + radius);
         Quaternion orientation = distance * distance > MinTravelSqr
             ? Quaternion.LookRotation(travel)
             : Quaternion.identity;

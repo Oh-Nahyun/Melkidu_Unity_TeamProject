@@ -86,14 +86,22 @@ public class EliteTelegraphRenderer
         }
     }
 
-    public void RefreshTransform(Vector3 position, Vector3 forward, Quaternion rotation, float groundOffset)
+    // 예고 루트는 엘리트의 자식이라 반지름·길이는 엘리트 스케일을 그대로 물려받는다.
+    // 판정 중심까지의 거리만 월드 좌표로 직접 계산하므로 여기에 크기 배율(sizeScale)을 곱한다.
+    public void RefreshTransform(
+        Vector3 position,
+        Vector3 forward,
+        Quaternion rotation,
+        float groundOffset,
+        float sizeScale
+    )
     {
         if (_root == null)
         {
             return;
         }
 
-        _root.position = position + Vector3.up * groundOffset + forward * _distance;
+        _root.position = position + Vector3.up * groundOffset + forward * (_distance * sizeScale);
         _root.rotation = rotation;
     }
 

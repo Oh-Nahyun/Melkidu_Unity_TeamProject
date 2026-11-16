@@ -86,7 +86,7 @@ public class EliteSound : MonoBehaviour
             return;
 
         _attackSwingHandle = Play(attack.SwingCue, transform.position);
-        _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * attack.Distance);
+        _attackImpactHandle = Play(attack.ImpactCue, transform.position + transform.forward * (attack.Distance * _rig.SizeScale));
     }
 
     // 공격 예고음·휘두르기·충격음을 바로 멈춘다. 패링으로 공격이 끊길 때 쓴다.

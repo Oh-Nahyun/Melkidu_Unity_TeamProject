@@ -65,13 +65,13 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
     [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
 
-    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다.")]
+    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceRadius = 0.5f;
 
-    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다.")]
+    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceMaxHeight = 5f;
 
-    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다.")]
+    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceGroundMargin = 0.5f;
 
     private readonly Dictionary<int, EliteAttackData> _attackByState = new Dictionary<int, EliteAttackData>();
@@ -155,7 +155,8 @@ public class EliteAttack : MonoBehaviour
             Debug.LogError("[EliteAttack] 같은 오브젝트에 Animator 가 없습니다.", this);
         }
 
-        _trace = new EliteWeaponTrace(transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin);
+        _trace = new EliteWeaponTrace(
+            transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin, _rig.SizeScale);
         if (!_trace.IsUsable && HasWeaponTraceAttack())
         {
             Debug.LogError("[EliteAttack] 낫 궤적 공격이 있는데 궤적 기준점(Trace Points)이 비어 있습니다. 궤적 공격은 데미지를 주지 못합니다.", this);
@@ -200,7 +201,7 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
-        if (_trace.Tick())
+        if (_trace.Tick(_rig.SizeScale))
         {
             _traceHitLanded = true;
         }
@@ -282,7 +283,7 @@ public class EliteAttack : MonoBehaviour
 
         // 투사체와 낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서는 건너뛴다(DealDamage 가 거른다).
         // 낫 궤적은 이번 프레임의 마지막 구간까지 LateUpdate 에서 검사한 뒤 끝난다.
-        EliteAttackHitbox.DealDamage(transform, attack, _targetMask);
+        EliteAttackHitbox.DealDamage(transform, attack, _targetMask, _rig.SizeScale);
     }
 
     // 공격이 끊기거나 사망했을 때 재생 중인 땅 속성 효과(빔 등)를 끈다. EliteRig 가 호출한다.
@@ -302,12 +303,12 @@ public class EliteAttack : MonoBehaviour
         Transform anchor = GetAnchor(attack.VfxSource);
         if (anchor == null)
         {
-            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack);
+            Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(transform, attack, _rig.SizeScale);
             _rig.SpawnSwordWave(attack, origin, transform.rotation, _targetMask);
             return;
         }
 
-        Vector3 direction = EliteAttackHitbox.GetAttackEnd(transform, attack) - anchor.position;
+        Vector3 direction = EliteAttackHitbox.GetAttackEnd(transform, attack, _rig.SizeScale) - anchor.position;
         Quaternion rotation = direction.sqrMagnitude > 0.001f ? Quaternion.LookRotation(direction) : transform.rotation;
         _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask);
     }
@@ -321,20 +322,24 @@ public class EliteAttack : MonoBehaviour
             return;
         }
 
+        // 효과 프리팹은 엘리트의 자식이 아니라서 엘리트 스케일을 따르지 않는다. 크기 배율을 직접 곱해 준다.
+        float sizeScale = _rig.SizeScale;
+        float vfxScale = attack.VfxScale * sizeScale;
+
         Transform anchor = GetAnchor(attack.VfxSource);
         Vector3 source = anchor != null ? anchor.position : GetGroundSource(attack);
-        Vector3 target = EliteAttackHitbox.GetAttackEnd(transform, attack);
+        Vector3 target = EliteAttackHitbox.GetAttackEnd(transform, attack, sizeScale);
 
         // 장판형 효과는 이 반지름으로 크기가 정해지므로 전체 크기 배율(VfxScale)도 여기에 곱한다.
         // 빔·시전 효과처럼 반지름을 따르지 않는 효과는 EliteVfx 가 인스턴스를 직접 키운다.
-        float radius = attack.Radius * attack.VfxRadiusMultiplier * attack.VfxScale;
+        float radius = attack.Radius * attack.VfxRadiusMultiplier * vfxScale;
 
         VfxData data = anchor != null
             ? new VfxData(anchor, target, attack.VfxDuration, radius)
             : new VfxData(source, target, attack.VfxDuration, radius);
 
         BaseVfx vfx = EliteVfx.Spawn(
-            attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration, attack.VfxScale);
+            attack.ElementVfx, source, transform.rotation, data, attack.VfxDuration, vfxScale);
         if (vfx != null)
         {
             _activeVfx = vfx;
@@ -363,7 +368,7 @@ public class EliteAttack : MonoBehaviour
             return transform.position;
         }
 
-        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack);
+        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack, _rig.SizeScale);
         center.y = transform.position.y;
         return center;
     }
@@ -469,7 +474,11 @@ public class EliteAttack : MonoBehaviour
         // UnityEngine.Object 에는 ?? 대신 Unity 의 null 비교를 쓴다.
         EliteAttackData attack = _current != null ? _current : GetAttack(0);
 
-        EliteAttackHitbox.DrawGizmos(transform, attack);
-        EliteAttackHitbox.DrawTraceGizmos(_tracePoints, _traceRadius);
+        // 에디트 모드에서는 Awake 가 돌지 않아 _rig 가 비어 있다.
+        EliteRig rig = _rig != null ? _rig : GetComponent<EliteRig>();
+        float sizeScale = rig.SizeScale;
+
+        EliteAttackHitbox.DrawGizmos(transform, attack, sizeScale);
+        EliteAttackHitbox.DrawTraceGizmos(_tracePoints, _traceRadius * sizeScale);
     }
 }

@@ -16,7 +16,7 @@ public class EliteRageAura : MonoBehaviour
     [Tooltip("격노 중 몸에 붙일 오라 효과 (EarthAura)")]
     [SerializeField] private GameObject _auraPrefab;
 
-    [Tooltip("오라 크기(반경). 효과의 RadiusFactor 와 곱해진다. 엘리트 자식으로 붙으므로 엘리트 스케일(3배)이 한 번 더 곱해진다.")]
+    [Tooltip("오라 크기(반경). 효과의 RadiusFactor 와 곱해진다. 엘리트 자식으로 붙으므로 엘리트 스케일이 한 번 더 곱해진다(엘리트가 커지면 오라도 같이 커진다).")]
     [SerializeField] private float _radius = 1f;
 
     [Tooltip("엘리트 발밑 기준 오라 위치")]
