@@ -131,7 +131,7 @@ public class EliteTelegraph : MonoBehaviour
         _isWaitingRecharge = false;
         _visible = true;
 
-        _renderer.Setup(shape, radius, distance, length);
+        _renderer.Setup(shape, radius, distance, length, attack.FanAngle);
         RefreshTransform();
         ApplyVisuals();
     }

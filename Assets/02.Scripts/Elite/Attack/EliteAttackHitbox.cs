@@ -5,9 +5,20 @@ using UnityEngine;
 // 공격 데이터의 거리·반지름·높이·사거리는 엘리트 크기 1 기준이다. sizeScale(EliteRig.SizeScale)을 곱해 실제 크기로 바꾼다.
 public static class EliteAttackHitbox
 {
+    // 부채꼴 기즈모의 호를 나누는 선분 수.
+    private const int FanGizmoSegments = 16;
+
     // 공격 판정 범위 내 대상들에게 데미지를 입힌다.
     // 투사체(EliteSwordWave)와 낫 궤적(EliteWeaponTrace)은 닿는 순간 각자 데미지를 주므로 여기서는 다루지 않는다.
-    public static void DealDamage(Transform origin, EliteAttackData attack, LayerMask targetMask, float sizeScale)
+    // damaged 를 넘기면 그 목록에 이미 있는 대상은 건너뛰고, 새로 맞힌 대상을 목록에 더한다.
+    // 같은 타격의 다른 판정(낫 궤적)과 맞힌 대상을 공유해 한 대상이 두 번 맞지 않게 할 때 쓴다.
+    public static void DealDamage(
+        Transform origin,
+        EliteAttackData attack,
+        LayerMask targetMask,
+        float sizeScale,
+        List<IDamageable> damaged = null
+    )
     {
         if (attack == null
             || attack.Shape == EliteAttack.AttackShape.Projectile
@@ -17,10 +28,15 @@ public static class EliteAttackHitbox
         }
 
         Collider[] hits = Overlap(origin, attack, targetMask, sizeScale);
-        var damaged = new List<IDamageable>(hits.Length);
+        damaged ??= new List<IDamageable>(hits.Length);
 
         foreach (Collider hit in hits)
         {
+            if (attack.Shape == EliteAttack.AttackShape.Fan && !IsInFan(origin, attack, hit.bounds, sizeScale))
+            {
+                continue;
+            }
+
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
             if (damageable == null || damaged.Contains(damageable))
             {
@@ -45,6 +61,28 @@ public static class EliteAttackHitbox
         }
 
         return Physics.OverlapSphere(GetHitCenter(origin, attack, sizeScale), radius, targetMask, QueryTriggerInteraction.Ignore);
+    }
+
+    // 대상 콜라이더가 부채꼴 안에 걸치는지. 지면(XZ)에서 꼭짓점 기준 방향 각도로 판단하고,
+    // 대상의 두께만큼 각도에 여유를 줘서 몸 일부만 걸쳐도 맞게 한다. 거리는 앞선 구 검사가 거른다.
+    private static bool IsInFan(Transform origin, EliteAttackData attack, Bounds bounds, float sizeScale)
+    {
+        Vector3 toTarget = bounds.center - GetHitCenter(origin, attack, sizeScale);
+        toTarget.y = 0f;
+
+        float distance = toTarget.magnitude;
+        float extent = Mathf.Max(bounds.extents.x, bounds.extents.z);
+        if (distance <= extent)
+        {
+            return true;
+        }
+
+        Vector3 forward = origin.forward;
+        forward.y = 0f;
+
+        float angle = Vector3.Angle(forward, toTarget);
+        float margin = Mathf.Asin(extent / distance) * Mathf.Rad2Deg;
+        return angle <= attack.FanAngle * 0.5f + margin;
     }
 
     // 공격이 향하는 끝점. 투사체·빔은 레인 끝, 나머지는 판정 중심에서 정면으로 조금 나간 점(효과 방향용)이다.
@@ -103,6 +141,10 @@ public static class EliteAttackHitbox
                 DrawProjectileGizmo(origin, attack, sizeScale);
                 break;
 
+            case EliteAttack.AttackShape.Fan:
+                DrawFanGizmo(origin, attack, sizeScale);
+                break;
+
             // 낫 궤적은 고정된 범위가 없다. 기준점은 DrawTraceGizmos 가 그린다.
             case EliteAttack.AttackShape.WeaponTrace:
                 break;
@@ -140,6 +182,25 @@ public static class EliteAttackHitbox
 
             previous = point;
         }
+    }
+
+    // 부채꼴을 꼭짓점 높이의 평면에 그린다. 양 옆 변과 호를 선분으로 잇는다.
+    private static void DrawFanGizmo(Transform origin, EliteAttackData attack, float sizeScale)
+    {
+        Vector3 apex = GetHitCenter(origin, attack, sizeScale);
+        float radius = attack.Radius * sizeScale;
+        float halfAngle = attack.FanAngle * 0.5f;
+        Vector3 previous = apex;
+
+        for (int i = 0; i <= FanGizmoSegments; i++)
+        {
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, (float)i / FanGizmoSegments);
+            Vector3 point = apex + Quaternion.AngleAxis(angle, Vector3.up) * origin.forward * radius;
+            Gizmos.DrawLine(previous, point);
+            previous = point;
+        }
+
+        Gizmos.DrawLine(previous, apex);
     }
 
     private static void DrawProjectileGizmo(Transform origin, EliteAttackData attack, float sizeScale)

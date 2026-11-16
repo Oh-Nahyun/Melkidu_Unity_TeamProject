@@ -42,6 +42,10 @@ public class EliteWeaponTrace
 
     public bool IsActive { get; private set; }
 
+    // 이번 판정 창에서 맞힌 대상. 같은 타격의 범위 판정(마무리 타격)과 공유해 한 대상이 두 번 맞지 않게 한다.
+    // 판정 창이 열릴 때(Begin) 비워진다.
+    public List<IDamageable> DamagedThisWindow => _damaged;
+
     // 기준점이 하나도 없으면 궤적을 만들 수 없다.
     public bool IsUsable => _points.Length > 0;
 

@@ -27,6 +27,9 @@ public class EliteAttack : MonoBehaviour
         // 낫 궤적. 판정 창 동안 낫이 실제로 지나간 자리에 있는 대상이 그 순간 맞는다(EliteWeaponTrace).
         // Distance / Radius / Height 는 쓰지 않고, 바닥 예고도 그리지 않는다.
         WeaponTrace = 5,
+
+        // 정면 부채꼴. Distance 지점(효과가 시작되는 곳)을 꼭짓점으로, Radius 길이와 FanAngle 각도로 펼쳐진 범위를 판정한다.
+        Fan = 6,
     }
 
     // 땅 속성 효과와 손에서 던지는 투사체가 시작되는 위치.
@@ -108,6 +111,9 @@ public class EliteAttack : MonoBehaviour
 
     // 이번 판정 창에서 낫이 이미 대상에 닿았는지. 맞은 뒤에는 같은 타격을 패링할 수 없다.
     private bool _traceHitLanded;
+
+    // 이번 판정 창에서 함께 발동한 마무리 타격(EliteAttackData.Finisher). 판정 창이 닫힐 때 범위 데미지를 준다.
+    private EliteAttackData _activeFinisher;
 
     // 지금 재생 중인 땅 속성 효과(빔 등). 공격이 끊기거나 사망하면 같이 끈다.
     private BaseVfx _activeVfx;
@@ -270,6 +276,11 @@ public class EliteAttack : MonoBehaviour
         _parriedThisWindow = false;
         _traceHitLanded = false;
 
+        float nextHitDelay = GetNextHitDelay(stateHash, out bool isNextHitFinal);
+
+        // 콤보의 마지막 타격이면 마무리 타격을 함께 발동한다.
+        _activeFinisher = nextHitDelay <= 0f ? attack.Finisher : null;
+
         if (attack.Shape == AttackShape.Projectile)
         {
             SpawnProjectile(attack);
@@ -280,15 +291,29 @@ public class EliteAttack : MonoBehaviour
         }
 
         PlayElementVfx(attack);
+        if (_activeFinisher != null)
+        {
+            PlayElementVfx(_activeFinisher);
+        }
 
         if (_rig.Telegraph != null)
         {
-            _rig.Telegraph.Impact(GetNextHitDelay(stateHash));
+            _rig.Telegraph.Impact(nextHitDelay);
+
+            // 다음 타격이 마무리 타격이면 그 범위의 바닥 예고를 다음 타격 시점에 맞춰 차오르게 한다.
+            if (isNextHitFinal && attack.Finisher != null)
+            {
+                _rig.Telegraph.Begin(attack.Finisher, nextHitDelay);
+            }
         }
 
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackHit(attack);
+            if (_activeFinisher != null)
+            {
+                _rig.Sound.PlayAttackImpact(_activeFinisher);
+            }
         }
     }
 
@@ -300,7 +325,9 @@ public class EliteAttack : MonoBehaviour
         }
 
         EliteAttackData attack = _current;
+        EliteAttackData finisher = _activeFinisher;
         _hitWindowOpen = false;
+        _activeFinisher = null;
 
         if (attack == null || _parriedThisWindow)
         {
@@ -309,7 +336,10 @@ public class EliteAttack : MonoBehaviour
 
         // 투사체와 낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서는 건너뛴다(DealDamage 가 거른다).
         // 낫 궤적은 이번 프레임의 마지막 구간까지 LateUpdate 에서 검사한 뒤 끝난다.
-        EliteAttackHitbox.DealDamage(transform, attack, _targetMask, _rig.SizeScale);
+        // 낫 궤적과 마무리 범위가 맞힌 대상을 공유하므로, 둘 중 먼저 닿은 쪽만 데미지를 준다.
+        List<IDamageable> damaged = _trace.DamagedThisWindow;
+        EliteAttackHitbox.DealDamage(transform, attack, _targetMask, _rig.SizeScale, damaged);
+        EliteAttackHitbox.DealDamage(transform, finisher, _targetMask, _rig.SizeScale, damaged);
     }
 
     // 공격이 끊기거나 사망했을 때 재생 중인 땅 속성 효과(빔 등)를 끈다. EliteRig 가 호출한다.
@@ -405,6 +435,7 @@ public class EliteAttack : MonoBehaviour
     {
         _parriedThisWindow = true;
         _hitWindowOpen = false;
+        _activeFinisher = null;
         _trace.End();
     }
 
@@ -412,6 +443,7 @@ public class EliteAttack : MonoBehaviour
     public void CancelAttack()
     {
         _hitWindowOpen = false;
+        _activeFinisher = null;
         _attackCancelled = true;
         _hitCueArmed = false;
         _trace.End();
@@ -488,17 +520,24 @@ public class EliteAttack : MonoBehaviour
     }
 
     // 같은 공격 클립에서 다음 AnimEvent_HitOn 까지 남은 시간(초). 콤보의 마지막 타격이면 0을 돌려준다.
+    // isNextHitFinal 은 다음 타격이 콤보의 마지막 타격인지다.
     // 콤보 타수와 간격은 클립의 애니메이션 이벤트에서 읽으므로 따로 설정할 필요가 없다.
-    private float GetNextHitDelay(int stateHash)
+    private float GetNextHitDelay(int stateHash, out bool isNextHitFinal)
     {
+        isNextHitFinal = false;
+
         if (!TryGetPlayback(stateHash, out HitTimeline timeline, out float now, out float playbackSpeed))
             return 0f;
 
-        foreach (float hitTime in timeline.HitTimes)
+        float[] hitTimes = timeline.HitTimes;
+        for (int i = 0; i < hitTimes.Length; i++)
         {
             // 지금 처리 중인 HitOn 자신은 건너뛴다.
-            if (hitTime > now + NextHitEpsilon)
-                return (hitTime - now) / playbackSpeed;
+            if (hitTimes[i] > now + NextHitEpsilon)
+            {
+                isNextHitFinal = i == hitTimes.Length - 1;
+                return (hitTimes[i] - now) / playbackSpeed;
+            }
         }
 
         return 0f;

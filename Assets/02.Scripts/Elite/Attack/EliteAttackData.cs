@@ -17,14 +17,17 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("한 번 맞았을 때 들어가는 데미지")]
     [SerializeField] private float _damage = 25f;
 
-    [Tooltip("정면으로 띄우는 판정 중심 거리. 투사체·빔은 시작 위치.")]
+    [Tooltip("정면으로 띄우는 판정 중심 거리. 투사체·빔은 시작 위치, 부채꼴은 꼭짓점 위치.")]
     [SerializeField] private float _distance = 1.8f;
 
-    [Tooltip("판정 구 반지름. 투사체·빔은 폭의 절반.")]
+    [Tooltip("판정 구 반지름. 투사체·빔은 폭의 절반, 부채꼴은 꼭짓점에서 호까지의 길이.")]
     [SerializeField] private float _radius = 1.6f;
 
     [Tooltip("판정 중심 높이")]
     [SerializeField] private float _height = 1.1f;
+
+    [Tooltip("부채꼴(Fan) 공격의 펼쳐지는 전체 각도 (도). 정면을 기준으로 좌우 절반씩 펼쳐진다.")]
+    [SerializeField, Range(1f, 360f)] private float _fanAngle = 70f;
 
     [Tooltip("투사체 속도 (m/s)")]
     [SerializeField] private float _projectileSpeed = 13f;
@@ -50,6 +53,10 @@ public class EliteAttackData : ScriptableObject
 
     [Tooltip("AI 가 이 공격을 고를 수 있는 플레이어와의 최대 거리 (m). 예고 중 플레이어가 이보다 멀어지면 취소 기준도 늘어난다.")]
     [SerializeField] private float _maxUseDistance = 3f;
+
+    [Header("마무리 타격")]
+    [Tooltip("콤보의 마지막 타격(AnimEvent_HitOn)에서 함께 발동할 공격. 그 공격의 바닥 예고·땅 속성 효과·충격음·범위 판정이 이 공격의 판정에 더해진다. 비우면 없다.")]
+    [SerializeField] private EliteAttackData _finisher;
 
     [Header("소리")]
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
@@ -89,6 +96,8 @@ public class EliteAttackData : ScriptableObject
     public float Distance => _distance;
     public float Radius => _radius;
     public float Height => _height;
+    public float FanAngle => _fanAngle;
+    public EliteAttackData Finisher => _finisher;
     public float ProjectileSpeed => _projectileSpeed;
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;
