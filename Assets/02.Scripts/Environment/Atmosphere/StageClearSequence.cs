@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 
 // 스테이지 클리어 연출(Timeline TL_StageClear)을 재생한다.
-// 실제 연결 때는 스테이지 코드가 마지막 적을 처치했을 때 PlayClear()를 부른다.
+// _battleZones(잡몹 담당 BattleZone)가 모든 웨이브를 끝내면 PlayClear()를, 다음 구역 전투가 시작되면 ResetToCombat()을 부른다.
 // 처치 순간 잠깐 느려지는 연출: Timeline이 _timeScale을 움직이고 이 스크립트가 Time.timeScale에 넣는다.
 // Timeline은 실제 시간(Unscaled)으로 흐르므로 느려지는 동안에도 연출 길이는 그대로다.
 // 보스 등장(PlayBossEntry): 클리어 후 고요한 밤이 다시 핏빛 밤으로 돌아간다(TL_BossEntry). 실제 연결 때는 보스가 나타날 때 부른다.
@@ -19,6 +19,10 @@ public class StageClearSequence : MonoBehaviour
 
     [SerializeField]
     private PlayableAsset _bossEntryTimeline;
+
+    [Tooltip("클리어되면 클리어 연출을, 전투가 시작되면 전투 상태로 되돌리는 구역들")]
+    [SerializeField]
+    private BattleZone[] _battleZones;
 
     [Tooltip("웨이브 표시를 불태워 없앨 HUD 연출")]
     [SerializeField]
@@ -46,6 +50,15 @@ public class StageClearSequence : MonoBehaviour
         _director.extrapolationMode = DirectorWrapMode.Hold;
     }
 
+    private void OnEnable()
+    {
+        foreach (BattleZone zone in _battleZones)
+        {
+            zone.OnZoneStarted += HandleZoneStarted;
+            zone.OnZoneCleared += PlayClear;
+        }
+    }
+
     private void Update()
     {
         if (_useTestKeys)
@@ -57,6 +70,12 @@ public class StageClearSequence : MonoBehaviour
 
     private void OnDisable()
     {
+        foreach (BattleZone zone in _battleZones)
+        {
+            zone.OnZoneStarted -= HandleZoneStarted;
+            zone.OnZoneCleared -= PlayClear;
+        }
+
         StopDrivingTimeScale();
     }
 
@@ -95,6 +114,13 @@ public class StageClearSequence : MonoBehaviour
         PlayFromStart(_clearTimeline);
         _director.Evaluate();
         _director.Pause();
+    }
+
+    // 이전 구역의 클리어 연출(고요한 밤)이 남아 있으면 핏빛 밤으로 되돌린다
+    private void HandleZoneStarted()
+    {
+        if (IsCleared)
+            ResetToCombat();
     }
 
     private void HandleTestKeys()
