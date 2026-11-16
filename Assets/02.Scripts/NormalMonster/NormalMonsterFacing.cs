@@ -37,6 +37,9 @@ public class NormalMonsterFacing : MonoBehaviour
     private NormalMonsterAnimation _animation;
     private NavMeshAgent _agent;
 
+    // true면 이동 중에도 목표를 바라본다. SetFaceTargetWhileMoving으로 바꾼다.
+    private bool _faceTargetWhileMoving;
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -45,6 +48,12 @@ public class NormalMonsterFacing : MonoBehaviour
 
         // 에이전트가 이동 방향으로 몸을 돌리면 이 컴포넌트의 회전과 충돌한다.
         _agent.updateRotation = false;
+    }
+
+    // 풀에서 다시 꺼냈을 때 이전 설정이 남지 않게 한다.
+    private void OnEnable()
+    {
+        _faceTargetWhileMoving = false;
     }
 
     private void Update()
@@ -74,12 +83,20 @@ public class NormalMonsterFacing : MonoBehaviour
         _target = target;
     }
 
+    // true면 이동 중에도 이동 방향 대신 목표를 바라본다. 포위 슬롯으로 옆걸음질할 때 Surround 상태가 켠다.
+    // 목표가 없으면 평소처럼 이동 방향을 본다.
+    public void SetFaceTargetWhileMoving(bool faceTarget)
+    {
+        _faceTargetWhileMoving = faceTarget;
+    }
+
     // 바라볼 수평 방향을 구한다. 이동 중이면 이동 방향, 멈춰 있으면 목표 방향이다.
     // 바라볼 방향이 없으면(이동하지 않고 목표도 없거나 같은 위치) false를 돌려준다.
     private bool TryGetLookDirection(out Vector3 lookDirection)
     {
         // 1. 이동 중이면 에이전트가 가려는 방향을 본다. 높이 차이는 무시하고 수평 방향만 본다.
-        if (_agent.isOnNavMesh)
+        //    목표를 계속 바라보도록 설정했으면 건너뛴다.
+        if (_agent.isOnNavMesh && !(_faceTargetWhileMoving && _target != null))
         {
             lookDirection = _agent.desiredVelocity;
             lookDirection.y = 0f;

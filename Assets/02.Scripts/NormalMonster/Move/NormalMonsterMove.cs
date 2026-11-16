@@ -27,35 +27,8 @@ public class NormalMonsterMove : MonoBehaviour
     [SerializeField, Min(MinKnockbackDuration)]
     private float _knockbackDuration = 0.2f;
 
-    [Tooltip("맴돌 때 도는 방향(시계/반시계)을 바꾸는 간격의 최소·최대(초). 그 사이에서 무작위로 정한다")]
-    [SerializeField, Min(0f)]
-    private float _surroundTurnIntervalMin = 2f;
-
-    [SerializeField, Min(0f)]
-    private float _surroundTurnIntervalMax = 4f;
-
-    [Tooltip("맴돌기 반경이 목표 반경에서 이 거리(m)만큼 벗어나면 안쪽·바깥쪽으로 최대 세기로 붙는다")]
-    [SerializeField, Min(MinRadiusCorrectionDistance)]
-    private float _surroundRadiusCorrectionDistance = 1f;
-
     // 넉백 시간의 최소값(초). 0으로 나누지 않게 한다.
     private const float MinKnockbackDuration = 0.01f;
-
-    // 반경 보정 거리의 최소값(m). 0으로 나누지 않게 한다.
-    private const float MinRadiusCorrectionDistance = 0.01f;
-
-    // 맴돌다가 이번 프레임에 가려던 거리의 이 비율보다 덜 움직였으면 벽이나 NavMesh 끝에 막힌 것으로 본다.
-    private const float SurroundBlockedMoveRatio = 0.5f;
-
-    // 막혀서 방향을 바꾼 뒤, 이 시간(초) 동안은 다시 막혀도 방향을 바꾸지 않는다. 구석에서 방향이 매 프레임 뒤집히지 않게 한다.
-    private const float SurroundBlockedTurnCooldown = 0.5f;
-
-    // 시계 방향(위에서 볼 때)과 반시계 방향을 나타내는 부호.
-    private const float ClockwiseSign = -1f;
-    private const float CounterClockwiseSign = 1f;
-
-    // 처음 도는 방향을 반반 확률로 고른다.
-    private const float HalfChance = 0.5f;
 
     // 밀어낼 방향 벡터가 이보다 짧으면 방향을 정할 수 없으므로 밀지 않는다.
     private const float MinDirectionSqrMagnitude = 0.0001f;
@@ -89,19 +62,11 @@ public class NormalMonsterMove : MonoBehaviour
     private Vector3 _knockbackVelocity;
     private float _knockbackRemaining;
 
-    // 맴도는 중이면 true. 대상이 파괴되면 _surroundTarget만으로는 구분할 수 없어 따로 둔다.
+    // 포위 슬롯으로 걸어가는 중이면 true. 이때는 맴돌기 속도로 걷는다.
     private bool _isSurrounding;
-    private Transform _surroundTarget;
 
-    // 이번 맴돌기에서 유지하려는 반경(m). 최소·최대 맴돌기 거리 사이에서 시작할 때 정한다.
-    private float _surroundRadius;
-
-    // 도는 방향. CounterClockwiseSign 또는 ClockwiseSign.
-    private float _surroundDirection;
-
-    // 다음에 도는 방향을 바꿀 시각과, 막혀서 방향을 바꿀 수 있게 되는 시각.
-    private float _nextSurroundTurnTime;
-    private float _surroundBlockedTurnReadyTime;
+    // 프리팹에 설정된 회피 우선순위. 공격 차례를 얻어 우선순위를 올렸다가 되돌릴 때 쓴다.
+    private int _defaultAvoidancePriority;
 
     // 넉백으로 밀려나는 중이면 true.
     public bool IsKnockedBack => _knockbackRemaining > 0f;
@@ -114,6 +79,7 @@ public class NormalMonsterMove : MonoBehaviour
         _monster = GetComponent<NormalMonster>();
         _animation = GetComponent<NormalMonsterAnimation>();
         _agent = GetComponent<NavMeshAgent>();
+        _defaultAvoidancePriority = _agent.avoidancePriority;
     }
 
     // 풀에서 다시 꺼낼 때도 호출된다. 기획 수치(NormalMonsterStat)를 반영한다.
@@ -129,6 +95,9 @@ public class NormalMonsterMove : MonoBehaviour
         // 걷기에서 시작한다. 달려야 하면 AI 상태가 SetRunning으로 알린다.
         _isRunning = false;
         _agent.speed = _walkSpeed;
+
+        // 이전 생애에 공격 차례를 가진 채 풀로 돌아갔어도 원래 우선순위로 시작한다.
+        _agent.avoidancePriority = _defaultAvoidancePriority;
     }
 
     // 추적 도중 풀로 돌아가도 다음에 꺼냈을 때 이전 추적이 남지 않게 한다.
@@ -145,10 +114,6 @@ public class NormalMonsterMove : MonoBehaviour
         if (_isChasing)
         {
             UpdateChase();
-        }
-        else if (_isSurrounding)
-        {
-            UpdateSurround();
         }
 
         // 멈춘 뒤에도 계속 넘겨야 Speed가 0까지 부드럽게 내려간다.
@@ -183,23 +148,43 @@ public class NormalMonsterMove : MonoBehaviour
         _isRunning = isRunning;
     }
 
-    // 대상 주위를 둥글게 돈다. 추적 중이었으면 추적을 멈춘다. 대상이 없으면 멈춘다.
-    // 반경은 NormalMonsterStat의 최소·최대 맴돌기 거리 사이에서 무작위로 정하고, 그 반경을 유지하며 옆으로 돈다.
-    // 경로를 쓰지 않고 에이전트를 직접 옮긴다. 그래서 desiredVelocity가 0이라 NormalMonsterFacing은 계속 대상을 바라본다.
-    // 벽이나 NavMesh 끝에 막히면 반대 방향으로 돈다. 다른 몬스터와 겹치지 않게 피하는 처리는 아직 없다.
-    public void StartSurround(Transform target)
+    // 포위 슬롯으로 걷기 시작한다. 추적 중이었으면 추적을 멈춘다. 속도는 NormalMonsterStat의 맴돌기 속도다.
+    // 갈 곳은 Surround 상태가 SetSurroundDestination으로 계속 넣어 준다.
+    // 경로(SetDestination)로 움직이므로 NavMeshAgent의 회피가 동작해 다른 몬스터와 겹치지 않는다.
+    public void StartSurround()
     {
         Stop();
-        if (target == null)
+        _isSurrounding = true;
+    }
+
+    // 포위 슬롯 위치를 넣는다. 매 프레임 불러도 되고, 마지막 목적지에서 _repathDistance 넘게 바뀌었을 때만 경로를 다시 계산한다.
+    // 슬롯이 천천히 돌기 때문에 이 위치를 따라가는 것만으로 타깃 주위를 맴돈다.
+    public void SetSurroundDestination(Vector3 destination)
+    {
+        if (!_isSurrounding || !IsAgentReady())
             return;
 
-        NormalMonsterStat stat = _monster.Stat;
-        _isSurrounding = true;
-        _surroundTarget = target;
-        _surroundRadius = Random.Range(stat.SurroundMinDistance, stat.SurroundMaxDistance);
-        _surroundDirection = Random.value < HalfChance ? ClockwiseSign : CounterClockwiseSign;
-        _surroundBlockedTurnReadyTime = Time.time;
-        ScheduleSurroundTurn();
+        if (_hasDestination && (destination - _destination).sqrMagnitude <= _repathDistance * _repathDistance)
+            return;
+
+        if (_agent.SetDestination(destination))
+        {
+            _destination = destination;
+            _hasDestination = true;
+        }
+    }
+
+    // 회피 우선순위를 바꾼다. 값이 작을수록 다른 에이전트가 이 에이전트를 피한다.
+    // 공격 차례를 얻은 몬스터가 무리를 뚫고 들어가도록 AttackManager가 낮춘다.
+    public void SetAvoidancePriority(int priority)
+    {
+        _agent.avoidancePriority = priority;
+    }
+
+    // 회피 우선순위를 프리팹 값으로 되돌린다. 공격 차례를 반납할 때 호출된다.
+    public void RestoreAvoidancePriority()
+    {
+        _agent.avoidancePriority = _defaultAvoidancePriority;
     }
 
     // 추적·맴돌기·넉백을 끝내고 그 자리에서 멈춘다. 움직이는 중이 아니어도 호출할 수 있다.
@@ -209,7 +194,6 @@ public class NormalMonsterMove : MonoBehaviour
         _chaseTarget = null;
         _isHolding = false;
         _isSurrounding = false;
-        _surroundTarget = null;
         _knockbackRemaining = 0f;
 
         HaltAgent();
@@ -229,11 +213,11 @@ public class NormalMonsterMove : MonoBehaviour
         _knockbackRemaining = _knockbackDuration;
     }
 
-    // 에이전트의 최고 속도를 걷기 또는 달리기 속도 쪽으로 조금씩 옮긴다.
+    // 에이전트의 최고 속도를 목표 속도 쪽으로 조금씩 옮긴다.
     // 실제 속도가 따라 바뀌고, 그 속도를 애니메이션에 넘기므로 걷기와 달리기가 끊기지 않고 섞인다.
     private void UpdateMaxSpeed()
     {
-        float targetSpeed = _isRunning ? _runSpeed : _walkSpeed;
+        float targetSpeed = GetTargetMaxSpeed();
         if (_paceChangeDuration <= 0f)
         {
             _agent.speed = targetSpeed;
@@ -243,6 +227,15 @@ public class NormalMonsterMove : MonoBehaviour
         // 걷기 속도와 달리기 속도의 차이를 _paceChangeDuration초에 걸쳐 옮기는 빠르기(m/s²).
         float changeRate = (_runSpeed - _walkSpeed) / _paceChangeDuration;
         _agent.speed = Mathf.MoveTowards(_agent.speed, targetSpeed, changeRate * Time.deltaTime);
+    }
+
+    // 지금 향해야 할 최고 속도(m/s). 포위 슬롯으로 갈 때는 Walk2 보폭에 맞춘 맴돌기 속도다.
+    private float GetTargetMaxSpeed()
+    {
+        if (_isSurrounding)
+            return _monster.Stat.SurroundMoveSpeed;
+
+        return _isRunning ? _runSpeed : _walkSpeed;
     }
 
     // 넉백 중이면 이번 프레임에 밀려날 만큼 에이전트를 옮긴다. 경로를 쓰지 않고 위치만 옮긴다.
@@ -299,78 +292,6 @@ public class NormalMonsterMove : MonoBehaviour
             _destination = targetPosition;
             _hasDestination = true;
         }
-    }
-
-    // 맴도는 중 매 프레임 호출한다. 대상 둘레의 접선 방향으로 가면서 목표 반경 쪽으로 조금씩 붙는다.
-    private void UpdateSurround()
-    {
-        // 맴도는 도중 대상이 파괴되면 스스로 멈춘다.
-        if (_surroundTarget == null)
-        {
-            Stop();
-            return;
-        }
-
-        if (!IsAgentReady())
-            return;
-
-        // 1. 대상에서 몬스터로 향하는 수평 방향과 현재 반경을 구한다. 대상과 같은 위치면 몬스터 뒤쪽을 바깥으로 본다.
-        Vector3 fromTarget = transform.position - _surroundTarget.position;
-        fromTarget.y = 0f;
-        float radius = fromTarget.magnitude;
-        Vector3 outward = radius * radius < MinDirectionSqrMagnitude ? -transform.forward : fromTarget / radius;
-
-        // 2. 정해진 시간마다 도는 방향을 바꾼다. 한 방향으로만 계속 돌면 기계적으로 보이기 때문이다.
-        if (Time.time >= _nextSurroundTurnTime)
-        {
-            ReverseSurroundDirection();
-        }
-
-        // 3. 접선 방향과 반경 보정 방향을 합친다. 최소·최대 거리 밖이면 최대 세기로 안쪽·바깥쪽으로 붙는다.
-        NormalMonsterStat stat = _monster.Stat;
-        float radialWeight;
-        if (radius < stat.SurroundMinDistance)
-        {
-            radialWeight = 1f;
-        }
-        else if (radius > stat.SurroundMaxDistance)
-        {
-            radialWeight = -1f;
-        }
-        else
-        {
-            radialWeight = Mathf.Clamp((_surroundRadius - radius) / _surroundRadiusCorrectionDistance, -1f, 1f);
-        }
-
-        Vector3 tangent = Vector3.Cross(Vector3.up, outward) * _surroundDirection;
-        Vector3 moveDirection = (tangent + outward * radialWeight).normalized;
-        Vector3 delta = moveDirection * (stat.SurroundMoveSpeed * Time.deltaTime);
-
-        // 4. 에이전트를 옮긴다. NavMesh 밖으로는 나가지 않으므로 벽이나 끝에서는 덜 움직인다.
-        Vector3 before = transform.position;
-        _agent.Move(delta);
-
-        // 5. 가려던 거리보다 많이 덜 움직였으면 막힌 것으로 보고 반대로 돈다.
-        Vector3 moved = transform.position - before;
-        moved.y = 0f;
-        float blockedSqrDistance = delta.sqrMagnitude * SurroundBlockedMoveRatio * SurroundBlockedMoveRatio;
-        if (moved.sqrMagnitude < blockedSqrDistance && Time.time >= _surroundBlockedTurnReadyTime)
-        {
-            ReverseSurroundDirection();
-            _surroundBlockedTurnReadyTime = Time.time + SurroundBlockedTurnCooldown;
-        }
-    }
-
-    // 도는 방향을 뒤집고, 다음에 방향을 바꿀 시각을 다시 정한다.
-    private void ReverseSurroundDirection()
-    {
-        _surroundDirection = -_surroundDirection;
-        ScheduleSurroundTurn();
-    }
-
-    private void ScheduleSurroundTurn()
-    {
-        _nextSurroundTurnTime = Time.time + Random.Range(_surroundTurnIntervalMin, _surroundTurnIntervalMax);
     }
 
     // 경로를 지우고 그 자리에 세운다. 추적 여부(_isChasing)는 바꾸지 않는다.

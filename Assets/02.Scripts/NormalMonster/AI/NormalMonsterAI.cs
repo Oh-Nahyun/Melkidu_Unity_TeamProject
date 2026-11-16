@@ -43,6 +43,10 @@ public class NormalMonsterAI : MonoBehaviour
     // 이 시각 전에는 공격을 시작하지 않는다.
     private float _attackBlockedUntil;
 
+    // 공격 차례·포위 슬롯·밀쳐내기를 나눠 주는 씬 관리자. 켜질 때 등록하고 꺼질 때 해제한다.
+    // 씬에 없으면 null이고, 그때는 토큰 없이 바로 공격한다(예전 동작).
+    private AttackManager _attackManager;
+
     // 추적·공격 대상. TryFindTarget이 찾아 넣고, 비활성화될 때 비운다.
     private Transform _target;
 
@@ -121,6 +125,60 @@ public class NormalMonsterAI : MonoBehaviour
         _attackBlockedUntil = Time.time + _postSpawnAttackDelay;
     }
 
+    // 공격 토큰을 가지고 있으면 true. AttackManager가 없으면 늘 공격할 수 있으므로 true다.
+    public bool HasAttackToken => _attackManager == null || _attackManager.HasToken(this);
+
+    // 공격 토큰을 요청한다. 받으면(또는 이미 있으면) true. 못 받으면 AttackManager의 대기열에 선다.
+    public bool TryAcquireAttackToken()
+    {
+        return _attackManager == null || _attackManager.RequestAttack(this);
+    }
+
+    // 공격 토큰을 반납하고 대기열에서도 빠진다. 이미 반납했으면 아무 일도 없다.
+    // Attack 상태 Exit와, Chase·Attack이 아닌 상태로 바뀔 때(ChangeState) 호출된다.
+    public void ReleaseAttackToken()
+    {
+        if (_attackManager != null)
+        {
+            _attackManager.ReleaseAttack(this);
+        }
+    }
+
+    // 대기열에서만 빠진다. 토큰은 그대로 둔다. Surround 상태를 나갈 때 호출한다.
+    public void WithdrawAttackRequest()
+    {
+        if (_attackManager != null)
+        {
+            _attackManager.WithdrawRequest(this);
+        }
+    }
+
+    // 이 몬스터가 맴돌 포위 슬롯 위치. AttackManager가 없으면 지금 위치(제자리)다.
+    public Vector3 GetSurroundPosition()
+    {
+        return _attackManager != null ? _attackManager.GetSurroundPosition(this) : transform.position;
+    }
+
+    // 포위 슬롯을 돌려준다. Surround 상태를 나갈 때 호출한다.
+    public void LeaveSurround()
+    {
+        if (_attackManager != null)
+        {
+            _attackManager.LeaveSurround(this);
+        }
+    }
+
+    // 타깃이 수평 거리 distance(m) 안에 있으면 true. 타깃이 없으면 false.
+    public bool IsTargetWithin(float distance)
+    {
+        if (!HasTarget)
+            return false;
+
+        Vector3 toTarget = _target.position - transform.position;
+        toTarget.y = 0f;
+        return toTarget.sqrMagnitude <= distance * distance;
+    }
+
     // 웨이브에 사망을 알린다. Dead 상태가 들어갈 때 호출한다. WaveMember가 한 번만 알리게 막는다.
     public void ReportDeathToWave()
     {
@@ -168,6 +226,8 @@ public class NormalMonsterAI : MonoBehaviour
         // 이전 생애의 공격 금지 설정이 남지 않게 한다. 스폰한 쪽이 꺼낸 뒤 다시 넣는다.
         _postSpawnAttackDelay = 0f;
         _attackBlockedUntil = 0f;
+
+        TryRegisterToAttackManager();
     }
 
     private void OnDisable()
@@ -175,12 +235,25 @@ public class NormalMonsterAI : MonoBehaviour
         _isInitialStatePending = false;
         _stateMachine.Clear();
 
+        // 풀로 돌아가면 토큰·대기열·슬롯을 모두 반납한다. 관리자가 먼저 파괴됐으면 할 일이 없다.
+        if (_attackManager != null)
+        {
+            _attackManager.Unregister(this);
+            _attackManager = null;
+        }
+
         // 풀에서 다시 꺼냈을 때 이전 타깃을 그대로 쫓지 않고 다시 찾게 한다.
         _target = null;
     }
 
     private void Update()
     {
+        // 씬에 직접 배치한 몬스터는 AttackManager보다 먼저 켜질 수 있어 등록될 때까지 다시 시도한다.
+        if (_attackManager == null)
+        {
+            TryRegisterToAttackManager();
+        }
+
         if (_isInitialStatePending)
         {
             // ChangeState가 성공하면 예약 플래그도 끈다.
@@ -287,22 +360,66 @@ public class NormalMonsterAI : MonoBehaviour
         }
 
         _isInitialStatePending = false;
+
+        // 토큰은 다가가 공격하는 동안(Chase·Attack)만 가진다. 피격·그로기·넉백·사망 등으로 빠지면 바로 반납한다.
+        // 공격이 끝나 Idle로 가는 경우는 Attack 상태 Exit에서도 반납한다.
+        if (nextStateType != NormalMonsterStateType.Chase && nextStateType != NormalMonsterStateType.Attack)
+        {
+            ReleaseAttackToken();
+        }
+
+        // 공격하러 나간 동안 비워 둔 포위 슬롯은 공격을 마치고 돌아오는 흐름(Idle → Chase → Surround)에서만 유지한다.
+        // 피격·그로기·넉백·사망으로 빠지면 슬롯을 돌려줘 남은 몬스터가 그 자리를 메우게 한다.
+        if (nextStateType == NormalMonsterStateType.Hit
+            || nextStateType == NormalMonsterStateType.Groggy
+            || nextStateType == NormalMonsterStateType.Knockback
+            || nextStateType == NormalMonsterStateType.Dead)
+        {
+            LeaveSurround();
+        }
+
         return true;
+    }
+
+    // 다른 잡몹이 패링당해 주변으로 밀려났다고 알린다. AttackManager.PushAround가 호출한다.
+    // 기존 Knockback 상태로 direction 쪽으로 distance(m)만큼 밀려난다. 피해는 없다.
+    // 사망·소환·그로기 중이면 밀리지 않는다(NotifyDamaged와 같은 우선순위).
+    public void NotifyPushed(Vector3 direction, float distance)
+    {
+        if (ApplyForcedTransitions())
+            return;
+
+        StartKnockback(direction, distance);
+    }
+
+    private void TryRegisterToAttackManager()
+    {
+        AttackManager manager = AttackManager.Instance;
+        if (manager == null || !manager.isActiveAndEnabled)
+            return;
+
+        _attackManager = manager;
+        _attackManager.Register(this);
     }
 
     // 넉백 공격에 맞았을 때 공격 방향으로 밀려난다. 거리는 넉백 종류에 따라 NormalMonsterStat에서 정한다.
     // 경직 면역과 상관없이 넉백된다. 넉백 중에 또 넉백 공격을 맞으면 처음부터 다시 밀려난다.
     private void BeginKnockback(in DamageInfo damageInfo)
     {
-        // 공격 방향을 알 수 없으면 몬스터가 보는 반대쪽(뒤)으로 민다.
-        Vector3 direction = damageInfo.HitDirection;
+        StartKnockback(damageInfo.HitDirection, _monster.Stat.GetKnockbackDistance(damageInfo.Knockback));
+    }
+
+    // Knockback 상태로 direction 쪽(수평)으로 distance(m)만큼 밀려난다. 이미 넉백 중이면 처음부터 다시 밀려난다.
+    private void StartKnockback(Vector3 direction, float distance)
+    {
+        // 방향을 알 수 없으면 몬스터가 보는 반대쪽(뒤)으로 민다.
         direction.y = 0f;
         if (direction.sqrMagnitude < MinDirectionSqrMagnitude)
         {
             direction = -transform.forward;
         }
 
-        _knockbackState.Prepare(direction, _monster.Stat.GetKnockbackDistance(damageInfo.Knockback));
+        _knockbackState.Prepare(direction, distance);
         if (!ChangeState(NormalMonsterStateType.Knockback) && IsInState(NormalMonsterStateType.Knockback))
         {
             _knockbackState.Restart();
