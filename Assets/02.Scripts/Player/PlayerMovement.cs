@@ -23,6 +23,9 @@ public class PlayerMovement : MonoBehaviour
 
     [SerializeField] private float _attackRotationDuration = 0.15f; // 공격 시작 후 회전을 허용하는 시간 (초)
 
+    [Header("공격 전진 설정값")]
+    [SerializeField] private float _attackStopDistance = 0.5f; // 공격 루트 모션이 적 표면 앞에서 멈추는 거리
+
     // 컴포넌트
     private CharacterController _characterController;
     private PlayerCamera _playerCamera;
@@ -30,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
 
     // 움직임 관련 값
     private const float MoveInputThreshold = 0.01f; // 이동 최소 기준 값
+    private const int EnemyMask = 1 << Layers.Enemy;
     private float _moveSpeed;   // 현재 이동 속도
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
@@ -96,6 +100,33 @@ public class PlayerMovement : MonoBehaviour
     public void ApplyRootMotion(Vector3 deltaPosition)
     {
         deltaPosition.y = 0f;
+        _finalPosition += deltaPosition;
+    }
+
+    // 공격 전진이 적을 비껴 미끄러지며 지나치지 않도록, 진행 방향의 적 앞에서 이동을 줄인다
+    public void ApplyAttackRootMotion(Vector3 deltaPosition)
+    {
+        deltaPosition.y = 0f;
+        float distance = deltaPosition.magnitude;
+
+        if (distance > Mathf.Epsilon)
+        {
+            Vector3 direction = deltaPosition / distance;
+            Vector3 origin = transform.position + _characterController.center;
+
+            bool isEnemyAhead = Physics.SphereCast(
+                origin,
+                _characterController.radius,
+                direction,
+                out RaycastHit hit,
+                distance + _attackStopDistance,
+                EnemyMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            if (isEnemyAhead) deltaPosition = direction * Mathf.Max(0f, hit.distance - _attackStopDistance);
+        }
+
         _finalPosition += deltaPosition;
     }
 
