@@ -18,6 +18,11 @@ GameObject:
   - component: {fileID: 1260266109168476353}
   - component: {fileID: 7545586167256568770}
   - component: {fileID: -1405159487125200144}
+  - component: {fileID: 6905252440386398892}
+  - component: {fileID: -7691350887717694838}
+  - component: {fileID: 6549557571322280222}
+  - component: {fileID: 8347534087914876472}
+  - component: {fileID: 5293862010057565989}
   m_Layer: 8
   m_Name: Player_Stage
   m_TagString: Player
@@ -80,10 +85,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 583ee9d7ca2980641b19c275df4cab5e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
-  _cameraTarget: {fileID: 6599040642980452758}
+  _playerCameraTransform: {fileID: 6599040642980452758}
+  _thirdPersonFollow: {fileID: 6793028297471713751}
   _sensitivity: 0.1
   _minPitch: -30
   _maxPitch: 60
+  _exploreDistance: 3
+  _farCombatDistance: 3.5
+  _nearCombatDistance: 4
+  _distanceSmoothTime: 0.6
+  _bossCloseRange: 6
+  _bossFarRange: 14
+  _lockOnCenterZoneRatio: 0.35
+  _lockOnRecenterSmoothTime: 0.45
 --- !u!114 &4774734175008576858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -162,6 +176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37571e6f2c153ab47839b8d16cd07867, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
+  _dashCoolTime: 0.8
 --- !u!114 &7545586167256568770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -186,6 +201,91 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78fb0f95959e8634b8e87a4cb1a0f9bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+--- !u!114 &6905252440386398892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38abf6fd1c569fe4fbab3c964e86a5a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerParry
+  _parryWaitDuration: 0.2
+  _parryRadius: 3.5
+  _parryCenterHeight: 1
+  _reparryLockDuration: 0.3
+  _guardAngle: 180
+--- !u!114 &-7691350887717694838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1038d0df8f582ab458d145b5104126e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  _maxHealth: 100
+  _guardDamageRatio: 0.4
+  _parryGrayHealthRecovery: 10
+  _hitInvincibleDuration: 0.5
+  _parryInvincibleDuration: 0.3
+  _weaponSwitchInvincibleDuration: 0.6
+  _dashInvincibleDuration: 0.3
+--- !u!114 &6549557571322280222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 067892a908d932143aa7d296ad1bdf29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBlade
+  _weaponSocketL: {fileID: 3600984929068979453}
+  _maxGauge: 100
+  _parryGaugeReward: 10
+  _hitGaugePenalty: 10
+  _maxDualBladeTime: 15
+  _initialDualBladeTime: 10
+--- !u!114 &8347534087914876472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f63cc67a4feede43a7db4fb4a418320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTargeting
+  _farDetectRadius: 15
+  _nearDetectRadius: 7
+  _combatExitDelay: 2
+  _scanInterval: 0.2
+  _lockOnRange: 20
+  _lockOnReleaseRange: 25
+  _relockDelayAfterStealth: 1.5
+--- !u!114 &5293862010057565989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bc5227b88e855346ba93454b39ac41b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHit
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
@@ -312,12 +412,12 @@ GameObject:
   m_Component:
   - component: {fileID: 2639137998451135081}
   m_Layer: 0
-  m_Name: Socket_Weapon_L
+  m_Name: WeaponSocket_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2639137998451135081
 Transform:
   m_ObjectHideFlags: 0
@@ -376,7 +476,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6599040642980452758}
   m_Layer: 0
-  m_Name: CameraTarget
+  m_Name: PlayerCameraTransform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
