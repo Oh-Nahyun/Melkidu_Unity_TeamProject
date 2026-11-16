@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterStat
   _maxHealth: 30
   _moveSpeed: 3.5
+  _walkSpeedRatio: 0.5
   _detectionRange: 15
   _attackRange: 1.5
   _attackDamage: 8
@@ -22,9 +23,9 @@ MonoBehaviour:
   _attackArcAngle: 90
   _attackHitRange: 1.5
   _parryable: 1
-  _parryGroggyDuration: 2
-  _parryPushRadius: 0
-  _parryPushDistance: 0
+  _parryGroggyDuration: 3
+  _parryPushRadius: 3
+  _parryPushDistance: 1.5
   _parryAffectsNearbyEnemies: 1
   _hitStaggerDuration: 0.3
   _maxContinuousStaggerDuration: 1
@@ -36,3 +37,4 @@ MonoBehaviour:
   _interruptTelegraphByDualBlade: 1
   _surroundMinDistance: 2
   _surroundMaxDistance: 4
+  _surroundMoveSpeed: 1

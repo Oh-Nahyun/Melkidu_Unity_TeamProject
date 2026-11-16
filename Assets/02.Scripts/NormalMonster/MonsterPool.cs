@@ -5,7 +5,8 @@ using UnityEngine;
 // 일반 몬스터 오브젝트 풀. 씬에 하나만 배치한다. 씬과 함께 사라지므로 DontDestroyOnLoad는 쓰지 않는다.
 // 시작할 때 _maxCount개를 미리 만들어 두고, 스포너는 GetNormalMonster로 꺼내 쓴다.
 // 몬스터는 디졸브가 끝나면(EnemyDissolve.Dissolved) 자동으로 풀에 돌아온다. 몬스터 쪽은 풀을 모른다.
-// 몬스터 상태 초기화는 각 컴포넌트가 OnEnable에서 스스로 한다. 풀은 위치·회전과 활성화만 다룬다.
+// 몬스터 상태 초기화는 각 컴포넌트가 OnEnable에서 스스로 한다. 풀은 위치·회전과 활성화만 다루고,
+// 꺼낸 직후 소환 연출을 시작하라고 알리기만 한다(NormalMonsterAI.BeginSpawn).
 public class MonsterPool : MonoBehaviour
 {
     [SerializeField] private NormalMonster _prefab;
@@ -85,6 +86,7 @@ public class MonsterPool : MonoBehaviour
 
     // 풀에서 몬스터를 꺼내 지정한 위치·회전에서 활성화한다. 남은 몬스터가 없으면 null을 돌려준다.
     // 위치는 NavMesh 위여야 한다. 위치를 먼저 정한 뒤 켜므로 NavMeshAgent가 그 자리에서 시작한다.
+    // 꺼낸 몬스터는 땅에서 올라오는 소환 모션을 먼저 재생하고, 그동안에는 움직이지 않는다.
     // TODO: NormalMonsterWaveSpawner의 Start 이후에 호출한다. 풀의 Awake에서 몬스터를 만들기 때문이다.
     public NormalMonster GetNormalMonster(Vector3 position, Quaternion rotation)
     {
@@ -104,11 +106,40 @@ public class MonsterPool : MonoBehaviour
 
         entry.Monster.transform.SetPositionAndRotation(position, rotation);
         entry.Monster.gameObject.SetActive(true);
+
+        // 켜진 뒤에 알린다. 켜는 동안 몬스터의 Awake·OnEnable이 끝나 있어야 소환 상태로 들어갈 수 있다.
+        if (entry.Ai != null)
+        {
+            entry.Ai.BeginSpawn();
+        }
+
         return entry.Monster;
     }
 
-    // TODO: 스테이지 재시작·전환처럼 살아 있는 몬스터를 한꺼번에 회수해야 하면 ReturnAll을 추가한다.
-    //       지금은 디졸브가 끝난 몬스터만 돌아온다.
+    // 몬스터를 디졸브를 기다리지 않고 바로 풀로 돌려보낸다. 구역 재시작(BattleZone.ResetZone)처럼 살아 있는 몬스터를 회수할 때 쓴다.
+    // 평소 사망한 몬스터는 지금처럼 디졸브가 끝나면 스스로 돌아온다. 이 풀의 몬스터가 아니거나 이미 풀에 있으면 false다.
+    // 몬스터 수만큼 훑지만 재시작 때만 부르므로 문제없다.
+    public bool Release(NormalMonster monster)
+    {
+        if (monster == null)
+            return false;
+
+        for (int i = 0; i < _entries.Count; i++)
+        {
+            PoolEntry entry = _entries[i];
+            if (entry.Monster != monster)
+                continue;
+
+            if (entry.IsInPool)
+                return false;
+
+            Return(entry);
+            return true;
+        }
+
+        return false;
+    }
+
     private void CreateMonsters()
     {
         if (_prefab == null)
@@ -131,7 +162,11 @@ public class MonsterPool : MonoBehaviour
             monster.gameObject.SetActive(false);
             monster.transform.SetParent(transform, false);
 
-            var entry = new PoolEntry(monster, monster.GetComponentInChildren<EnemyDissolve>(true));
+            var entry = new PoolEntry(
+                monster,
+                monster.GetComponent<NormalMonsterAI>(),
+                monster.GetComponentInChildren<EnemyDissolve>(true)
+            );
             entry.OnDissolved = () => Return(entry);
             if (entry.Dissolve == null)
             {
@@ -165,13 +200,17 @@ public class MonsterPool : MonoBehaviour
     private sealed class PoolEntry
     {
         public readonly NormalMonster Monster;
+
+        // 꺼낼 때 소환 연출을 시작시키는 데 쓴다. 프리팹에 AI가 없으면 null이다.
+        public readonly NormalMonsterAI Ai;
         public readonly EnemyDissolve Dissolve;
         public Action OnDissolved;
         public bool IsInPool = true;
 
-        public PoolEntry(NormalMonster monster, EnemyDissolve dissolve)
+        public PoolEntry(NormalMonster monster, NormalMonsterAI ai, EnemyDissolve dissolve)
         {
             Monster = monster;
+            Ai = ai;
             Dissolve = dissolve;
         }
     }

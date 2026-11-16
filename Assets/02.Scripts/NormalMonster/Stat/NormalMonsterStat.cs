@@ -12,11 +12,15 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(1f)]
     private float _maxHealth = 30f;
 
-    [Tooltip("이동 속도 (m/s)")]
+    [Tooltip("이동 속도 (m/s). 탐지 거리 안에서 달려서 쫓을 때의 속도")]
     [SerializeField, Min(0f)]
     private float _moveSpeed = 3.5f;
 
-    [Tooltip("플레이어 탐지 거리 (m)")]
+    [Tooltip("탐지 거리 밖에서 걸어서 다가갈 때의 속도 비율. 이동 속도에 곱한다 (0.5 = 절반)")]
+    [SerializeField, Range(0f, 1f)]
+    private float _walkSpeedRatio = 0.5f;
+
+    [Tooltip("플레이어 탐지 거리 (m). 이 거리 밖에서는 걸어서 다가가고, 안에서는 달려서 쫓는다")]
     [SerializeField, Min(0f)]
     private float _detectionRange = 15f;
 
@@ -28,17 +32,18 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _attackDamage = 8f;
 
-    // 판정 타이밍은 애니메이션 이벤트가 기준이다.
-    // AttackTelegraph: 예고 시작 (무기 끝 흰색 번뜩임 VFX), AttackHitStart / AttackHitEnd: 판정 시작·종료.
-    // 아래 시간 값은 클립 타이밍을 맞출 때의 기준값이다. 이벤트와 별도로 타이머 판정을 돌리지 않는다.
+    // 판정 타이밍은 공격 애니메이션(Punch2) 이벤트가 기준이다. NormalMonsterAttack이 처리한다.
+    // 예고는 공격을 시작하는 순간(무기 끝 흰색 번뜩임 VFX)이고,
+    // 클립의 OnParryWindowBegin / OnParryWindowEnd 이벤트가 판정 구간을 열고 닫는다. 구간이 닫힐 때 피해가 들어간다.
+    // 판정 시점은 이벤트로만 정하고 타이머로 정하지 않는다. 예고 시간은 예고 이펙트를 보여 주는 길이로 쓴다.
     // TODO: 동시 공격 몬스터 수(기본 2)는 개별 몬스터가 아니라 무리 전투 공통 설정에 둔다. 무리 행동 구현 시 추가.
     [Header("공격 설정")]
 
-    [Tooltip("공격 예고 시간 (초). AttackTelegraph ~ AttackHitStart 간격과 맞춘다")]
+    [Tooltip("공격 예고 시간 (초). 공격 시작부터 이 시간 동안 예고 이펙트를 보여 준다. 클립의 판정 시점도 이 값에 맞춘다")]
     [SerializeField, Min(0f)]
     private float _attackTelegraphDuration = 0.4f;
 
-    [Tooltip("공격 후딜레이 (초)")]
+    [Tooltip("공격 후딜레이 (초). 판정이 끝난 뒤 이 시간 동안 다음 행동을 하지 않는다")]
     [SerializeField, Min(0f)]
     private float _attackRecoveryDuration = 0.8f;
 
@@ -50,27 +55,27 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _attackHitRange = 1.5f;
 
-    // 패링 가능 구간은 IParryable 규약대로 애니메이션 이벤트(AttackHitStart ~ AttackHitEnd)로 정한다.
+    // 패링 가능 구간은 IParryable 규약대로 공격 판정 구간(애니메이션 이벤트)과 같다.
     // 그래서 패링 판정 시간 필드는 두지 않는다.
     [Header("패링 설정")]
 
     [Tooltip("패링 가능 여부")]
     [SerializeField] private bool _parryable = true;
 
-    // TODO: ParryStack(_groggyDuration)에도 같은 값이 있다. 몬스터 구현 시 이 값으로 ParryStack을 초기화해 하나로 맞춘다.
+    // NormalMonsterParry가 Awake에서 이 값으로 ParryStack의 그로기 시간을 덮어쓴다. ParryStack 인스펙터 값은 쓰지 않는다.
     [Tooltip("패링당한 몬스터의 그로기 지속시간 (초)")]
     [SerializeField, Min(0f)]
     private float _parryGroggyDuration = 2f;
 
-    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
-    [Tooltip("패링 성공 시 주변 몬스터 밀쳐내기 반경 (m). 기획 미확정")]
+    // AttackManager.PushAround가 이 반경 안의 다른 잡몹을 Knockback 상태로 민다. 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("패링 성공 시 주변 몬스터 밀쳐내기 반경 (m)")]
     [SerializeField, Min(0f)]
-    private float _parryPushRadius;
+    private float _parryPushRadius = 3f;
 
-    // TODO: 기획 미확정. 0이면 밀쳐내기가 일어나지 않는다.
-    [Tooltip("주변 몬스터를 밀쳐내는 거리 (m). 기획 미확정")]
+    // 0이면 밀쳐내기가 일어나지 않는다.
+    [Tooltip("주변 몬스터를 밀쳐내는 거리 (m)")]
     [SerializeField, Min(0f)]
-    private float _parryPushDistance;
+    private float _parryPushDistance = 1.5f;
 
     [Tooltip("주변 몬스터에게도 패링 효과(밀쳐내기만, 그로기 없음)를 적용할지 여부")]
     [SerializeField]
@@ -95,7 +100,7 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _staggerChainGracePeriod = 0.1f;
 
-    // TODO: DamageInfo에 공격 종류(차지·회전 베기) 구분이 아직 없다. 플레이어 공격 구현 후 연결한다.
+    // 넉백 종류는 DamageInfo.Knockback으로 받는다. 플레이어 공격이 차지 공격·회전 베기일 때 값을 넣어 줘야 한다.
     [Tooltip("차지 공격 피격 시 넉백 거리 (m)")]
     [SerializeField, Min(0f)]
     private float _chargeKnockbackDistance = 0.5f;
@@ -125,8 +130,15 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _surroundMaxDistance = 4f;
 
+    [Tooltip("맴돌 때 이동 속도 (m/s). 기본값은 Walk2 모션 보폭(약 1m/s)에 맞춘 값이다. 크게 바꾸면 발이 미끄러져 보인다")]
+    [SerializeField, Min(0f)]
+    private float _surroundMoveSpeed = 1f;
+
     public float MaxHealth => _maxHealth;
     public float MoveSpeed => _moveSpeed;
+
+    // 탐지 거리 밖에서 걸어서 다가갈 때의 속도 (m/s).
+    public float WalkSpeed => _moveSpeed * _walkSpeedRatio;
     public float DetectionRange => _detectionRange;
     public float AttackRange => _attackRange;
     public float AttackDamage => _attackDamage;
@@ -154,6 +166,21 @@ public class NormalMonsterStat : ScriptableObject
 
     public float SurroundMinDistance => _surroundMinDistance;
     public float SurroundMaxDistance => _surroundMaxDistance;
+    public float SurroundMoveSpeed => _surroundMoveSpeed;
+
+    // 넉백 종류에 맞는 넉백 거리(m)를 돌려준다. 밀어내지 않는 공격이면 0이다.
+    public float GetKnockbackDistance(KnockbackType knockback)
+    {
+        switch (knockback)
+        {
+            case KnockbackType.Charge:
+                return _chargeKnockbackDistance;
+            case KnockbackType.Spin:
+                return _spinKnockbackDistance;
+            default:
+                return 0f;
+        }
+    }
 
     // 공격 예고 중 맞았을 때 공격을 취소해야 하는지 무기 종류로 판단한다.
     public bool ShouldInterruptTelegraph(in DamageInfo damageInfo)
