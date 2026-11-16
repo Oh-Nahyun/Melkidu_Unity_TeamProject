@@ -4,12 +4,17 @@ using UnityEngine.UI;
 // 화면 위 웨이브 표시(점) + 웨이브 시작 때 잠깐 뜨는 숫자.
 // 웨이브가 하나뿐이면 아무것도 보이지 않는다.
 // 스테이지가 클리어되면 BurnOut()으로 점이 불타서 사라지고, 다음 SetWave()에서 다시 나타난다.
+// 웨이브가 시작되기 전에는 Hide()로 숨겨 두고, 첫 SetWave()에서 가운데부터 나타난다.
 public class UI_WaveIndicator : MonoBehaviour
 {
     private static readonly int AdvanceHash = Animator.StringToHash("Advance");
     private static readonly int ShowMarkHash = Animator.StringToHash("ShowMark");
     private static readonly int BurnOutHash = Animator.StringToHash("BurnOut");
     private static readonly int RestoreHash = Animator.StringToHash("Restore");
+    private static readonly int DotsGoneStateHash = Animator.StringToHash("Gone");
+
+    // 점의 등장·소멸 상태를 가진 애니메이터 레이어 (HudPrefabBuilder가 만든다)
+    private const string DotsLayerName = "Dots";
 
     // HUD 스프라이트는 화면 크기의 2배로 제작했다
     private const float SpriteScale = 2f;
@@ -57,6 +62,22 @@ public class UI_WaveIndicator : MonoBehaviour
         _isBurnedOut = true;
         _animator.ResetTrigger(RestoreHash);
         _animator.SetTrigger(BurnOutHash);
+    }
+
+    // 웨이브가 시작되기 전. 연출 없이 점을 바로 없어진 상태로 둔다
+    public void Hide()
+    {
+        _isBurnedOut = true;
+        if (_animator == null)
+            return;
+
+        int dotsLayer = _animator.GetLayerIndex(DotsLayerName);
+        if (dotsLayer < 0)
+            return;
+
+        _animator.ResetTrigger(BurnOutHash);
+        _animator.ResetTrigger(RestoreHash);
+        _animator.Play(DotsGoneStateHash, dotsLayer, 1f);
     }
 
     // 불타서 없어진 점을 다시 보이게 한다(다음 스테이지 시작)
