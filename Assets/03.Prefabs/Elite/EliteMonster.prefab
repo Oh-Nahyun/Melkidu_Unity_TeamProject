@@ -4511,9 +4511,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponGlow
   _normalColor: {r: 1, g: 0.72, b: 0.35, a: 1}
   _dangerColor: {r: 1, g: 0.2, b: 0.15, a: 1}
-  _flashDuration: 0.2
+  _flashDuration: 0.1
   _flashIntensity: 6
-  _range: 3.5
+  _range: 3
   _glintPrefab: {fileID: 7322384314746228208, guid: 1c3e7f3e8d7071b439f6fb63ac4c5734, type: 3}
   _glintCameraOffset: 0.4
   _weaponRenderer: {fileID: 9050398750396567650}
