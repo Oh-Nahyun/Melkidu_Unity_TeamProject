@@ -81,7 +81,7 @@ public class UI_PlayerHudBinder : MonoBehaviour
         if (_playerDualBlade == null || _gauge == null)
             return;
 
-        bool isDual = _playerDualBlade.IsDualBladeState;
+        bool isDual = _playerDualBlade.IsDualBladeMode;
         if (isDual == _isDual)
             return;
 
