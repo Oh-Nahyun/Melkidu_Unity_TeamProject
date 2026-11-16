@@ -15,6 +15,9 @@ public class NormalMonsterDeadState : INormalMonsterState
         // 풀 반환은 기존 흐름(사망 애니메이션 이벤트 → EnemyDissolve → MonsterPool)을 그대로 쓴다.
         _ai.Animation.PlayDeath();
 
+        // 웨이브는 사망한 순간 필드 수에서 뺀다. 풀 반납(디졸브 끝)까지 기다리지 않는다.
+        _ai.ReportDeathToWave();
+
         // TODO: 공격 상태를 구현하면 진행 중인 공격 판정도 여기서 끊는다.
     }
 

@@ -34,6 +34,7 @@ public class NormalMonsterAttackState : INormalMonsterState
         // 피격·그로기·사망으로 중간에 끊겨도 판정과 예고 이펙트가 남지 않게 한다. 이미 끝난 공격이면 아무 일도 없다.
         _ai.Attack.Cancel();
 
-        // TODO: 공격 권한을 공용 관리자에 반납한다.
+        // 어떤 이유로 나가든 공격 토큰을 반납한다. 토큰이 새지 않게 여기서는 조건 없이 부른다.
+        _ai.ReleaseAttackToken();
     }
 }
