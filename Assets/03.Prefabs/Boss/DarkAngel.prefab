@@ -13779,6 +13779,7 @@ GameObject:
   - component: {fileID: 1139541881917060055}
   - component: {fileID: 3029462905267834153}
   - component: {fileID: 2616658924941993019}
+  - component: {fileID: 1911695887620225373}
   m_Layer: 0
   m_Name: IronKnightSword
   m_TagString: Untagged
@@ -13858,6 +13859,45 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1911695887620225373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7301249503985657400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52732cf9f32822248bc8d344d55c04bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSwordTrail
+  _material: {fileID: 2100000, guid: c32deead80c9e2e478ebe15a59c6c671, type: 2}
+  _bladeBaseLocal: {x: 0, y: 0, z: 0.2}
+  _bladeTipLocal: {x: 0, y: 0, z: 1.2}
+  _lifetime: 0.35
+  _attackStateNames:
+  - ComboAttack1
+  - ComboAttack2
+  - ComboAttack3
+  - ComboAttack4
+  - ComboAttack5
+  - AirAttackCombo
+  - SlamAttack
+  - StealthSlamStart
+  - StealthSlamLoop
+  - StealthSlamEnd
+  _minSwingSpeed: 7
+  _stopDelay: 0.05
+  _subdivisions: 6
+  _maxSamples: 64
+  _splatterPrefab: {fileID: 6213378687926844173, guid: 06bd6f3c3839ca144bb4fccc9aacc3d4, type: 3}
+  _splatterPerMeter: 6
+  _splatterBladeRange: {x: 0.45, y: 1}
+  _splatterVelocityScale: 0.3
+  _splatterSpread: 1.2
+  _emberRatio: 0.25
+  _splatterColor: {r: 0.1, g: 0, b: 0.008, a: 1}
+  _emberColor: {r: 1, g: 0.16, b: 0.12, a: 1}
 --- !u!1 &7400627379361970821
 GameObject:
   m_ObjectHideFlags: 0
