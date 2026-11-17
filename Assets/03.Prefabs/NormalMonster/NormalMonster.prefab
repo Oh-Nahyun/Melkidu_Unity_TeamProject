@@ -433,6 +433,7 @@ GameObject:
   - component: {fileID: 1641319600148885275}
   - component: {fileID: 2834133099213924631}
   - component: {fileID: 7278648904251516034}
+  - component: {fileID: 586071761940768866}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -640,6 +641,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60142f3ba0141dc4ca474d22810515e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveMember
+--- !u!114 &586071761940768866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d859b38a8944394587057152697bbba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterFootstepSound
+  _footstepCue: {fileID: 11400000, guid: 6bf916497c65f9b47a87e86343a70123, type: 2}
+  _minInterval: 0.15
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1820,6 +1835,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAnimationEventRelay
   _attack: {fileID: 2834133099213924631}
+  _footstepSound: {fileID: 586071761940768866}
 --- !u!1 &8236420322028918507
 GameObject:
   m_ObjectHideFlags: 0
