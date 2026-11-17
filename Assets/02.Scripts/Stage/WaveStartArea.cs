@@ -59,19 +59,8 @@ public class WaveStartArea : MonoBehaviour
     public void ResetArea()
     {
         _hasStarted = false;
-        _collider.enabled = true;
         if (_battleZone != null)
             _battleZone.ResetZone();
-    }
-
-    // 죽고 다시 시작했을 때 이미 클리어한 구역을 끝난 상태로 둔다.
-    // 감지 영역을 꺼서 다시 닿아도 웨이브(BattleZone)가 시작되지 않게 하고, 출입구를 연다
-    public void MarkCleared()
-    {
-        _hasStarted = true;
-        _collider.enabled = false;
-        if (_zone != null)
-            _zone.OpenGates();
     }
 
     private void OnTriggerEnter(Collider other)

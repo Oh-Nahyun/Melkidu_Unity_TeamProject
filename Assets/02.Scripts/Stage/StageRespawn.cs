@@ -1,12 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// 플레이어가 죽으면 지금 싸우던 스테이지의 입구(StageZone 재시작 위치)에서 다시 시작한다.
-// - 웨이브가 시작된 구역을 체크포인트로 기억한다. 아직 어느 구역도 시작하지 않았으면 씬 처음부터 다시 한다
-// - 죽고 나서 잠시(사망 연출) 기다린 뒤 씬을 다시 불러온다. 몹·웨이브·플레이어 상태가 모두 처음으로 돌아간다
-// - 다시 불러온 뒤에는 이미 클리어한 구역을 끝난 상태로 두고(출입구 열림, 다시 닿아도 웨이브 없음) 체크포인트 구역 입구로 플레이어를 옮긴다
+// 플레이어가 죽으면 지금 싸우던 스테이지의 입구(StageZone 재시작 위치)에서 되살린다.
+// - 웨이브가 시작된 구역을 기억한다. 그 구역을 아직 클리어하지 않았으면 구역을 처음 상태로 되돌린다
+//   (필드 적 회수, 웨이브 1부터, 출입구 열림). 플레이어가 다시 들어가면 처음부터 싸운다
+// - 그 구역을 이미 클리어했으면(다음 구역으로 가는 길에서 죽었으면) 되돌리지 않고 그 구역 입구에서 되살린다
+// - 아직 어느 구역에도 들어가지 않았으면 게임을 시작한 위치에서 되살린다
+// 되살리기(체력·상태·애니메이션 초기화)는 PlayerController.Revive가 한다.
 // 씬에 하나만 둔다.
 public class StageRespawn : MonoBehaviour
 {
@@ -19,26 +20,16 @@ public class StageRespawn : MonoBehaviour
     // 죽은 플레이어. 비어 있으면 씬에서 찾는다
     [SerializeField] private PlayerHealth _playerHealth;
 
-    // 죽고 나서 다시 시작할 때까지 기다리는 시간 (초). 사망 애니메이션을 보여 주는 시간이다
+    // 죽고 나서 되살릴 때까지 기다리는 시간 (초). 사망 애니메이션을 보여 주는 시간이다
     [SerializeField] private float _restartDelay = 3f;
 
-    // 다시 시작해도 남겨 둘 진행 상황. 씬을 다시 불러와도 유지되도록 static으로 둔다
-    private static string _savedSceneName;
-    private static StageZoneId? _checkpointZoneId;
-    private static readonly HashSet<StageZoneId> ClearedZoneIds = new HashSet<StageZoneId>();
-
+    private readonly HashSet<WaveStartArea> _clearedAreas = new HashSet<WaveStartArea>();
+    private PlayerController _playerController;
     private WaveStartArea[] _waveStartAreas;
-    private CharacterController _playerController;
+    private WaveStartArea _currentArea;
+    private Vector3 _startPosition;
+    private Quaternion _startRotation;
     private Coroutine _restartRoutine;
-
-    // 에디터에서 도메인 리로드 없이 플레이를 다시 시작해도 지난 진행 상황이 남지 않게 지운다
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ClearSavedProgress()
-    {
-        _savedSceneName = null;
-        _checkpointZoneId = null;
-        ClearedZoneIds.Clear();
-    }
 
     private void Awake()
     {
@@ -46,13 +37,9 @@ public class StageRespawn : MonoBehaviour
             _playerHealth = FindAnyObjectByType<PlayerHealth>();
 
         if (_playerHealth != null)
-            _playerController = _playerHealth.GetComponent<CharacterController>();
+            _playerController = _playerHealth.GetComponent<PlayerController>();
 
         _waveStartAreas = FindObjectsByType<WaveStartArea>(FindObjectsSortMode.None);
-
-        // 다른 씬에서 남은 진행 상황은 쓰지 않는다
-        if (_savedSceneName != SceneManager.GetActiveScene().name)
-            ClearSavedProgress();
     }
 
     private void OnEnable()
@@ -88,32 +75,29 @@ public class StageRespawn : MonoBehaviour
         }
     }
 
+    // 어느 구역에도 들어가기 전에 죽으면 돌아올 위치
     private void Start()
     {
-        RestoreProgress();
+        if (_playerHealth == null)
+            return;
+
+        _startPosition = _playerHealth.transform.position;
+        _startRotation = _playerHealth.transform.rotation;
     }
 
     private void HandleWaveStartRequested(WaveStartArea area)
     {
-        if (area.Zone == null)
-            return;
-
-        _savedSceneName = SceneManager.GetActiveScene().name;
-        _checkpointZoneId = area.Zone.ZoneId;
+        _currentArea = area;
     }
 
     private void HandleZoneCleared(WaveStartArea area)
     {
-        if (area.Zone == null)
-            return;
-
-        _savedSceneName = SceneManager.GetActiveScene().name;
-        ClearedZoneIds.Add(area.Zone.ZoneId);
+        _clearedAreas.Add(area);
     }
 
     private void HandlePlayerDied()
     {
-        if (_restartRoutine != null)
+        if (_restartRoutine != null || _playerController == null)
             return;
 
         _restartRoutine = StartCoroutine(RestartAfterDelay());
@@ -124,42 +108,26 @@ public class StageRespawn : MonoBehaviour
         yield return new WaitForSeconds(_restartDelay);
 
         _restartRoutine = null;
-        ReloadActiveScene();
+        Restart();
     }
 
-    // 지금 씬을 다시 불러온다. 에디터에서는 빌드 목록에 없는 테스트 씬도 불러올 수 있게 경로로 불러온다
-    private static void ReloadActiveScene()
+    // 싸우던 구역을 되돌리고 그 구역 입구에서 되살린다
+    private void Restart()
     {
-        Scene scene = SceneManager.GetActiveScene();
-#if UNITY_EDITOR
-        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-            scene.path, new LoadSceneParameters(LoadSceneMode.Single));
-#else
-        SceneManager.LoadScene(scene.buildIndex);
-#endif
-    }
-
-    // 클리어한 구역을 끝난 상태로 돌리고, 체크포인트 구역 입구로 플레이어를 옮긴다
-    private void RestoreProgress()
-    {
-        if (_checkpointZoneId == null)
-            return;
-
-        StageZone checkpointZone = null;
-        foreach (WaveStartArea area in _waveStartAreas)
+        if (_currentArea == null || _currentArea.Zone == null)
         {
-            if (area.Zone == null)
-                continue;
-
-            if (ClearedZoneIds.Contains(area.Zone.ZoneId))
-                area.MarkCleared();
-
-            if (area.Zone.ZoneId == _checkpointZoneId)
-                checkpointZone = area.Zone;
+            _playerController.Revive(_startPosition, _startRotation);
+            return;
         }
 
-        if (checkpointZone != null)
-            TeleportPlayer(checkpointZone.SpawnPoint);
+        if (!_clearedAreas.Contains(_currentArea))
+        {
+            _currentArea.ResetArea();
+            _currentArea.Zone.OpenGates();
+        }
+
+        Transform point = _currentArea.Zone.SpawnPoint;
+        _playerController.Revive(FindGroundPosition(point.position), point.rotation);
     }
 
     // 재시작 위치 바로 위에서 아래로 지면을 찾는다. 못 찾으면 재시작 위치를 그대로 쓴다
@@ -171,20 +139,5 @@ public class StageRespawn : MonoBehaviour
             return hit.point;
 
         return position;
-    }
-
-    // 캐릭터 컨트롤러가 켜져 있으면 위치를 바꿔도 되돌아가므로, 잠깐 끄고 옮긴다
-    private void TeleportPlayer(Transform point)
-    {
-        if (_playerHealth == null)
-            return;
-
-        if (_playerController != null)
-            _playerController.enabled = false;
-
-        _playerHealth.transform.SetPositionAndRotation(FindGroundPosition(point.position), point.rotation);
-
-        if (_playerController != null)
-            _playerController.enabled = true;
     }
 }
