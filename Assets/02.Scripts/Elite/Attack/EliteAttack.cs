@@ -71,6 +71,7 @@ public class EliteAttack : MonoBehaviour
     private EliteHitTimeline _timeline;
     private EliteAttackEffects _effects;
     private EliteHitCue _hitCue;
+    private EliteVfxLeadCue _vfxLeadCue;
     private EliteWeaponTrace _trace;
 
     private EliteAttackData _current;
@@ -131,6 +132,7 @@ public class EliteAttack : MonoBehaviour
         _timeline = new EliteHitTimeline(animator);
         _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask);
         _hitCue = new EliteHitCue(_rig, _states, _timeline, _effects);
+        _vfxLeadCue = new EliteVfxLeadCue(_rig, _states, _timeline, _effects);
 
         _trace = new EliteWeaponTrace(
             transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin, _rig.SizeScale);
@@ -148,6 +150,7 @@ public class EliteAttack : MonoBehaviour
     private void Update()
     {
         _hitCue.Tick();
+        _vfxLeadCue.Tick();
 
         if (_hitWindowOpen && _states.HasLeftState(_attackStateHash))
         {
@@ -186,6 +189,7 @@ public class EliteAttack : MonoBehaviour
     {
         _attackCancelled = false;
         _hitCue.Arm();
+        _vfxLeadCue.Arm();
     }
 
     public void AnimEvent_HitOn()
@@ -216,7 +220,12 @@ public class EliteAttack : MonoBehaviour
             _trace.Begin(attack, _targetMask);
         }
 
-        _effects.PlayElementVfx(attack);
+        // 미리 재생한 시전 효과(돌이 모이는 효과 등)는 다시 띄우지 않는다.
+        if (!_vfxLeadCue.ConsumePlayedEarly())
+        {
+            _effects.PlayElementVfx(attack);
+        }
+
         if (_activeFinisher != null)
         {
             _effects.PlayElementVfx(_activeFinisher);
@@ -264,6 +273,7 @@ public class EliteAttack : MonoBehaviour
     {
         _attackCancelled = true;
         _hitCue.Disarm();
+        _vfxLeadCue.Disarm();
         CloseHitWindow();
     }
 

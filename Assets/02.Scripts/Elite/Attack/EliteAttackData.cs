@@ -76,6 +76,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("효과 재생 시간(초). 빔은 빔이 유지되는 시간이다.")]
     [SerializeField] private float _vfxDuration = 1f;
 
+    [Tooltip("효과를 판정(AnimEvent_HitOn)보다 몇 초 먼저 재생할지. 돌이 모였다가 던져지는 시전 효과처럼 모이는 시간이 있는 효과에 쓴다. 투사체는 그대로 판정이 열릴 때 날아간다. 0이면 판정이 열릴 때 재생한다.")]
+    [SerializeField, Min(0f)] private float _vfxLeadTime;
+
     [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
     [SerializeField] private float _vfxRadiusMultiplier = 1f;
 
@@ -121,6 +124,7 @@ public class EliteAttackData : ScriptableObject
     public GameObject ElementVfx => _elementVfx;
     public EliteAttack.VfxAnchor VfxSource => _vfxSource;
     public float VfxDuration => _vfxDuration;
+    public float VfxLeadTime => _vfxLeadTime;
     public float VfxRadiusMultiplier => _vfxRadiusMultiplier;
     public float VfxScale => _vfxScale;
     public GameObject ProjectileVisual => _projectileVisual;
