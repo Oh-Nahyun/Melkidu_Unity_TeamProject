@@ -123,8 +123,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (!_targetFinder.HasTarget)
         {
-            _state = State.Idle;
-            _motor.StopMoving();
+            TickNoTarget();
             return;
         }
 
@@ -154,6 +153,22 @@ public class EliteMonsterAI : MonoBehaviour
 
         _state = State.Approach;
         _attackSelector.SetCooldown(_parryRecoveryTime);
+    }
+
+    // 대상이 없거나 죽었으면 멈춘다. 예고는 바로 거두고, 이미 휘두른 공격은 모션이 끝날 때까지 마무리한다.
+    private void TickNoTarget()
+    {
+        _motor.StopMoving();
+
+        if (_state == State.Attack)
+        {
+            if (_attackSelector.TickAttack()) _state = State.Idle;
+            return;
+        }
+
+        if (_state == State.Telegraph) _rig.CancelEffects();
+
+        _state = State.Idle;
     }
 
     private void TickIdle()
