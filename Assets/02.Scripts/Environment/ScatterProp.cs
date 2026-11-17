@@ -4,6 +4,7 @@ using UnityEngine;
 // 평소에는 키네마틱 리지드바디로 가만히 있다가, 맞으면 물리를 켜서 날아가고 구르다가 멈춘다.
 // 적이 몸으로 부딪히면 적이 오는 반대쪽으로 밀려난다 (적은 길찾기에서 소품을 피하지 않고 그냥 지나간다).
 // 다시 맞거나 부딪히면 또 날아간다. 사라지지 않는다.
+// 받치고 있던 부서지는 소품이 부서지면(Release) 힘 없이 물리만 켜져 떨어진다.
 [DisallowMultipleComponent]
 public class ScatterProp : MonoBehaviour, IDamageable
 {
@@ -60,6 +61,16 @@ public class ScatterProp : MonoBehaviour, IDamageable
 
         float multiplier = damageInfo.IsDualBlade ? _dualBladeMultiplier : 1f;
         Launch(direction, _hitForce * multiplier, _upwardForce * multiplier, _spinForce * multiplier);
+    }
+
+    // 받침이 사라졌을 때 힘을 주지 않고 물리만 켠다. 그대로 아래로 떨어진다
+    public void Release()
+    {
+        if (_body == null || !_body.isKinematic)
+            return;
+
+        _body.isKinematic = false;
+        _body.WakeUp();
     }
 
     private void OnTriggerEnter(Collider other)
