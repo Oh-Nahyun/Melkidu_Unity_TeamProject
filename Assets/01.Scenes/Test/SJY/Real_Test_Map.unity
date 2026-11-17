@@ -22214,6 +22214,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031025869, guid: abc00000000001725383418969139232, type: 3}
   m_PrefabInstance: {fileID: 1031072015}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &527437424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 527437425}
+  m_Layer: 15
+  m_Name: BossSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &527437425
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527437424}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 11.4, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1367469347}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &527500215
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26078,7 +26109,7 @@ PrefabInstance:
       objectReference: {fileID: 1717799820}
     - target: {fileID: 3976049643266956978, guid: 247c0c4af840f79498ae7ca2dc6aee7a, type: 3}
       propertyPath: _battleZones.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3976049643266956978, guid: 247c0c4af840f79498ae7ca2dc6aee7a, type: 3}
       propertyPath: '_battleZones.Array.data[0]'
@@ -26088,6 +26119,10 @@ PrefabInstance:
       propertyPath: '_battleZones.Array.data[1]'
       value: 
       objectReference: {fileID: 646649730}
+    - target: {fileID: 3976049643266956978, guid: 247c0c4af840f79498ae7ca2dc6aee7a, type: 3}
+      propertyPath: '_battleZones.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1367469351}
     - target: {fileID: 5547389770102314608, guid: 247c0c4af840f79498ae7ca2dc6aee7a, type: 3}
       propertyPath: _calmState
       value: 
@@ -31694,6 +31729,7 @@ MonoBehaviour:
   _waveStartAreas:
   - {fileID: 646649726}
   - {fileID: 26225072}
+  - {fileID: 1367469348}
   _autoKillInterval: 0.5
   _showKeyGuide: 1
 --- !u!4 &752958195
@@ -636078,6 +636114,7 @@ GameObject:
   - component: {fileID: 1367469350}
   - component: {fileID: 1367469349}
   - component: {fileID: 1367469348}
+  - component: {fileID: 1367469351}
   m_Layer: 15
   m_Name: BossStartArea
   m_TagString: Untagged
@@ -636097,7 +636134,8 @@ Transform:
   m_LocalPosition: {x: 18.85, y: 0, z: 3.53}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 527437425}
   m_Father: {fileID: 318152577}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1367469348
@@ -636162,6 +636200,28 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 16, y: 10, z: 16}
   m_Center: {x: 0, y: 4, z: 0}
+--- !u!114 &1367469351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367469346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c6fd28cbb97b2439ff7cfb54d5ff61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleZone
+  _waveData: {fileID: 0}
+  _bossPrefab: {fileID: 39690419609193170, guid: 7edb30aa548743b3b8424e850debc2f3, type: 3}
+  _bossSpawnPoint: {fileID: 527437425}
+  _stageZone: {fileID: 0}
+  _entranceBlockers: []
+  _spawnPoints: []
+  _pool: {fileID: 0}
+  _spawnScatterRadius: 1.5
+  _player: {fileID: 73656258}
+  _showDebugGui: 1
 --- !u!4 &1367811974 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -647699,7 +647759,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_BossBarBinder
   _bar: {fileID: 1397094406}
-  _battleZones: []
+  _battleZones:
+  - {fileID: 1367469351}
   _startTarget: {fileID: 0}
   _displayName: "\uAC80\uC740 \uB0A0\uAC1C\uC758 \uC5D0\uB808\uBCF4\uC2A4"
   _title: "\uCD94\uB77D\uD55C \uC218\uD638\uC790"
