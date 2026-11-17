@@ -114,7 +114,7 @@ public class EliteParticleShadow : MonoBehaviour
         }
 
         // 로컬 공간 파티클은 파티클 시스템 기준 좌표로 구워진다. 그래서 그림자 오브젝트를 파티클 시스템 위치·회전에 맞춘다.
-        _source.BakeMesh(_bakedMesh, false);
+        _source.BakeMesh(_bakedMesh, ParticleSystemBakeMeshOptions.Default);
         _shadowObject.transform.SetPositionAndRotation(transform.position, transform.rotation);
     }
 

@@ -59,6 +59,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("콤보의 마지막 타격(AnimEvent_HitOn)에서 함께 발동할 공격. 그 공격의 바닥 예고·땅 속성 효과·충격음·범위 판정이 이 공격의 판정에 더해진다. 비우면 없다.")]
     [SerializeField] private EliteAttackData _finisher;
 
+    [Tooltip("마무리 타격의 땅 속성 효과·충격음을 판정이 열린 뒤(AnimEvent_HitOn) 몇 초 늦게 재생할지. 무기가 땅에 닿는 순간에 맞출 때 쓴다. 판정과 범위 피해 시점은 바뀌지 않는다. 범위 피해는 판정이 끝날 때(AnimEvent_HitOff) 들어가므로 그보다 길게 잡지 않는다.")]
+    [SerializeField, Min(0f)] private float _finisherDelay;
+
     [Header("소리")]
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _swingCue;
@@ -108,6 +111,7 @@ public class EliteAttackData : ScriptableObject
     public float Height => _height;
     public float FanAngle => _fanAngle;
     public EliteAttackData Finisher => _finisher;
+    public float FinisherDelay => _finisherDelay;
     public float ProjectileSpeed => _projectileSpeed;
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;

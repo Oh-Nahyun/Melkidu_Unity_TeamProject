@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -87,6 +88,9 @@ public class EliteAttack : MonoBehaviour
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 더 올 수 있어, 다음 공격 전까지 남은 이벤트를 무시한다.
     private bool _attackCancelled;
 
+    // 마무리 효과 지연(FinisherDelay)이 있을 때 효과·충격음을 늦게 재생하는 코루틴.
+    private Coroutine _finisherFeedbackRoutine;
+
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
@@ -145,6 +149,7 @@ public class EliteAttack : MonoBehaviour
     private void OnDisable()
     {
         _trace?.End();
+        StopFinisherFeedback();
     }
 
     private void Update()
@@ -226,12 +231,12 @@ public class EliteAttack : MonoBehaviour
             _effects.PlayElementVfx(attack);
         }
 
+        PlayHitFeedback(attack, nextHitDelay, isNextHitFinal);
+
         if (_activeFinisher != null)
         {
-            _effects.PlayElementVfx(_activeFinisher);
+            StartFinisherFeedback(_activeFinisher, attack.FinisherDelay);
         }
-
-        PlayHitFeedback(attack, nextHitDelay, isNextHitFinal);
     }
 
     public void AnimEvent_HitOff()
@@ -274,6 +279,7 @@ public class EliteAttack : MonoBehaviour
         _attackCancelled = true;
         _hitCue.Disarm();
         _vfxLeadCue.Disarm();
+        StopFinisherFeedback();
         CloseHitWindow();
     }
 
@@ -309,11 +315,53 @@ public class EliteAttack : MonoBehaviour
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackHit(attack);
-            if (_activeFinisher != null)
-            {
-                _rig.Sound.PlayAttackImpact(_activeFinisher);
-            }
         }
+    }
+
+    // 마무리 타격의 땅 속성 효과와 충격음. 지연이 있으면 무기가 땅에 닿는 순간에 맞춰 늦게 재생한다.
+    private void StartFinisherFeedback(EliteAttackData finisher, float delay)
+    {
+        StopFinisherFeedback();
+
+        if (delay <= 0f)
+        {
+            PlayFinisherFeedback(finisher);
+            return;
+        }
+
+        _finisherFeedbackRoutine = StartCoroutine(FinisherFeedbackRoutine(finisher, delay));
+    }
+
+    private IEnumerator FinisherFeedbackRoutine(EliteAttackData finisher, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        _finisherFeedbackRoutine = null;
+        if (!_rig.IsDead)
+        {
+            PlayFinisherFeedback(finisher);
+        }
+    }
+
+    private void PlayFinisherFeedback(EliteAttackData finisher)
+    {
+        _effects.PlayElementVfx(finisher);
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayAttackImpact(finisher);
+        }
+    }
+
+    private void StopFinisherFeedback()
+    {
+        if (_finisherFeedbackRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_finisherFeedbackRoutine);
+        _finisherFeedbackRoutine = null;
     }
 
     private bool HasWeaponTraceAttack()
