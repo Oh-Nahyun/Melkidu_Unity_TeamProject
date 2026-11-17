@@ -1,7 +1,19 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BossMove : MonoBehaviour
 {
+    /// <summary>
+    /// 은신으로 사라질 때 사라지기 전 위치를 알린다 (연기 VFX 등)
+    /// </summary>
+    public event Action<Vector3> StealthEntered;
+
+    /// <summary>
+    /// 은신을 풀고 나타날 때 나타난 위치를 알린다
+    /// </summary>
+    public event Action<Vector3> StealthExited;
+
     [Header("추적 대상")]
     [SerializeField] private Transform _player;
 
@@ -418,6 +430,7 @@ public class BossMove : MonoBehaviour
     {
         _isStealthed = true;
         SetVisible(false);
+        StealthEntered?.Invoke(transform.position);
 
         if (_player == null) return;
 
@@ -455,6 +468,7 @@ public class BossMove : MonoBehaviour
 
         _isStealthed = false;
         SetVisible(true);
+        StealthExited?.Invoke(transform.position);
     }
 
     private void SetVisible(bool isVisible)

@@ -25,6 +25,9 @@ public class BossSlamAttackPattern : BossPatternBase
     [Header("공격을 기다리는 최대 시간")]
     [SerializeField] private float _maxAttackWaitTime = 5f;
 
+    [Header("땅에 닿을 때 터지는 폭발 VFX (비워두면 터지지 않는다. 끝나면 스스로 사라지는 프리팹)")]
+    [SerializeField] private GameObject _impactEffectPrefab;
+
     /// <summary>
     /// 피격 판정 대상 레이어
     /// </summary>
@@ -61,9 +64,21 @@ public class BossSlamAttackPattern : BossPatternBase
         Animator.SetTrigger(UseSlamAttackHash);
         yield return WaitForAttackProgress(_impactTiming);
 
+        PlayImpactEffect();
         DealDamage();
 
         yield return WaitUntilSlamFinished();
+    }
+
+    // 검이 땅에 닿는 보스 앞 바닥에서 폭발을 터뜨린다
+    private void PlayImpactEffect()
+    {
+        if (_impactEffectPrefab == null) return;
+
+        Transform bossTransform = BossMove.transform;
+        Vector3 position = bossTransform.position + bossTransform.forward * _hitForwardDistance;
+
+        Instantiate(_impactEffectPrefab, position, bossTransform.rotation);
     }
 
     protected override void CleanUp()

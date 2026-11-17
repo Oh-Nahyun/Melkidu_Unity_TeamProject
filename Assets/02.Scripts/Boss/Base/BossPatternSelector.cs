@@ -56,6 +56,39 @@ public class BossPatternSelector
         return ChoosePatternByWeight();
     }
 
+    public BossPatternDataSO SelectApproachPattern(BossPatternDataSO[] approachPatterns)
+    {
+        _candidates.Clear();
+
+        if (approachPatterns == null) return null;
+
+        foreach (BossPatternDataSO pattern in approachPatterns)
+        {
+            if (pattern != null && pattern.Weight > 0 && IsReady(pattern))
+            {
+                _candidates.Add(pattern);
+            }
+        }
+
+        if (_candidates.Count == 0)
+        {
+            foreach (BossPatternDataSO pattern in approachPatterns)
+            {
+                if (pattern != null && pattern.Weight > 0)
+                {
+                    _candidates.Add(pattern);
+                }
+            }
+        }
+
+        if (_candidates.Count > 1)
+        {
+            _candidates.Remove(_lastPattern);
+        }
+
+        return ChoosePatternByWeight();
+    }
+
     public bool IsReady(BossPatternDataSO pattern)
     {
         if (pattern == null) return false;
