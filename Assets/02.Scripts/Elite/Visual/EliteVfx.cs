@@ -1,5 +1,6 @@
 using PixPlays.ElementalVFX;
 using UnityEngine;
+using UnityEngine.Playables;
 
 // 엘리트 효과 프리팹 생성. PixPlays 효과는 스스로 정리되고, 일반 파티클은 lifetime 뒤에 지운다.
 public static class EliteVfx
@@ -40,12 +41,29 @@ public static class EliteVfx
 
         if (instance.TryGetComponent(out BaseVfx vfx))
         {
+            HideWhenTimelineStops(instance);
             vfx.Play(data);
             return vfx;
         }
 
         Object.Destroy(instance, Mathf.Max(0.1f, lifetime));
         return null;
+    }
+
+    // 타임라인(PlayableDirector) 효과는 멈추는 순간 처음 상태로 되돌아가, 이미 끝난 섬광·돌 파티클이 다시 켜져 한 번 더 터진다.
+    // PixPlays 는 멈춘 뒤 _DestoyDelay(EarthSlamSpikesAoeVFX 는 1초) 동안 오브젝트를 남겨 두므로, 멈추는 즉시 숨겨 다시 보이지 않게 한다.
+    private static void HideWhenTimelineStops(GameObject instance)
+    {
+        foreach (PlayableDirector director in instance.GetComponentsInChildren<PlayableDirector>(true))
+        {
+            director.stopped += _ =>
+            {
+                if (instance != null)
+                {
+                    instance.SetActive(false);
+                }
+            };
+        }
     }
 
     public static void SpawnParticle(GameObject prefab, Vector3 position, Quaternion rotation, float lifetime, float scale)
