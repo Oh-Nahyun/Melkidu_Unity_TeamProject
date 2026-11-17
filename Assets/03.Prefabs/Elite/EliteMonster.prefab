@@ -4352,6 +4352,8 @@ MonoBehaviour:
   _repathThreshold: 0.3
   _speedBlendSpeed: 6
   _navMeshSampleRadius: 3
+  _strafeBlendSpeed: 5
+  _strafeProbeDistance: 0.8
 --- !u!114 &2647227947521639854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4369,12 +4371,15 @@ MonoBehaviour:
   _targetSearchInterval: 1
   _attackRange: 2.5
   _facingAngle: 35
-  _attackCooldown: 0.5
+  _attackCooldown: 1.5
   _attackEntryTimeout: 2
   _telegraphDuration: 0.3
   _telegraphCancelRange: 4
   _rageTelegraphMultiplier: 0.75
   _parryRecoveryTime: 0.5
+  _strafeSpeed: 1.5
+  _minStrafeTime: 0.4
+  _strafeMinDistance: 1.8
   _rageSpeedMultiplier: 1.25
   _rageDuration: 10
   _canRageAgain: 1
