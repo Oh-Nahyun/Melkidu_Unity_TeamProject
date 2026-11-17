@@ -187,11 +187,19 @@ public class NormalMonsterAttack : MonoBehaviour
         if (_phase == Phase.None)
             return;
 
+        // 공격을 내지르던 중에 끊겼을 때만 예고음을 멈춘다.
+        // 패링당하거나 판정이 끝난 뒤(후딜레이)에는 이미 소리의 절정이 지났으므로 남은 꼬리를 끝까지 들려준다.
+        bool wasStriking = IsStriking;
+
         _phase = Phase.None;
         _parry.CloseParryWindow();
         _animation.CancelAttack();
         HideTelegraph();
-        StopTelegraphSound();
+
+        if (wasStriking)
+        {
+            StopTelegraphSound();
+        }
     }
 
     // 공격 애니메이션 이벤트: 판정 구간 시작. NormalMonsterAnimationEventRelay가 호출한다.
