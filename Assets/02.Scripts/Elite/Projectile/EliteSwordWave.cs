@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // 엘리트 투사체. 날아가며 닿은 대상을 한 번씩 맞힌다. 외형 프리팹이 없으면 EliteSwordWaveVisual 이 검기를 그린다.
+// 플레이어의 패링 판정(Update)이 먼저 돌아야 가까이서 날린 검기도 미리 누른 패링으로 막을 수 있어, 실행 순서를 뒤로 미룬다.
+[DefaultExecutionOrder(100)]
 public class EliteSwordWave : MonoBehaviour
 {
     private const float HitVfxLifetime = 2f;
@@ -22,6 +25,9 @@ public class EliteSwordWave : MonoBehaviour
     private bool _pierce;
     private bool _ignoresDashInvincibility;
     private KnockbackType _knockback;
+
+    // 빨간 예고(패링 가능) 공격인지. 플레이어가 가드로 막을 때 스태미나를 더 소모한다.
+    private bool _isParryable;
     private bool _initialized;
 
     private EliteSwordWaveVisual _visual;
@@ -69,6 +75,7 @@ public class EliteSwordWave : MonoBehaviour
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
         _knockback = attack.Knockback;
+        _isParryable = attack.Parryable;
 
         if (attack.ProjectileVisual != null)
         {
@@ -131,6 +138,14 @@ public class EliteSwordWave : MonoBehaviour
 
         // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
         EliteVfx.Activate(visual);
+
+        // 꼬리(TrailRenderer)는 납작한 띠라서 그림자가 사각형으로 진다. 꼬리 그림자는 끄고 돌 모양 그림자를 대신 드리운다.
+        foreach (TrailRenderer trail in visual.GetComponentsInChildren<TrailRenderer>(true))
+        {
+            trail.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        EliteParticleShadow.AttachToSolidParticles(visual);
     }
 
     private void Finish()
@@ -156,7 +171,7 @@ public class EliteSwordWave : MonoBehaviour
 
             _damaged.Add(damageable);
             damageable.TakeDamage(new DamageInfo(
-                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback));
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
             hitAny = true;
         }
 

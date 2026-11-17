@@ -59,6 +59,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("콤보의 마지막 타격(AnimEvent_HitOn)에서 함께 발동할 공격. 그 공격의 바닥 예고·땅 속성 효과·충격음·범위 판정이 이 공격의 판정에 더해진다. 비우면 없다.")]
     [SerializeField] private EliteAttackData _finisher;
 
+    [Tooltip("마무리 타격의 땅 속성 효과·충격음을 판정이 열린 뒤(AnimEvent_HitOn) 몇 초 늦게 재생할지. 무기가 땅에 닿는 순간에 맞출 때 쓴다. 판정과 범위 피해 시점은 바뀌지 않는다. 범위 피해는 판정이 끝날 때(AnimEvent_HitOff) 들어가므로 그보다 길게 잡지 않는다.")]
+    [SerializeField, Min(0f)] private float _finisherDelay;
+
     [Header("소리")]
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _swingCue;
@@ -75,6 +78,15 @@ public class EliteAttackData : ScriptableObject
 
     [Tooltip("효과 재생 시간(초). 빔은 빔이 유지되는 시간이다.")]
     [SerializeField] private float _vfxDuration = 1f;
+
+    [Tooltip("효과를 판정(AnimEvent_HitOn)보다 몇 초 먼저 재생할지. 돌이 모였다가 던져지는 시전 효과처럼 모이는 시간이 있는 효과에 쓴다. 투사체는 그대로 판정이 열릴 때 날아간다. 0이면 판정이 열릴 때 재생한다.")]
+    [SerializeField, Min(0f)] private float _vfxLeadTime;
+
+    [Tooltip("효과 색을 바꿀지. 켜면 색이 들어간 파티클(빔 몸통·시전·연기 등)의 시작 색을 아래 색으로 바꾼다. 섬광·돌 조각처럼 흰색인 파티클은 그대로 둔다.")]
+    [SerializeField] private bool _overrideVfxColor;
+
+    [Tooltip("효과 색 덮어쓰기를 켰을 때 쓸 색. 알파는 원래 파티클 값을 유지한다.")]
+    [SerializeField] private Color _vfxColor = Color.white;
 
     [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
     [SerializeField] private float _vfxRadiusMultiplier = 1f;
@@ -99,6 +111,7 @@ public class EliteAttackData : ScriptableObject
     public float Height => _height;
     public float FanAngle => _fanAngle;
     public EliteAttackData Finisher => _finisher;
+    public float FinisherDelay => _finisherDelay;
     public float ProjectileSpeed => _projectileSpeed;
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;
@@ -109,6 +122,9 @@ public class EliteAttackData : ScriptableObject
     public bool UsesDangerWarning => _isHeavy || !_parryable;
 
     public bool UsesGroundTelegraph => _shape != EliteAttack.AttackShape.WeaponTrace;
+
+    // 기획: 낫으로 직접 베는 공격을 패링해야만 패링 누적이 오른다. 투사체·빔·범위 이펙트 공격은 막기만 한다.
+    public bool AddsParryStack => _shape == EliteAttack.AttackShape.WeaponTrace;
     public bool UseInNormal => _useInNormal;
     public bool UseInRage => _useInRage;
     public float MinUseDistance => _minUseDistance;
@@ -118,6 +134,9 @@ public class EliteAttackData : ScriptableObject
     public GameObject ElementVfx => _elementVfx;
     public EliteAttack.VfxAnchor VfxSource => _vfxSource;
     public float VfxDuration => _vfxDuration;
+    public float VfxLeadTime => _vfxLeadTime;
+    public bool OverrideVfxColor => _overrideVfxColor;
+    public Color VfxColor => _vfxColor;
     public float VfxRadiusMultiplier => _vfxRadiusMultiplier;
     public float VfxScale => _vfxScale;
     public GameObject ProjectileVisual => _projectileVisual;

@@ -61,7 +61,9 @@ public class EliteDamageable : MonoBehaviour, IDamageable
 
         if (animator != null)
         {
-            animator.ResetTrigger(DeathHash);
+            // 사망 직전에 넣어 둔 공격·회전 트리거가 남아 있으면, Death 상태에서도 Any State 전이로 공격에 들어갔다가
+            // Locomotion 으로 돌아와 죽은 채로 서 있게 된다. Death 외의 트리거를 모두 지운다.
+            ResetOtherTriggers(animator);
             animator.SetTrigger(DeathHash);
         }
 
@@ -69,5 +71,17 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         _rig.Motor.enabled = false;
 
         gameObject.layer = _corpseLayer;
+    }
+
+    // 사망은 한 번만 일어나므로 파라미터 목록을 그때 읽는다.
+    private static void ResetOtherTriggers(Animator animator)
+    {
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger && parameter.nameHash != DeathHash)
+            {
+                animator.ResetTrigger(parameter.nameHash);
+            }
+        }
     }
 }

@@ -18,6 +18,7 @@ MonoBehaviour:
   _distance: 0.6
   _radius: 0.8
   _height: 0.3
+  _fanAngle: 70
   _projectileSpeed: 16
   _projectileRange: 10
   _parryable: 1
@@ -26,11 +27,14 @@ MonoBehaviour:
   _useInRage: 1
   _minUseDistance: 3
   _maxUseDistance: 9
+  _knockback: 0
+  _finisher: {fileID: 0}
   _swingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
   _impactCue: {fileID: 0}
   _elementVfx: {fileID: 1859788161857157337, guid: 8c4a61e68fcbe594bb98a889a5e2f1de, type: 3}
   _vfxSource: 2
   _vfxDuration: 1
+  _vfxLeadTime: 0.6
   _vfxRadiusMultiplier: 1
   _vfxScale: 4
   _projectileVisual: {fileID: 2748903383225329118, guid: 1b20ddc6768dbba409e3f2a891c43ef2, type: 3}
