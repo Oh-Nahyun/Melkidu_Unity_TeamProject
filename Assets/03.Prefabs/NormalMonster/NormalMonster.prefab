@@ -575,9 +575,6 @@ MonoBehaviour:
   _resumeMargin: 0.3
   _paceChangeDuration: 1
   _knockbackDuration: 0.2
-  _surroundTurnIntervalMin: 6
-  _surroundTurnIntervalMax: 8
-  _surroundRadiusCorrectionDistance: 1
 --- !u!114 &4223689984327677372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -627,6 +624,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAttack
   _telegraphEffectPrefab: {fileID: 7956960163677007167, guid: 67cd23464afe5ac4a820341f767a40ac, type: 3}
   _telegraphAnchor: {fileID: 4505880413025836031}
+  _telegraphSoundCue: {fileID: 11400000, guid: b901e947096b8b140a1f59339554bed1, type: 2}
   _hitCenterHeight: 1
   _aimTolerance: 10
 --- !u!114 &7278648904251516034

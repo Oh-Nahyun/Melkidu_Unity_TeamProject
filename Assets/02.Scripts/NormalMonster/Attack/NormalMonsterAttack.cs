@@ -52,6 +52,12 @@ public class NormalMonsterAttack : MonoBehaviour
     [SerializeField]
     private Transform _telegraphAnchor;
 
+    [Header("예고 사운드")]
+
+    [Tooltip("공격을 시작할 때 재생하는 예고음. 클립은 소리가 가장 커지는 구간이 Punch2 판정 구간(0.32~0.48초)에 오도록 잘라 둔다. 비워 두면 소리 없이 공격한다")]
+    [SerializeField]
+    private SoundCue _telegraphSoundCue;
+
     [Header("판정")]
 
     [Tooltip("판정 중심의 높이(m). 발밑이 아니라 몸통 높이에서 판정 거리를 잰다. 기준 크기(프리팹 스케일) 값이고 몸 크기에 비례해 바뀐다")]
@@ -78,6 +84,9 @@ public class NormalMonsterAttack : MonoBehaviour
     // 예고 이펙트를 끄는 시각. 예고 이펙트가 켜져 있을 때만 의미가 있다.
     private float _telegraphEndTime;
     private bool _isTelegraphShown;
+
+    // 피격·그로기·사망으로 공격이 끊기면 예고음을 바로 멈추기 위한 핸들.
+    private SoundHandle _telegraphSoundHandle;
 
     // 후딜레이가 끝나는 시각. Recovery 단계에서만 의미가 있다.
     private float _recoveryEndTime;
@@ -115,6 +124,7 @@ public class NormalMonsterAttack : MonoBehaviour
         _parry.Parried -= OnParried;
         _phase = Phase.None;
         HideTelegraph();
+        StopTelegraphSound();
     }
 
     private void Update()
@@ -166,6 +176,7 @@ public class NormalMonsterAttack : MonoBehaviour
 
         _phase = Phase.Telegraph;
         ShowTelegraph();
+        PlayTelegraphSound();
         return true;
     }
 
@@ -180,6 +191,7 @@ public class NormalMonsterAttack : MonoBehaviour
         _parry.CloseParryWindow();
         _animation.CancelAttack();
         HideTelegraph();
+        StopTelegraphSound();
     }
 
     // 공격 애니메이션 이벤트: 판정 구간 시작. NormalMonsterAnimationEventRelay가 호출한다.
@@ -318,6 +330,23 @@ public class NormalMonsterAttack : MonoBehaviour
 
         _isTelegraphShown = false;
         _telegraphEffect.SetActive(false);
+    }
+
+    // 예고음을 몬스터 위치에서 재생한다. 공격 중에는 방향을 바꾸지 않고 제자리에서 휘두르므로 위치를 따라가지 않는다.
+    // 판정 뒤에 남는 꼬리는 짧아서 판정이 끝나거나 패링당해도 끊지 않고 자연스럽게 사라지게 둔다.
+    private void PlayTelegraphSound()
+    {
+        if (_telegraphSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        _telegraphSoundHandle = SoundManager.Instance.Play(_telegraphSoundCue, transform.position);
+    }
+
+    // 공격이 끊기거나 풀로 돌아갈 때 남은 예고음을 멈춘다. 이미 끝났으면 아무 일도 없다.
+    private void StopTelegraphSound()
+    {
+        _telegraphSoundHandle.Stop();
+        _telegraphSoundHandle = SoundHandle.None;
     }
 
     // 선택했을 때 판정 범위(전방 부채꼴의 양 끝과 정면)를 그린다. 수치를 맞출 때 쓴다.
