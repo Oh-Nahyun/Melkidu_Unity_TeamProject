@@ -109,6 +109,9 @@ public class EliteAttackData : ScriptableObject
     public bool UsesDangerWarning => _isHeavy || !_parryable;
 
     public bool UsesGroundTelegraph => _shape != EliteAttack.AttackShape.WeaponTrace;
+
+    // 기획: 낫으로 직접 베는 공격을 패링해야만 패링 누적이 오른다. 투사체·빔·범위 이펙트 공격은 막기만 한다.
+    public bool AddsParryStack => _shape == EliteAttack.AttackShape.WeaponTrace;
     public bool UseInNormal => _useInNormal;
     public bool UseInRage => _useInRage;
     public float MinUseDistance => _minUseDistance;

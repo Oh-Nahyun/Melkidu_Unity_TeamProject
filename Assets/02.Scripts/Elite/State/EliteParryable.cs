@@ -28,13 +28,15 @@ public class EliteParryable : MonoBehaviour, IParryable
             return ParryResult.Blocked;
         }
 
-        ParryResult result = _rig.ParryStack.Add();
-
         // 그로기 중이거나 저항 시간이면 막기만 하고 공격은 그대로 들어간다.
-        if (result == ParryResult.Blocked)
+        if (_rig.ParryStack.IsGroggy || _rig.ParryStack.IsResisting)
         {
             return ParryResult.Blocked;
         }
+
+        // 낫 궤적이 아닌 공격(투사체·빔·범위 이펙트)은 패링으로 막을 수는 있지만 누적은 오르지 않는다.
+        bool addsStack = _rig.Attack.Current.AddsParryStack;
+        ParryResult result = addsStack ? _rig.ParryStack.Add() : ParryResult.Staggered;
 
         _rig.Attack.NotifyParried();
 
