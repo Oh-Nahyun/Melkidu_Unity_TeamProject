@@ -4,13 +4,20 @@ using UnityEngine;
 // 엘리트 효과 프리팹 생성. PixPlays 효과는 스스로 정리되고, 일반 파티클은 lifetime 뒤에 지운다.
 public static class EliteVfx
 {
+    // 이 값 이상이면 흰색으로 본다. 색 덮어쓰기에서 섬광·돌 조각처럼 색이 없는 파티클을 거르기 위함이다.
+    private const float WhiteThreshold = 0.95f;
+
+    // 색을 바꿀 때 이미 나온 파티클을 읽어 오는 버퍼. 매번 할당하지 않도록 재사용한다.
+    private static ParticleSystem.Particle[] _particleBuffer = new ParticleSystem.Particle[0];
+
     public static BaseVfx Spawn(
         GameObject prefab,
         Vector3 position,
         Quaternion rotation,
         VfxData data,
         float lifetime,
-        float scale
+        float scale,
+        Color? colorOverride = null
     )
     {
         if (prefab == null)
@@ -22,6 +29,13 @@ public static class EliteVfx
 
         // 빔은 재생을 시작할 때 몸통 굵기를 읽어 가므로 재생 전에 키워야 한다.
         ApplyScale(instance, scale);
+
+        // 재생과 함께 터지는 파티클도 바뀐 색으로 나오도록 재생 전에 바꾼다.
+        if (colorOverride.HasValue)
+        {
+            ApplyColor(instance, colorOverride.Value);
+        }
+
         Activate(instance);
 
         if (instance.TryGetComponent(out BaseVfx vfx))
@@ -54,6 +68,60 @@ public static class EliteVfx
         {
             instance.SetActive(true);
         }
+    }
+
+    // 색이 들어간 파티클의 시작 색만 바꾼다. 흰색으로 시작하는 파티클(섬광·돌 조각 등)은 텍스처 색을 그대로 쓰는 것이라 두고, 알파는 원래 값을 지킨다.
+    // 프리팹 원본이 아니라 생성된 인스턴스의 값만 바꾼다.
+    public static void ApplyColor(GameObject instance, Color color)
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        foreach (ParticleSystem particle in instance.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            ParticleSystem.MainModule main = particle.main;
+            ParticleSystem.MinMaxGradient startColor = main.startColor;
+            if (startColor.mode != ParticleSystemGradientMode.Color || IsWhite(startColor.color))
+            {
+                continue;
+            }
+
+            Color recolored = color;
+            recolored.a = startColor.color.a;
+            main.startColor = recolored;
+
+            // 미리 데워 두는(prewarm) 파티클은 생성되는 순간 이미 원래 색으로 나와 있어 함께 바꾼다.
+            RecolorAliveParticles(particle, recolored);
+        }
+    }
+
+    private static void RecolorAliveParticles(ParticleSystem particle, Color32 color)
+    {
+        int count = particle.particleCount;
+        if (count == 0)
+        {
+            return;
+        }
+
+        if (_particleBuffer.Length < count)
+        {
+            _particleBuffer = new ParticleSystem.Particle[count];
+        }
+
+        count = particle.GetParticles(_particleBuffer, count);
+        for (int i = 0; i < count; i++)
+        {
+            _particleBuffer[i].startColor = color;
+        }
+
+        particle.SetParticles(_particleBuffer, count);
+    }
+
+    private static bool IsWhite(Color color)
+    {
+        return color.r >= WhiteThreshold && color.g >= WhiteThreshold && color.b >= WhiteThreshold;
     }
 
     public static void ApplyScale(GameObject instance, float scale)

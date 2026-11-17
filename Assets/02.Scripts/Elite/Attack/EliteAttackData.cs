@@ -79,6 +79,12 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("효과를 판정(AnimEvent_HitOn)보다 몇 초 먼저 재생할지. 돌이 모였다가 던져지는 시전 효과처럼 모이는 시간이 있는 효과에 쓴다. 투사체는 그대로 판정이 열릴 때 날아간다. 0이면 판정이 열릴 때 재생한다.")]
     [SerializeField, Min(0f)] private float _vfxLeadTime;
 
+    [Tooltip("효과 색을 바꿀지. 켜면 색이 들어간 파티클(빔 몸통·시전·연기 등)의 시작 색을 아래 색으로 바꾼다. 섬광·돌 조각처럼 흰색인 파티클은 그대로 둔다.")]
+    [SerializeField] private bool _overrideVfxColor;
+
+    [Tooltip("효과 색 덮어쓰기를 켰을 때 쓸 색. 알파는 원래 파티클 값을 유지한다.")]
+    [SerializeField] private Color _vfxColor = Color.white;
+
     [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
     [SerializeField] private float _vfxRadiusMultiplier = 1f;
 
@@ -125,6 +131,8 @@ public class EliteAttackData : ScriptableObject
     public EliteAttack.VfxAnchor VfxSource => _vfxSource;
     public float VfxDuration => _vfxDuration;
     public float VfxLeadTime => _vfxLeadTime;
+    public bool OverrideVfxColor => _overrideVfxColor;
+    public Color VfxColor => _vfxColor;
     public float VfxRadiusMultiplier => _vfxRadiusMultiplier;
     public float VfxScale => _vfxScale;
     public GameObject ProjectileVisual => _projectileVisual;
