@@ -10,9 +10,20 @@ Shader "Melkidu/VFX/SlashArc"
         _ColorBias ("Color Gradient Power (Center To Edge)", Range(0.3, 8)) = 1.3
         _SmokeTint ("Smoke Tint By Gradient", Range(0, 1)) = 0.5
 
+        [Header(Tip Highlight)]
+        [HDR] _TipColor ("Tip Highlight Color", Color) = (1.4, 1.45, 1.5, 1)
+        _TipWidth ("Tip Highlight Width", Range(0.005, 0.2)) = 0.035
+        _TipVariation ("Tip Highlight Variation", Range(0, 1)) = 0.6
+        _TipVariationScale ("Tip Highlight Variation Scale", Float) = 3
+
         [Header(Edge Opacity)]
         _EdgeOpacity ("Blade Edge Opacity (Max)", Range(0, 1)) = 0.85
         _EdgeRampStart ("Edge Ramp Start", Range(0, 0.99)) = 0.8
+
+        [Header(Band Shape)]
+        _HeadTaper ("Head Taper Length", Range(0.001, 0.5)) = 0.12
+        _BandWobble ("Band Thickness Wobble", Range(0, 1)) = 0.5
+        _BandWobbleScale ("Band Wobble Scale", Float) = 2.5
 
         [Header(Brush Strokes)]
         _StrokeRegionStart ("Stroke Region Start", Range(0, 0.95)) = 0.55
@@ -25,6 +36,7 @@ Shader "Melkidu/VFX/SlashArc"
         _StrokeMinWidth ("Stroke Min Width (Lane Ratio)", Range(0, 1)) = 0.35
         _StrokeMaxWidth ("Stroke Max Width (Lane Ratio)", Range(0, 1)) = 0.95
         _StrokeTaper ("Stroke Taper (Thin Ends)", Range(0.3, 4)) = 1.6
+        _StrokeEdgeThicken ("Stroke Edge Thicken", Range(1, 2)) = 1.3
         _StrokeWobble ("Stroke Wobble", Range(0, 2)) = 0.5
         _StrokeOpacity ("Stroke Opacity", Range(0, 2)) = 0.55
 
@@ -38,6 +50,7 @@ Shader "Melkidu/VFX/SlashArc"
         _SmokeInner ("Smoke Inner Limit", Range(0, 1)) = 0.05
         _SmokeOuter ("Smoke Full At", Range(0, 1)) = 0.45
         _SmokeFadeOut ("Smoke Fade Out Start", Range(0, 1)) = 0.75
+        _SmokeSwirl ("Smoke Swirl", Range(0, 1)) = 0.35
 
         [Header(Body And Rim)]
         _BodyOpacity ("Body Opacity", Range(0, 1)) = 0.04
@@ -87,8 +100,15 @@ Shader "Melkidu/VFX/SlashArc"
                 half4 _SmokeColor;
                 half _ColorBias;
                 half _SmokeTint;
+                half4 _TipColor;
+                half _TipWidth;
+                half _TipVariation;
+                float _TipVariationScale;
                 half _EdgeOpacity;
                 half _EdgeRampStart;
+                half _HeadTaper;
+                half _BandWobble;
+                float _BandWobbleScale;
                 half _StrokeRegionStart;
                 float _StrokeLanes;
                 half _StrokeOuterChance;
@@ -99,6 +119,7 @@ Shader "Melkidu/VFX/SlashArc"
                 half _StrokeMinWidth;
                 half _StrokeMaxWidth;
                 half _StrokeTaper;
+                half _StrokeEdgeThicken;
                 half _StrokeWobble;
                 half _StrokeOpacity;
                 float _SmokeScale;
@@ -110,6 +131,7 @@ Shader "Melkidu/VFX/SlashArc"
                 half _SmokeInner;
                 half _SmokeOuter;
                 half _SmokeFadeOut;
+                half _SmokeSwirl;
                 half _BodyOpacity;
                 half _BodyPower;
                 half _RimWidth;
@@ -145,9 +167,9 @@ Shader "Melkidu/VFX/SlashArc"
                 return output;
             }
 
-            float StrokeLayer(float u, float v, float lanes, float seed)
+            float StrokeLayer(float u, float v, float lanes, float seed, float regionStart)
             {
-                float region = (v - _StrokeRegionStart) / (1.0 - _StrokeRegionStart);
+                float region = (v - regionStart) / max(1.0 - regionStart, 0.001);
                 if (region <= 0.0) return 0.0;
 
                 float wobble = SlashGradientNoise(float2(u * 3.0 + seed, region * 2.0 + seed)) * _StrokeWobble / lanes;
@@ -177,7 +199,7 @@ Shader "Melkidu/VFX/SlashArc"
 
                 float center = laneId + 0.5 + (shapeHash - 0.5) * 0.3;
                 float distanceFromCenter = abs(position - center);
-                float halfWidth = lerp(_StrokeMinWidth, _StrokeMaxWidth, widthHash) * 0.5 * taper;
+                float halfWidth = lerp(_StrokeMinWidth, _StrokeMaxWidth, widthHash) * 0.5 * taper * lerp(1.0, _StrokeEdgeThicken, laneV);
                 float core = 1.0 - smoothstep(0.0, halfWidth + 0.001, distanceFromCenter);
 
                 float brightness = lerp(0.45, 1.0, chanceHash / max(chance, 0.001));
@@ -190,13 +212,21 @@ Shader "Melkidu/VFX/SlashArc"
                 float v = saturate(input.uv.y);
                 float time = _Time.y;
 
+                float headTaper = smoothstep(0.0, _HeadTaper, u);
+                float bandNoise = saturate(SlashGradientNoise(float2(u * _BandWobbleScale, 3.7)) * 0.7 + 0.5);
+                float bandScale = headTaper * lerp(1.0, 0.55 + 0.9 * bandNoise, _BandWobble);
+                float regionStart = saturate(1.0 - (1.0 - _StrokeRegionStart) * bandScale);
+                float rampStart = min(saturate(1.0 - (1.0 - _EdgeRampStart) * bandScale), 0.995);
+
                 float strokes = saturate(
-                    StrokeLayer(u, v, _StrokeLanes, 1.0)
-                    + StrokeLayer(u, v, _StrokeLanes * 1.7, 7.0) * 0.75
-                    + StrokeLayer(u, v, _StrokeLanes * 2.6, 13.0) * 0.5
+                    StrokeLayer(u, v, _StrokeLanes, 1.0, regionStart)
+                    + StrokeLayer(u, v, _StrokeLanes * 1.7, 7.0, regionStart) * 0.75
+                    + StrokeLayer(u, v, _StrokeLanes * 2.6, 13.0, regionStart) * 0.5
                 );
 
                 float2 smokeUV = float2(u * _SmokeStretch - time * _SmokeSpeed, v * _SmokeScale);
+                smokeUV.y += sin(smokeUV.x * 1.7 + time * 1.5) * _SmokeSwirl;
+                smokeUV.x += sin(v * 4.0 + time) * _SmokeSwirl * 0.5;
                 float2 warp = float2(SlashFbm(smokeUV * 0.7 + 3.1), SlashFbm(smokeUV * 0.7 + 7.7));
                 float smokeBase = SlashFbm(smokeUV + warp * 1.8) * 0.5 + 0.5;
                 float wisps = SlashFbm(smokeUV * float2(1.0, 2.5) + warp * 2.5 + 5.0) * 0.5 + 0.5;
@@ -221,7 +251,7 @@ Shader "Melkidu/VFX/SlashArc"
                 float rimAlpha = rim * _RimOpacity;
 
                 float coverage = strokeAlpha + smokeAlpha + body + rimAlpha;
-                float edgeRamp = smoothstep(_EdgeRampStart, 1.0, v);
+                float edgeRamp = smoothstep(rampStart, 1.0, v);
                 float shapedCoverage = lerp(min(coverage, _EdgeOpacity), _EdgeOpacity, edgeRamp);
                 float dither = (SlashHash(input.positionCS.xy) - 0.5) / 255.0;
                 float alpha = saturate(shapedCoverage * fade + dither);
@@ -231,7 +261,11 @@ Shader "Melkidu/VFX/SlashArc"
                 half3 premultiplied = mixedColor * alpha;
                 half3 glow = (strokeColor * strokeAlpha * outerMix + _EdgeColor.rgb * rimAlpha) * fade * _Glow;
 
-                return half4(premultiplied + glow, alpha);
+                float tip = exp(-(1.0 - v) / (_TipWidth * max(bandScale, 0.2)));
+                float tipVariation = lerp(1.0, saturate(SlashFbm(float2(u * _TipVariationScale - time * 0.5, 1.3)) * 1.2 + 0.6), _TipVariation);
+                half3 tipGlow = _TipColor.rgb * tip * tipVariation * headTaper * fade;
+
+                return half4(premultiplied + glow + tipGlow, alpha);
             }
             ENDHLSL
         }

@@ -25,6 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _BandWobble: 0.5
+    - _BandWobbleScale: 2.5
     - _BodyOpacity: 0.04
     - _BodyPower: 4
     - _CloudOpacity: 0.3
@@ -36,8 +38,8 @@ Material:
     - _ColorPower: 1.2
     - _EdgeAdditive: 1
     - _EdgeBreakup: 0.35
-    - _EdgeOpacity: 0.85
-    - _EdgeRampStart: 0.8
+    - _EdgeOpacity: 0.9
+    - _EdgeRampStart: 0.95
     - _EdgeWidth: 0.18
     - _Erosion: 0
     - _ErosionSoftness: 0.3
@@ -45,6 +47,7 @@ Material:
     - _GradientPower: 1.4
     - _HeadGlow: 0.6
     - _HeadSoftness: 0.05
+    - _HeadTaper: 0.12
     - _InnerFade: 0.15
     - _MistScale: 5
     - _MistStrength: 0.6
@@ -62,6 +65,7 @@ Material:
     - _SmokeSoftness: 0.25
     - _SmokeSpeed: 0.9
     - _SmokeStretch: 2.5
+    - _SmokeSwirl: 0.35
     - _SmokeThreshold: 0.47
     - _SmokeTint: 0.5
     - _SmokeWarp: 1.5
@@ -73,6 +77,7 @@ Material:
     - _StreakStart: 0.25
     - _StreakStrength: 0.6
     - _StreakStretch: 1.2
+    - _StrokeEdgeThicken: 1.3
     - _StrokeInnerChance: 0.05
     - _StrokeLanes: 6
     - _StrokeMaxLength: 0.2
@@ -88,15 +93,19 @@ Material:
     - _StrokeTaper: 1.6
     - _StrokeWobble: 0.5
     - _TailPower: 1.1
+    - _TipVariation: 0.6
+    - _TipVariationScale: 3
+    - _TipWidth: 0.035
     m_Colors:
-    - _CenterColor: {r: 0.55, g: 0.62, b: 0.72, a: 1}
+    - _CenterColor: {r: 0.42, g: 0.52, b: 0.68, a: 1}
     - _CloudColor: {r: 0.6, g: 0.65, b: 0.72, a: 1}
-    - _EdgeColor: {r: 0.8, g: 0.92, b: 1.15, a: 1}
+    - _EdgeColor: {r: 0.35, g: 0.62, b: 1.3, a: 1}
     - _InnerColor: {r: 0.18, g: 0.28, b: 0.42, a: 1}
-    - _InnerStrokeColor: {r: 0.72, g: 0.78, b: 0.86, a: 1}
+    - _InnerStrokeColor: {r: 0.6, g: 0.72, b: 0.95, a: 1}
     - _OuterColor: {r: 0.45, g: 0.6, b: 0.85, a: 1}
     - _RimColor: {r: 0.9, g: 1.2, b: 1.8, a: 1}
     - _SmokeColor: {r: 0.9, g: 0.93, b: 1, a: 1}
     - _StreakColor: {r: 1.1, g: 1.4, b: 2, a: 1}
+    - _TipColor: {r: 1.4, g: 1.45, b: 1.5, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
