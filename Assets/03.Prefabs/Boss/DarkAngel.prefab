@@ -14322,6 +14322,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
   - {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
   _phase2Patterns: []
+  _approachTriggerDistance: 6
+  _approachPatterns:
+  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
   _minIntervalTime: 1
   _maxIntervalTime: 2.5
   _dodgeTriggerDistance: 2
@@ -14509,6 +14513,7 @@ MonoBehaviour:
   _swordRange: 25
   _swordHitRadius: 0.5
   _swordSpinSpeed: 1350
+  _swordFlatRotationEuler: {x: 0, y: 0, z: 90}
   _aimHeight: 1
   _ignoresDashInvincibility: 0
   _maxStepWaitTime: 5
