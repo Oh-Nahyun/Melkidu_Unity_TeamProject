@@ -31,6 +31,28 @@ public readonly struct BossThrownSwordSettings
     }
 }
 
+// 던진 검에 붙이는 VFX. 비어 있는 항목은 붙이지 않는다
+public readonly struct BossThrownSwordVfx
+{
+    public readonly Material TipTrailMaterial;
+    public readonly float TipTrailTime;
+    public readonly float TipTrailWidth;
+    public readonly ParticleSystem SmokeTrailPrefab;
+
+    public BossThrownSwordVfx(
+        Material tipTrailMaterial,
+        float tipTrailTime,
+        float tipTrailWidth,
+        ParticleSystem smokeTrailPrefab
+    )
+    {
+        TipTrailMaterial = tipTrailMaterial;
+        TipTrailTime = tipTrailTime;
+        TipTrailWidth = tipTrailWidth;
+        SmokeTrailPrefab = smokeTrailPrefab;
+    }
+}
+
 public class BossThrownSword : MonoBehaviour
 {
     /// <summary>
@@ -53,6 +75,16 @@ public class BossThrownSword : MonoBehaviour
     /// 런타임에 만드는 투사체 오브젝트 이름
     /// </summary>
     private const string ObjectName = "BossThrownSword (Runtime)";
+
+    /// <summary>
+    /// 칼끝 빛 꼬리 오브젝트 이름
+    /// </summary>
+    private const string TipTrailObjectName = "TipTrail";
+
+    /// <summary>
+    /// 칼끝 빛 꼬리의 점을 새로 찍는 최소 거리 (m). 빠르게 돌아도 곡선이 매끄럽도록 작게 둔다
+    /// </summary>
+    private const float TipTrailMinVertexDistance = 0.03f;
 
     /// <summary>
     /// 피격 판정 결과 콜라이더
@@ -84,8 +116,19 @@ public class BossThrownSword : MonoBehaviour
     /// </summary>
     private Transform _visual;
 
+    /// <summary>
+    /// 검 뒤에 남는 검은 연기 꼬리
+    /// </summary>
+    private ParticleSystem _smokeTrail;
+
     public static BossThrownSword Spawn(GameObject visualSource, Vector3 position, Vector3 direction,
         in BossThrownSwordSettings settings)
+    {
+        return Spawn(visualSource, position, direction, settings, default);
+    }
+
+    public static BossThrownSword Spawn(GameObject visualSource, Vector3 position, Vector3 direction,
+        in BossThrownSwordSettings settings, in BossThrownSwordVfx vfx)
     {
         var swordObject = new GameObject(ObjectName);
         swordObject.layer = Layers.EnemyAttack;
@@ -93,8 +136,63 @@ public class BossThrownSword : MonoBehaviour
 
         BossThrownSword sword = swordObject.AddComponent<BossThrownSword>();
         sword.Initialize(visualSource, direction, settings);
+        sword.AttachVfx(vfx);
 
         return sword;
+    }
+
+    // 회전하는 칼끝에 빛 꼬리를 달고, 검 뒤로 검은 연기 꼬리를 남긴다
+    private void AttachVfx(in BossThrownSwordVfx vfx)
+    {
+        if (vfx.TipTrailMaterial != null && _visual != null)
+            CreateTipTrail(vfx);
+
+        if (vfx.SmokeTrailPrefab != null)
+            _smokeTrail = Instantiate(vfx.SmokeTrailPrefab, transform.position, transform.rotation, transform);
+    }
+
+    // 검 메시의 가장 긴 축 끝(칼끝)에 TrailRenderer 를 붙인다. 검이 돌기 때문에 꼬리가 나선 고리처럼 남는다
+    private void CreateTipTrail(in BossThrownSwordVfx vfx)
+    {
+        MeshFilter meshFilter = _visual.GetComponentInChildren<MeshFilter>();
+
+        if (meshFilter == null || meshFilter.sharedMesh == null) return;
+
+        Bounds bounds = meshFilter.sharedMesh.bounds;
+        Vector3 extents = bounds.extents;
+        Vector3 axis = Vector3.forward * extents.z;
+
+        if (extents.x >= extents.y && extents.x >= extents.z) axis = Vector3.right * extents.x;
+        else if (extents.y >= extents.z) axis = Vector3.up * extents.y;
+
+        var tipObject = new GameObject(TipTrailObjectName);
+        tipObject.transform.SetParent(meshFilter.transform, false);
+        tipObject.transform.localPosition = bounds.center + axis;
+
+        TrailRenderer trail = tipObject.AddComponent<TrailRenderer>();
+        trail.sharedMaterial = vfx.TipTrailMaterial;
+        trail.time = vfx.TipTrailTime;
+        trail.widthMultiplier = vfx.TipTrailWidth;
+        trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        trail.minVertexDistance = TipTrailMinVertexDistance;
+        trail.textureMode = LineTextureMode.Stretch;
+        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        trail.receiveShadows = false;
+    }
+
+    // 연기 꼬리를 검에서 떼어 내고 새 연기만 멈춘다. 프리팹의 Stop Action(Destroy)으로 다 흩어지면 지워진다
+    private void ReleaseSmokeTrail()
+    {
+        if (_smokeTrail == null) return;
+
+        _smokeTrail.transform.SetParent(null, true);
+        _smokeTrail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        _smokeTrail = null;
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseSmokeTrail();
     }
 
     private void Initialize(GameObject visualSource, Vector3 direction, in BossThrownSwordSettings settings)

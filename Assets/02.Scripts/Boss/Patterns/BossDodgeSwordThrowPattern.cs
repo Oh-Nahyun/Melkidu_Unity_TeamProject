@@ -39,6 +39,18 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("한 단계(회피·던지기)를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
+    [Header("날아가는 검의 칼끝 빛 꼬리 머티리얼 (Boss/GlowTrail 셰이더). 비워두면 없음")]
+    [SerializeField] private Material _swordTipTrailMaterial;
+
+    [Header("칼끝 빛 꼬리가 남는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _swordTipTrailTime = 0.18f;
+
+    [Header("칼끝 빛 꼬리 폭 (m)")]
+    [SerializeField, Min(0f)] private float _swordTipTrailWidth = 0.18f;
+
+    [Header("날아가는 검 뒤에 남는 검은 연기 꼬리 (비워두면 없음. 반복, World 시뮬레이션, Stop Action = Destroy)")]
+    [SerializeField] private ParticleSystem _swordSmokeTrailPrefab;
+
     /// <summary>
     /// 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
@@ -166,7 +178,14 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             _ignoresDashInvincibility
         );
 
-        BossThrownSword.Spawn(heldSword, origin, direction, settings);
+        var vfx = new BossThrownSwordVfx(
+            _swordTipTrailMaterial,
+            _swordTipTrailTime,
+            _swordTipTrailWidth,
+            _swordSmokeTrailPrefab
+        );
+
+        BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
 
         SetHeldSwordVisible(heldSword, false);
     }

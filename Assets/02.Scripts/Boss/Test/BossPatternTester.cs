@@ -21,18 +21,18 @@ public class BossPatternTester : MonoBehaviour
 
     private static readonly Key[] PatternKeys =
     {
-        Key.Digit1,
-        Key.Digit2,
-        Key.Digit3,
-        Key.Digit4,
-        Key.Digit5,
-        Key.Digit6,
-        Key.Digit7,
-        Key.Digit8,
-        Key.Digit9
+        Key.F1,
+        Key.F2,
+        Key.F3,
+        Key.F4,
+        Key.F5,
+        Key.F6,
+        Key.F7,
+        Key.F8,
+        Key.F9
     };
 
-    private const Key AutoModeKey = Key.Digit0;
+    private const Key AutoModeKey = Key.F10;
     private const Key GroggyKey = Key.G;
 
     [Header("테스트할 보스")]
@@ -253,7 +253,7 @@ public class BossPatternTester : MonoBehaviour
         }
 
         _patternCoroutine = null;
-        SetStatus($"{patternType} 끝 (0: 자동 전투)");
+        SetStatus($"{patternType} 끝 (F10: 자동 전투)");
     }
 
     private void StopTestPattern()
@@ -351,11 +351,11 @@ public class BossPatternTester : MonoBehaviour
 
             string state = _patterns.ContainsKey(patternType) ? string.Empty : " (없음)";
             string note = (patternType == BossPatternType.DodgeSwordThrow) ? " (누를 때마다 1·2페이즈 번갈아)" : string.Empty;
-            builder.AppendLine($"{i + 1}: {patternType}{state}{note}");
+            builder.AppendLine($"F{i + 1}: {patternType}{state}{note}");
             _guideLineCount++;
         }
 
-        builder.AppendLine("0: 자동 전투");
+        builder.AppendLine("F10: 자동 전투");
         builder.Append("G: 그로기");
         _guideLineCount += 2;
 

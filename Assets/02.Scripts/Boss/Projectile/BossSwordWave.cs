@@ -1,0 +1,409 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public readonly struct BossSwordWaveSettings
+{
+    public readonly float Damage;
+    public readonly float Speed;
+    public readonly float Range;
+    public readonly float Radius;
+    public readonly float Thickness;
+    public readonly float ArcAngle;
+    public readonly float HitRadius;
+    public readonly float GrowScale;
+    public readonly float FadeOutDuration;
+    public readonly bool IgnoresDashInvincibility;
+
+    // 땅을 긋는 검기인지와 그 바닥 높이. 땅을 그으면 호를 세워서 아래 끝이 바닥에 닿은 채로 날아간다
+    public readonly bool IsGroundSlash;
+    public readonly float GroundY;
+
+    public BossSwordWaveSettings(
+        float damage,
+        float speed,
+        float range,
+        float radius,
+        float thickness,
+        float arcAngle,
+        float hitRadius,
+        float growScale,
+        float fadeOutDuration,
+        bool ignoresDashInvincibility,
+        bool isGroundSlash,
+        float groundY
+    )
+    {
+        IsGroundSlash = isGroundSlash;
+        GroundY = groundY;
+        Damage = damage;
+        Speed = speed;
+        Range = range;
+        Radius = radius;
+        Thickness = thickness;
+        ArcAngle = arcAngle;
+        HitRadius = hitRadius;
+        GrowScale = growScale;
+        FadeOutDuration = fadeOutDuration;
+        IgnoresDashInvincibility = ignoresDashInvincibility;
+    }
+}
+
+// 보스가 휘두른 검에서 날아가는 초승달 모양 검기.
+// 진행 방향으로 볼록한 납작한 호 메시를 만들어 앞으로 날리고, 호의 앞쪽 가장자리를 따라 플레이어를 맞힌다.
+// 땅을 긋는 검기는 호를 세워 아래 끝을 바닥에 붙인 채 날아가며, 닿은 자리에서 흙먼지를 일으킨다.
+// 장애물에 닿거나 사거리 끝에 닿으면 짧게 흐려지며 사라진다.
+public class BossSwordWave : MonoBehaviour
+{
+    /// <summary>
+    /// 피격 판정 대상 레이어
+    /// </summary>
+    private static readonly int TargetLayerMask = 1 << Layers.Player;
+
+    /// <summary>
+    /// 닿으면 사라지는 장애물 레이어
+    /// </summary>
+    private static readonly int ObstacleLayerMask =
+        (1 << Layers.Ground) | (1 << Layers.Environment) | (1 << Layers.Barrier);
+
+    /// <summary>
+    /// 셰이더의 전체 투명도 값
+    /// </summary>
+    private static readonly int FadeId = Shader.PropertyToID("_Fade");
+
+    /// <summary>
+    /// 셰이더의 부서짐 정도 (0 = 온전함, 1 = 다 흩어짐)
+    /// </summary>
+    private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+
+    /// <summary>
+    /// 사거리 끝까지 날아갔을 때의 부서짐 정도. 날아가는 동안 조금씩 부서지고, 사라질 때 끝까지 부서진다
+    /// </summary>
+    private const float FlightDissolve = 0.35f;
+
+    /// <summary>
+    /// 호를 나누는 조각 수
+    /// </summary>
+    private const int ArcSegments = 48;
+
+    /// <summary>
+    /// 초승달 두께가 가운데에서 끝으로 줄어드는 정도. 작을수록 가운데가 통통하고 끝에서 급하게 뾰족해진다
+    /// </summary>
+    private const float CrescentFullness = 0.4f;
+
+    /// <summary>
+    /// 검기가 사라질 때 연기 꼬리에서 한 번에 뿜는 연기 수
+    /// </summary>
+    private const int DissipateSmokeCount = 14;
+
+    /// <summary>
+    /// 호 앞쪽 가장자리에서 피격을 확인하는 지점 수
+    /// </summary>
+    private const int HitProbeCount = 7;
+
+    /// <summary>
+    /// 피격 판정 결과를 담는 버퍼 크기
+    /// </summary>
+    private const int HitBufferSize = 8;
+
+    /// <summary>
+    /// 런타임에 만드는 투사체 오브젝트 이름
+    /// </summary>
+    private const string ObjectName = "BossSwordWave (Runtime)";
+
+    private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
+    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
+
+    private BossSwordWaveSettings _settings;
+    private Vector3 _direction;
+    private float _traveledDistance;
+
+    private Mesh _mesh;
+    private MeshRenderer _renderer;
+    private MaterialPropertyBlock _propertyBlock;
+
+    // 사라지는 중인지와 사라지기 시작한 시각
+    private bool _isFadingOut;
+    private float _fadeOutStartTime;
+
+    // 지금 부서진 정도와, 사라지기 시작할 때의 부서진 정도
+    private float _dissolve;
+    private float _fadeOutStartDissolve;
+    private bool _hasFadeOutStartDissolve;
+
+    // 뒤에 남는 검은 연기 꼬리와 땅을 긋는 자리의 흙먼지. 검기가 사라져도 남은 입자는 마저 흩어지도록 떼어 낸다
+    private ParticleSystem _smokeTrail;
+    private ParticleSystem _groundScrape;
+
+    // rotation 의 앞쪽(+Z)은 진행 방향, 오른쪽(+X)은 호가 펼쳐지는 방향이다.
+    // 땅을 긋는 검기는 rotation 을 무시하고 호를 세워서(오른쪽 = 위) 아래 끝을 바닥에 붙인다
+    public static BossSwordWave Spawn(Material material, ParticleSystem smokeTrailPrefab,
+        ParticleSystem groundScrapePrefab, Vector3 position, Vector3 direction, Quaternion rotation,
+        in BossSwordWaveSettings settings)
+    {
+        var waveObject = new GameObject(ObjectName);
+        waveObject.layer = Layers.EnemyAttack;
+
+        if (settings.IsGroundSlash)
+        {
+            // LookRotation 의 오른쪽은 Cross(위, 앞)이므로, 위를 Cross(앞, 하늘)로 주면 오른쪽이 하늘을 향한다
+            rotation = Quaternion.LookRotation(direction, Vector3.Cross(direction, Vector3.up));
+        }
+
+        waveObject.transform.SetPositionAndRotation(position, rotation);
+
+        BossSwordWave wave = waveObject.AddComponent<BossSwordWave>();
+        wave.Initialize(material, smokeTrailPrefab, groundScrapePrefab, direction, settings);
+
+        return wave;
+    }
+
+    private void Initialize(Material material, ParticleSystem smokeTrailPrefab, ParticleSystem groundScrapePrefab,
+        Vector3 direction, in BossSwordWaveSettings settings)
+    {
+        _settings = settings;
+        _direction = direction.normalized;
+
+        if (settings.IsGroundSlash)
+            SnapToGround();
+
+        // 호를 따라 검은 연기 꼬리를 남긴다. 검기와 같이 기울고 커지도록 자식으로 붙인다
+        if (smokeTrailPrefab != null)
+            _smokeTrail = AttachParticle(smokeTrailPrefab, new Vector3(0f, 0f, -settings.Thickness * 0.5f));
+
+        // 호의 가장 낮은 점(원의 중심에서 오른쪽 반대 방향 = 바닥)이 땅을 긋는 자리다
+        if (settings.IsGroundSlash && groundScrapePrefab != null)
+            _groundScrape = AttachParticle(groundScrapePrefab, new Vector3(-settings.Radius, 0f, -settings.Radius));
+
+        _mesh = CreateArcMesh(settings.Radius, settings.Thickness, settings.ArcAngle);
+        gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
+
+        _renderer = gameObject.AddComponent<MeshRenderer>();
+        _renderer.sharedMaterial = material;
+        _renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _renderer.receiveShadows = false;
+
+        _propertyBlock = new MaterialPropertyBlock();
+        ApplyFade(1f);
+    }
+
+    private ParticleSystem AttachParticle(ParticleSystem prefab, Vector3 localPosition)
+    {
+        ParticleSystem particle = Instantiate(prefab, transform);
+        particle.transform.localPosition = localPosition;
+        particle.transform.localRotation = Quaternion.identity;
+
+        return particle;
+    }
+
+    // 세운 호의 가장 낮은 점이 바닥에 닿도록 높이를 맞춘다. 커질수록 중심도 함께 올라간다
+    private void SnapToGround()
+    {
+        Vector3 position = transform.position;
+        position.y = _settings.GroundY + _settings.Radius * transform.localScale.x;
+        transform.position = position;
+    }
+
+    // 보스 쪽(뒤)에 원의 중심을 두고, 앞으로 볼록한 초승달을 만든다.
+    // 가운데가 가장 두껍고 양 끝으로 갈수록 가늘어져 뾰족하게 모인다. 호 각도를 크게 하면 양 끝이 뒤로 오므라든다.
+    // UV.x = 호를 따라 0~1, UV.y = 안쪽 0 ~ 앞쪽 가장자리 1
+    private static Mesh CreateArcMesh(float radius, float thickness, float arcAngle)
+    {
+        var mesh = new Mesh { name = ObjectName };
+
+        int vertexCount = (ArcSegments + 1) * 2;
+        var vertices = new Vector3[vertexCount];
+        var uvs = new Vector2[vertexCount];
+        int[] triangles = new int[ArcSegments * 6];
+
+        float halfAngle = arcAngle * 0.5f * Mathf.Deg2Rad;
+
+        // 원의 중심을 뒤로 빼서 호의 꼭대기가 오브젝트 위치에 오게 한다
+        var offset = new Vector3(0f, 0f, -radius);
+
+        for (int i = 0; i <= ArcSegments; i++)
+        {
+            float u = (float)i / ArcSegments;
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, u);
+            var dir = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+
+            // 가운데(u = 0.5)에서 가장 두껍고 양 끝(u = 0, 1)에서 0이 되는 두께
+            float fromCenter = u * 2f - 1f;
+            float localThickness = thickness * Mathf.Pow(1f - fromCenter * fromCenter, CrescentFullness);
+            float innerRadius = Mathf.Max(0f, radius - localThickness);
+
+            vertices[i * 2] = offset + dir * innerRadius;
+            vertices[i * 2 + 1] = offset + dir * radius;
+            uvs[i * 2] = new Vector2(u, 0f);
+            uvs[i * 2 + 1] = new Vector2(u, 1f);
+        }
+
+        for (int i = 0; i < ArcSegments; i++)
+        {
+            int current = i * 2;
+            int next = current + 2;
+            int t = i * 6;
+
+            triangles[t] = current;
+            triangles[t + 1] = current + 1;
+            triangles[t + 2] = next;
+            triangles[t + 3] = next;
+            triangles[t + 4] = current + 1;
+            triangles[t + 5] = next + 1;
+        }
+
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = triangles;
+        mesh.RecalculateBounds();
+
+        return mesh;
+    }
+
+    private void Update()
+    {
+        if (_isFadingOut)
+        {
+            UpdateFadeOut();
+            return;
+        }
+
+        float step = _settings.Speed * Time.deltaTime;
+        Vector3 previousPosition = transform.position;
+        Vector3 nextPosition = previousPosition + _direction * step;
+
+        if (Physics.Linecast(previousPosition, nextPosition, ObstacleLayerMask, QueryTriggerInteraction.Ignore))
+        {
+            StartFadeOut();
+            return;
+        }
+
+        transform.position = nextPosition;
+        _traveledDistance += step;
+
+        // 날아가면서 조금씩 커진다
+        float progress = Mathf.Clamp01(_traveledDistance / _settings.Range);
+        transform.localScale = Vector3.one * Mathf.Lerp(1f, _settings.GrowScale, progress);
+
+        if (_settings.IsGroundSlash)
+            SnapToGround();
+
+        _dissolve = progress * FlightDissolve;
+        ApplyFade(1f);
+
+        TryDamage();
+
+        if (_traveledDistance >= _settings.Range)
+            StartFadeOut();
+    }
+
+    private void StartFadeOut()
+    {
+        _isFadingOut = true;
+        _fadeOutStartTime = Time.time;
+
+        ReleaseSmokeTrail();
+    }
+
+    // 연기 꼬리·흙먼지를 검기에서 떼어 내고 새 입자만 멈춘다. 프리팹의 Stop Action(Destroy)으로 다 흩어지면 지워진다.
+    // 검기가 사라지는 자리에서는 연기를 한 번 더 뿜어, 검기가 연기로 흩어지는 것처럼 보이게 한다
+    private void ReleaseSmokeTrail()
+    {
+        if (_smokeTrail != null)
+            _smokeTrail.Emit(DissipateSmokeCount);
+
+        ReleaseParticle(ref _smokeTrail);
+        ReleaseParticle(ref _groundScrape);
+    }
+
+    private static void ReleaseParticle(ref ParticleSystem particle)
+    {
+        if (particle == null) return;
+
+        particle.transform.SetParent(null, true);
+        particle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        particle = null;
+    }
+
+    // 사라질 때는 흐려지면서 남은 면도 끝까지 부서진다
+    private void UpdateFadeOut()
+    {
+        float elapsed = Time.time - _fadeOutStartTime;
+        float fade = 1f - elapsed / Mathf.Max(_settings.FadeOutDuration, Mathf.Epsilon);
+
+        if (fade <= 0f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (!_hasFadeOutStartDissolve)
+        {
+            _fadeOutStartDissolve = _dissolve;
+            _hasFadeOutStartDissolve = true;
+        }
+
+        _dissolve = Mathf.Lerp(1f, _fadeOutStartDissolve, fade);
+        ApplyFade(fade);
+    }
+
+    private void ApplyFade(float fade)
+    {
+        _propertyBlock.SetFloat(FadeId, fade);
+        _propertyBlock.SetFloat(DissolveId, _dissolve);
+        _renderer.SetPropertyBlock(_propertyBlock);
+    }
+
+    // 호의 앞쪽 가장자리를 따라 여러 지점에서 플레이어를 확인한다
+    private void TryDamage()
+    {
+        float scale = transform.localScale.x;
+        float radius = _settings.Radius * scale;
+        float halfAngle = _settings.ArcAngle * 0.5f * Mathf.Deg2Rad;
+        Vector3 center = transform.position - transform.forward * radius;
+
+        for (int p = 0; p < HitProbeCount; p++)
+        {
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, (float)p / (HitProbeCount - 1));
+            var localDirection = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+            Vector3 probe = center + transform.rotation * localDirection * radius;
+
+            DamageAt(probe);
+        }
+    }
+
+    private void DamageAt(Vector3 probe)
+    {
+        int hitCount = Physics.OverlapSphereNonAlloc(
+            probe,
+            _settings.HitRadius,
+            _hitColliders,
+            TargetLayerMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hit = _hitColliders[i];
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+
+            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
+
+            _damagedTargets.Add(damageable);
+            damageable.TakeDamage(new DamageInfo(
+                _settings.Damage,
+                hit.bounds.center,
+                _direction,
+                false,
+                _settings.IgnoresDashInvincibility
+            ));
+        }
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseSmokeTrail();
+
+        if (_mesh != null)
+            Destroy(_mesh);
+    }
+}
