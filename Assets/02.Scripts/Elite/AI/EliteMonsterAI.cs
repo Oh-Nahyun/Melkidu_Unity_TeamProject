@@ -44,6 +44,14 @@ public class EliteMonsterAI : MonoBehaviour
     [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
     [SerializeField] private float _parryRecoveryTime = 0.5f;
 
+    [Header("배회")]
+    [Tooltip("공격 사이 대기 시간(공격 쿨다운) 동안 플레이어 주변을 좌우로 도는 속도(m/s). 엘리트 크기 1 기준이며 크기 배율이 곱해진다. 0이면 배회하지 않는다.")]
+    [SerializeField] private float _strafeSpeed = 1.5f;
+    [Tooltip("남은 대기 시간이 이보다 짧으면 배회를 시작하지 않는다(초). 너무 짧게 움찔거리는 것을 막는다.")]
+    [SerializeField] private float _minStrafeTime = 0.4f;
+    [Tooltip("배회 중 플레이어와 유지할 최소 거리. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _strafeMinDistance = 1.8f;
+
     [Header("격노")]
     [Tooltip("격노(세트4 각성) 중 이동 속도 배율.")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
@@ -60,6 +68,11 @@ public class EliteMonsterAI : MonoBehaviour
     private EliteRageController _rageController;
 
     private State _state = State.Idle;
+
+    // 배회 방향(1 = 오른쪽, -1 = 왼쪽)과 유지할 거리. 마지막으로 배회한 프레임이 끊기면 다음 배회는 새로 정한다.
+    private int _strafeDirection;
+    private float _strafeDistance;
+    private int _lastStrafeFrame = -1;
 
     public bool IsAttacking => _state == State.Attack;
     public bool IsChasing => _state == State.Chase;
@@ -178,6 +191,8 @@ public class EliteMonsterAI : MonoBehaviour
         if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance, IsRaging)) { _state = State.Chase; return; }
 
         Vector3 targetPos = _targetFinder.Target.position;
+        if (TickStrafe(targetPos)) return;
+
         _motor.StopMoving();
         _motor.FacePosition(targetPos);
 
@@ -185,6 +200,35 @@ public class EliteMonsterAI : MonoBehaviour
         if (!_attackSelector.TryStartTelegraph(IsRaging, targetPos, distance)) return;
 
         _state = State.Telegraph;
+    }
+
+    // 공격 대기 시간 동안 플레이어를 바라보며 좌우로 돈다. 배회했으면 true.
+    private bool TickStrafe(Vector3 targetPos)
+    {
+        if (_strafeSpeed <= 0f || _attackSelector.CanAttack) return false;
+
+        float sizeScale = Mathf.Max(MinSizeScale, _rig.SizeScale);
+        bool isContinuing = Time.frameCount - _lastStrafeFrame <= 1;
+        if (!isContinuing)
+        {
+            if (_attackSelector.RemainingCooldown < _minStrafeTime) return false;
+
+            _strafeDirection = Random.value < 0.5f ? -1 : 1;
+            _strafeDistance = Mathf.Max(_targetFinder.DistanceToTarget(), _strafeMinDistance * sizeScale);
+        }
+
+        _lastStrafeFrame = Time.frameCount;
+        float speed = _strafeSpeed * sizeScale;
+
+        // 벽이나 NavMesh 끝에 막히면 반대쪽으로 돈다. 양쪽 다 막히면 제자리에서 기다린다.
+        if (!_motor.Strafe(targetPos, _strafeDirection, speed, _strafeDistance))
+        {
+            _strafeDirection = -_strafeDirection;
+            if (!_motor.Strafe(targetPos, _strafeDirection, speed, _strafeDistance)) _motor.StopMoving();
+        }
+
+        _motor.FaceDirection(targetPos - transform.position);
+        return true;
     }
 
     private void TickTelegraph()
