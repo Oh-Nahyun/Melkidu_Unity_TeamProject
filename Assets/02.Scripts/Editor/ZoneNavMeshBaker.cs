@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 // 구역의 투명 벽은 플레이할 때만 생기므로, 굽는 동안만 벽·출입구 변을 따라 임시 상자를 세워 길을 막는다.
 // 그래서 구역 안의 NavMesh는 벽 밖과 이어지지 않고, 적이 길찾기로 구역 밖으로 나가지 않는다.
 // 부서지는 소품은 굽기에서 빼고 NavMeshObstacle(구멍 뚫기)로 막는다. 부서지면 장애물이 꺼져서 그 자리로 다닐 수 있다.
+// 장애물 크기는 소품의 보이는 모습(메시)에 맞춘다. 적이 소품을 뚫고 지나가거나, 보이지 않는 벽에 막히지 않게 한다.
 public static class ZoneNavMeshBaker
 {
     private const string MenuPath = "Tools/Map/구역 NavMesh 굽기";
@@ -105,7 +106,7 @@ public static class ZoneNavMeshBaker
 
         foreach (BreakableProp prop in props)
         {
-            if (!TryGetLocalColliderBounds(prop.transform, out Bounds localBounds))
+            if (!TryGetLocalPropBounds(prop.transform, out Bounds localBounds))
                 continue;
 
             GameObject propObject = prop.gameObject;
@@ -136,6 +137,49 @@ public static class ZoneNavMeshBaker
         return count;
     }
 
+    // 소품의 보이는 모습(가장 가까운 LOD의 메시)을 감싸는 상자 (소품 기준 로컬 좌표).
+    // 충돌체는 보이는 모습보다 작은 경우(건초더미 윗부분·말뚝 등)가 있어 메시를 먼저 쓰고, 메시가 없을 때만 충돌체를 쓴다
+    private static bool TryGetLocalPropBounds(Transform root, out Bounds bounds)
+    {
+        bounds = default;
+        bool found = false;
+
+        foreach (MeshFilter filter in GetVisibleMeshFilters(root))
+        {
+            if (filter.sharedMesh == null)
+                continue;
+
+            Bounds meshBounds = filter.sharedMesh.bounds;
+            foreach (Vector3 corner in GetCorners(meshBounds.center, meshBounds.extents))
+                Encapsulate(ref bounds, ref found, root.InverseTransformPoint(filter.transform.TransformPoint(corner)));
+        }
+
+        return found || TryGetLocalColliderBounds(root, out bounds);
+    }
+
+    // LOD가 있으면 가장 가까운 LOD의 메시만, 없으면 자식의 메시를 모두 쓴다
+    private static IEnumerable<MeshFilter> GetVisibleMeshFilters(Transform root)
+    {
+        LODGroup lodGroup = root.GetComponent<LODGroup>();
+        if (lodGroup != null && lodGroup.lodCount > 0)
+        {
+            foreach (Renderer renderer in lodGroup.GetLODs()[0].renderers)
+            {
+                if (renderer == null)
+                    continue;
+
+                MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                if (filter != null)
+                    yield return filter;
+            }
+
+            yield break;
+        }
+
+        foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>())
+            yield return filter;
+    }
+
     // 소품과 자식의 충돌체를 모두 감싸는 상자 (소품 기준 로컬 좌표)
     private static bool TryGetLocalColliderBounds(Transform root, out Bounds bounds)
     {
@@ -147,55 +191,75 @@ public static class ZoneNavMeshBaker
             if (collider.isTrigger)
                 continue;
 
-            foreach (Vector3 corner in GetWorldCorners(collider))
+            GetLocalShape(collider, out Vector3 center, out Vector3 extents, out Transform space);
+            foreach (Vector3 corner in GetCorners(center, extents))
             {
-                Vector3 local = root.InverseTransformPoint(corner);
-                if (found)
-                {
-                    bounds.Encapsulate(local);
-                }
-                else
-                {
-                    bounds = new Bounds(local, Vector3.zero);
-                    found = true;
-                }
+                Vector3 world = space != null ? space.TransformPoint(corner) : corner;
+                Encapsulate(ref bounds, ref found, root.InverseTransformPoint(world));
             }
         }
 
         return found;
     }
 
-    // 상자 충돌체는 회전까지 맞춘 꼭짓점을, 나머지는 월드 경계 상자의 꼭짓점을 쓴다
-    private static IEnumerable<Vector3> GetWorldCorners(Collider collider)
+    // 충돌체 모양을 자기 기준 상자로 바꾼다. 월드 경계 상자를 쓰면 회전된 소품에서 실제보다 크게 잡히므로,
+    // 모양을 아는 충돌체는 자기 좌표계에서 재고, 모르는 것만 월드 경계 상자를 쓴다(space = null)
+    private static void GetLocalShape(Collider collider, out Vector3 center, out Vector3 extents, out Transform space)
     {
-        Vector3 center;
-        Vector3 extents;
-        Transform space = null;
+        space = collider.transform;
 
-        if (collider is BoxCollider box)
+        switch (collider)
         {
-            center = box.center;
-            extents = box.size * 0.5f;
-            space = box.transform;
-        }
-        else
-        {
-            Bounds worldBounds = collider.bounds;
-            center = worldBounds.center;
-            extents = worldBounds.extents;
+            case BoxCollider box:
+                center = box.center;
+                extents = box.size * 0.5f;
+                return;
+
+            case SphereCollider sphere:
+                center = sphere.center;
+                extents = Vector3.one * sphere.radius;
+                return;
+
+            case CapsuleCollider capsule:
+                center = capsule.center;
+                extents = Vector3.one * capsule.radius;
+                extents[capsule.direction] = Mathf.Max(capsule.radius, capsule.height * 0.5f);
+                return;
+
+            case MeshCollider meshCollider when meshCollider.sharedMesh != null:
+                center = meshCollider.sharedMesh.bounds.center;
+                extents = meshCollider.sharedMesh.bounds.extents;
+                return;
         }
 
+        Bounds worldBounds = collider.bounds;
+        center = worldBounds.center;
+        extents = worldBounds.extents;
+        space = null;
+    }
+
+    private static IEnumerable<Vector3> GetCorners(Vector3 center, Vector3 extents)
+    {
         for (int x = -1; x <= 1; x += 2)
         {
             for (int y = -1; y <= 1; y += 2)
             {
                 for (int z = -1; z <= 1; z += 2)
-                {
-                    Vector3 point = center + Vector3.Scale(extents, new Vector3(x, y, z));
-                    yield return space != null ? space.TransformPoint(point) : point;
-                }
+                    yield return center + Vector3.Scale(extents, new Vector3(x, y, z));
             }
         }
+    }
+
+    private static void Encapsulate(ref Bounds bounds, ref bool found, Vector3 point)
+    {
+        if (found)
+        {
+            bounds.Encapsulate(point);
+            return;
+        }
+
+        bounds = new Bounds(point, Vector3.zero);
+        found = true;
     }
 
     private static Bounds CalculateZoneBounds(StageZone[] zones)

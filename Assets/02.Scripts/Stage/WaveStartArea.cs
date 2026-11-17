@@ -26,6 +26,9 @@ public class WaveStartArea : MonoBehaviour
     // 웨이브를 시작할 때 한 번 보낸다
     public event Action<WaveStartArea> WaveStartRequested;
 
+    // 구역의 모든 웨이브가 끝났을 때 보낸다
+    public event Action<WaveStartArea> ZoneCleared;
+
     private void Reset()
     {
         gameObject.layer = Layers.Trigger;
@@ -56,8 +59,19 @@ public class WaveStartArea : MonoBehaviour
     public void ResetArea()
     {
         _hasStarted = false;
+        _collider.enabled = true;
         if (_battleZone != null)
             _battleZone.ResetZone();
+    }
+
+    // 죽고 다시 시작했을 때 이미 클리어한 구역을 끝난 상태로 둔다.
+    // 감지 영역을 꺼서 다시 닿아도 웨이브(BattleZone)가 시작되지 않게 하고, 출입구를 연다
+    public void MarkCleared()
+    {
+        _hasStarted = true;
+        _collider.enabled = false;
+        if (_zone != null)
+            _zone.OpenGates();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -76,6 +90,8 @@ public class WaveStartArea : MonoBehaviour
     {
         if (_zone != null)
             _zone.OpenGates();
+
+        ZoneCleared?.Invoke(this);
     }
 
     // 트리거 이벤트를 받으려면 리지드바디가 필요하다. 움직이지 않도록 키네마틱으로 둔다

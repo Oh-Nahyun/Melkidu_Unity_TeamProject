@@ -354924,11 +354924,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.215288, y: 1.3211839, z: 2.1964993}
+  m_Extents: {x: 1.5400903, y: 1.3234172, z: 1.131779}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 1.4986222, y: 1.2960893, z: -0.00003385544}
+  m_Center: {x: 1.4974682, y: 1.2633599, z: 0.007512331}
   m_TimeToStationary: 0.5
 --- !u!114 &1031063006
 MonoBehaviour:
@@ -355131,6 +355131,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031063044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -358684,6 +358691,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031064322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -366659,11 +366673,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.661133, y: 0.47689438, z: 1.2685931}
+  m_Extents: {x: 0.6614992, y: 0.43983078, z: 1.2839663}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.54064935, y: 0.35896683, z: 1.0481493}
+  m_Center: {x: 0.54028314, y: 0.42007065, z: 1.0479281}
   m_TimeToStationary: 0.5
 --- !u!114 &1031066681
 MonoBehaviour:
@@ -367227,6 +367241,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031066816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -367384,6 +367405,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031066856
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -468504,11 +468532,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.5861223, y: 0.5321312, z: 0.6749613}
+  m_Extents: {x: 0.55375075, y: 0.5057144, z: 0.6576122}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.002025485, y: 0.4997139, z: -0.0024350882}
+  m_Center: {x: -0.003966272, y: 0.50559235, z: -0.000818491}
   m_TimeToStationary: 0.5
 --- !u!114 &1031100958
 MonoBehaviour:
@@ -468711,6 +468739,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031100990
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -468868,6 +468903,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -469156,6 +469198,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101056
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -469313,6 +469362,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101076
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -475835,11 +475891,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.8640139, y: 1.5629501, z: 0.86402154}
+  m_Extents: {x: 1.1463015, y: 1.6439171, z: 1.1386073}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.036376953, y: 1.3250427, z: 0}
+  m_Center: {x: -0.019836426, y: 1.3237953, z: 0.049884796}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103050
 MonoBehaviour:
@@ -476010,11 +476066,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.8640139, y: 1.5629501, z: 0.86402154}
+  m_Extents: {x: 1.1463015, y: 1.6439171, z: 1.1386073}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.036376953, y: 1.3250427, z: 0}
+  m_Center: {x: -0.019836426, y: 1.3237953, z: 0.049884796}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103066
 MonoBehaviour:
@@ -476209,11 +476265,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.7985845, y: 0.9786072, z: 1.6379132}
+  m_Extents: {x: 2.0810552, y: 1.0646057, z: 2.0638776}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.08288574, y: 0.85437775, z: 0.020641327}
+  m_Center: {x: -0.0012207031, y: 0.8461685, z: 0.005924225}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103082
 MonoBehaviour:
@@ -478607,11 +478663,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.4175242, y: 0.43629074, z: 1.3296537}
+  m_Extents: {x: 0.41748053, y: 0.42115784, z: 1.3583184}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.0019678175, y: 0.3911705, z: -0.008589387}
+  m_Center: {x: -0.001963973, y: 0.39891052, z: -0.008589387}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103880
 MonoBehaviour:
@@ -478782,11 +478838,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.7985845, y: 0.9786072, z: 1.637917}
+  m_Extents: {x: 2.0810552, y: 1.0646057, z: 2.0638738}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.08288574, y: 0.85437775, z: 0.020637512}
+  m_Center: {x: -0.0012207031, y: 0.8461685, z: 0.00592041}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103899
 MonoBehaviour:
@@ -479140,11 +479196,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.6109416, y: 1.1222992, z: 2.0130887}
+  m_Extents: {x: 1.5483998, y: 1.1346054, z: 2.0798995}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -1.5193231, y: 0.86930084, z: 1.8755989}
+  m_Center: {x: -1.5219609, y: 0.8236618, z: 1.9264852}
   m_TimeToStationary: 0.5
 --- !u!114 &1031103988
 MonoBehaviour:
@@ -483377,6 +483433,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031105577
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -492429,11 +492492,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.313599, y: 2.5625, z: 1.3135378}
+  m_Extents: {x: 1.4813846, y: 2.5553818, z: 1.5183948}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21765149, y: 2.3145905, z: 0}
+  m_Center: {x: 0.5546266, y: 2.4659042, z: -0.04183197}
   m_TimeToStationary: 0.5
 --- !u!114 &1031108544
 MonoBehaviour:
@@ -492604,11 +492667,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.4466126, y: 2.5625, z: 1.4466667}
+  m_Extents: {x: 1.4814267, y: 2.5553818, z: 1.5183892}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21771312, y: 2.3145905, z: -0.000008821487}
+  m_Center: {x: 0.55460775, y: 2.4659042, z: -0.041820765}
   m_TimeToStationary: 0.5
 --- !u!114 &1031108560
 MonoBehaviour:
@@ -492840,11 +492903,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.313599, y: 2.5625, z: 1.3135455}
+  m_Extents: {x: 1.4813846, y: 2.5553818, z: 1.5183948}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21765149, y: 2.3145905, z: 0}
+  m_Center: {x: 0.5546266, y: 2.4659042, z: -0.04183197}
   m_TimeToStationary: 0.5
 --- !u!114 &1031108592
 MonoBehaviour:
@@ -499282,6 +499345,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031111165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -509866,6 +509936,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031115024
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -510023,6 +510100,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031115044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -517854,6 +517938,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031117553
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -552617,6 +552708,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031127807
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -552990,6 +553088,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031127863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -621798,11 +621903,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.7986224, y: 0.9786066, z: 1.6378894}
+  m_Extents: {x: 2.0810437, y: 1.0646083, z: 2.063864}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.08292091, y: 0.85437566, z: 0.020641565}
+  m_Center: {x: -0.0012285709, y: 0.8461652, z: 0.0059199333}
   m_TimeToStationary: 0.5
 --- !u!114 &1048371624
 MonoBehaviour:
@@ -622972,11 +623077,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.215288, y: 1.3211839, z: 2.1964993}
+  m_Extents: {x: 1.5400903, y: 1.3234172, z: 1.131779}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 1.4986222, y: 1.2960893, z: -0.00003385544}
+  m_Center: {x: 1.4974682, y: 1.2633599, z: 0.007512331}
   m_TimeToStationary: 0.5
 --- !u!114 &1082960209
 MonoBehaviour:
@@ -624621,6 +624726,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1116638439 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031077877, guid: abc00000000009038014825658838842, type: 3}
@@ -626311,11 +626423,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.1308727, y: 1.3126526, z: 2.0287495}
+  m_Extents: {x: 1.5400584, y: 1.3234177, z: 1.1317523}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 1.4986777, y: 1.2875595, z: -0.000012636185}
+  m_Center: {x: 1.4974505, y: 1.2633591, z: 0.0075017214}
   m_TimeToStationary: 0.5
 --- !u!114 &1149140970
 MonoBehaviour:
@@ -627963,11 +628075,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.6225617, y: 0.54946566, z: 2.645225}
+  m_Extents: {x: 1.8249563, y: 0.53012335, z: 2.1011963}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.44913125, y: 0.3853168, z: -0.16678858}
+  m_Center: {x: 0.35087264, y: 0.38253337, z: 0.1973269}
   m_TimeToStationary: 0.5
 --- !u!114 &1190817699
 MonoBehaviour:
@@ -634918,11 +635030,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.6109712, y: 1.1223031, z: 2.0131068}
+  m_Extents: {x: 1.5483991, y: 1.1346083, z: 2.0799499}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -1.5192816, y: 0.8693024, z: 1.8755969}
+  m_Center: {x: -1.5219983, y: 0.82366276, z: 1.9264938}
   m_TimeToStationary: 0.5
 --- !u!114 &1345174013
 MonoBehaviour:
@@ -635169,11 +635281,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.2282746, y: 0.7427521, z: 0.5776658}
+  m_Extents: {x: 1.2418554, y: 0.7473831, z: 0.58136666}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.070271015, y: 0.75380707, z: -0.16345549}
+  m_Center: {x: 0.06278384, y: 0.7483444, z: -0.14430124}
   m_TimeToStationary: 0.5
 --- !u!114 &1353384760
 MonoBehaviour:
@@ -638230,6 +638342,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1408809719 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -639052,11 +639171,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.6225617, y: 0.54946566, z: 2.645225}
+  m_Extents: {x: 1.8249563, y: 0.53012335, z: 2.1011963}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.44913125, y: 0.3853168, z: -0.16678858}
+  m_Center: {x: 0.35087264, y: 0.38253337, z: 0.1973269}
   m_TimeToStationary: 0.5
 --- !u!114 &1433232542
 MonoBehaviour:
@@ -639318,6 +639437,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1436044111 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031021345, guid: abc00000000001234956416862446868, type: 3}
@@ -639790,6 +639916,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1446643468 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -641111,11 +641244,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.2677614, y: 0.26770782, z: 1.2566377}
+  m_Extents: {x: 0.2677614, y: 0.23274231, z: 1.2842714}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21307367, y: 0.20680237, z: 1.0414582}
+  m_Center: {x: 0.21307367, y: 0.22833252, z: 1.0414582}
   m_TimeToStationary: 0.5
 --- !u!114 &1483886829
 MonoBehaviour:
@@ -641166,6 +641299,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030995071, guid: abc00000000007353669277565149060, type: 3}
   m_PrefabInstance: {fileID: 1031033292}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1484701115
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1484701117}
+  - component: {fileID: 1484701116}
+  m_Layer: 0
+  m_Name: StageRespawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1484701116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484701115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f15141a6f437f36489594bb0105756bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageRespawn
+  _playerHealth: {fileID: 1598966592}
+  _restartDelay: 3
+--- !u!4 &1484701117
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484701115}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -151.384, y: 75.79176, z: -957.8721}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1484792218 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -643186,11 +643365,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.7739854, y: 0.52788615, z: 1.9349685}
+  m_Extents: {x: 1.8249869, y: 0.530122, z: 2.1011794}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.37872422, y: 0.38931626, z: 0.04180312}
+  m_Center: {x: 0.35089183, y: 0.38253573, z: 0.19730377}
   m_TimeToStationary: 0.5
 --- !u!114 &1522817293
 MonoBehaviour:
@@ -643328,6 +643507,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1525237682 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030980836, guid: abc00000000006432749339319736000, type: 3}
@@ -644217,6 +644403,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1547301126 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -648546,11 +648739,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.661134, y: 0.47689438, z: 1.2685922}
+  m_Extents: {x: 0.6615332, y: 0.43983078, z: 1.2839864}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.5407207, y: 0.35896683, z: 1.0481299}
+  m_Center: {x: 0.5403189, y: 0.42007065, z: 1.0479456}
   m_TimeToStationary: 0.5
 --- !u!114 &1640957235
 MonoBehaviour:
@@ -649668,11 +649861,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.2283373, y: 0.8100952, z: 1.0409851}
+  m_Extents: {x: 2.2293494, y: 0.8512707, z: 1.0857849}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 1.0095258, y: 0.8066838, z: -0.02470398}
+  m_Center: {x: 0.9762306, y: 0.8562031, z: 0.0025482178}
   m_TimeToStationary: 0.5
 --- !u!114 &1671018512
 MonoBehaviour:
@@ -653544,6 +653737,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1773446137 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -654452,11 +654652,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.6225617, y: 0.54946566, z: 2.645225}
+  m_Extents: {x: 1.8249563, y: 0.53012335, z: 2.1011963}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.44913125, y: 0.3853168, z: -0.16678858}
+  m_Center: {x: 0.35087264, y: 0.38253337, z: 0.1973269}
   m_TimeToStationary: 0.5
 --- !u!114 &1798568191
 MonoBehaviour:
@@ -655841,11 +656041,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.2677614, y: 0.26770782, z: 1.2566377}
+  m_Extents: {x: 0.2677614, y: 0.23274231, z: 1.2842714}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21307367, y: 0.20680237, z: 1.0414582}
+  m_Center: {x: 0.21307367, y: 0.22833252, z: 1.0414582}
   m_TimeToStationary: 0.5
 --- !u!114 &1828906246
 MonoBehaviour:
@@ -656802,11 +657002,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.13086905, y: 0.35189438, z: 1.5929575}
+  m_Extents: {x: 0.09649586, y: 0.3384323, z: 1.5074348}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.028929457, y: 0.3147087, z: 1.4800162}
+  m_Center: {x: 0.033217065, y: 0.2754364, z: 1.5027794}
   m_TimeToStationary: 0.5
 --- !u!114 &1848303561
 MonoBehaviour:
@@ -657996,11 +658196,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 2.474732, y: 0.53373337, z: 1.0142215}
+  m_Extents: {x: 2.4970708, y: 0.57971954, z: 1.3021317}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.6921388, y: 0.53373337, z: -0.0068359375}
+  m_Center: {x: 0.6662599, y: 0.5835266, z: -0.00000035762787}
   m_TimeToStationary: 0.5
 --- !u!114 &1873603291
 MonoBehaviour:
@@ -660184,11 +660384,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.13084063, y: 0.35189438, z: 1.5929599}
+  m_Extents: {x: 0.09650585, y: 0.3384323, z: 1.5074303}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.02893719, y: 0.3147087, z: 1.4799829}
+  m_Center: {x: 0.033192128, y: 0.2754364, z: 1.5028082}
   m_TimeToStationary: 0.5
 --- !u!114 &1916561111
 MonoBehaviour:
@@ -660339,6 +660539,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1920917876 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -661733,6 +661940,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1954835289 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031078383, guid: abc00000000003684935965862594495, type: 3}
@@ -664940,6 +665154,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2031479109 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030998160, guid: abc00000000013314008769764484266, type: 3}
@@ -665869,11 +666090,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.26771745, y: 0.26770782, z: 1.25668}
+  m_Extents: {x: 0.26772374, y: 0.23274231, z: 1.2843113}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21306881, y: 0.20680237, z: 1.0414631}
+  m_Center: {x: 0.21306926, y: 0.22833252, z: 1.041459}
   m_TimeToStationary: 0.5
 --- !u!114 &2052620194
 MonoBehaviour:
@@ -666215,6 +666436,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2059096552 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -667948,6 +668176,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2086797316 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986147, guid: abc00000000009880604955175660409, type: 3}
@@ -668972,11 +669207,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1.313559, y: 2.5625052, z: 1.3135381}
+  m_Extents: {x: 1.4814072, y: 2.5553813, z: 1.5183902}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0.21778524, y: 2.3145845, z: 0}
+  m_Center: {x: 0.5546508, y: 2.465904, z: -0.041826367}
   m_TimeToStationary: 0.5
 --- !u!114 &2109320295
 MonoBehaviour:
@@ -670836,3 +671071,4 @@ SceneRoots:
   - {fileID: 1620187200}
   - {fileID: 877113413}
   - {fileID: 1447443481}
+  - {fileID: 1484701117}
