@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // 엘리트 투사체. 날아가며 닿은 대상을 한 번씩 맞힌다. 외형 프리팹이 없으면 EliteSwordWaveVisual 이 검기를 그린다.
 // 플레이어의 패링 판정(Update)이 먼저 돌아야 가까이서 날린 검기도 미리 누른 패링으로 막을 수 있어, 실행 순서를 뒤로 미룬다.
@@ -137,6 +138,14 @@ public class EliteSwordWave : MonoBehaviour
 
         // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
         EliteVfx.Activate(visual);
+
+        // 꼬리(TrailRenderer)는 납작한 띠라서 그림자가 사각형으로 진다. 꼬리 그림자는 끄고 돌 모양 그림자를 대신 드리운다.
+        foreach (TrailRenderer trail in visual.GetComponentsInChildren<TrailRenderer>(true))
+        {
+            trail.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        EliteParticleShadow.AttachToSolidParticles(visual);
     }
 
     private void Finish()
