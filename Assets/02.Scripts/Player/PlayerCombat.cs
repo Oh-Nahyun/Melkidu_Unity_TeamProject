@@ -289,4 +289,12 @@ public class PlayerCombat : MonoBehaviour
 
         return Vector3.Angle(transform.forward, toTarget) <= angle * 0.5f;
     }
+
+    public void ResetCombat()
+    {
+        EndAttackPress();
+        _lastAttackTime = float.NegativeInfinity;
+        _currentComboIndex = FirstComboIndex;
+        _isChargeAttack = false;
+    }
 }

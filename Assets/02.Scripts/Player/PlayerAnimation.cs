@@ -219,4 +219,15 @@ public class PlayerAnimation : MonoBehaviour
 
         _animator.SetFloat(ComboAttackSpeedHash, isDualBladeMode ? _dualBladeAttackSpeed : _oneHandAttackSpeed);
     }
+
+    public void ResetToIdle()
+    {
+        _animator.Rebind();
+
+        _animator.SetFloat(ComboAttackSpeedHash, _oneHandAttackSpeed);
+        _animator.Update(0f);
+
+        _isReturningModel = false;
+        _modelTransform.localRotation = _modelBaseRotation;
+    }
 }

@@ -102,4 +102,17 @@ public class PlayerDualBlade : MonoBehaviour
 
         if (IsDualBladeMode) _currentDualBladeTime = _initialDualBladeTime;
     }
+
+    public void ResetDualBlade()
+    {
+        _isDualBladeMode = false;
+        _hasEnteredWeaponSwitch = false;
+        _currentDualBladeTime = 0f;
+        _gauge = 0f;
+
+        _weaponSocketL.SetActive(false);
+        _playerAnimation.SetAnimatorControllerOfWeaponMode(false);
+
+        GaugeChangedEvent?.Invoke(_gauge, _maxGauge);
+    }
 }
