@@ -20,8 +20,8 @@ using UnityEngine.SceneManagement;
 public class PropDestructionSetup : EditorWindow
 {
     private const string ChunkFolder = "Assets/05.Models/BreakChunks";
-    private const string DefaultBreakNames = "Bench, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, WoodenBox, Shelf, Trough, CutLog";
-    private const string DefaultScatterNames = "Cup, Plate, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Handwheel";
+    private const string DefaultBreakNames = "Bench_a, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, Barrel_b, Handwheel, WoodenBox, Shelf, Trough, CutLog";
+    private const string DefaultScatterNames = "Cup, Plate, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Bench_b";
 
     // 소품 하나를 자를 조각 수 (대략)
     private const int DefaultChunkCount = 8;
