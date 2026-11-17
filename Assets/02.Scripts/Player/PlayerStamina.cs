@@ -88,4 +88,13 @@ public class PlayerStamina : MonoBehaviour
 
         StaminaChangedEvent?.Invoke(_currentStamina, _maxStamina);
     }
+
+    public void ResetStamina()
+    {
+        _currentStamina = _maxStamina;
+        _isHolding = false;
+        _lastUseTime = float.NegativeInfinity;
+
+        StaminaChangedEvent?.Invoke(_currentStamina, _maxStamina);
+    }
 }
