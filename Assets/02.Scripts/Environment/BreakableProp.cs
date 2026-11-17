@@ -9,9 +9,16 @@ using UnityEngine.AI;
 // 조각은 잠시 뒤 바닥 아래로 가라앉으며 사라지고, 소품도 꺼진다.
 // 조각은 Corpse 레이어라서 지면하고만 부딪히고 플레이어·적의 길을 막지 않는다.
 // 길찾기 장애물(NavMeshObstacle)이 붙어 있으면 부서질 때 꺼서, 적이 그 자리로 지나갈 수 있게 한다.
+// 위에 얹혀 있던 날아가는 소품(ScatterProp)은 부서질 때 물리를 켜서 아래로 떨어지게 한다.
 [DisallowMultipleComponent]
 public class BreakableProp : MonoBehaviour, IDamageable
 {
+    // 소품 위쪽으로 얹힌 소품을 찾는 높이 (m)
+    private const float SupportedSearchHeight = 0.6f;
+
+    // 소품 둘레로 얹힌 소품을 찾을 때 더하는 여유 (m)
+    private const float SupportedSearchPadding = 0.05f;
+
     [SerializeField] private float _maxHp = 1f;
 
     // 미리 잘라 둔 조각. 비어 있으면 조각 없이 바로 사라진다
@@ -87,7 +94,11 @@ public class BreakableProp : MonoBehaviour, IDamageable
     private void Break(DamageInfo damageInfo)
     {
         _isBroken = true;
+        bool hasBounds = TryGetColliderBounds(out Bounds bounds);
         HideOriginal();
+
+        if (hasBounds)
+            ReleaseSupportedProps(bounds);
 
         if (_breakEffect != null)
             Instantiate(_breakEffect, transform.position, Quaternion.identity);
@@ -107,6 +118,46 @@ public class BreakableProp : MonoBehaviour, IDamageable
 
         foreach (NavMeshObstacle obstacle in GetComponentsInChildren<NavMeshObstacle>())
             obstacle.enabled = false;
+    }
+
+    // 켜져 있는 충돌체를 모두 감싸는 월드 상자
+    private bool TryGetColliderBounds(out Bounds bounds)
+    {
+        bounds = default;
+        bool found = false;
+        foreach (Collider collider in GetComponentsInChildren<Collider>())
+        {
+            if (!collider.enabled || collider.isTrigger)
+                continue;
+
+            if (found)
+            {
+                bounds.Encapsulate(collider.bounds);
+            }
+            else
+            {
+                bounds = collider.bounds;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    // 소품 위(와 둘레)에 닿아 있던 날아가는 소품의 물리를 켜서, 받침이 사라지면 떨어지게 한다
+    private static void ReleaseSupportedProps(Bounds bounds)
+    {
+        Vector3 center = bounds.center + Vector3.up * (SupportedSearchHeight / 2f);
+        Vector3 halfExtents = bounds.extents + new Vector3(SupportedSearchPadding, SupportedSearchHeight / 2f, SupportedSearchPadding);
+        Collider[] hits = Physics.OverlapBox(center, halfExtents, Quaternion.identity, 1 << Layers.Destructible,
+            QueryTriggerInteraction.Ignore);
+
+        foreach (Collider hit in hits)
+        {
+            ScatterProp scatter = hit.GetComponentInParent<ScatterProp>();
+            if (scatter != null)
+                scatter.Release();
+        }
     }
 
     private void SpawnPieces(DamageInfo damageInfo)

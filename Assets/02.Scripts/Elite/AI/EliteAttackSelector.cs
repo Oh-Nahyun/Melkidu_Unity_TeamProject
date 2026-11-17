@@ -26,6 +26,9 @@ public class EliteAttackSelector
 
     public bool CanAttack => Time.time >= _nextAttackTime;
 
+    // 다음 공격까지 남은 대기 시간(초). 공격 사이에 배회할지 정할 때 읽는다.
+    public float RemainingCooldown => Mathf.Max(0f, _nextAttackTime - Time.time);
+
     // 원거리 공격은 그 공격의 최대 사용 거리까지 허용한다.
     public float TelegraphCancelRange => _telegraphAttack != null
         ? Mathf.Max(_telegraphCancelRange, _telegraphAttack.MaxUseDistance)

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -73,9 +74,45 @@ public class EliteTelegraph : MonoBehaviour
 
     public bool IsShowing => _visible;
 
+    // 모든 엘리트의 바닥 예고를 한꺼번에 켜고 끈다. 끄면 판정·무기 번쩍임은 그대로 두고 바닥 표시만 그리지 않는다.
+    // 에디터에서는 Tools > Elite > 바닥 예고 표시 메뉴가 바꾼다.
+    public static bool IsGroundTelegraphEnabled { get; private set; } = true;
+
+    // 바닥 예고 일괄 설정이 바뀌었을 때. 이미 그리고 있던 예고를 바로 지우기 위해 각 엘리트가 구독한다.
+    private static event Action GroundTelegraphToggled;
+
+    public static void SetGroundTelegraphEnabled(bool isEnabled)
+    {
+        if (IsGroundTelegraphEnabled == isEnabled)
+        {
+            return;
+        }
+
+        IsGroundTelegraphEnabled = isEnabled;
+        GroundTelegraphToggled?.Invoke();
+    }
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
+    }
+
+    private void OnEnable()
+    {
+        GroundTelegraphToggled += OnGroundTelegraphToggled;
+    }
+
+    private void OnDisable()
+    {
+        GroundTelegraphToggled -= OnGroundTelegraphToggled;
+    }
+
+    private void OnGroundTelegraphToggled()
+    {
+        if (!IsGroundTelegraphEnabled && _visible)
+        {
+            Hide();
+        }
     }
 
     public void Begin(EliteAttackData attack, float chargeDuration)
@@ -85,8 +122,8 @@ public class EliteTelegraph : MonoBehaviour
             return;
         }
 
-        // 이전 공격의 예고가 아직 사라지는 중이면 이번 타격에 반응하지 않게 지운다.
-        if (!attack.UsesGroundTelegraph)
+        // 바닥 예고를 그리지 않는 공격이거나 일괄로 꺼 두었으면, 이전 공격의 예고가 이번 타격에 반응하지 않게 지운다.
+        if (!attack.UsesGroundTelegraph || !IsGroundTelegraphEnabled)
         {
             if (_visible)
             {

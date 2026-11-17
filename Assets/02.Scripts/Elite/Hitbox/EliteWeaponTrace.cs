@@ -29,6 +29,9 @@ public class EliteWeaponTrace
     private float _damage;
     private bool _ignoresDashInvincibility;
     private KnockbackType _knockback;
+
+    // 빨간 예고(패링 가능) 공격인지. 플레이어가 가드로 막을 때 스태미나를 더 소모한다.
+    private bool _isParryable;
     private LayerMask _targetMask;
     private bool _hasPrevious;
 
@@ -86,6 +89,7 @@ public class EliteWeaponTrace
         _damage = attack.Damage;
         _ignoresDashInvincibility = attack.IsHeavy;
         _knockback = attack.Knockback;
+        _isParryable = attack.Parryable;
         _targetMask = targetMask;
         _checked.Clear();
         _damaged.Clear();
@@ -206,7 +210,7 @@ public class EliteWeaponTrace
 
         _damaged.Add(damageable);
         damageable.TakeDamage(new DamageInfo(
-            _damage, hit.bounds.center, direction, false, _ignoresDashInvincibility, _knockback));
+            _damage, hit.bounds.center, direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
         return true;
     }
 
