@@ -22,6 +22,9 @@ public class EliteSwordWave : MonoBehaviour
     private bool _pierce;
     private bool _ignoresDashInvincibility;
     private KnockbackType _knockback;
+
+    // 빨간 예고(패링 가능) 공격인지. 플레이어가 가드로 막을 때 스태미나를 더 소모한다.
+    private bool _isParryable;
     private bool _initialized;
 
     private EliteSwordWaveVisual _visual;
@@ -69,6 +72,7 @@ public class EliteSwordWave : MonoBehaviour
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
         _knockback = attack.Knockback;
+        _isParryable = attack.Parryable;
 
         if (attack.ProjectileVisual != null)
         {
@@ -156,7 +160,7 @@ public class EliteSwordWave : MonoBehaviour
 
             _damaged.Add(damageable);
             damageable.TakeDamage(new DamageInfo(
-                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback));
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
             hitAny = true;
         }
 

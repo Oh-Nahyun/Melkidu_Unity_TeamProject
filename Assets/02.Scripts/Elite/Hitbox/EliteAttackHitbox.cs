@@ -47,7 +47,8 @@ public static class EliteAttackHitbox
                 GetHitDirection(origin, attack, hit.bounds.center),
                 false,
                 attack.IsHeavy,
-                attack.Knockback
+                attack.Knockback,
+                attack.Parryable
             ));
         }
     }
