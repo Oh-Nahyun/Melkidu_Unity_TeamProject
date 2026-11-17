@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 보스 검을 빠르게 휘두르는 동안 손잡이 쪽부터 칼끝까지 이어지는 초승달 모양 트레일을 그린다.
-// 검 오브젝트에 붙인다. 공격 애니메이션 중 칼끝이 보스 몸 기준으로 빠르게 움직일 때만 남기므로 걷기·돌진·회피에는 생기지 않는다.
+// 검 오브젝트에 붙인다. 공격 애니메이션 안에서도 지정한 베는 구간에서 칼끝이 빠르게 움직일 때만 남기므로
+// 준비·회수 동작이나 걷기·돌진·회피에는 생기지 않는다.
 // 휘두르는 동안 칼날에서 검붉은 조각과 불씨 파티클도 함께 뿌린다.
 public class BossSwordTrail : MonoBehaviour
 {
@@ -31,6 +32,22 @@ public class BossSwordTrail : MonoBehaviour
         }
     }
 
+    // 공격 애니메이션 안에서 실제로 베는 구간. 이 구간 밖에서는 검이 빠르게 움직여도 트레일을 남기지 않는다
+    [System.Serializable]
+    private struct AttackTrailWindow
+    {
+        public string StateName;
+        [Range(0f, 1f)] public float Start;
+        [Range(0f, 1f)] public float End;
+
+        public AttackTrailWindow(string stateName, float start, float end)
+        {
+            StateName = stateName;
+            Start = start;
+            End = end;
+        }
+    }
+
     // 휘두를 때마다 바꾸는 노이즈 시작값의 최대치
     private const float MaxSwingSeed = 100f;
 
@@ -42,6 +59,12 @@ public class BossSwordTrail : MonoBehaviour
 
     // 피격 조각 속도를 최대 속도의 이 비율부터 무작위로 정한다
     private const float MinHitBurstSpeedRatio = 0.5f;
+
+    // 휘두른 방향으로 기록할 최소 칼끝 이동 거리의 제곱 (1cm)
+    private const float MinSwingDeltaSqr = 0.0001f;
+
+    // 기록한 휘두른 방향을 믿을 수 있는 시간 (초)
+    private const float SwingDirectionValidTime = 0.15f;
 
     // 트레일 셰이더의 전체 투명도 값
     private static readonly int FadeId = Shader.PropertyToID("_Fade");
@@ -55,23 +78,31 @@ public class BossSwordTrail : MonoBehaviour
     [Header("검 메시 기준 칼끝 위치")]
     [SerializeField] private Vector3 _bladeTipLocal = new Vector3(0f, 0f, 1.2f);
 
+    [Header("검 메시 기준 손잡이 끝 위치 (손잡이로 바닥을 찍는 공격의 VFX 위치)")]
+    [SerializeField] private Vector3 _hiltEndLocal = new Vector3(0f, 0f, -0.25f);
+
     [Header("트레일이 남아 있는 시간 (초)")]
     [SerializeField, Min(0.05f)] private float _lifetime = 0.35f;
 
-    [Header("트레일을 남기는 공격 애니메이션 상태 이름 (Base Layer)")]
+    // 기본값은 각 공격 클립을 프레임 단위로 재생해 칼끝이 가장 빠르게 움직이는 구간을 잰 값이다
+    [Header("트레일을 남기는 공격 구간 (Base Layer 상태 이름, 정규화 시간 시작~끝). 한 상태에 여러 구간을 넣을 수 있다")]
     [SerializeField]
-    private string[] _attackStateNames =
+    private AttackTrailWindow[] _attackWindows =
     {
-        "ComboAttack1",
-        "ComboAttack2",
-        "ComboAttack3",
-        "ComboAttack4",
-        "ComboAttack5",
-        "AirAttackCombo",
-        "SlamAttack",
-        "StealthSlamStart",
-        "StealthSlamLoop",
-        "StealthSlamEnd"
+        new AttackTrailWindow("ComboAttack1", 0.07f, 0.17f),
+        new AttackTrailWindow("ComboAttack2", 0.09f, 0.23f),
+        new AttackTrailWindow("ComboAttack3", 0.12f, 0.25f),
+        new AttackTrailWindow("ComboAttack3", 0.36f, 0.46f),
+        new AttackTrailWindow("ComboAttack4", 0.13f, 0.26f),
+        new AttackTrailWindow("ComboAttack5", 0.02f, 0.12f),
+        new AttackTrailWindow("ComboAttack5", 0.16f, 0.30f),
+        new AttackTrailWindow("ComboAttack5", 0.77f, 0.92f),
+        new AttackTrailWindow("AirAttackCombo", 0.03f, 0.13f),
+        new AttackTrailWindow("AirAttackCombo", 0.20f, 0.30f),
+        new AttackTrailWindow("AirAttackCombo", 0.36f, 0.46f),
+        new AttackTrailWindow("AirAttackCombo", 0.51f, 0.63f),
+        new AttackTrailWindow("SlamAttack", 0.42f, 0.60f),
+        new AttackTrailWindow("StealthSlamEnd", 0f, 0.14f)
     };
 
     [Header("트레일을 남기기 시작하는 칼끝 속도 (보스 몸 기준, m/s)")]
@@ -125,8 +156,8 @@ public class BossSwordTrail : MonoBehaviour
     [Header("피격 조각 속도에 더하는 무작위 퍼짐 (m/s)")]
     [SerializeField, Min(0f)] private float _hitBurstSpread = 2.5f;
 
-    [Header("공격 애니메이션이 끝난 뒤 트레일이 사라지는 시간 (초)")]
-    [SerializeField, Min(0.01f)] private float _endFadeDuration = 0.08f;
+    [Header("베는 구간이 끝난 뒤 트레일이 사라지는 시간 (초)")]
+    [SerializeField, Min(0.01f)] private float _endFadeDuration = 0.15f;
 
     private readonly List<TrailSample> _samples = new List<TrailSample>();
     private readonly List<Vector3> _vertices = new List<Vector3>();
@@ -137,9 +168,9 @@ public class BossSwordTrail : MonoBehaviour
     // 칼끝 속도를 보스 몸 기준으로 재기 위한 보스 루트
     private Transform _bossRoot;
 
-    // 지금 공격 애니메이션 중인지 확인하기 위한 보스 애니메이터와 공격 상태 해시
+    // 지금 공격 구간인지 확인하기 위한 보스 애니메이터와 구간별 상태 해시 (_attackWindows 와 같은 순서)
     private Animator _animator;
-    private readonly HashSet<int> _attackStateHashes = new HashSet<int>();
+    private int[] _windowStateHashes;
 
     private GameObject _trailObject;
     private MeshRenderer _trailRenderer;
@@ -165,6 +196,10 @@ public class BossSwordTrail : MonoBehaviour
     private Vector3 _previousTip;
     private bool _hasPrevious;
 
+    // 방금 검을 그은 방향(보스 기준)과 기록한 시각
+    private Vector3 _swingDirectionLocal;
+    private float _swingDirectionTime = float.NegativeInfinity;
+
     private float _lastFastTime = float.NegativeInfinity;
     private bool _isEmitting;
     private int _swingId;
@@ -185,9 +220,11 @@ public class BossSwordTrail : MonoBehaviour
         _bossRoot = boss.transform;
         _animator = boss.GetComponentInChildren<Animator>();
 
-        foreach (string stateName in _attackStateNames)
+        _windowStateHashes = new int[_attackWindows.Length];
+
+        for (int i = 0; i < _attackWindows.Length; i++)
         {
-            _attackStateHashes.Add(Animator.StringToHash(stateName));
+            _windowStateHashes[i] = Animator.StringToHash(_attackWindows[i].StateName);
         }
 
         CreateTrailObject();
@@ -265,17 +302,19 @@ public class BossSwordTrail : MonoBehaviour
     {
         Vector3 basePosition = _bossRoot.InverseTransformPoint(transform.TransformPoint(_bladeBaseLocal));
         Vector3 tipPosition = _bossRoot.InverseTransformPoint(transform.TransformPoint(_bladeTipLocal));
-        bool isAttacking = IsInAttackState();
+        bool isInWindow = IsInAttackWindow();
 
         CheckPlayerHit();
-        UpdateEmitting(tipPosition, isAttacking);
-        UpdateFade(isAttacking);
+        UpdateEmitting(tipPosition, isInWindow);
+        UpdateFade(isInWindow);
 
         if (_isEmitting)
         {
             AddSample(basePosition, tipPosition);
             EmitSplatter(basePosition, tipPosition);
         }
+
+        RecordSwingDirection(tipPosition);
 
         _previousBase = basePosition;
         _previousTip = tipPosition;
@@ -285,12 +324,48 @@ public class BossSwordTrail : MonoBehaviour
         BuildMesh();
     }
 
+    // 칼끝이 움직인 방향을 보스 기준으로 기록한다. 몸 이동은 빠지고 팔을 휘두른 방향만 남는다
+    private void RecordSwingDirection(Vector3 tipPosition)
+    {
+        if (!_hasPrevious) return;
+
+        Vector3 delta = tipPosition - _previousTip;
+
+        if (delta.sqrMagnitude < MinSwingDeltaSqr) return;
+
+        _swingDirectionLocal = delta.normalized;
+        _swingDirectionTime = Time.time;
+    }
+
+    /// <summary>
+    /// 지금 칼끝 위치(월드). 칼이 바닥에 닿는 자리에 VFX 를 낼 때 쓴다
+    /// </summary>
+    public Vector3 TipPosition => transform.TransformPoint(_bladeTipLocal);
+
+    /// <summary>
+    /// 지금 손잡이 끝 위치(월드). 손잡이로 바닥을 찍는 자리에 VFX 를 낼 때 쓴다
+    /// </summary>
+    public Vector3 HiltEndPosition => transform.TransformPoint(_hiltEndLocal);
+
+    /// <summary>
+    /// 방금 검을 그은 방향(월드)을 알려 준다. 최근에 검을 휘두르지 않았으면 false
+    /// </summary>
+    public bool TryGetSwingDirection(out Vector3 direction)
+    {
+        direction = Vector3.zero;
+
+        if (!enabled || _bossRoot == null || Time.time - _swingDirectionTime > SwingDirectionValidTime) return false;
+
+        direction = _bossRoot.TransformDirection(_swingDirectionLocal);
+        return true;
+    }
+
     // 칼끝 위치는 보스 기준 좌표라 몸 이동·회전은 빠지고 팔을 휘두른 속도만 남는다
-    private void UpdateEmitting(Vector3 tipPosition, bool isAttacking)
+    private void UpdateEmitting(Vector3 tipPosition, bool isInWindow)
     {
         float deltaTime = Time.deltaTime;
 
-        if (_hasPrevious && deltaTime > 0f && isAttacking)
+        if (_hasPrevious && deltaTime > 0f && isInWindow)
         {
             float distance = Vector3.Distance(tipPosition, _previousTip) * _bossRoot.lossyScale.x;
 
@@ -306,11 +381,15 @@ public class BossSwordTrail : MonoBehaviour
         _isEmitting = shouldEmit;
     }
 
-    // 공격 애니메이션이 끝나면 남은 트레일을 짧게 흐리게 한 뒤 지운다. 다음 공격이 시작되면 다시 또렷하게 보인다
-    private void UpdateFade(bool isAttacking)
+    // 베는 구간이 끝나면 남은 트레일을 짧게 흐리게 한 뒤 지운다.
+    // 다음 구간이 시작될 때 흐려지던 이전 트레일이 다시 또렷해지지 않도록 먼저 지운다
+    private void UpdateFade(bool isInWindow)
     {
-        if (isAttacking)
+        if (isInWindow)
         {
+            if (_fade < 1f)
+                _samples.Clear();
+
             _fade = 1f;
             return;
         }
@@ -325,13 +404,44 @@ public class BossSwordTrail : MonoBehaviour
         _samples.Clear();
     }
 
-    // 돌진·회피처럼 검이 빠르게 움직여도 공격이 아닌 동작에는 트레일을 남기지 않는다.
-    // 다른 상태에서 공격으로 넘어가는 전환 중에는 아직 이전 상태이므로 남기지 않는다
+    // 지금 애니메이션이 베는 구간 안인지 확인한다. 같은 공격 애니메이션 안이라도 준비·회수 동작에는 트레일을 남기지 않는다.
+    // 첫 공격처럼 베는 구간이 앞쪽에 있으면 전환 중에 이미 베기 시작하므로, 전환 중에는 넘어가는 상태도 함께 본다
+    private bool IsInAttackWindow()
+    {
+        if (_animator == null) return false;
+
+        if (IsInWindow(_animator.GetCurrentAnimatorStateInfo(0))) return true;
+
+        return _animator.IsInTransition(0) && IsInWindow(_animator.GetNextAnimatorStateInfo(0));
+    }
+
+    private bool IsInWindow(in AnimatorStateInfo stateInfo)
+    {
+        for (int i = 0; i < _attackWindows.Length; i++)
+        {
+            if (_windowStateHashes[i] != stateInfo.shortNameHash) continue;
+
+            float time = stateInfo.normalizedTime;
+
+            if (time >= _attackWindows[i].Start && time <= _attackWindows[i].End) return true;
+        }
+
+        return false;
+    }
+
+    // 피격 조각은 베는 구간이 조금 지나 판정이 들어와도 나오도록, 공격 상태 전체를 기준으로 본다
     private bool IsInAttackState()
     {
-        if (_animator == null) return true;
+        if (_animator == null) return false;
 
-        return _attackStateHashes.Contains(_animator.GetCurrentAnimatorStateInfo(0).shortNameHash);
+        int stateHash = _animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+
+        foreach (int windowStateHash in _windowStateHashes)
+        {
+            if (windowStateHash == stateHash) return true;
+        }
+
+        return false;
     }
 
     // 새로 휘두를 때는 이전 궤적과 잇지 않고, 직전 프레임 위치부터 시작해 첫 프레임부터 띠가 보이게 한다

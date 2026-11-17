@@ -21,6 +21,17 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
+    [Header("플레이어에게 날아올 때 바람을 가르는 VFX (비워두면 없음. Local 시뮬레이션, 보스 앞쪽 = +Z)")]
+    [SerializeField] private ParticleSystem _rushEffectPrefab;
+
+    [Header("바람 VFX 를 붙이는 보스 기준 위치")]
+    [SerializeField] private Vector3 _rushEffectOffset = new Vector3(0f, 1f, 0f);
+
+    /// <summary>
+    /// 보스에 붙여 둔 바람 VFX
+    /// </summary>
+    private ParticleSystem _rushEffect;
+
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
@@ -40,6 +51,14 @@ public class BossStealthSlamPattern : BossPatternBase
     {
         base.Awake();
         _bossHealth = GetComponentInParent<BossHealth>();
+
+        if (_rushEffectPrefab != null && BossMove != null)
+        {
+            _rushEffect = Instantiate(_rushEffectPrefab, BossMove.transform);
+            _rushEffect.transform.localPosition = _rushEffectOffset;
+            _rushEffect.transform.localRotation = Quaternion.identity;
+            _rushEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
     }
 
     protected override IEnumerator RunPattern()
@@ -61,7 +80,9 @@ public class BossStealthSlamPattern : BossPatternBase
 
         // 3. 내려찍기 : 플레이어 앞까지 돌진
         Animator.SetBool(IsSlammingHash, true);
+        PlayRushEffect(true);
         yield return SlamToPlayer();
+        PlayRushEffect(false);
         Animator.SetBool(IsSlammingHash, false);
 
         // 4. 착지 : 착지 동작이 끝나 Idle로 넘어갈 때까지 대기
@@ -77,6 +98,21 @@ public class BossStealthSlamPattern : BossPatternBase
 
         BossMove.Stop();
         SetInvulnerable(false);
+        PlayRushEffect(false);
+    }
+
+    // 날아오는 동안만 바람 줄기를 뿜고, 멈추면 남은 줄기는 마저 흩어지게 둔다
+    private void PlayRushEffect(bool isPlaying)
+    {
+        if (_rushEffect == null) return;
+
+        if (isPlaying)
+        {
+            _rushEffect.Play(true);
+            return;
+        }
+
+        _rushEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 
     private void SetInvulnerable(bool isInvulnerable)

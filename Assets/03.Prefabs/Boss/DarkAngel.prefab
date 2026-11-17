@@ -13874,18 +13874,51 @@ MonoBehaviour:
   _material: {fileID: 2100000, guid: c32deead80c9e2e478ebe15a59c6c671, type: 2}
   _bladeBaseLocal: {x: 0, y: 0, z: 0.2}
   _bladeTipLocal: {x: 0, y: 0, z: 1.2}
+  _hiltEndLocal: {x: 0, y: 0, z: -0.25}
   _lifetime: 0.35
-  _attackStateNames:
-  - ComboAttack1
-  - ComboAttack2
-  - ComboAttack3
-  - ComboAttack4
-  - ComboAttack5
-  - AirAttackCombo
-  - SlamAttack
-  - StealthSlamStart
-  - StealthSlamLoop
-  - StealthSlamEnd
+  _attackWindows:
+  - StateName: ComboAttack1
+    Start: 0.07
+    End: 0.17
+  - StateName: ComboAttack2
+    Start: 0.09
+    End: 0.23
+  - StateName: ComboAttack3
+    Start: 0.12
+    End: 0.25
+  - StateName: ComboAttack3
+    Start: 0.36
+    End: 0.46
+  - StateName: ComboAttack4
+    Start: 0.13
+    End: 0.26
+  - StateName: ComboAttack5
+    Start: 0.02
+    End: 0.12
+  - StateName: ComboAttack5
+    Start: 0.16
+    End: 0.3
+  - StateName: ComboAttack5
+    Start: 0.77
+    End: 0.92
+  - StateName: AirAttackCombo
+    Start: 0.03
+    End: 0.13
+  - StateName: AirAttackCombo
+    Start: 0.2
+    End: 0.3
+  - StateName: AirAttackCombo
+    Start: 0.36
+    End: 0.46
+  - StateName: AirAttackCombo
+    Start: 0.51
+    End: 0.63
+  - StateName: SlamAttack
+    Start: 0.42
+    End: 0.6
+  - StateName: StealthSlamEnd
+    Start: 0
+    End: 0.14
   _minSwingSpeed: 7
   _stopDelay: 0.05
   _subdivisions: 6
@@ -13898,6 +13931,12 @@ MonoBehaviour:
   _emberRatio: 0.25
   _splatterColor: {r: 0.1, g: 0, b: 0.008, a: 1}
   _emberColor: {r: 1, g: 0.16, b: 0.12, a: 1}
+  _swingParticleSize: {x: 0.012, y: 0.03}
+  _hitParticleSize: {x: 0.05, y: 0.12}
+  _hitBurstCount: 28
+  _hitBurstSpeed: 4
+  _hitBurstSpread: 2.5
+  _endFadeDuration: 0.15
 --- !u!1 &7400627379361970821
 GameObject:
   m_ObjectHideFlags: 0
@@ -14164,6 +14203,8 @@ GameObject:
   - component: {fileID: 2032606509225172893}
   - component: {fileID: 9186112443084276924}
   - component: {fileID: 5145395064483331398}
+  - component: {fileID: 8602343757701234122}
+  - component: {fileID: 2762864113883580775}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14460,6 +14501,8 @@ MonoBehaviour:
   _maxAttackWaitTime: 5
   _lookAtPlayerWhileAttacking: 1
   _returnToIdleDuration: 0.25
+  _finalImpactEffectPrefab: {fileID: 4201465329131770601, guid: 6621aefd6c9a0dd42a1d38b8afe71432, type: 3}
+  _finalImpactTiming: 0.26
 --- !u!114 &2611025075938154757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14476,6 +14519,31 @@ MonoBehaviour:
   _dashStopDistance: 3
   _lookAtPlayerWhileAttacking: 0
   _maxStepWaitTime: 5
+  _swordWaveMaterial: {fileID: 2100000, guid: edcc3eaa3bef86944a2fbd320bc60740, type: 2}
+  _swordWaveSmokePrefab: {fileID: 7546825840660366917, guid: 3e45d8e73fd1473438968523de09122b, type: 3}
+  _swordWaveGroundSlash: 0
+  _swordWaveGroundScrapePrefab: {fileID: 7522749795843592656, guid: 1beb147eea1c7d34ab3caf2575318839, type: 3}
+  _swordWaveTimings:
+  - 0.08
+  - 0.25
+  - 0.41
+  - 0.57
+  _swordWaveRolls:
+  - -18
+  - 22
+  - -12
+  - 8
+  _swordWaveHeight: 1.2
+  _swordWaveForwardOffset: 1
+  _swordWaveSpeed: 16
+  _swordWaveRange: 16
+  _swordWaveRadius: 1
+  _swordWaveThickness: 0.75
+  _swordWaveArcAngle: 200
+  _swordWaveHitRadius: 0.5
+  _swordWaveGrowScale: 1.2
+  _swordWaveFadeOutDuration: 0.35
+  _swordWaveIgnoresDashInvincibility: 0
 --- !u!114 &4946122119745659724
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14496,6 +14564,7 @@ MonoBehaviour:
   _hitRadius: 1.2
   _ignoresDashInvincibility: 0
   _maxAttackWaitTime: 5
+  _impactEffectPrefab: {fileID: 4201465329131770601, guid: 6621aefd6c9a0dd42a1d38b8afe71432, type: 3}
 --- !u!114 &2032606509225172893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14515,6 +14584,8 @@ MonoBehaviour:
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
   _maxStepWaitTime: 5
+  _rushEffectPrefab: {fileID: 5618640728151751723, guid: a282d1d790dcdf747a916ec77ca4fba4, type: 3}
+  _rushEffectOffset: {x: 0, y: 1, z: 0}
 --- !u!114 &9186112443084276924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14557,6 +14628,49 @@ MonoBehaviour:
   _aimHeight: 1
   _ignoresDashInvincibility: 0
   _maxStepWaitTime: 5
+  _swordTipTrailMaterial: {fileID: 2100000, guid: 43f84eeee908697479218802b279bbee, type: 2}
+  _swordTipTrailTime: 0.18
+  _swordTipTrailWidth: 0.18
+  _swordSmokeTrailPrefab: {fileID: 1234774189491327835, guid: 979315f7c2819084da51180a6145635b, type: 3}
+--- !u!114 &8602343757701234122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 642be9458f73fb24db1507057f2bce2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStealthVfx
+  _vanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+  _appearEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+--- !u!114 &2762864113883580775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc137a2cefba0ab4c92ef12e8b7f101e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossFootDust
+  _dustPrefab: {fileID: 673265867937169678, guid: e1501455c706a8a4e94df78267baa35f, type: 3}
+  _minMoveSpeed: 0.6
+  _swingSpeedRatio: 1.5
+  _plantSpeedRatio: 1
+  _maxPlantHeight: 0.25
+  _dustPerStep: 6
+  _doubleDustSpeed: 6
+  _backwardSpeed: 1.2
+  _upwardSpeed: 0.5
+  _spread: 0.5
+  _behindOffset: 0.12
+  _maxGroundGap: 0.15
+  _airborneVerticalSpeed: 0.8
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
