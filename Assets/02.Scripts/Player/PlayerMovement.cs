@@ -103,6 +103,11 @@ public class PlayerMovement : MonoBehaviour
         _finalPosition += deltaPosition;
     }
 
+    public void ApplyKnockback(Vector3 displacement)
+    {
+        _finalPosition += displacement;
+    }
+
     // 공격 전진이 적을 비껴 미끄러지며 지나치지 않도록, 진행 방향의 적 앞에서 이동을 줄인다
     public void ApplyAttackRootMotion(Vector3 deltaPosition)
     {

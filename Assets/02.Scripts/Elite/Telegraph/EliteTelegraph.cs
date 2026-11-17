@@ -1,10 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// 엘리트 공격 예고(텔레그래프).
-// EliteRig 와 같은 오브젝트(엘리트 루트)에 붙인다.
-// 실제 판정(EliteAttackData)과 같은 위치/크기의 도형을 지면에 그린다.
-// 시간 경과에 따른 충전/펄스/페이드 수치 계산을 담당하고, 렌더링은 EliteTelegraphRenderer 에 위임한다.
+// 엘리트 공격 예고. 실제 판정과 같은 도형을 지면에 그리고, 렌더링은 EliteTelegraphRenderer 에 맡긴다.
 public class EliteTelegraph : MonoBehaviour
 {
     // 콤보 타격 간격 중 사라져 있는 시간의 최대 비율. 나머지 시간은 다음 예고가 차오르는 데 쓴다.
@@ -69,7 +66,6 @@ public class EliteTelegraph : MonoBehaviour
     private bool _impacted;
     private bool _fading;
 
-    // 콤보의 다음 타격 예고. 사라지는 시간(_rechargeGap)이 지나면 남은 시간(_nextChargeDuration) 동안 다시 차오른다.
     private float _rechargeGap;
     private float _rechargeElapsed;
     private float _nextChargeDuration;
@@ -89,8 +85,7 @@ public class EliteTelegraph : MonoBehaviour
             return;
         }
 
-        // 낫 궤적 공격은 바닥 예고를 그리지 않는다(무기 발광과 경고음으로 예고한다).
-        // 이전 공격의 예고가 아직 사라지는 중이면 이번 타격에 반응하지 않도록 지운다.
+        // 이전 공격의 예고가 아직 사라지는 중이면 이번 타격에 반응하지 않게 지운다.
         if (!attack.UsesGroundTelegraph)
         {
             if (_visible)
@@ -111,7 +106,6 @@ public class EliteTelegraph : MonoBehaviour
             ? EliteAttack.AttackShape.ForwardCircle
             : attack.Shape;
 
-        // 빔(Line)은 투사체와 같은 레인으로 그린다.
         if (EliteAttackHitbox.IsLane(attack))
         {
             shape = EliteAttack.AttackShape.Projectile;
@@ -136,8 +130,7 @@ public class EliteTelegraph : MonoBehaviour
         ApplyVisuals();
     }
 
-    // 타격 순간. nextHitDelay 가 0보다 크면 콤보의 다음 타격이 남아 있다는 뜻이다.
-    // 이때는 잠깐 사라졌다가 다음 타격 시점에 맞춰 다시 차오르는 예고를 보여준다.
+    // nextHitDelay 가 0보다 크면 콤보의 다음 타격 시점까지 사라졌다가 다시 차오른다.
     public void Impact(float nextHitDelay = 0f)
     {
         if (!_visible)
@@ -246,7 +239,6 @@ public class EliteTelegraph : MonoBehaviour
         }
     }
 
-    // 콤보 타격 사이: 사라지는 시간 동안 흐려지고, 끝나면 다음 타격 예고로 처음부터 다시 차오른다.
     private void TickRecharge(float deltaTime)
     {
         _rechargeElapsed += deltaTime;

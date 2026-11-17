@@ -1,15 +1,8 @@
 using UnityEngine;
 
-// 엘리트 몬스터 상태 머신.
-// 흐름: Idle → Chase → (사거리 진입) Approach → Telegraph → Attack → 쿨다운 → 반복
-//       공격은 플레이어와의 거리가 각 공격의 사용 거리(Min/MaxUseDistance) 안에 있는 것 중에서 고른다.
-//       원거리 공격을 쓸 수 있는 거리면 추격 중에도 멈춰서 공격한다.
-//       패링 누적 3회 → Groggy → (그로기 종료 시) Rage(표효 중 무적, 세트4 각성) → 다시 추격 → 격노 지속 시간이 지나면 일반 상태로 복귀
-//       공격은 EliteAttackData 에셋의 일반/격노 공격 풀(UseInNormal / UseInRage) 중 지금 상태의 풀에서 고른다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
 {
-    // 크기 배율이 0 이하로 들어와 거리 계산이 깨지는 것을 막는 하한.
     private const float MinSizeScale = 0.01f;
 
     private enum State
@@ -138,12 +131,10 @@ public class EliteMonsterAI : MonoBehaviour
         _state = State.Dead;
         _motor.StopMoving();
 
-        // Groggy 값이 남아 있으면 Any State 전환이 사망 모션을 덮어쓴다.
         _rageController.OnGroggyEnd();
         enabled = false;
     }
 
-    // 패링으로 공격이 끊겼다. 그로기 패링이면 이미 Groggy 상태라 건드리지 않는다.
     private void OnAttackInterrupted()
     {
         if (_state != State.Telegraph && _state != State.Attack) return;
@@ -165,7 +156,6 @@ public class EliteMonsterAI : MonoBehaviour
         float distance = AttackDistanceToTarget();
         if (distance <= _attackRange) { _state = State.Approach; _motor.StopMoving(); return; }
 
-        // 원거리 공격(UpAttack 등)을 쓸 수 있는 거리면 멈춰서 공격을 준비한다.
         if (_attackSelector.CanAttack && _attackSelector.HasUsableAttack(distance, IsRaging))
         {
             _state = State.Approach;
@@ -230,9 +220,6 @@ public class EliteMonsterAI : MonoBehaviour
         }
     }
 
-    // 공격 판단(공격 사거리, 공격별 사용 거리, 예고 취소 거리)에 쓰는 플레이어와의 거리.
-    // 엘리트가 커지면 판정 범위도 같은 배율로 커지므로, 실제 거리를 크기 배율로 나눠 크기 1 기준 거리로 바꾼다.
-    // 감지·추격 포기 거리(_aggroRange / _loseRange)는 덩치와 무관하므로 실제 거리를 그대로 쓴다.
     private float AttackDistanceToTarget()
     {
         return _targetFinder.DistanceToTarget() / Mathf.Max(MinSizeScale, _rig.SizeScale);

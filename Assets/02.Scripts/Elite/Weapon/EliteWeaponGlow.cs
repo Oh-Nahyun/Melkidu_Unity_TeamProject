@@ -2,10 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// 타격 직전에 무기에서 짧게 번쩍이는 공격 예고.
-// 포인트 라이트와 십자 섬광(VFX_EliteAttackGlint)을 같은 길이로 함께 켠다.
-// 타격 판정이 열리기 Flash Duration 초 전에 EliteAttack 이 호출하므로, 번쩍임이 끝나는 순간이 맞는 순간이다.
-// 재질 에셋을 건드리지 않고, 기준점을 따라가므로 휘두르는 동안에도 무기를 따라간다.
+// 타격 직전 무기 번쩍임 (포인트 라이트 + 십자 섬광). 번쩍임이 끝나는 순간 판정이 열린다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteWeaponGlow : MonoBehaviour
 {
@@ -45,19 +42,16 @@ public class EliteWeaponGlow : MonoBehaviour
     private Light _light;
     private Camera _camera;
 
-    // 십자 섬광 인스턴스와 그 파티클들. 처음 한 번만 만들고 번쩍일 때마다 다시 재생한다.
     private ParticleSystem _glint;
     private ParticleSystem[] _glintParticles = Array.Empty<ParticleSystem>();
 
-    // 프리팹에 지정된 파티클별 투명도. 색을 바꿀 때 투명도는 그대로 둔다.
+    // 색을 바꿀 때 프리팹의 파티클별 투명도는 유지한다.
     private float[] _glintAlphas = Array.Empty<float>();
 
-    // 이번 번쩍임이 따라갈 위치. null 이면 기본 위치(낫 날)를 쓴다.
     private Transform _anchor;
     private float _flashElapsed;
     private bool _isFlashing;
 
-    // 번쩍임 길이(초). EliteAttack 이 타격 몇 초 전에 번쩍일지 정할 때 읽는다.
     public float FlashDuration => _flashDuration;
 
     private void Awake()
@@ -93,8 +87,7 @@ public class EliteWeaponGlow : MonoBehaviour
         Off();
     }
 
-    // 타격 직전의 번쩍임을 시작한다. 강 공격(빨간 예고)이면 적색, 아니면 금색이다.
-    // anchor 는 번쩍일 위치(왼손, 무기 끝 등)이고, null 이면 낫 날에서 번쩍인다.
+    // anchor 가 null 이면 낫 날에서 번쩍인다.
     public void Flash(bool useDangerColor, Transform anchor)
     {
         if (_light == null || _flashDuration <= 0f)
@@ -122,7 +115,6 @@ public class EliteWeaponGlow : MonoBehaviour
         PlayGlint(color, position);
     }
 
-    // 번쩍임을 바로 끈다. 공격이 끊기거나 끝났을 때 쓴다.
     public void Off()
     {
         _isFlashing = false;
@@ -159,7 +151,6 @@ public class EliteWeaponGlow : MonoBehaviour
             return;
         }
 
-        // 0 에서 시작해 가운데에서 가장 밝고 다시 0 으로 꺼진다.
         _light.intensity = _flashIntensity * Mathf.Sin(_flashElapsed / _flashDuration * Mathf.PI);
         _light.transform.position = position;
 
@@ -169,7 +160,6 @@ public class EliteWeaponGlow : MonoBehaviour
         }
     }
 
-    // 십자 섬광을 한 번만 만들어 둔다. 엘리트의 자식이라 엘리트 크기를 그대로 따른다.
     private void CreateGlint()
     {
         if (_glintPrefab == null)
@@ -188,7 +178,6 @@ public class EliteWeaponGlow : MonoBehaviour
             ParticleSystem.MainModule main = _glintParticles[i].main;
             _glintAlphas[i] = main.startColor.color.a;
 
-            // 섬광 길이는 라이트와 같은 값 하나로 맞춘다.
             main.startLifetime = _flashDuration;
         }
     }

@@ -703,6 +703,11 @@ public static class HudPrefabBuilder
     private const float WaveMarkY = -146f;
     private const float WaveMarkWidth = WaveMarkHalfWidth * 2f;
 
+    // 웨이브 숫자 중심. 그을음 띠의 세로 중앙(y 60)에 맞추되,
+    // 숫자 스프라이트는 글자 아래 여백이 위보다 적어 글자가 약 2만큼 아래로 치우치므로 그만큼 올린다
+    private const float WaveNumeralCenterX = 290f;
+    private const float WaveNumeralCenterY = 58f;
+
     // 웨이브 숫자: 잠깐 머문 뒤 불타서 사라진다
     private const float WaveMarkHoldEnd = 1.55f;
     private const float WaveMarkBurnTime = 1.1f;
@@ -1259,7 +1264,8 @@ public static class HudPrefabBuilder
         markMask.padding = new Vector4(WaveMarkHalfWidth, 0f, WaveMarkHalfWidth, 0f);
         markMask.softness = new Vector2Int(16, 0);
         ImageTopLeft(markReveal, "Scorch", "Wave/HUD_WaveMark_Scorch.png", 30f, 20f);
-        Image numeral = ImageTopLeftCentered(markReveal, "Numeral", "Wave/HUD_WaveMark_II.png", 290f, 64f, null, 0f);
+        Image numeral = ImageTopLeftCentered(markReveal, "Numeral", "Wave/HUD_WaveMark_II.png", WaveNumeralCenterX,
+            WaveNumeralCenterY, null, 0f);
         RectTransform markSparks = AddSparks(mark, WaveSparkCount, WaveSparkLeftX, WaveSparkRightX, WaveSparkY, WaveSparkSize);
         AddBurn(mark, markSparks, WaveMarkNoiseScale);
 

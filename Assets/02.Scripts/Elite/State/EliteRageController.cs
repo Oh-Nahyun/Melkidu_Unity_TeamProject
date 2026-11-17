@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 엘리트 몬스터의 그로기 모션 처리와 세트4 격노(Rage) 전환·해제를 관리하는 클래스.
-// 흐름: 그로기 종료 → 표효(무적, 색이 세트1 → 세트4 로 서서히 바뀜) → 격노 유지(땅 속성 오라) → 일정 시간 뒤 해제(오라가 꺼지고 색이 세트1 로 서서히 돌아감).
+// 그로기 모션과 격노 전환. 그로기 종료 → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
 public class EliteRageController
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
@@ -23,10 +22,9 @@ public class EliteRageController
     private float _rageEnterTime;
     private float _rageEndTime;
 
-    // 격노 중인지. 표효 중도 포함한다. 공격 풀과 예고 시간 배율을 고를 때 쓴다.
     public bool IsRaging => _isRaging;
 
-    // 그로기가 끝났을 때 격노에 들어갈 수 있는지. 처음 한 번은 항상 가능하고, 그 뒤로는 _canRageAgain 일 때만 다시 들어간다.
+    // 처음 한 번은 항상, 그 뒤로는 _canRageAgain 일 때만 다시 들어간다.
     public bool CanEnterRage => !_isRaging && (!_hasRaged || _canRageAgain);
 
     public EliteRageController(EliteRig rig, float rageSpeedMultiplier, float rageDuration, bool canRageAgain)
@@ -37,7 +35,6 @@ public class EliteRageController
         _canRageAgain = canRageAgain;
     }
 
-    // 그로기 진입. 그로기가 끝날 때까지 Groggy 상태 모션을 유지한다.
     public void OnGroggyStart()
     {
         _rig.CancelEffects();
@@ -49,7 +46,6 @@ public class EliteRageController
         }
     }
 
-    // 그로기 해제 또는 사망. Groggy 상태에서 빠져나오게 한다.
     public void OnGroggyEnd()
     {
         if (_rig.Animator != null)
@@ -58,7 +54,6 @@ public class EliteRageController
         }
     }
 
-    // 격노 시작. 표효 모션을 재생하고, 표효가 끝날 때까지 무적이다.
     public void EnterRage()
     {
         _hasRaged = true;
@@ -72,7 +67,6 @@ public class EliteRageController
         _rig.Motor.SetSpeedMultiplier(_rageSpeedMultiplier);
         _rig.SetInvulnerable(true);
 
-        // 색은 바로 바꾸지 않고, 표효 모션이 진행되는 동안 TickRoar 에서 세트1 → 세트4 로 서서히 바꾼다.
         if (_rig.MaterialSwapper != null)
         {
             _rig.MaterialSwapper.BeginSet4Transition();
@@ -83,7 +77,6 @@ public class EliteRageController
             _rig.Sound.StartRage();
         }
 
-        // 오라는 표효 시작과 함께 보이지 않는 크기로 켜고, 표효 진행도에 맞춰 서서히 키운다.
         if (_rig.RageAura != null)
         {
             _rig.RageAura.Play(0f);
@@ -96,7 +89,6 @@ public class EliteRageController
         }
     }
 
-    // 표효 중 매 프레임 호출한다. 표효가 끝나면 true 를 돌려준다.
     public bool TickRoar()
     {
         _rig.Motor.StopMoving();
@@ -136,7 +128,6 @@ public class EliteRageController
         return false;
     }
 
-    // 상태와 관계없이 매 프레임 호출한다. 표효가 끝난 뒤 격노 지속 시간이 지나면 격노를 푼다.
     public void TickRageTimer()
     {
         if (_isRaging && !_isRoaring && Time.time >= _rageEndTime)
@@ -145,8 +136,7 @@ public class EliteRageController
         }
     }
 
-    // 표효(Rage) 모션의 진행도(0~1)만큼 세트4 로 바꾸고 오라를 키운다. 모션 시작에서 끝까지 색과 오라가 서서히 바뀐다.
-    // Rage 로 들어가는 전환 중이면 다음 상태, 그 뒤로는 현재 상태가 Rage 다.
+    // Rage 로 가는 전환 중이면 다음 상태, 그 뒤로는 현재 상태에서 진행도를 읽는다.
     private void UpdateRoarBlend()
     {
         Animator animator = _rig.Animator;
@@ -168,7 +158,6 @@ public class EliteRageController
         }
     }
 
-    // 표효 진행도(0~1)만큼 색을 세트4 로 바꾸고 오라를 키운다.
     private void SetRoarProgress(float progress)
     {
         if (_rig.MaterialSwapper != null)
@@ -182,7 +171,6 @@ public class EliteRageController
         }
     }
 
-    // 표효가 끝나면(또는 표효 모션을 못 찾으면) 무적을 풀고 세트4 로 마무리한 뒤 격노 지속 시간을 센다.
     private void FinishRoar()
     {
         _isRoaring = false;
@@ -201,7 +189,6 @@ public class EliteRageController
         }
     }
 
-    // 격노 해제. 이동 속도와 색을 원래대로 돌린다. 공격 풀과 예고 시간은 IsRaging 을 보고 일반 상태로 돌아간다.
     private void ExitRage()
     {
         _isRaging = false;

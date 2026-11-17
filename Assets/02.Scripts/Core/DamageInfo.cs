@@ -30,13 +30,17 @@ public struct DamageInfo
     // 밀려나는 방향은 HitDirection(공격자 → 맞은 쪽)이고, 거리와 넉백 여부는 맞은 쪽이 정한다.
     public KnockbackType Knockback;
 
+    // 빨간 예고(패링 가능) 공격인지. 플레이어가 가드로 막을 때 스태미나를 더 소모한다.
+    public bool IsParryable;
+
     public DamageInfo(
         float damage,
         Vector3 hitPoint,
         Vector3 hitDirection,
         bool isDualBlade,
         bool ignoresDashInvincibility = false,
-        KnockbackType knockback = KnockbackType.None
+        KnockbackType knockback = KnockbackType.None,
+        bool isParryable = false
     )
     {
         Damage = damage;
@@ -45,5 +49,6 @@ public struct DamageInfo
         IsDualBlade = isDualBlade;
         IgnoresDashInvincibility = ignoresDashInvincibility;
         Knockback = knockback;
+        IsParryable = isParryable;
     }
 }

@@ -1,9 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// 엘리트 몬스터의 이동 계층.
-// NavMeshAgent 를 감싸고, AI 는 이 클래스의 명령만 호출한다.
-// (나중에 NavMesh 를 포기해도 이 파일만 교체하면 된다)
 [RequireComponent(typeof(EliteRig))]
 public class EliteMotor : MonoBehaviour
 {
@@ -30,7 +27,6 @@ public class EliteMotor : MonoBehaviour
     public Vector3 DesiredVelocity => _agent.desiredVelocity;
     public bool IsOnNavMesh => _agent.isOnNavMesh;
 
-    // 경로가 끝까지 계산됐고 정지 거리 안에 들어왔는지.
     public bool IsAtDestination => !_agent.pathPending && _agent.hasPath && _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
 
     private void Awake()
@@ -40,7 +36,6 @@ public class EliteMotor : MonoBehaviour
         _agent = _rig.Agent;
         _baseSpeed = _agent.speed;
 
-        // 회전은 직접 제어한다 (제자리 공격 전에 플레이어를 정확히 바라봐야 함).
         _agent.updateRotation = false;
 
         EnsureOnNavMesh();
@@ -48,7 +43,6 @@ public class EliteMotor : MonoBehaviour
 
     private void Start()
     {
-        // NavMeshSurface 가 런타임에 데이터를 등록하는 경우가 있어 Start 에서 한 번 더 확인한다.
         EnsureOnNavMesh();
     }
 
@@ -57,7 +51,6 @@ public class EliteMotor : MonoBehaviour
         UpdateAnimatorSpeed();
     }
 
-    // NavMesh 밖에 스폰되면 agent 가 영구 정지하므로, 시작할 때 한 번 안착시킨다.
     public bool EnsureOnNavMesh()
     {
         if (_agent.isOnNavMesh)
@@ -80,7 +73,6 @@ public class EliteMotor : MonoBehaviour
         return true;
     }
 
-    // 추격. 목적지가 크게 바뀌지 않으면 경로를 유지한다.
     public bool Chase(Vector3 worldPosition)
     {
         if (!_agent.isOnNavMesh)
@@ -107,7 +99,6 @@ public class EliteMotor : MonoBehaviour
         return true;
     }
 
-    // 제자리 정지. 공격/피격/그로기 진입 시 호출한다.
     public void StopMoving()
     {
         _hasDestination = false;
@@ -128,13 +119,11 @@ public class EliteMotor : MonoBehaviour
         }
     }
 
-    // 이동 속도 배율을 적용한다 (격노 등). 1 = 원래 속도.
     public void SetSpeedMultiplier(float multiplier)
     {
         _agent.speed = _baseSpeed * Mathf.Max(0.1f, multiplier);
     }
 
-    // 지정한 방향(수평)을 바라보게 회전한다.
     public void FaceDirection(Vector3 worldDirection)
     {
         if (_turn != null && _turn.IsTurning)
@@ -153,7 +142,6 @@ public class EliteMotor : MonoBehaviour
         transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _agent.angularSpeed * Time.deltaTime);
     }
 
-    // 지정한 위치를 바라보게 회전한다. 큰 각도는 EliteTurn 을 통해 턴 애니메이션을 재생한다.
     public void FacePosition(Vector3 worldPosition)
     {
         if (_turn != null && _turn.TryTurn(worldPosition))
@@ -164,7 +152,6 @@ public class EliteMotor : MonoBehaviour
         FaceDirection(worldPosition - transform.position);
     }
 
-    // 즉시 지정한 위치를 바라본다. 공격 예고가 뜨는 순간 방향을 확정할 때 쓴다.
     public void SnapFacePosition(Vector3 worldPosition)
     {
         if (_turn != null)
@@ -183,7 +170,6 @@ public class EliteMotor : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
     }
 
-    // 정면(수평) 기준으로 해당 위치가 angleDeg 안에 있는지.
     public bool IsFacing(Vector3 worldPosition, float angleDeg)
     {
         Vector3 toTarget = worldPosition - transform.position;
@@ -197,7 +183,6 @@ public class EliteMotor : MonoBehaviour
         return Vector3.Angle(transform.forward, toTarget) <= angleDeg;
     }
 
-    // 실제 이동 속도를 0~2(Idle/Walk/Run)로 정규화해서 Animator 에 넘긴다.
     private void UpdateAnimatorSpeed()
     {
         Animator animator = _rig.Animator;

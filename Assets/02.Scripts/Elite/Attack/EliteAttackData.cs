@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 엘리트 공격 하나의 설정 (판정 범위, 데미지, 패링 가능 여부, 일반/격노 공격 풀, 땅 속성 효과).
-// 공격마다 에셋 하나를 만들어 11.ScriptableObjects/Elite/Attack 폴더에 두면 EliteAttack 이 자동으로 목록에 넣는다.
-// StateName 으로 애니메이터의 Attacks 상태(Attack1 ~ AttackN)와 트리거에 연결된다.
+// 엘리트 공격 하나의 설정. 11.ScriptableObjects/Elite/Attack 폴더에 두면 EliteAttack 목록에 자동으로 들어간다.
 [CreateAssetMenu(fileName = "EliteAttack", menuName = "Scriptable Objects/EliteAttackData")]
 public class EliteAttackData : ScriptableObject
 {
@@ -107,10 +105,9 @@ public class EliteAttackData : ScriptableObject
     public bool IsHeavy => _isHeavy;
     public KnockbackType Knockback => _knockback;
 
-    // 예고를 위험(빨간) 색·경고음으로 보여줄지. 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
+    // 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
     public bool UsesDangerWarning => _isHeavy || !_parryable;
 
-    // 지면에 예고 도형을 그릴지. 낫 궤적 공격은 고정된 범위가 없어 그리지 않는다.
     public bool UsesGroundTelegraph => _shape != EliteAttack.AttackShape.WeaponTrace;
     public bool UseInNormal => _useInNormal;
     public bool UseInRage => _useInRage;
