@@ -17,6 +17,12 @@ public class BossController : MonoBehaviour
     [Header("2페이즈 패턴 목록")]
     [SerializeField] private BossPatternDataSO[] _phase2Patterns;
 
+    [Header("플레이어가 이 거리보다 멀면 다가가는 패턴을 반드시 사용")]
+    [SerializeField, Min(0f)] private float _approachTriggerDistance = 6f;
+
+    [Header("멀어졌을 때 사용하는 다가가는 패턴 목록")]
+    [SerializeField] private BossPatternDataSO[] _approachPatterns;
+
     [Header("패턴 사이 걷는 최소 시간")]
     [SerializeField, Min(0f)] private float _minIntervalTime = 1f;
 
@@ -525,6 +531,11 @@ public class BossController : MonoBehaviour
         if (_patternCoroutine != null) return;
 
         BossPatternDataSO pattern = SelectConditionalPattern();
+
+        if (pattern == null && _bossMove.DistanceToPlayer > _approachTriggerDistance)
+        {
+            pattern = _patternSelector.SelectApproachPattern(_approachPatterns);
+        }
 
         if (pattern == null)
         {
