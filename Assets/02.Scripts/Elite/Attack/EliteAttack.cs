@@ -290,6 +290,10 @@ public class EliteAttack : MonoBehaviour
         _hitWindowOpen = true;
         _parriedThisWindow = false;
         _traceHitLanded = false;
+
+        // 맞힌 대상 목록은 판정 창마다 새로 시작한다. 낫 궤적이 시작될 때만 비우면, 낫에 맞은 대상이
+        // 다음 낫 공격 전까지 범위 공격(내려찍기 등)에 걸러져 피해를 받지 않는다.
+        _trace.DamagedThisWindow.Clear();
     }
 
     private void CloseHitWindow()
