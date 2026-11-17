@@ -80,6 +80,9 @@ public class EliteMonsterAI : MonoBehaviour
     public bool IsDead => _state == State.Dead;
     public bool IsRaging => _rageController != null && _rageController.IsRaging;
 
+    // 지금 교전 중인 대상. 대상이 없거나 죽었으면 null 이다. 전투 배경음악이 거리를 잴 때 쓴다.
+    public Transform Target => _targetFinder != null && _targetFinder.HasTarget ? _targetFinder.Target : null;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();

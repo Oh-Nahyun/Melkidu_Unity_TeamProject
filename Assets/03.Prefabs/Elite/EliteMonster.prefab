@@ -4240,6 +4240,7 @@ GameObject:
   - component: {fileID: 5709648157582948494}
   - component: {fileID: 5491797646185416756}
   - component: {fileID: 2558462100348907030}
+  - component: {fileID: 4156306491597747787}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4670,6 +4671,29 @@ MonoBehaviour:
   _plantHeight: 0.1
   _liftHeight: 0.14
   _minMoveSpeed: 0.5
+--- !u!114 &4156306491597747787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e446a1605b5515a4e93c599c8ebad9d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteBgm
+  _normalClip: {fileID: 8300000, guid: a7d8002984633544ba29cd794c5ce718, type: 3}
+  _rageClip: {fileID: 8300000, guid: 5a7dc7847e59c664c80237cd58d8d422, type: 3}
+  _normalVolume: 1
+  _rageVolume: 1
+  _output: {fileID: 7744561334799488101, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
+  _fullVolumeDistance: 12
+  _silentDistance: 20
+  _fadeInTime: 2
+  _fadeOutTime: 3
+  _rageCrossfadeTime: 1.5
+  _deathFadeOutTime: 4
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
