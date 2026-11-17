@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerInputReader))]
@@ -28,12 +29,15 @@ public class PlayerController : MonoBehaviour
     private PlayerCamera _playerCamera;
     private PlayerTargeting _playerTargeting;
     private PlayerStamina _playerStamina;
+    private PlayerAnimation _playerAnimation;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
 
     private Vector3 _lastHitDirection;
+
+    public event Action RevivedEvent;
 
     private void Awake()
     {
@@ -49,6 +53,7 @@ public class PlayerController : MonoBehaviour
         _playerCamera = GetComponent<PlayerCamera>();
         _playerTargeting = GetComponent<PlayerTargeting>();
         _playerStamina = GetComponent<PlayerStamina>();
+        _playerAnimation = GetComponent<PlayerAnimation>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -227,6 +232,21 @@ public class PlayerController : MonoBehaviour
         _lastHitDirection = damageInfo.HitDirection;
 
         _playerStateMachine.TryChangeState(PlayerState.Hit);
+    }
+
+    public void Revive(Vector3 position, Quaternion rotation)
+    {
+        if (!_playerStateMachine.TryRevive()) return;
+
+        _playerCombat.ResetCombat();
+        _playerTargeting.ReleaseLockOn();
+        _playerDualBlade.ResetDualBlade();
+        _playerAnimation.ResetToIdle();
+        _playerMovement.Teleport(position, rotation);
+        _playerStamina.ResetStamina();
+        _playerHealth.Revive();
+
+        RevivedEvent?.Invoke();
     }
 
     private void OnDied()

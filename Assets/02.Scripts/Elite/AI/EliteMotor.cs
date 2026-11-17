@@ -14,7 +14,15 @@ public class EliteMotor : MonoBehaviour
     [Tooltip("스폰 시 NavMesh 를 찾는 반경.")]
     [SerializeField] private float _navMeshSampleRadius = 3f;
 
+    [Header("배회")]
+    [Tooltip("Animator 의 Strafe 파라미터가 -1(왼쪽)~1(오른쪽) 사이를 이동하는 속도(초당).")]
+    [SerializeField] private float _strafeBlendSpeed = 5f;
+
+    [Tooltip("배회 방향으로 이 거리(m) 안에 NavMesh 경계가 있으면 막힌 것으로 본다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _strafeProbeDistance = 0.8f;
+
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int StrafeHash = Animator.StringToHash("Strafe");
 
     private EliteRig _rig;
     private EliteTurn _turn;
@@ -22,6 +30,9 @@ public class EliteMotor : MonoBehaviour
     private Vector3 _destination;
     private bool _hasDestination;
     private float _baseSpeed;
+    private bool _hasStrafeParameter;
+    private float _strafeInput;
+    private int _lastStrafeFrame = -1;
 
     public NavMeshAgent Agent => _agent;
     public Vector3 DesiredVelocity => _agent.desiredVelocity;
@@ -37,6 +48,7 @@ public class EliteMotor : MonoBehaviour
         _baseSpeed = _agent.speed;
 
         _agent.updateRotation = false;
+        _hasStrafeParameter = HasFloatParameter(_rig.Animator, StrafeHash);
 
         EnsureOnNavMesh();
     }
@@ -117,6 +129,52 @@ public class EliteMotor : MonoBehaviour
         {
             _agent.ResetPath();
         }
+    }
+
+    // center 를 중심으로 원을 그리며 옆걸음질한다. direction 은 1(오른쪽) / -1(왼쪽)이고, 반지름은 preferredDistance 로 천천히 맞춘다.
+    // 매 프레임 호출해야 하며, 호출이 끊기면 다음 프레임부터 Strafe 파라미터가 0(기존 이동)으로 돌아간다.
+    // 진행 방향이 NavMesh 경계로 막혀 있으면 움직이지 않고 false 를 돌려준다.
+    public bool Strafe(Vector3 center, int direction, float speed, float preferredDistance)
+    {
+        if (!_agent.isOnNavMesh || direction == 0)
+        {
+            return false;
+        }
+
+        Vector3 position = transform.position;
+        Vector3 fromCenter = position - center;
+        fromCenter.y = 0f;
+
+        float distance = fromCenter.magnitude;
+        if (distance < 0.0001f)
+        {
+            return false;
+        }
+
+        Vector3 radial = fromCenter / distance;
+
+        // 중심(플레이어)을 바라볼 때의 오른쪽이 direction = 1 이다.
+        Vector3 tangent = Vector3.Cross(Vector3.up, -radial) * direction;
+        float probeDistance = _strafeProbeDistance * _rig.SizeScale;
+        if (NavMesh.Raycast(position, position + tangent * probeDistance, out _, _agent.areaMask))
+        {
+            return false;
+        }
+
+        StopMoving();
+
+        float step = speed * Time.deltaTime;
+        float nextDistance = Mathf.MoveTowards(distance, preferredDistance, step);
+        float angle = step / distance * Mathf.Rad2Deg;
+        Vector3 nextRadial = Quaternion.AngleAxis(-angle * direction, Vector3.up) * radial;
+        Vector3 nextPosition = center + nextRadial * nextDistance;
+        nextPosition.y = position.y;
+
+        _agent.Move(nextPosition - position);
+
+        _strafeInput = direction;
+        _lastStrafeFrame = Time.frameCount;
+        return true;
     }
 
     public void SetSpeedMultiplier(float multiplier)
@@ -202,5 +260,35 @@ public class EliteMotor : MonoBehaviour
         float nextSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, _speedBlendSpeed * Time.deltaTime);
 
         animator.SetFloat(SpeedHash, nextSpeed);
+
+        if (!_hasStrafeParameter)
+        {
+            return;
+        }
+
+        // 실행 순서와 상관없이 이번 프레임이나 직전 프레임에 Strafe 를 호출했으면 배회 중으로 본다.
+        bool isStrafing = Time.frameCount - _lastStrafeFrame <= 1;
+        float targetStrafe = isStrafing ? _strafeInput : 0f;
+        float currentStrafe = animator.GetFloat(StrafeHash);
+
+        animator.SetFloat(StrafeHash, Mathf.MoveTowards(currentStrafe, targetStrafe, _strafeBlendSpeed * Time.deltaTime));
+    }
+
+    private static bool HasFloatParameter(Animator animator, int hash)
+    {
+        if (animator == null)
+        {
+            return false;
+        }
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.nameHash == hash && parameter.type == AnimatorControllerParameterType.Float)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

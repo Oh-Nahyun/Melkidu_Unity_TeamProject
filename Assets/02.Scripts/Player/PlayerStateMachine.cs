@@ -89,4 +89,16 @@ public class PlayerStateMachine
             or PlayerState.Parry
             or PlayerState.Guard;
     }
+
+    public bool TryRevive()
+    {
+        if (_currentState != PlayerState.Dead) return false;
+
+        PlayerState previousState = _currentState;
+        _currentState = PlayerState.Locomotion;
+        Debug.Log($"[PlayerStateMachine.cs] - 부활: {previousState} -> {_currentState}");
+
+        StateChangeEvent?.Invoke(previousState, _currentState);
+        return true;
+    }
 }
