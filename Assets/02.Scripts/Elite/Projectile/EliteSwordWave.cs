@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 엘리트 투사체. 날아가며 닿은 대상을 한 번씩 맞힌다. 외형 프리팹이 없으면 EliteSwordWaveVisual 이 검기를 그린다.
+// 플레이어의 패링 판정(Update)이 먼저 돌아야 가까이서 날린 검기도 미리 누른 패링으로 막을 수 있어, 실행 순서를 뒤로 미룬다.
+[DefaultExecutionOrder(100)]
 public class EliteSwordWave : MonoBehaviour
 {
     private const float HitVfxLifetime = 2f;

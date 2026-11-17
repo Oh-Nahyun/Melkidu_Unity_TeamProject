@@ -38,6 +38,9 @@ public class EliteParryable : MonoBehaviour, IParryable
 
         _rig.Attack.NotifyParried();
 
+        // 패링한 타격이 이미 날린 검기는 막힌 것이므로 지운다. 남겨 두면 패링에 성공해도 검기에 맞는다.
+        _rig.ClearSwordWaves();
+
         // 기획: 공격 모션은 그로기에 들어갈 때만 끊긴다.
         if (result == ParryResult.Groggy)
         {
