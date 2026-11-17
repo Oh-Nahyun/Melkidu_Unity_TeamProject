@@ -16,6 +16,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float _parryInvincibleDuration = 0.3f;
     [SerializeField] private float _weaponSwitchInvincibleDuration = 0.6f;
     [SerializeField] private float _dashInvincibleDuration = 0.3f;
+    [SerializeField] private float _reviveInvincibleDuration = 1f;
 
     private float _currentHealth;
     private float _grayHealth;
@@ -108,5 +109,16 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (IsDead) return;
 
         _dashInvincibleUntil = Time.time + _dashInvincibleDuration;
+    }
+
+    public void Revive()
+    {
+        _currentHealth = _maxHealth;
+        _grayHealth = 0f;
+        _invincibleUntil = 0f;
+        _dashInvincibleUntil = 0f;
+        SetInvincible(_reviveInvincibleDuration);
+
+        HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
     }
 }

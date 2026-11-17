@@ -161,4 +161,16 @@ public class PlayerMovement : MonoBehaviour
         transform.rotation =
             Quaternion.RotateTowards(transform.rotation, _attackTargetRotation, _attackRotationSpeed * Time.deltaTime);
     }
+
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        _characterController.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        _characterController.enabled = true;
+
+        _finalPosition = Vector3.zero;
+        _yVelocity = 0f;
+        _attackRotationRemaining = 0f;
+        _isMoving = false;
+    }
 }
