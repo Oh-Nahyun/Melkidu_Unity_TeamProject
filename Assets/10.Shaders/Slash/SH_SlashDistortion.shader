@@ -2,13 +2,16 @@ Shader "Melkidu/VFX/SlashDistortion"
 {
     Properties
     {
-        _Strength ("Strength", Range(0, 0.1)) = 0.025
-        _NoiseScale ("Noise Scale", Float) = 12
-        _NoiseStretch ("Noise Stretch", Float) = 3
-        _NoiseSpeed ("Noise Speed", Float) = 3
-        _EdgePower ("Edge Focus", Range(0.2, 6)) = 1.5
-        _InnerFade ("Inner Fade", Range(0.01, 1)) = 0.25
-        _TailPower ("Tail Fade Power", Range(0.2, 6)) = 1.2
+        _Strength ("Strength", Range(0, 0.2)) = 0.07
+        _DetailStrength ("Detail Strength", Range(0, 0.1)) = 0.012
+        _NoiseScale ("Ripple Scale (Across)", Float) = 2
+        _NoiseStretch ("Ripple Stretch (Along)", Float) = 1.2
+        _NoiseSpeed ("Ripple Speed", Float) = 1.2
+        _DetailScale ("Detail Scale", Float) = 9
+        _InnerFade ("Inner Fade", Range(0.01, 1)) = 0.15
+        _OuterFade ("Outer Fade", Range(0.01, 1)) = 0.1
+        _TailPower ("Tail Fade Power", Range(0.2, 6)) = 0.9
+        _HeadSoftness ("Head Softness", Range(0.001, 0.3)) = 0.05
         _Opacity ("Opacity", Range(0, 1)) = 1
     }
 
@@ -37,15 +40,19 @@ Shader "Melkidu/VFX/SlashDistortion"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            #include "SlashNoise.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half _Strength;
+                half _DetailStrength;
                 float _NoiseScale;
                 float _NoiseStretch;
                 float _NoiseSpeed;
-                half _EdgePower;
+                float _DetailScale;
                 half _InnerFade;
+                half _OuterFade;
                 half _TailPower;
+                half _HeadSoftness;
                 half _Opacity;
             CBUFFER_END
 
@@ -63,25 +70,6 @@ Shader "Melkidu/VFX/SlashDistortion"
                 half4 color : COLOR;
             };
 
-            float Hash(float2 p)
-            {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
-                return frac(p.x * p.y);
-            }
-
-            float ValueNoise(float2 p)
-            {
-                float2 i = floor(p);
-                float2 f = frac(p);
-                float a = Hash(i);
-                float b = Hash(i + float2(1.0, 0.0));
-                float c = Hash(i + float2(0.0, 1.0));
-                float d = Hash(i + float2(1.0, 1.0));
-                float2 s = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(a, b, s.x), lerp(c, d, s.x), s.y);
-            }
-
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -95,17 +83,23 @@ Shader "Melkidu/VFX/SlashDistortion"
             {
                 float u = saturate(input.uv.x);
                 float v = saturate(input.uv.y);
+                float time = _Time.y;
 
-                float mask = pow(v, _EdgePower) * smoothstep(0.0, _InnerFade, v) * pow(1.0 - u, _TailPower) * input.color.a;
+                float lengthFade = pow(saturate(1.0 - u), _TailPower) * smoothstep(0.0, _HeadSoftness, u);
+                float mask = smoothstep(0.0, _InnerFade, v) * smoothstep(1.0, 1.0 - _OuterFade, v) * lengthFade * input.color.a;
 
-                float2 noiseUV = float2(v * _NoiseScale, u * _NoiseStretch - _Time.y * _NoiseSpeed);
-                float2 offset = float2(ValueNoise(noiseUV), ValueNoise(noiseUV + 31.7)) - 0.5;
-                offset *= 2.0 * _Strength * mask;
+                float2 rippleUV = float2(u * _NoiseStretch - time * _NoiseSpeed, v * _NoiseScale);
+                float2 ripple = float2(SlashFbm(rippleUV), SlashFbm(rippleUV + 13.7)) * 2.0;
+
+                float2 detailUV = float2(u * _DetailScale * 0.6 - time * _NoiseSpeed * 2.0, v * _DetailScale);
+                float2 detail = float2(SlashGradientNoise(detailUV), SlashGradientNoise(detailUV + 5.3)) * 2.0;
+
+                float2 offset = (ripple * _Strength + detail * _DetailStrength) * mask;
 
                 float2 screenUV = input.positionCS.xy / _ScaledScreenParams.xy;
                 half3 sceneColor = SampleSceneColor(screenUV + offset);
 
-                return half4(sceneColor, saturate(mask * 3.0) * _Opacity);
+                return half4(sceneColor, saturate(mask * 4.0) * _Opacity);
             }
             ENDHLSL
         }

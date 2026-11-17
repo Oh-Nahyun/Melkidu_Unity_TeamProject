@@ -2,22 +2,56 @@ Shader "Melkidu/VFX/SlashArc"
 {
     Properties
     {
-        [HDR] _InnerColor ("Inner Color", Color) = (0.35, 0.45, 0.55, 1)
-        [HDR] _OuterColor ("Outer Color", Color) = (0.85, 0.95, 1.1, 1)
-        [HDR] _RimColor ("Rim Color", Color) = (2.2, 2.5, 3.0, 1)
-        _BodyOpacity ("Body Opacity", Range(0, 1)) = 0.3
-        _OpacityPower ("Opacity Power (Inner To Outer)", Range(0.5, 8)) = 2.5
-        _ColorPower ("Color Power (Inner To Outer)", Range(0.5, 8)) = 1.5
-        _RimWidth ("Rim Width", Range(0.005, 0.3)) = 0.06
-        _RimSharpness ("Rim Sharpness", Range(0.5, 8)) = 3
-        _HeadGlow ("Head Glow", Range(0, 4)) = 1.2
-        _TailPower ("Tail Fade Power", Range(0.2, 6)) = 1.5
-        _StreakScale ("Streak Density", Float) = 60
-        _StreakStretch ("Streak Stretch", Float) = 1.5
-        _StreakStrength ("Streak Strength", Range(0, 1)) = 0.6
-        _StreakSpeed ("Streak Speed", Float) = 2
-        _MistScale ("Mist Scale", Float) = 5
-        _MistStrength ("Mist Strength", Range(0, 1)) = 0.6
+        [Header(Color)]
+        [HDR] _CenterColor ("Center Color", Color) = (0.55, 0.62, 0.72, 1)
+        [HDR] _EdgeColor ("Edge Color (Blade Side)", Color) = (0.8, 0.92, 1.15, 1)
+        [HDR] _InnerStrokeColor ("Inner Stroke Color", Color) = (0.82, 0.85, 0.9, 1)
+        [HDR] _SmokeColor ("Smoke Color", Color) = (0.82, 0.86, 0.92, 1)
+        _ColorBias ("Color Gradient Power (Center To Edge)", Range(0.3, 8)) = 1.3
+        _SmokeTint ("Smoke Tint By Gradient", Range(0, 1)) = 0.5
+
+        [Header(Edge Opacity)]
+        _EdgeOpacity ("Blade Edge Opacity (Max)", Range(0, 1)) = 0.85
+        _EdgeRampStart ("Edge Ramp Start", Range(0, 0.99)) = 0.8
+
+        [Header(Brush Strokes)]
+        _StrokeRegionStart ("Stroke Region Start", Range(0, 0.95)) = 0.55
+        _StrokeLanes ("Stroke Lanes", Float) = 14
+        _StrokeOuterChance ("Stroke Chance (Outer)", Range(0, 1)) = 0.9
+        _StrokeInnerChance ("Stroke Chance (Inner)", Range(0, 1)) = 0.1
+        _StrokeOuterBias ("Stroke Outer Bias", Range(0.2, 6)) = 1.5
+        _StrokeMinLength ("Stroke Cell Min Length", Range(0.05, 1)) = 0.18
+        _StrokeMaxLength ("Stroke Cell Max Length", Range(0.05, 1.5)) = 0.5
+        _StrokeMinWidth ("Stroke Min Width (Lane Ratio)", Range(0, 1)) = 0.35
+        _StrokeMaxWidth ("Stroke Max Width (Lane Ratio)", Range(0, 1)) = 0.95
+        _StrokeTaper ("Stroke Taper (Thin Ends)", Range(0.3, 4)) = 1.6
+        _StrokeWobble ("Stroke Wobble", Range(0, 2)) = 0.5
+        _StrokeOpacity ("Stroke Opacity", Range(0, 2)) = 0.55
+
+        [Header(Smoke)]
+        _SmokeScale ("Smoke Scale (Across)", Float) = 3
+        _SmokeStretch ("Smoke Stretch (Along)", Float) = 2.5
+        _SmokeSpeed ("Smoke Speed", Float) = 0.9
+        _SmokeThreshold ("Smoke Threshold", Range(0, 1)) = 0.42
+        _SmokeSoftness ("Smoke Softness", Range(0.01, 1)) = 0.35
+        _SmokeOpacity ("Smoke Opacity", Range(0, 1)) = 0.32
+        _SmokeInner ("Smoke Inner Limit", Range(0, 1)) = 0.05
+        _SmokeOuter ("Smoke Full At", Range(0, 1)) = 0.45
+        _SmokeFadeOut ("Smoke Fade Out Start", Range(0, 1)) = 0.75
+
+        [Header(Body And Rim)]
+        _BodyOpacity ("Body Opacity", Range(0, 1)) = 0.04
+        _BodyPower ("Body Power", Range(0.5, 8)) = 4
+        _RimWidth ("Rim Width", Range(0.005, 0.3)) = 0.025
+        _RimOpacity ("Rim Opacity", Range(0, 2)) = 0.25
+
+        [Header(Fade And Glow)]
+        _Glow ("Glow", Range(0, 2)) = 0.15
+        _TailPower ("Tail Fade Power", Range(0.2, 6)) = 1.1
+        _HeadSoftness ("Head Softness", Range(0.001, 0.3)) = 0.05
+        _InnerFade ("Inner Fade", Range(0.01, 1)) = 0.15
+        _Erosion ("Erosion", Range(0, 1)) = 0
+        _ErosionSoftness ("Erosion Softness", Range(0.01, 1)) = 0.3
     }
 
     SubShader
@@ -44,24 +78,48 @@ Shader "Melkidu/VFX/SlashArc"
             #pragma fragment Frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "SlashNoise.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _InnerColor;
-                half4 _OuterColor;
-                half4 _RimColor;
+                half4 _CenterColor;
+                half4 _EdgeColor;
+                half4 _InnerStrokeColor;
+                half4 _SmokeColor;
+                half _ColorBias;
+                half _SmokeTint;
+                half _EdgeOpacity;
+                half _EdgeRampStart;
+                half _StrokeRegionStart;
+                float _StrokeLanes;
+                half _StrokeOuterChance;
+                half _StrokeInnerChance;
+                half _StrokeOuterBias;
+                half _StrokeMinLength;
+                half _StrokeMaxLength;
+                half _StrokeMinWidth;
+                half _StrokeMaxWidth;
+                half _StrokeTaper;
+                half _StrokeWobble;
+                half _StrokeOpacity;
+                float _SmokeScale;
+                float _SmokeStretch;
+                float _SmokeSpeed;
+                half _SmokeThreshold;
+                half _SmokeSoftness;
+                half _SmokeOpacity;
+                half _SmokeInner;
+                half _SmokeOuter;
+                half _SmokeFadeOut;
                 half _BodyOpacity;
-                half _OpacityPower;
-                half _ColorPower;
+                half _BodyPower;
                 half _RimWidth;
-                half _RimSharpness;
-                half _HeadGlow;
+                half _RimOpacity;
+                half _Glow;
                 half _TailPower;
-                float _StreakScale;
-                float _StreakStretch;
-                half _StreakStrength;
-                float _StreakSpeed;
-                float _MistScale;
-                half _MistStrength;
+                half _HeadSoftness;
+                half _InnerFade;
+                half _Erosion;
+                half _ErosionSoftness;
             CBUFFER_END
 
             struct Attributes
@@ -78,25 +136,6 @@ Shader "Melkidu/VFX/SlashArc"
                 half4 color : COLOR;
             };
 
-            float Hash(float2 p)
-            {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
-                return frac(p.x * p.y);
-            }
-
-            float ValueNoise(float2 p)
-            {
-                float2 i = floor(p);
-                float2 f = frac(p);
-                float a = Hash(i);
-                float b = Hash(i + float2(1.0, 0.0));
-                float c = Hash(i + float2(0.0, 1.0));
-                float d = Hash(i + float2(1.0, 1.0));
-                float2 s = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(a, b, s.x), lerp(c, d, s.x), s.y);
-            }
-
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -106,30 +145,93 @@ Shader "Melkidu/VFX/SlashArc"
                 return output;
             }
 
+            float StrokeLayer(float u, float v, float lanes, float seed)
+            {
+                float region = (v - _StrokeRegionStart) / (1.0 - _StrokeRegionStart);
+                if (region <= 0.0) return 0.0;
+
+                float wobble = SlashGradientNoise(float2(u * 3.0 + seed, region * 2.0 + seed)) * _StrokeWobble / lanes;
+                float position = (region + wobble) * lanes;
+                float laneId = floor(position);
+                float laneV = saturate((laneId + 0.5) / lanes);
+
+                float cellLength = lerp(_StrokeMinLength, _StrokeMaxLength, SlashHash(float2(laneId, seed + 2.1)));
+                float cellShift = SlashHash(float2(laneId, seed + 4.3)) * cellLength;
+                float cellPosition = (u + cellShift) / cellLength;
+                float cellId = floor(cellPosition);
+                float cellFraction = frac(cellPosition);
+
+                float chanceHash = SlashHash(float2(laneId * 13.1 + cellId, seed));
+                float shapeHash = SlashHash(float2(laneId * 7.7 + cellId, seed + 9.2));
+                float widthHash = SlashHash(float2(laneId * 3.3 + cellId, seed + 17.5));
+
+                float chance = lerp(_StrokeInnerChance, _StrokeOuterChance, pow(laneV, _StrokeOuterBias));
+                float presence = step(chanceHash, chance);
+
+                float strokeLength = lerp(0.55, 1.0, shapeHash);
+                float strokeStart = (1.0 - strokeLength) * widthHash;
+                float along = (cellFraction - strokeStart) / strokeLength;
+                float inside = step(0.0, along) * step(along, 1.0);
+                float taperBase = inside * abs(sin(PI * saturate(along)));
+                float taper = pow(taperBase, _StrokeTaper * 0.5);
+
+                float center = laneId + 0.5 + (shapeHash - 0.5) * 0.3;
+                float distanceFromCenter = abs(position - center);
+                float halfWidth = lerp(_StrokeMinWidth, _StrokeMaxWidth, widthHash) * 0.5 * taper;
+                float core = 1.0 - smoothstep(0.0, halfWidth + 0.001, distanceFromCenter);
+
+                float brightness = lerp(0.45, 1.0, chanceHash / max(chance, 0.001));
+                return presence * core * brightness * taper;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float u = saturate(input.uv.x);
                 float v = saturate(input.uv.y);
+                float time = _Time.y;
 
-                float streakFine = ValueNoise(float2(v * _StreakScale, u * _StreakStretch - _Time.y * _StreakSpeed));
-                float streakWide = ValueNoise(float2(v * _StreakScale * 0.35 + 17.0, u * _StreakStretch * 0.5));
-                float streak = lerp(1.0, streakFine * 0.7 + streakWide * 0.6, _StreakStrength);
+                float strokes = saturate(
+                    StrokeLayer(u, v, _StrokeLanes, 1.0)
+                    + StrokeLayer(u, v, _StrokeLanes * 1.7, 7.0) * 0.75
+                    + StrokeLayer(u, v, _StrokeLanes * 2.6, 13.0) * 0.5
+                );
 
-                float lengthFade = pow(1.0 - u, _TailPower);
-                float headBoost = 1.0 + _HeadGlow * pow(1.0 - u, 6.0);
+                float2 smokeUV = float2(u * _SmokeStretch - time * _SmokeSpeed, v * _SmokeScale);
+                float2 warp = float2(SlashFbm(smokeUV * 0.7 + 3.1), SlashFbm(smokeUV * 0.7 + 7.7));
+                float smokeBase = SlashFbm(smokeUV + warp * 1.8) * 0.5 + 0.5;
+                float wisps = SlashFbm(smokeUV * float2(1.0, 2.5) + warp * 2.5 + 5.0) * 0.5 + 0.5;
+                float smoke = smoothstep(_SmokeThreshold, _SmokeThreshold + _SmokeSoftness, smokeBase) * (0.55 + 0.7 * wisps);
+                smoke *= smoothstep(_SmokeInner, _SmokeOuter, v) * (1.0 - smoothstep(_SmokeFadeOut, 1.0, v) * 0.85);
 
-                float2 mistUV = float2(v * _MistScale + u * 2.0, u * _MistScale * 1.5 - _Time.y * 0.8);
-                float mist = ValueNoise(mistUV) * 0.65 + ValueNoise(mistUV * 2.7 + 9.1) * 0.35;
-                float mistMask = lerp(1.0, saturate(mist * 1.8 - 0.2), _MistStrength * (1.0 - v * 0.6));
+                float body = pow(v, _BodyPower) * _BodyOpacity;
+                float rim = exp(-(1.0 - v) / _RimWidth);
 
-                float body = pow(v, _OpacityPower) * _BodyOpacity * streak * mistMask;
-                float alpha = saturate(body * lengthFade * input.color.a);
-                half3 bodyColor = lerp(_InnerColor.rgb, _OuterColor.rgb, pow(v, _ColorPower));
+                float lengthFade = pow(saturate(1.0 - u), _TailPower) * smoothstep(0.0, _HeadSoftness, u);
+                float innerFade = smoothstep(0.0, _InnerFade, v);
+                float erosion = smoothstep(_Erosion, _Erosion + _ErosionSoftness, smokeBase * 0.8 + v * 0.2);
+                float fade = lengthFade * innerFade * erosion * input.color.a;
 
-                float rim = pow(saturate(1.0 - (1.0 - v) / _RimWidth), _RimSharpness);
-                half3 rimColor = _RimColor.rgb * rim * lengthFade * headBoost * input.color.a * lerp(1.0, streakWide + 0.4, 0.4);
+                float outerMix = pow(v, _ColorBias);
+                half3 gradientColor = lerp(_CenterColor.rgb, _EdgeColor.rgb, outerMix);
+                half3 strokeColor = lerp(_InnerStrokeColor.rgb, _EdgeColor.rgb, outerMix);
+                half3 smokeColor = lerp(_SmokeColor.rgb, gradientColor, _SmokeTint);
 
-                return half4(bodyColor * alpha * headBoost + rimColor, alpha);
+                float strokeAlpha = strokes * _StrokeOpacity;
+                float smokeAlpha = smoke * _SmokeOpacity;
+                float rimAlpha = rim * _RimOpacity;
+
+                float coverage = strokeAlpha + smokeAlpha + body + rimAlpha;
+                float edgeRamp = smoothstep(_EdgeRampStart, 1.0, v);
+                float shapedCoverage = lerp(min(coverage, _EdgeOpacity), _EdgeOpacity, edgeRamp);
+                float dither = (SlashHash(input.positionCS.xy) - 0.5) / 255.0;
+                float alpha = saturate(shapedCoverage * fade + dither);
+
+                half3 layeredColor = (strokeColor * strokeAlpha + smokeColor * smokeAlpha + gradientColor * body + _EdgeColor.rgb * rimAlpha) / max(coverage, 0.0001);
+                half3 mixedColor = lerp(gradientColor, layeredColor, saturate(coverage * 5.0));
+                half3 premultiplied = mixedColor * alpha;
+                half3 glow = (strokeColor * strokeAlpha * outerMix + _EdgeColor.rgb * rimAlpha) * fade * _Glow;
+
+                return half4(premultiplied + glow, alpha);
             }
             ENDHLSL
         }

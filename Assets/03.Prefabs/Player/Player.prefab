@@ -404,105 +404,175 @@ MonoBehaviour:
   _oneHandSlashPrefab: {fileID: 3294244415946285010, guid: da9230c0595711f46bec13b3f7f0851e, type: 3}
   _oneHandSlashes:
   - _name: "\uD55C\uC190 1\uD0C0"
+    _shape: 0
     _blade: 0
     _emitDuration: 0.2
-    _lifetime: 0.16
-    _radius: 1.45
-    _width: 1
-    _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uD55C\uC190 2\uD0C0"
-    _blade: 0
-    _emitDuration: 0.2
-    _lifetime: 0.16
-    _radius: 1.45
-    _width: 1
-    _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uD55C\uC190 3\uD0C0"
-    _blade: 0
-    _emitDuration: 0.2
-    _lifetime: 0.16
-    _radius: 1.45
-    _width: 1
-    _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uD55C\uC190 4\uD0C0"
-    _blade: 0
-    _emitDuration: 0.22
     _lifetime: 0.18
-    _radius: 1.55
+    _radius: 1.5
     _width: 1.1
     _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uD55C\uC190 \uAC15\uACF5\uACA9"
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 2\uD0C0"
+    _shape: 0
     _blade: 0
-    _emitDuration: 0.25
+    _emitDuration: 0.2
+    _lifetime: 0.18
+    _radius: 1.5
+    _width: 1.1
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 3\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.2
+    _lifetime: 0.18
+    _radius: 1.5
+    _width: 1.1
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 4\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.22
     _lifetime: 0.2
-    _radius: 1.7
+    _radius: 1.6
     _width: 1.2
     _pivotOffset: {x: 0, y: 1, z: 0}
-  _dualBladeSlashPrefab: {fileID: 8797989478716918746, guid: cb394aa9a6b45de4f9f2d8d1b852c023, type: 3}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 \uAC15\uACF5\uACA9"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.25
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.3
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  _dualBladeSlashPrefab: {fileID: 1171053582483696701, guid: cb394aa9a6b45de4f9f2d8d1b852c023, type: 3}
   _dualBladeSlashes:
   - _name: "\uC30D\uAC80 1\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
     _blade: 0
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: 75
+    _endAngle: -75
+    _tilt: 30
+    _pitch: 40
   - _name: "\uC30D\uAC80 1\uD0C0 \uB450 \uBC88\uC9F8"
-    _blade: 1
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: -75
+    _endAngle: 75
+    _tilt: -30
+    _pitch: 40
   - _name: "\uC30D\uAC80 2\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 0
     _blade: 0
     _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
     _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
   - _name: "\uC30D\uAC80 2\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 0
     _blade: 1
     _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
     _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
   - _name: "\uC30D\uAC80 3\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
     _blade: 0
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: 80
+    _endAngle: -80
+    _tilt: 12
+    _pitch: 40
   - _name: "\uC30D\uAC80 3\uD0C0 \uB450 \uBC88\uC9F8"
-    _blade: 1
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: -80
+    _endAngle: 80
+    _tilt: -12
+    _pitch: 40
   - _name: "\uC30D\uAC80 4\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
     _blade: 0
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uC30D\uAC80 4\uD0C0 \uB450 \uBC88\uC9F8"
-    _blade: 1
-    _emitDuration: 0.15
-    _lifetime: 0.14
-    _radius: 1.35
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 1, z: 0}
-  - _name: "\uC30D\uAC80 \uD68C\uC804 \uBCA0\uAE30"
-    _blade: 0
-    _emitDuration: 0.4
-    _lifetime: 0.25
-    _radius: 2
+    _emitDuration: 0.12
+    _lifetime: 0.24
+    _radius: 1.85
     _width: 1.5
-    _pivotOffset: {x: 0, y: 0.4, z: 0}
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: 80
+    _endAngle: -80
+    _tilt: 45
+    _pitch: 40
+  - _name: "\uC30D\uAC80 4\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.12
+    _lifetime: 0.24
+    _radius: 1.85
+    _width: 1.5
+    _pivotOffset: {x: 0, y: 0.9, z: 0.1}
+    _startAngle: -80
+    _endAngle: 80
+    _tilt: -45
+    _pitch: 40
+  - _name: "\uC30D\uAC80 \uD68C\uC804 \uBCA0\uAE30"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.35
+    _lifetime: 0.3
+    _radius: 2.3
+    _width: 1.9
+    _pivotOffset: {x: 0, y: 0.6, z: 0}
+    _startAngle: 180
+    _endAngle: -180
+    _tilt: 0
+    _pitch: 12
 --- !u!114 &6524817986801629725
 MonoBehaviour:
   m_ObjectHideFlags: 0

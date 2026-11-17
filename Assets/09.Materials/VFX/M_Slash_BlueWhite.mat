@@ -25,22 +25,78 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BodyOpacity: 0.38
-    - _ColorPower: 1.5
-    - _HeadGlow: 1.6
+    - _BodyOpacity: 0.04
+    - _BodyPower: 4
+    - _CloudOpacity: 0.3
+    - _CloudScale: 2.2
+    - _CloudSoftness: 0.25
+    - _CloudSpeed: 0.8
+    - _CloudThreshold: 0.55
+    - _ColorBias: 1.3
+    - _ColorPower: 1.2
+    - _EdgeAdditive: 1
+    - _EdgeBreakup: 0.35
+    - _EdgeOpacity: 0.85
+    - _EdgeRampStart: 0.8
+    - _EdgeWidth: 0.18
+    - _Erosion: 0
+    - _ErosionSoftness: 0.3
+    - _Glow: 0.15
+    - _GradientPower: 1.4
+    - _HeadGlow: 0.6
+    - _HeadSoftness: 0.05
+    - _InnerFade: 0.15
     - _MistScale: 5
     - _MistStrength: 0.6
     - _OpacityPower: 2
+    - _RimOpacity: 0.18
     - _RimSharpness: 2.2
-    - _RimWidth: 0.035
+    - _RimWidth: 0.025
+    - _SmokeAmount: 0.9
+    - _SmokeContrast: 1.2
+    - _SmokeFadeOut: 0.75
+    - _SmokeInner: 0.1
+    - _SmokeOpacity: 0.45
+    - _SmokeOuter: 0.5
+    - _SmokeScale: 2.2
+    - _SmokeSoftness: 0.25
+    - _SmokeSpeed: 0.9
+    - _SmokeStretch: 2.5
+    - _SmokeThreshold: 0.47
+    - _SmokeTint: 0.5
+    - _SmokeWarp: 1.5
+    - _StreakDensity: 18
+    - _StreakOpacity: 0.95
     - _StreakScale: 60
+    - _StreakSharpness: 3
     - _StreakSpeed: 2
+    - _StreakStart: 0.25
     - _StreakStrength: 0.6
-    - _StreakStretch: 1.5
-    - _TailPower: 1.2
+    - _StreakStretch: 1.2
+    - _StrokeInnerChance: 0.05
+    - _StrokeLanes: 6
+    - _StrokeMaxLength: 0.2
+    - _StrokeMaxWidth: 1
+    - _StrokeMinLength: 0.06
+    - _StrokeMinWidth: 0.55
+    - _StrokeOpacity: 0.75
+    - _StrokeOuterBias: 1.5
+    - _StrokeOuterChance: 0.8
+    - _StrokeRegionStart: 0.55
+    - _StrokeSoftness: 0.12
+    - _StrokeStartSpread: 0.3
+    - _StrokeTaper: 1.6
+    - _StrokeWobble: 0.5
+    - _TailPower: 1.1
     m_Colors:
-    - _InnerColor: {r: 0.35, g: 0.5, b: 0.7, a: 1}
-    - _OuterColor: {r: 0.75, g: 0.9, b: 1.15, a: 1}
-    - _RimColor: {r: 3.2, g: 3.8, b: 4.8, a: 1}
+    - _CenterColor: {r: 0.55, g: 0.62, b: 0.72, a: 1}
+    - _CloudColor: {r: 0.6, g: 0.65, b: 0.72, a: 1}
+    - _EdgeColor: {r: 0.8, g: 0.92, b: 1.15, a: 1}
+    - _InnerColor: {r: 0.18, g: 0.28, b: 0.42, a: 1}
+    - _InnerStrokeColor: {r: 0.72, g: 0.78, b: 0.86, a: 1}
+    - _OuterColor: {r: 0.45, g: 0.6, b: 0.85, a: 1}
+    - _RimColor: {r: 0.9, g: 1.2, b: 1.8, a: 1}
+    - _SmokeColor: {r: 0.9, g: 0.93, b: 1, a: 1}
+    - _StreakColor: {r: 1.1, g: 1.4, b: 2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
