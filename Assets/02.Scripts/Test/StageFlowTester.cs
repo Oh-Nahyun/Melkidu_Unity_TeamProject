@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 스테이지 흐름·웨이브 진행 테스트용. 실제 게임 씬에는 넣지 않는다. (키는 플레이 중 Game 뷰를 클릭한 뒤 누른다)
+// - 5: 플레이어를 바로 죽인다 (죽으면 스테이지 입구에서 다시 시작하는지 확인용)
 // - 6: 아직 시작하지 않은 다음 웨이브 시작 영역 안으로 플레이어를 옮겨 웨이브를 시작한다
 // - 7: 필드의 적(잡몹·엘리트·보스)을 한 번에 처치한다. 웨이브마다 보충분이 있어 몇 번 누르면 웨이브가 끝난다
 // - 8: 자동 처치를 켜고 끈다. 켜 두면 진행 중인 구역이 클리어될 때까지 일정 간격으로 적을 처치한다(웨이브 사이 휴식은 기다린다)
@@ -32,13 +33,17 @@ public class StageFlowTester : MonoBehaviour
     [SerializeField] private bool _showKeyGuide = true;
 
     private CharacterController _playerController;
+    private PlayerHealth _playerHealth;
     private WaveStartArea _lastArea;
     private Coroutine _autoKillRoutine;
 
     private void Awake()
     {
         if (_player != null)
+        {
             _playerController = _player.GetComponent<CharacterController>();
+            _playerHealth = _player.GetComponent<PlayerHealth>();
+        }
     }
 
     private void OnEnable()
@@ -60,6 +65,9 @@ public class StageFlowTester : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
             return;
+
+        if (keyboard.digit5Key.wasPressedThisFrame)
+            KillPlayer();
 
         if (keyboard.digit6Key.wasPressedThisFrame)
             MovePlayerToNextWaveStart();
@@ -134,6 +142,16 @@ public class StageFlowTester : MonoBehaviour
         }
 
         return killed;
+    }
+
+    // 무적 중이면 피해를 받지 않으므로, 막 맞은 직후라면 다시 누른다
+    private void KillPlayer()
+    {
+        if (_playerHealth == null || _playerHealth.IsDead)
+            return;
+
+        _playerHealth.TakeDamage(CreateKillDamage(_player.position));
+        Debug.Log("[StageFlowTester] 플레이어 처치");
     }
 
     private static DamageInfo CreateKillDamage(Vector3 position)
@@ -234,7 +252,7 @@ public class StageFlowTester : MonoBehaviour
         string autoKill = _autoKillRoutine != null ? "켜짐" : "꺼짐";
         string[] lines =
         {
-            "[테스트] 6 다음 웨이브 시작 / 7 적 모두 처치",
+            "[테스트] 5 플레이어 처치 / 6 다음 웨이브 시작 / 7 적 모두 처치",
             $"8 자동 처치 ({autoKill}) / 9 재시작 위치 / 0 초기화"
         };
 

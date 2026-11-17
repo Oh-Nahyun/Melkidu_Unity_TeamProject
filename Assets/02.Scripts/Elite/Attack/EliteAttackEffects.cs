@@ -83,8 +83,9 @@ public class EliteAttackEffects
             ? new VfxData(anchor, target, attack.VfxDuration, radius)
             : new VfxData(source, target, attack.VfxDuration, radius);
 
+        Color? colorOverride = attack.OverrideVfxColor ? attack.VfxColor : (Color?)null;
         BaseVfx vfx = EliteVfx.Spawn(
-            attack.ElementVfx, source, _owner.rotation, data, attack.VfxDuration, vfxScale);
+            attack.ElementVfx, source, _owner.rotation, data, attack.VfxDuration, vfxScale, colorOverride);
         if (vfx != null)
         {
             _activeVfx = vfx;

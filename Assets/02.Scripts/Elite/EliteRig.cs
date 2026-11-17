@@ -16,6 +16,9 @@ public class EliteRig : MonoBehaviour
 
     private readonly List<EliteSwordWave> _swordWaves = new List<EliteSwordWave>();
 
+    // 씬을 내리는 중에는 검기를 끄지 않고 지우기만 한다.
+    private bool _isDestroying;
+
     public Animator Animator { get; private set; }
     public NavMeshAgent Agent { get; private set; }
     public EliteMotor Motor { get; private set; }
@@ -59,6 +62,7 @@ public class EliteRig : MonoBehaviour
 
     private void OnDestroy()
     {
+        _isDestroying = true;
         ClearSwordWaves();
     }
 
@@ -189,6 +193,9 @@ public class EliteRig : MonoBehaviour
             }
 
             wave.Destroyed -= OnSwordWaveDestroyed;
+
+            // Destroy 는 프레임 끝에 처리되므로, 이번 프레임에 더 맞히지 않게 바로 끈다.
+            if (!_isDestroying) wave.gameObject.SetActive(false);
             Destroy(wave.gameObject);
         }
     }

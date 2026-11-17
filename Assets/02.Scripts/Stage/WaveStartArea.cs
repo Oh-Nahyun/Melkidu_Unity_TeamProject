@@ -26,6 +26,9 @@ public class WaveStartArea : MonoBehaviour
     // 웨이브를 시작할 때 한 번 보낸다
     public event Action<WaveStartArea> WaveStartRequested;
 
+    // 구역의 모든 웨이브가 끝났을 때 보낸다
+    public event Action<WaveStartArea> ZoneCleared;
+
     private void Reset()
     {
         gameObject.layer = Layers.Trigger;
@@ -76,6 +79,8 @@ public class WaveStartArea : MonoBehaviour
     {
         if (_zone != null)
             _zone.OpenGates();
+
+        ZoneCleared?.Invoke(this);
     }
 
     // 트리거 이벤트를 받으려면 리지드바디가 필요하다. 움직이지 않도록 키네마틱으로 둔다
