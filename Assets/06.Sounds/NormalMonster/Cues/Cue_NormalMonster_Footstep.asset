@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_NormalMonster_Footstep
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: c69194786e5b2ec48933ee0fc8897767, type: 3}
+  - {fileID: 8300000, guid: 749412af5ef660f46a944d13c031d414, type: 3}
+  - {fileID: 8300000, guid: 6f40e49b8d3d5d9448da349e6c1c32e5, type: 3}
+  - {fileID: 8300000, guid: 0c0d38f065d006c48bc4d5b0c06ffd12, type: 3}
+  - {fileID: 8300000, guid: 33bf446451d69e446b4476436194b8eb, type: 3}
+  _category: 2
+  _volume: 0.7
+  _pitchRange: {x: 0.92, y: 1.08}
+  _spatialBlend: 1
+  _minDistance: 1
+  _maxDistance: 20
+  _priority: 160
+  _maxInstances: 4
+  _cooldown: 0
+  _loop: 0

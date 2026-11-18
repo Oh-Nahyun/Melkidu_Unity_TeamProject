@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_NormalMonster_Hit
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: eae6bce7949e2934995691983f0d7e5d, type: 3}
+  - {fileID: 8300000, guid: 3b23bb91df0c40843bd637c5868f99ee, type: 3}
+  - {fileID: 8300000, guid: bcc421dfd348b7f449a8df64911f7b3c, type: 3}
+  _category: 2
+  _volume: 1
+  _pitchRange: {x: 0.95, y: 1.05}
+  _spatialBlend: 1
+  _minDistance: 2
+  _maxDistance: 30
+  _priority: 48
+  _maxInstances: 4
+  _cooldown: 0
+  _loop: 0
