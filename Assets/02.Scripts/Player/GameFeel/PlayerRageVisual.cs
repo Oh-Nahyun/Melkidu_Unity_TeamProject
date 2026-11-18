@@ -5,9 +5,10 @@ public class PlayerRageVisual : MonoBehaviour
 {
     [Header("화면")]
     [SerializeField] private Volume _rageVolume;
-    [SerializeField] private float _chargeScreenWeight = 0.5f;
+    [SerializeField] private float _chargeScreenWeight = 0.25f;
     [SerializeField] private float _releaseScreenWeight = 1f;
-    [SerializeField] private float _sustainScreenWeight = 0.55f;
+    [SerializeField] private float _sustainScreenWeight = 0f;
+    [SerializeField] private float _screenReturnSpeed = 1.6f;
 
     [Header("몸 테두리")]
     [SerializeField] private Renderer[] _rimRenderers;
@@ -17,9 +18,9 @@ public class PlayerRageVisual : MonoBehaviour
 
     [Header("칼날 발광")]
     [SerializeField] private Renderer[] _bladeGlowRenderers;
-    [SerializeField] private float _chargeBladeIntensity = 1f;
-    [SerializeField] private float _releaseBladeIntensity = 4f;
-    [SerializeField] private float _sustainBladeIntensity = 1.6f;
+    [SerializeField] private float _chargeBladeIntensity = 0.8f;
+    [SerializeField] private float _releaseBladeIntensity = 2.5f;
+    [SerializeField] private float _sustainBladeIntensity = 1.3f;
 
     [Header("전환 속도 (초당 변화량)")]
     [SerializeField] private float _chargeBlendSpeed = 0.6f;
@@ -59,7 +60,8 @@ public class PlayerRageVisual : MonoBehaviour
         if (IsSettled()) return;
 
         float step = _blendSpeed * Time.deltaTime;
-        _screenWeight = Mathf.MoveTowards(_screenWeight, _screenTarget, step);
+        float screenSpeed = _screenWeight > _screenTarget ? _screenReturnSpeed : _blendSpeed;
+        _screenWeight = Mathf.MoveTowards(_screenWeight, _screenTarget, screenSpeed * Time.deltaTime);
         _rimIntensity = Mathf.MoveTowards(_rimIntensity, _rimTarget, step * _releaseRimIntensity);
         _bladeIntensity = Mathf.MoveTowards(_bladeIntensity, _bladeTarget, step * _releaseBladeIntensity);
 

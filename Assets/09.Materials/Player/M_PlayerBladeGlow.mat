@@ -26,17 +26,24 @@ Material:
     m_Ints: []
     m_Floats:
     - _BaseGlow: 0.35
+    - _Contrast: 2.6
+    - _EdgeGlow: 0.35
     - _EdgePower: 2.5
+    - _FlowSpeed: 0.9
     - _GlintMaxY: 0.55
     - _GlintMinY: -0.2
     - _GlintSpeed: 0.45
     - _GlintStrength: 3
     - _GlintTravel: 0.35
     - _GlintWidth: 0.05
-    - _Inflate: 0.0015
+    - _Inflate: 0.003
     - _Intensity: 0
+    - _NoiseScale: 14
+    - _Threshold: 0.38
+    - _WarpStrength: 1.2
     m_Colors:
+    - _DarkColor: {r: 0.426, g: 0.03, b: 0.029, a: 1}
     - _EdgeColor: {r: 1, g: 0.55, b: 0.5, a: 1}
-    - _GlowColor: {r: 1, g: 0.06, b: 0.04, a: 1}
+    - _GlowColor: {r: 0.809, g: 0.048, b: 0.059, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

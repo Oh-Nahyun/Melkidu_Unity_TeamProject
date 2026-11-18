@@ -644,9 +644,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRageVisual
   _rageVolume: {fileID: 1532353637820515111}
-  _chargeScreenWeight: 0.5
+  _chargeScreenWeight: 0.25
   _releaseScreenWeight: 1
-  _sustainScreenWeight: 0.55
+  _sustainScreenWeight: 0
+  _screenReturnSpeed: 1.6
   _rimRenderers:
   - {fileID: 9040257220822760984}
   - {fileID: 6252444152054441262}
@@ -669,9 +670,9 @@ MonoBehaviour:
   _bladeGlowRenderers:
   - {fileID: 8892098291530230192}
   - {fileID: 2832587068080405366}
-  _chargeBladeIntensity: 1
-  _releaseBladeIntensity: 4
-  _sustainBladeIntensity: 1.6
+  _chargeBladeIntensity: 0.8
+  _releaseBladeIntensity: 2.5
+  _sustainBladeIntensity: 1.3
   _chargeBlendSpeed: 0.6
   _settleBlendSpeed: 2.5
   _fadeOutBlendSpeed: 1.1
