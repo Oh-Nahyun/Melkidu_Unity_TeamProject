@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -98,6 +99,11 @@ public class UI_PurifyRewardPanel : MonoBehaviour
 
     private Coroutine _showRoutine;
 
+    // 화면이 완전히 사라졌을 때 보낸다 (빛무리 길 안내가 이 뒤에 나타난다)
+    public event Action Hidden;
+
+    public bool IsShowing => _showRoutine != null;
+
     private void Awake()
     {
         ResetVisuals();
@@ -105,13 +111,16 @@ public class UI_PurifyRewardPanel : MonoBehaviour
 
     private void OnDisable()
     {
-        if (_showRoutine != null)
+        bool wasShowing = _showRoutine != null;
+        if (wasShowing)
         {
             StopCoroutine(_showRoutine);
             _showRoutine = null;
         }
 
         ResetVisuals();
+        if (wasShowing)
+            Hidden?.Invoke();
     }
 
     // storyLine: 제목 아래 스토리 한 줄. 비어 있으면 제목만 띄운다
@@ -158,6 +167,7 @@ public class UI_PurifyRewardPanel : MonoBehaviour
 
         ResetVisuals();
         _showRoutine = null;
+        Hidden?.Invoke();
     }
 
     // elapsed: 나타나기 시작한 뒤 흐른 시간

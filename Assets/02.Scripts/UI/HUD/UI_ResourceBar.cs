@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 // 체력·스테미나·엘리트 체력처럼 비율로 차는 바.
 // 채움 양, 깎인 만큼 잠깐 남았다가 빠지는 잔상, 채움 끝에 붙는 빛의 위치를 갱신한다.
+// 회색 구간(_guard)이 있으면 채움 뒤에 회색 체력(가드로 깎여 패링으로 되찾을 수 있는 체력)만큼 남겨 보여 준다.
 // 회복 미리보기(_healPreview)가 있으면 회복할 때 회복될 만큼 먼저 보여 주고, 채움이 그 안으로 차오른다(잔상의 반대).
 // 흔들림·회복 빛 같은 움직임은 애니메이션 클립이 담당하고, 여기서는 트리거만 보낸다.
 public class UI_ResourceBar : MonoBehaviour
@@ -19,6 +20,10 @@ public class UI_ResourceBar : MonoBehaviour
     [Tooltip("깎인 만큼 잠깐 남는 잔상. 없으면 비워 둔다")]
     [SerializeField]
     private Image _chip;
+
+    [Tooltip("채움 뒤에 남는 회색 구간 (회색 체력). 없으면 비워 둔다")]
+    [SerializeField]
+    private Image _guard;
 
     [Tooltip("회복될 만큼 먼저 보여 주는 구간. 비워 두면 회복할 때 바로 채운다(스테미나 등)")]
     [SerializeField]
@@ -95,6 +100,13 @@ public class UI_ResourceBar : MonoBehaviour
         ApplyFill();
         ApplyChip();
         ApplyHealPreview();
+    }
+
+    // 회색 구간의 끝을 맞춘다 (0~1, 채움 + 회색 체력). 채움보다 작으면 채움에 가려 보이지 않는다
+    public void SetGuard(float normalized)
+    {
+        if (_guard != null)
+            _guard.fillAmount = Mathf.Clamp01(normalized);
     }
 
     // 맞았을 때 바를 흔든다.
