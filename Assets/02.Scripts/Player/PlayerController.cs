@@ -79,6 +79,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
+        _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
@@ -100,6 +101,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
+        _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
@@ -218,6 +220,13 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlaySlash(slashIndex, _playerDualBlade.IsDualBladeMode);
     }
 
+    private void OnWeaponReveal()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.WeaponSwitch || !_playerDualBlade.IsDualBladeMode) return;
+
+        _playerGameFeel.PlayWeaponSwitchRelease();
+    }
+
     private void OnParrySuccessEnded()
     {
         if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
@@ -253,6 +262,7 @@ public class PlayerController : MonoBehaviour
         _playerCombat.ResetCombat();
         _playerTargeting.ReleaseLockOn();
         _playerDualBlade.ResetDualBlade();
+        _playerGameFeel.ResetWeaponSwitch();
         _playerAnimation.ResetToIdle();
         _playerMovement.Teleport(position, rotation);
         _playerStamina.ResetStamina();
@@ -265,6 +275,7 @@ public class PlayerController : MonoBehaviour
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);
         _playerTargeting.ReleaseLockOn();
+        _playerGameFeel.ResetWeaponSwitch();
     }
 
     private bool IsAttackingState()
@@ -321,6 +332,7 @@ public class PlayerController : MonoBehaviour
             case PlayerState.WeaponSwitch:
                 _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
+                _playerGameFeel.StartWeaponSwitch(_playerDualBlade.IsDualBladeMode);
                 // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
                 _playerHealth.ApplyWeaponSwitchInvincible();
                 break;
@@ -363,6 +375,7 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
+                _playerGameFeel.EndWeaponSwitch(_playerDualBlade.IsDualBladeMode);
                 break;
         }
     }

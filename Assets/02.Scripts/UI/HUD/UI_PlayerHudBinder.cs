@@ -2,6 +2,7 @@ using UnityEngine;
 
 // 플레이어 쪽 이벤트를 HUD(체력 바 · 쌍검 게이지 · 화면 테두리)에 연결한다.
 // - 체력: PlayerHealth.HealthChangedEvent → 체력 바. 줄어들면 바가 흔들리고 화면 테두리가 번쩍인다
+//   회색 체력(가드로 깎여 패링으로 되찾을 수 있는 체력)은 채움 뒤 회색 구간으로 보여 준다 (현재 체력 + 회색 체력까지)
 //   (대시로 피할 수 없는 강공격에 맞았으면 붉은 테두리)
 // - 스테미나: PlayerStamina.StaminaChangedEvent → 스테미나 바
 // - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 충전량. 쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
@@ -82,6 +83,7 @@ public class UI_PlayerHudBinder : MonoBehaviour
         {
             _healthRatio = GetRatio(_playerHealth.CurrentHealth, _playerHealth.MaxHealth);
             _hpBar.SetImmediate(_healthRatio);
+            _hpBar.SetGuard(GetRatio(_playerHealth.CurrentHealth + _playerHealth.GrayHealth, _playerHealth.MaxHealth));
         }
 
         if (_playerStamina != null && _staminaBar != null)
@@ -135,6 +137,7 @@ public class UI_PlayerHudBinder : MonoBehaviour
         if (_hpBar != null)
         {
             _hpBar.SetValue(ratio);
+            _hpBar.SetGuard(GetRatio(current + grayHealth, max));
             if (isDamaged)
                 _hpBar.PlayHitShake();
         }

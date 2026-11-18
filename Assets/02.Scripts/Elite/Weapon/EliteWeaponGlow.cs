@@ -54,6 +54,9 @@ public class EliteWeaponGlow : MonoBehaviour
 
     public float FlashDuration => _flashDuration;
 
+    // 낫 끝 번쩍임 파티클. 투사체(돌 등)가 대상에 닿기 직전 번쩍일 때도 쓴다.
+    public ParticleSystem GlintPrefab => _glintPrefab;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();

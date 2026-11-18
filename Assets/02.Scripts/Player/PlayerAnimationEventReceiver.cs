@@ -8,6 +8,7 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public event Action AttackHitEvent;
     public event Action ParrySuccessEndEvent;
     public event Action<int> SlashEvent;
+    public event Action WeaponRevealEvent;
 
     public void OnAttackEnd()
     {
@@ -27,5 +28,10 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnSlash(int slashIndex)
     {
         SlashEvent?.Invoke(slashIndex);
+    }
+
+    public void OnWeaponReveal()
+    {
+        WeaponRevealEvent?.Invoke();
     }
 }

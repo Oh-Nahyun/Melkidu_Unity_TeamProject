@@ -47,6 +47,7 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _projectilePierce;
     private SerializedProperty _projectileDelay;
     private SerializedProperty _releasesSwordWave;
+    private SerializedProperty _contactDelays;
 
     private bool IsShapeMixed => _shape.hasMultipleDifferentValues;
     private EliteAttack.AttackShape Shape => (EliteAttack.AttackShape)_shape.intValue;
@@ -100,6 +101,7 @@ public class EliteAttackDataEditor : Editor
         _projectilePierce = serializedObject.FindProperty("_projectilePierce");
         _projectileDelay = serializedObject.FindProperty("_projectileDelay");
         _releasesSwordWave = serializedObject.FindProperty("_releasesSwordWave");
+        _contactDelays = serializedObject.FindProperty("_contactDelays");
     }
 
     public override void OnInspectorGUI()
@@ -160,6 +162,7 @@ public class EliteAttackDataEditor : Editor
             if (!IsShapeMixed && Shape == EliteAttack.AttackShape.WeaponTrace)
             {
                 Field(_releasesSwordWave, "검기도 함께 날림");
+                EditorGUILayout.PropertyField(_contactDelays, new GUIContent("맞는 순간 (판정 시작 후 초)", _contactDelays.tooltip), true);
 
                 string message = ReleasesSwordWave
                     ? "낫은 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
