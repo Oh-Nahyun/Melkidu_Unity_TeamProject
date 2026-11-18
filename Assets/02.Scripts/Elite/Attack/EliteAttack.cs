@@ -91,6 +91,9 @@ public class EliteAttack : MonoBehaviour
     // 마무리 효과 지연(FinisherDelay)이 있을 때 효과·충격음을 늦게 재생하는 코루틴.
     private Coroutine _finisherFeedbackRoutine;
 
+    // 투사체를 늦게 날리는 코루틴(ProjectileDelay).
+    private Coroutine _swordWaveRoutine;
+
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
@@ -150,6 +153,7 @@ public class EliteAttack : MonoBehaviour
     {
         _trace?.End();
         StopFinisherFeedback();
+        StopSwordWaveRelease();
     }
 
     private void Update()
@@ -218,11 +222,17 @@ public class EliteAttack : MonoBehaviour
 
         if (attack.Shape == AttackShape.Projectile)
         {
-            _effects.SpawnProjectile(attack);
+            StartSwordWaveRelease(attack, null);
         }
         else if (attack.Shape == AttackShape.WeaponTrace)
         {
             _trace.Begin(attack, _targetMask);
+
+            if (attack.ReleasesSwordWave)
+            {
+                // 낫에 맞은 대상은 검기에 다시 맞지 않도록 낫 궤적의 맞힌 대상 목록을 넘긴다.
+                StartSwordWaveRelease(attack, _trace.DamagedThisWindow);
+            }
         }
 
         // 미리 재생한 시전 효과(돌이 모이는 효과 등)는 다시 띄우지 않는다.
@@ -271,6 +281,7 @@ public class EliteAttack : MonoBehaviour
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+        StopSwordWaveRelease();
         CloseHitWindow();
     }
 
@@ -280,6 +291,7 @@ public class EliteAttack : MonoBehaviour
         _hitCue.Disarm();
         _vfxLeadCue.Disarm();
         StopFinisherFeedback();
+        StopSwordWaveRelease();
         CloseHitWindow();
     }
 
@@ -290,6 +302,10 @@ public class EliteAttack : MonoBehaviour
         _hitWindowOpen = true;
         _parriedThisWindow = false;
         _traceHitLanded = false;
+
+        // 맞힌 대상 목록은 판정 창마다 새로 시작한다. 낫 궤적이 시작될 때만 비우면, 낫에 맞은 대상이
+        // 다음 낫 공격 전까지 범위 공격(내려찍기 등)에 걸러져 피해를 받지 않는다.
+        _trace.DamagedThisWindow.Clear();
     }
 
     private void CloseHitWindow()
@@ -316,6 +332,8 @@ public class EliteAttack : MonoBehaviour
         {
             _rig.Sound.PlayAttackHit(attack);
         }
+
+        PlayCameraShake(attack);
     }
 
     // 마무리 타격의 땅 속성 효과와 충격음. 지연이 있으면 무기가 땅에 닿는 순간에 맞춰 늦게 재생한다.
@@ -351,6 +369,19 @@ public class EliteAttack : MonoBehaviour
         {
             _rig.Sound.PlayAttackImpact(finisher);
         }
+
+        PlayCameraShake(finisher);
+    }
+
+    // 판정 중심 아래 지면에서 흔든다. 카메라에서 멀수록 약하게 느껴진다.
+    private void PlayCameraShake(EliteAttackData attack)
+    {
+        if (attack.CameraShake == null)
+            return;
+
+        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack, _rig.SizeScale);
+        center.y = transform.position.y;
+        attack.CameraShake.Play(center, attack.CameraShakeStrength);
     }
 
     private void StopFinisherFeedback()
@@ -362,6 +393,42 @@ public class EliteAttack : MonoBehaviour
 
         StopCoroutine(_finisherFeedbackRoutine);
         _finisherFeedbackRoutine = null;
+    }
+
+    // 투사체(검기·돌)를 날린다. 발사 지연(ProjectileDelay)이 있으면 무기가 정면을 지나는 순간까지 기다린다.
+    private void StartSwordWaveRelease(EliteAttackData attack, List<IDamageable> sharedDamaged)
+    {
+        StopSwordWaveRelease();
+
+        if (attack.ProjectileDelay <= 0f)
+        {
+            _effects.SpawnProjectile(attack, sharedDamaged);
+            return;
+        }
+
+        _swordWaveRoutine = StartCoroutine(SwordWaveReleaseRoutine(attack, sharedDamaged));
+    }
+
+    private IEnumerator SwordWaveReleaseRoutine(EliteAttackData attack, List<IDamageable> sharedDamaged)
+    {
+        yield return new WaitForSeconds(attack.ProjectileDelay);
+
+        _swordWaveRoutine = null;
+        if (!_rig.IsDead && !_attackCancelled)
+        {
+            _effects.SpawnProjectile(attack, sharedDamaged);
+        }
+    }
+
+    private void StopSwordWaveRelease()
+    {
+        if (_swordWaveRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_swordWaveRoutine);
+        _swordWaveRoutine = null;
     }
 
     private bool HasWeaponTraceAttack()

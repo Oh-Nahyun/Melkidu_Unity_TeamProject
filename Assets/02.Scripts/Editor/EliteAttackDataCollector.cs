@@ -72,7 +72,8 @@ public class EliteAttackDataCollector : AssetPostprocessor
         }
     }
 
-    private static EliteAttackData[] LoadAttacks()
+    // 공격 폴더의 공격 데이터를 파일 이름 순으로 읽는다. 공격 수치 표(EliteAttackTableWindow)도 쓴다.
+    public static EliteAttackData[] LoadAttacks()
     {
         var paths = new List<string>();
         foreach (string guid in AssetDatabase.FindAssets("t:EliteAttackData", new[] { AttackFolder }))
