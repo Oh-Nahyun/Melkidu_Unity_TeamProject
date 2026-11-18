@@ -160,9 +160,14 @@ public class EliteRig : MonoBehaviour
     }
 
     public EliteSwordWave SpawnSwordWave(
-        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack,
+        Vector3 position,
+        Quaternion rotation,
+        LayerMask targetMask,
+        List<IDamageable> sharedDamaged = null
+    )
     {
-        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale);
+        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale, sharedDamaged);
 
         if (wave == null)
         {
@@ -194,9 +199,15 @@ public class EliteRig : MonoBehaviour
 
             wave.Destroyed -= OnSwordWaveDestroyed;
 
-            // Destroy 는 프레임 끝에 처리되므로, 이번 프레임에 더 맞히지 않게 바로 끈다.
-            if (!_isDestroying) wave.gameObject.SetActive(false);
-            Destroy(wave.gameObject);
+            // 씬을 내리는 중이 아니면 판정을 바로 끄고 외형은 터지며 사라지게 한다.
+            if (_isDestroying)
+            {
+                Destroy(wave.gameObject);
+            }
+            else
+            {
+                wave.Dismiss();
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PixPlays.ElementalVFX;
 using UnityEngine;
 
@@ -42,14 +43,15 @@ public class EliteAttackEffects
         }
     }
 
-    public void SpawnProjectile(EliteAttackData attack)
+    // sharedDamaged 는 같은 타격의 다른 판정(낫 궤적)과 맞힌 대상을 공유할 때 넘긴다.
+    public void SpawnProjectile(EliteAttackData attack, List<IDamageable> sharedDamaged = null)
     {
         float sizeScale = _rig.SizeScale;
         Transform anchor = GetAnchor(attack.VfxSource);
         if (anchor == null)
         {
             Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(_owner, attack, sizeScale);
-            _rig.SpawnSwordWave(attack, origin, _owner.rotation, _targetMask);
+            _rig.SpawnSwordWave(attack, origin, _owner.rotation, _targetMask, sharedDamaged);
             return;
         }
 
@@ -57,7 +59,7 @@ public class EliteAttackEffects
         Quaternion rotation = direction.sqrMagnitude > MinDirectionSqr
             ? Quaternion.LookRotation(direction)
             : _owner.rotation;
-        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask);
+        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask, sharedDamaged);
     }
 
     // 손·무기 끝 효과는 Transform 을 넘겨 빔이 무기를 따라 움직이게 한다.
