@@ -316,6 +316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBlade
   _weaponSocketL: {fileID: 3600984929068979453}
+  _weaponSocketR: {fileID: 9173114783831387419}
+  _weaponSocketRDualBlade: {fileID: 6388337878374740864}
   _maxGauge: 100
   _parryGaugeReward: 10
   _attackHitGaugeReward: 1
@@ -400,6 +402,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSlashVfx
   _rightBladeTip: {fileID: 2654297791433300904}
+  _rightDualBladeTip: {fileID: 4349636400835349056}
   _leftBladeTip: {fileID: 9036110332995829633}
   _oneHandSlashPrefab: {fileID: 3294244415946285010, guid: da9230c0595711f46bec13b3f7f0851e, type: 3}
   _oneHandSlashes:
@@ -885,6 +888,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+--- !u!4 &4349636400835349056 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4317853921421126045, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+  m_PrefabInstance: {fileID: 554252822480364509}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5190937633873171561 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}

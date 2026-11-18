@@ -4,6 +4,7 @@ public class PlayerSlashVfx : MonoBehaviour
 {
     [Header("칼끝")]
     [SerializeField] private Transform _rightBladeTip;
+    [SerializeField] private Transform _rightDualBladeTip;
     [SerializeField] private Transform _leftBladeTip;
 
     [Header("한손검")]
@@ -50,7 +51,8 @@ public class PlayerSlashVfx : MonoBehaviour
         }
 
         SlashTrailData data = slashes[slashIndex];
-        Transform bladeTip = data.Blade == SlashBlade.Left ? _leftBladeTip : _rightBladeTip;
+        Transform rightTip = isDualBlade ? _rightDualBladeTip : _rightBladeTip;
+        Transform bladeTip = data.Blade == SlashBlade.Left ? _leftBladeTip : rightTip;
         bool needsBlade = data.Shape == SlashShape.FollowBlade;
 
         if (needsBlade && (bladeTip == null || !bladeTip.gameObject.activeInHierarchy)) return;
