@@ -58,6 +58,12 @@ public class NormalMonsterAttack : MonoBehaviour
     [SerializeField]
     private SoundCue _telegraphSoundCue;
 
+    [Header("휘두르기 사운드")]
+
+    [Tooltip("손톱으로 할퀼 때 재생하는 휘두르는 소리. Punch2의 OnAttackSwing 이벤트 시점에 재생한다. 비워 두면 소리 없이 휘두른다")]
+    [SerializeField]
+    private SoundCue _swingSoundCue;
+
     [Header("판정")]
 
     [Tooltip("판정 중심의 높이(m). 발밑이 아니라 몸통 높이에서 판정 거리를 잰다. 기준 크기(프리팹 스케일) 값이고 몸 크기에 비례해 바뀐다")]
@@ -87,6 +93,9 @@ public class NormalMonsterAttack : MonoBehaviour
 
     // 피격·그로기·사망으로 공격이 끊기면 예고음을 바로 멈추기 위한 핸들.
     private SoundHandle _telegraphSoundHandle;
+
+    // 판정 구간이 열리기 전에 공격이 끊기면 휘두르는 소리를 바로 멈추기 위한 핸들.
+    private SoundHandle _swingSoundHandle;
 
     // 후딜레이가 끝나는 시각. Recovery 단계에서만 의미가 있다.
     private float _recoveryEndTime;
@@ -125,6 +134,7 @@ public class NormalMonsterAttack : MonoBehaviour
         _phase = Phase.None;
         HideTelegraph();
         StopTelegraphSound();
+        StopSwingSound();
     }
 
     private void Update()
@@ -191,6 +201,9 @@ public class NormalMonsterAttack : MonoBehaviour
         // 패링당하거나 판정이 끝난 뒤(후딜레이)에는 이미 소리의 절정이 지났으므로 남은 꼬리를 끝까지 들려준다.
         bool wasStriking = IsStriking;
 
+        // 휘두르는 소리는 손이 아직 지나가기 전(판정 구간 전)에 끊겼을 때만 멈춘다.
+        bool wasBeforeHitWindow = _phase == Phase.Telegraph;
+
         _phase = Phase.None;
         _parry.CloseParryWindow();
         _animation.CancelAttack();
@@ -200,6 +213,22 @@ public class NormalMonsterAttack : MonoBehaviour
         {
             StopTelegraphSound();
         }
+
+        if (wasBeforeHitWindow)
+        {
+            StopSwingSound();
+        }
+    }
+
+    // 공격 애니메이션 이벤트: 손을 휘두르기 시작할 때. NormalMonsterAnimationEventRelay가 호출한다.
+    // 소리의 절정이 손이 가장 빠르게 지나가는 순간에 오도록 이벤트를 판정 구간보다 앞에 둔다.
+    // 이미 끊긴 공격이면 재생하지 않는다.
+    public void PlaySwingSound()
+    {
+        if (_phase != Phase.Telegraph || _swingSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        _swingSoundHandle = SoundManager.Instance.Play(_swingSoundCue, transform.position);
     }
 
     // 공격 애니메이션 이벤트: 판정 구간 시작. NormalMonsterAnimationEventRelay가 호출한다.
@@ -355,6 +384,13 @@ public class NormalMonsterAttack : MonoBehaviour
     {
         _telegraphSoundHandle.Stop();
         _telegraphSoundHandle = SoundHandle.None;
+    }
+
+    // 공격이 손을 휘두르기 전에 끊기거나 풀로 돌아갈 때 휘두르는 소리를 멈춘다. 이미 끝났으면 아무 일도 없다.
+    private void StopSwingSound()
+    {
+        _swingSoundHandle.Stop();
+        _swingSoundHandle = SoundHandle.None;
     }
 
     // 선택했을 때 판정 범위(전방 부채꼴의 양 끝과 정면)를 그린다. 수치를 맞출 때 쓴다.

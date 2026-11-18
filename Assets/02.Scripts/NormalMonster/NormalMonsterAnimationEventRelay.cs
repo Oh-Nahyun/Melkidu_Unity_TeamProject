@@ -9,7 +9,7 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
     // 비중이 이보다 작은 클립의 발소리 이벤트는 무시해, 실제로 보이는 동작의 발소리만 낸다.
     private const float MinFootstepClipWeight = 0.5f;
 
-    // 비워 두면 부모에서 찾는다.
+    // 비워 두면 부모에서 찾는다. 공격 판정과 휘두르는 소리를 맡는다.
     [SerializeField] private NormalMonsterAttack _attack;
 
     // 비워 두면 부모에서 찾는다. 없으면 발소리를 내지 않는다.
@@ -44,6 +44,16 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
             return;
 
         _clawTrail.Begin();
+    }
+
+    // Punch2 이벤트: 휘두르는 소리를 낸다. 소리가 커지기까지 시간이 걸려서 궤적보다 먼저 온다.
+    // 패링당해 역재생할 때 이 지점을 다시 지나도 소리를 내지 않는다.
+    public void OnAttackSwing(AnimationEvent animationEvent)
+    {
+        if (_attack == null || IsPlayingBackward(animationEvent))
+            return;
+
+        _attack.PlaySwingSound();
     }
 
     // Punch2 이벤트: 휘두르기가 끝날 때 할퀴기 궤적을 끈다.
