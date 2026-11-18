@@ -160,9 +160,14 @@ public class EliteRig : MonoBehaviour
     }
 
     public EliteSwordWave SpawnSwordWave(
-        EliteAttackData attack, Vector3 position, Quaternion rotation, LayerMask targetMask)
+        EliteAttackData attack,
+        Vector3 position,
+        Quaternion rotation,
+        LayerMask targetMask,
+        List<IDamageable> sharedDamaged = null
+    )
     {
-        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale);
+        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale, sharedDamaged);
 
         if (wave == null)
         {

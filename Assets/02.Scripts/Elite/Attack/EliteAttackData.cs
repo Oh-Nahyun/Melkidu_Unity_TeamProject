@@ -103,6 +103,14 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("투사체가 대상을 뚫고 계속 날아가는지. 해제하면 처음 맞힌 대상에서 멈춘다.")]
     [SerializeField] private bool _projectilePierce = true;
 
+    [Tooltip("판정이 열린 뒤(AnimEvent_HitOn) 몇 초 뒤에 투사체(검기)를 날릴지. 무기가 정면을 지나는 순간에 맞출 때 쓴다. 그 사이 패링되거나 공격이 끊기면 날리지 않는다. 판정이 닫히기(AnimEvent_HitOff) 전으로 잡는다.")]
+    [SerializeField, Min(0f)] private float _projectileDelay;
+
+    [Header("낫 궤적 + 검기")]
+    [Tooltip("낫 궤적(WeaponTrace) 공격이 판정이 열릴 때 검기도 함께 날릴지. 검기는 투사체 설정(속도·사거리·발사 지연·외형·명중 효과)과 거리·반지름(폭의 절반)·높이를 쓴다. 낫에 이미 맞은 대상은 검기에 다시 맞지 않는다.")]
+    [SerializeField] private bool _releasesSwordWave;
+
+
     public string StateName => _stateName;
     public EliteAttack.AttackShape Shape => _shape;
     public float Damage => _damage;
@@ -142,4 +150,6 @@ public class EliteAttackData : ScriptableObject
     public GameObject ProjectileVisual => _projectileVisual;
     public GameObject ProjectileHitVfx => _projectileHitVfx;
     public bool ProjectilePierce => _projectilePierce;
+    public bool ReleasesSwordWave => _shape == EliteAttack.AttackShape.WeaponTrace && _releasesSwordWave;
+    public float ProjectileDelay => _projectileDelay;
 }

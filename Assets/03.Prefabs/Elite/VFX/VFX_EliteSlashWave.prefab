@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1515709118661025135
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8257334070091378574}
+  - component: {fileID: 3843621891259632990}
+  m_Layer: 0
+  m_Name: VFX_EliteSlashWave
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8257334070091378574
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515709118661025135}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3843621891259632990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515709118661025135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa67573657315d84593b708837c8afcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteSlashWaveVisual
+  _material: {fileID: 2100000, guid: d8f13a5e01867814aa149cfc55dc88bc, type: 2}
+  _bulge: 0.3
+  _thickness: 0.75
+  _edgeHeight: 0.35
+  _startWidthRatio: 0.55
+  _growDistance: 1.2
+  _fadeRangeRatio: 0.25
+  _ghostCount: 3
+  _ghostSpacing: 0.35
+  _ghostAlphaFalloff: 0.55
+  _ghostShrink: 0.08

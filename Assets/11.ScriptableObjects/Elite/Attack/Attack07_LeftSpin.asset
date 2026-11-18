@@ -27,14 +27,21 @@ MonoBehaviour:
   _useInRage: 0
   _minUseDistance: 0
   _maxUseDistance: 3
+  _knockback: 0
   _finisher: {fileID: 0}
+  _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
   _impactCue: {fileID: 0}
   _elementVfx: {fileID: 0}
   _vfxSource: 0
   _vfxDuration: 1
+  _vfxLeadTime: 0
+  _overrideVfxColor: 0
+  _vfxColor: {r: 1, g: 1, b: 1, a: 1}
   _vfxRadiusMultiplier: 1
   _vfxScale: 1
-  _projectileVisual: {fileID: 0}
+  _projectileVisual: {fileID: 1515709118661025135, guid: 7208b78c5fe8b1947bf8c9e1e43ef9c5, type: 3}
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
+  _projectileDelay: 0.04
+  _releasesSwordWave: 1
