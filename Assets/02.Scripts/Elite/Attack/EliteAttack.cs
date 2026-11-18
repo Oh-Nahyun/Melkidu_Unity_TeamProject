@@ -332,6 +332,8 @@ public class EliteAttack : MonoBehaviour
         {
             _rig.Sound.PlayAttackHit(attack);
         }
+
+        PlayCameraShake(attack);
     }
 
     // 마무리 타격의 땅 속성 효과와 충격음. 지연이 있으면 무기가 땅에 닿는 순간에 맞춰 늦게 재생한다.
@@ -367,6 +369,19 @@ public class EliteAttack : MonoBehaviour
         {
             _rig.Sound.PlayAttackImpact(finisher);
         }
+
+        PlayCameraShake(finisher);
+    }
+
+    // 판정 중심 아래 지면에서 흔든다. 카메라에서 멀수록 약하게 느껴진다.
+    private void PlayCameraShake(EliteAttackData attack)
+    {
+        if (attack.CameraShake == null)
+            return;
+
+        Vector3 center = EliteAttackHitbox.GetHitCenter(transform, attack, _rig.SizeScale);
+        center.y = transform.position.y;
+        attack.CameraShake.Play(center, attack.CameraShakeStrength);
     }
 
     private void StopFinisherFeedback()

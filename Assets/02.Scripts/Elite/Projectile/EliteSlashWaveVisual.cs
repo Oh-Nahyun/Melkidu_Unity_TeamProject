@@ -113,6 +113,12 @@ public class EliteSlashWaveVisual : MonoBehaviour
     [Tooltip("터짐: 사라지는 데 걸리는 시간(초)")]
     [SerializeField, Min(0.01f)] private float _burstDuration = 0.22f;
 
+    [Tooltip("터짐: 터질 때 일으킬 카메라 흔들림. 비우면 흔들지 않는다.")]
+    [SerializeField] private CameraShakePreset _burstCameraShake;
+
+    [Tooltip("터짐: 카메라 흔들림 세기 배율")]
+    [SerializeField, Min(0f)] private float _burstCameraShakeStrength = 1f;
+
     [Tooltip("터짐: 사라지는 동안 폭이 넓어지는 비율")]
     [SerializeField, Range(0f, 1f)] private float _burstExpand = 0.35f;
 
@@ -252,6 +258,12 @@ public class EliteSlashWaveVisual : MonoBehaviour
         if (_endStyle == EndStyle.Burst)
         {
             EmitBurst();
+
+            // 날아오던 방향으로 밀리듯 흔든다.
+            if (_burstCameraShake != null)
+            {
+                _burstCameraShake.Play(transform.position, velocity, _burstCameraShakeStrength);
+            }
         }
 
         Destroy(gameObject, EndDuration + GetMaxParticleLifetime());

@@ -32,6 +32,8 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _finisherDelay;
     private SerializedProperty _swingCue;
     private SerializedProperty _impactCue;
+    private SerializedProperty _cameraShake;
+    private SerializedProperty _cameraShakeStrength;
     private SerializedProperty _elementVfx;
     private SerializedProperty _vfxSource;
     private SerializedProperty _vfxDuration;
@@ -83,6 +85,8 @@ public class EliteAttackDataEditor : Editor
         _finisherDelay = serializedObject.FindProperty("_finisherDelay");
         _swingCue = serializedObject.FindProperty("_swingCue");
         _impactCue = serializedObject.FindProperty("_impactCue");
+        _cameraShake = serializedObject.FindProperty("_cameraShake");
+        _cameraShakeStrength = serializedObject.FindProperty("_cameraShakeStrength");
         _elementVfx = serializedObject.FindProperty("_elementVfx");
         _vfxSource = serializedObject.FindProperty("_vfxSource");
         _vfxDuration = serializedObject.FindProperty("_vfxDuration");
@@ -109,6 +113,7 @@ public class EliteAttackDataEditor : Editor
         DrawProjectile();
         DrawFinisher();
         DrawSound();
+        DrawCameraShake();
         DrawElementVfx();
 
         serializedObject.ApplyModifiedProperties();
@@ -253,6 +258,21 @@ public class EliteAttackDataEditor : Editor
         {
             Field(_swingCue, "휘두르기");
             Field(_impactCue, "충격음");
+        }
+
+        EndGroup();
+    }
+
+    private void DrawCameraShake()
+    {
+        if (BeginGroup("CameraShake", "카메라 흔들림"))
+        {
+            Field(_cameraShake, "프리셋");
+
+            if (_cameraShake.hasMultipleDifferentValues || _cameraShake.objectReferenceValue != null)
+            {
+                Field(_cameraShakeStrength, "세기 배율");
+            }
         }
 
         EndGroup();

@@ -70,6 +70,13 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _impactCue;
 
+    // 카메라 흔들림
+    [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 판정 중심에서 일으킬 카메라 흔들림 (CS_Light / CS_Medium / CS_Heavy). 마무리 타격으로 쓰이면 마무리 효과 시점에 흔든다. 비우면 흔들지 않는다.")]
+    [SerializeField] private CameraShakePreset _cameraShake;
+
+    [Tooltip("카메라 흔들림 세기 배율. 프리셋 기본 세기에 곱한다.")]
+    [SerializeField, Min(0f)] private float _cameraShakeStrength = 1f;
+
     // 땅 속성 효과
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹. PixPlays 효과(EarthBlast, EarthSlamSpikesAoeVFX, EarthBeam 등)나 일반 파티클 프리팹. 비우면 효과 없이 공격한다.")]
     [SerializeField] private GameObject _elementVfx;
@@ -139,6 +146,8 @@ public class EliteAttackData : ScriptableObject
     public float MaxUseDistance => _maxUseDistance;
     public SoundCue SwingCue => _swingCue;
     public SoundCue ImpactCue => _impactCue;
+    public CameraShakePreset CameraShake => _cameraShake;
+    public float CameraShakeStrength => _cameraShakeStrength;
     public GameObject ElementVfx => _elementVfx;
     public EliteAttack.VfxAnchor VfxSource => _vfxSource;
     public float VfxDuration => _vfxDuration;
