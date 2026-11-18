@@ -6,6 +6,8 @@ using UnityEngine;
 // - 일시정지 (Pause · Resume): 시간 제한 없이 Resume할 때까지 멈춘다. 소울류 방식 튜토리얼(새 시스템이 나오기 전에 화면을 멈추고
 //   가운데에 그림·글을 띄움)이나 메뉴에 쓴다. 요청한 쪽(owner)마다 따로 세어, 모두 Resume해야 풀린다
 // 일시정지가 하나라도 있으면 시간 요청과 상관없이 멈춰 있다. 모든 요청이 끝나면 원래 속도(1)로 돌아온다.
+// 일시정지 중에는 소리도 멈춘다 (AudioListener.pause). 팝업 소리처럼 들려야 하는 소리는 SoundManager.PlayUI로 낸다.
+// 플레이어 입력을 막는 것은 플레이어 쪽에서 한다 (IsPaused를 보고 입력을 받지 않는다, 11/18 플레이어 담당과 맞출 것).
 // 아직 StageClearSequence는 Time.timeScale을 직접 바꾼다. 둘이 겹치지 않도록 나중에 이쪽으로 옮긴다.
 public class GameTimeController : MonoBehaviour
 {
@@ -61,6 +63,7 @@ public class GameTimeController : MonoBehaviour
     {
         _requests.Clear();
         _pauseOwners.Clear();
+        ApplyAudioPause();
         Restore();
     }
 
@@ -91,6 +94,7 @@ public class GameTimeController : MonoBehaviour
             return;
 
         Apply();
+        ApplyAudioPause();
     }
 
     public void Resume(object owner)
@@ -99,6 +103,7 @@ public class GameTimeController : MonoBehaviour
             return;
 
         Apply();
+        ApplyAudioPause();
     }
 
     // 걸려 있는 멈춤·느린 연출을 모두 풀고 원래 속도로 돌린다 (사망·씬 전환 등). 일시정지는 남겨 둔다
@@ -140,6 +145,11 @@ public class GameTimeController : MonoBehaviour
 
         Time.timeScale = scale;
         _isOverriding = true;
+    }
+
+    private void ApplyAudioPause()
+    {
+        AudioListener.pause = IsPaused;
     }
 
     private void Restore()

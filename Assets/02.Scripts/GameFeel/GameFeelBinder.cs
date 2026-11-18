@@ -4,7 +4,8 @@ using UnityEngine;
 // 받는 사건 (11/18 플레이어 담당과 합의, 이벤트 이름은 아직 정해지지 않음):
 // - 플레이어: 패링 성공 · 가드로 막음 · 가드 깨짐 · 피격
 // - 적: 그로기 진입 (일반 몹 = 2단계, 엘리트 · 보스 = 3단계)
-// 지금은 아무 이벤트도 구독하지 않는다. 이벤트가 생기면 OnEnable/OnDisable에서 구독하고 아래 Handle 함수로 넘긴다.
+// 연결된 것: 엘리트 · 보스 그로기 진입 (GroggyBroadcaster.GroggyEntered, 프리팹에 GroggyBroadcaster가 붙은 적만 알린다)
+// 아직: 플레이어 사건 4종 · 일반 몹 그로기. 이벤트가 생기면 OnEnable/OnDisable에서 구독하고 아래 Handle 함수로 넘긴다.
 // 그로기 중 쌍검 타격은 따로 연출하지 않는다 (1단계, 플레이어 쪽 베기 이펙트로 충분).
 public class GameFeelBinder : MonoBehaviour
 {
@@ -49,6 +50,16 @@ public class GameFeelBinder : MonoBehaviour
             _director = GetComponent<GameFeelDirector>();
     }
 
+    private void OnEnable()
+    {
+        GroggyBroadcaster.GroggyEntered += HandleGroggyBroadcast;
+    }
+
+    private void OnDisable()
+    {
+        GroggyBroadcaster.GroggyEntered -= HandleGroggyBroadcast;
+    }
+
     // ---------------- 플레이어 사건 ----------------
 
     // 패링 성공. 그로기 진입은 적 쪽 사건(HandleEnemyGroggy)에서 따로 받으므로, 여기서는 2단계만 낸다
@@ -79,6 +90,13 @@ public class GameFeelBinder : MonoBehaviour
     public void HandleEnemyGroggy(Vector3 enemyPosition, EnemyRank rank)
     {
         Play(rank == EnemyRank.Normal ? _normalGroggy : _bossGroggy, enemyPosition);
+    }
+
+    // 엘리트 · 보스 그로기 진입 알림
+    private void HandleGroggyBroadcast(GroggyBroadcaster source)
+    {
+        EnemyRank rank = source.Type == GroggyBroadcastType.Boss ? EnemyRank.Boss : EnemyRank.Elite;
+        HandleEnemyGroggy(source.transform.position, rank);
     }
 
     private void Play(FeedbackPreset preset, Vector3 position)
