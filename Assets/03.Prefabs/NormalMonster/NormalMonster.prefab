@@ -597,6 +597,7 @@ GameObject:
   - component: {fileID: 586071761940768866}
   - component: {fileID: 8565432023455297478}
   - component: {fileID: 9202672907294065522}
+  - component: {fileID: 483817656383261684}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -850,6 +851,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterSpawnSound
   _riseCue: {fileID: 11400000, guid: 8a7a454dd37449b4f8c9826d53fe2350, type: 2}
   _settleCue: {fileID: 11400000, guid: c4cdae5073646f1458c5bf51ef6a7236, type: 2}
+--- !u!114 &483817656383261684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f86cfaabe6b7c4459d91edb1f1b0940, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterGroggyEffect
+  _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
+  _headAnchor: {fileID: 5154298041144033021}
+  _heightOffset: 0.55
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
