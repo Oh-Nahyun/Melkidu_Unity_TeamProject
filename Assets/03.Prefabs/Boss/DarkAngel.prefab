@@ -14326,7 +14326,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
@@ -14727,6 +14727,7 @@ MonoBehaviour:
   _swordWaveRadius: 1.4
   _swordWaveThickness: 0.7
   _swordWaveArcAngle: 200
+  _crossAngle: 90
   _swordWaveExtraRange: 6
   _aimHeight: 1
   _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
