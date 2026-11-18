@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_ParryFlareStreak
-  m_Shader: {fileID: 4800000, guid: 1ac0ea835959c8c4b9c1ed6faf24a79b, type: 3}
+  m_Name: M_ParryGlowPuff
+  m_Shader: {fileID: 4800000, guid: 0e9dab4b5ed775c47b34feadd3b8353c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -22,13 +22,16 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 6b3a1efbd9b85f64d8f89cfa1cadb968, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Intensity: 2
-    - _LengthFalloff: 1.5
-    - _WidthSharpness: 6
+    - _Intensity: 1.2
+    - _SoftDistance: 0.3
     m_Colors:
-    - _CoreColor: {r: 2, g: 2, b: 2, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

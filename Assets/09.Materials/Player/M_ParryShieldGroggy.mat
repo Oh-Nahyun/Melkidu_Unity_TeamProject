@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_ParryShieldGroggy
-  m_Shader: {fileID: 4800000, guid: 6ea35b963fa944142bb0950980ca46ca, type: 3}
+  m_Shader: {fileID: 4800000, guid: dcdb590d30b61bc46b9406c28b8a7a62, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -29,10 +29,17 @@ Material:
     - _CoreDuration: 0.3
     - _CoreFlash: 0.1
     - _CoreSize: 0.25
+    - _DepthSoftness: 0.15
+    - _DiscBrighten: 0.35
+    - _DiscDuration: 0.4
+    - _DiscGrow: 1.2
+    - _DiscRadius: 0.5555556
+    - _DiscTintAmount: 0.04
     - _InnerTint: 0
     - _MaxRadius: 0.92
     - _Refraction: 0.035
     - _RefractionPower: 1.6
+    - _RimBrighten: 0.8
     - _RimSharpness: 6
     - _RingCount: 3
     - _RingDelay: 0.18
@@ -41,7 +48,7 @@ Material:
     - _RippleFrequency: 18
     - _RippleSpeed: 14
     - _Shimmer: 0.35
-    - _Strength: 0.085
+    - _Strength: 0.055
     - _WaveFrequency: 3.5
     - _WidthEnd: 0.3
     - _WidthStart: 0.12
@@ -50,6 +57,7 @@ Material:
     - _WobbleScale: 6
     - _WobbleSpeed: 3
     m_Colors:
+    - _DiscTint: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 1.4, g: 1.4, b: 1.5, a: 1}
     - _WhiteColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
