@@ -100,7 +100,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
         base.Awake();
 
         if (BossMove != null)
-            _swordTrail = BossMove.GetComponentInChildren<BossSwordTrail>(true);
+            _swordTrail = BossSwordTrail.FindRightHand(BossMove.transform);
 
         if (Animator != null && Animator.isHuman)
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);

@@ -5019,6 +5019,38 @@ Transform:
   - {fileID: 6993080593775796217}
   m_Father: {fileID: 8179182732984547515}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2610899108992821388
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2268770041826742777}
+  m_Layer: 0
+  m_Name: WeaponSocket_L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2268770041826742777
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2610899108992821388}
+  serializedVersion: 2
+  m_LocalRotation: {x: 1, y: -0.0000005084438, z: 0.000000566244, w: 0.0000009983885}
+  m_LocalPosition: {x: 0.00000026811622, y: 0.0000032827807, z: 0.00000006824803}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1809530829284203056}
+  m_Father: {fileID: 7431238270319109620}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2686123583742547765
 GameObject:
   m_ObjectHideFlags: 0
@@ -7364,6 +7396,7 @@ Transform:
   - {fileID: 3055048371683427553}
   - {fileID: 758742926337557350}
   - {fileID: 2104957880390177889}
+  - {fileID: 2268770041826742777}
   m_Father: {fileID: 4140155724108748674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4088406906912105031
@@ -12592,6 +12625,181 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2353675348005546433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6797936330695212701
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1809530829284203056}
+  - component: {fileID: 6328512502312715110}
+  - component: {fileID: 3774585954619789963}
+  - component: {fileID: 1977558701903167442}
+  m_Layer: 0
+  m_Name: IronKnightSword_L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1809530829284203056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6797936330695212701}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.48285758, y: 0.86281043, z: -0.01995422, w: 0.14835288}
+  m_LocalPosition: {x: -0.068399474, y: -0.023299519, z: 0.0004003664}
+  m_LocalScale: {x: 1.0000032, y: 1.0000004, z: 1.0000008}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2268770041826742777}
+  m_LocalEulerAnglesHint: {x: -10.236, y: 13.919, z: -122.787}
+--- !u!33 &6328512502312715110
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6797936330695212701}
+  m_Mesh: {fileID: -5239611560341436658, guid: 4bc75492ae7db4b4e90b07f3ce9e405a, type: 3}
+--- !u!23 &3774585954619789963
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6797936330695212701}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c9194cf2cc2f16244ba655c5d0712634, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1977558701903167442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6797936330695212701}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52732cf9f32822248bc8d344d55c04bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSwordTrail
+  _material: {fileID: 2100000, guid: c32deead80c9e2e478ebe15a59c6c671, type: 2}
+  _bladeBaseLocal: {x: 0, y: 0, z: 0.2}
+  _bladeTipLocal: {x: 0, y: 0, z: 1.2}
+  _hiltEndLocal: {x: 0, y: 0, z: -0.25}
+  _lifetime: 0.35
+  _attackWindows:
+  - StateName: ComboAttack1
+    Start: 0.07
+    End: 0.17
+  - StateName: ComboAttack2
+    Start: 0.09
+    End: 0.23
+  - StateName: ComboAttack3
+    Start: 0.12
+    End: 0.25
+  - StateName: ComboAttack3
+    Start: 0.36
+    End: 0.46
+  - StateName: ComboAttack4
+    Start: 0.13
+    End: 0.26
+  - StateName: ComboAttack5
+    Start: 0.02
+    End: 0.12
+  - StateName: ComboAttack5
+    Start: 0.16
+    End: 0.3
+  - StateName: ComboAttack5
+    Start: 0.77
+    End: 0.92
+  - StateName: AirAttackCombo
+    Start: 0.03
+    End: 0.13
+  - StateName: AirAttackCombo
+    Start: 0.2
+    End: 0.3
+  - StateName: AirAttackCombo
+    Start: 0.36
+    End: 0.46
+  - StateName: AirAttackCombo
+    Start: 0.51
+    End: 0.63
+  - StateName: SlamAttack
+    Start: 0.42
+    End: 0.6
+  - StateName: StealthSlamEnd
+    Start: 0
+    End: 0.14
+  - StateName: JumpAirSlash
+    Start: 0.17
+    End: 0.31
+  - StateName: JumpAirSlash
+    Start: 0.62
+    End: 0.77
+  _minSwingSpeed: 7
+  _stopDelay: 0.05
+  _subdivisions: 6
+  _maxSamples: 64
+  _splatterPrefab: {fileID: 6213378687926844173, guid: 06bd6f3c3839ca144bb4fccc9aacc3d4, type: 3}
+  _splatterPerMeter: 6
+  _splatterBladeRange: {x: 0.45, y: 1}
+  _splatterVelocityScale: 0.3
+  _splatterSpread: 1.2
+  _emberRatio: 0.25
+  _splatterColor: {r: 0.1, g: 0, b: 0.008, a: 1}
+  _emberColor: {r: 1, g: 0.16, b: 0.12, a: 1}
+  _swingParticleSize: {x: 0.012, y: 0.03}
+  _hitParticleSize: {x: 0.05, y: 0.12}
+  _hitBurstCount: 28
+  _hitBurstSpeed: 4
+  _hitBurstSpread: 2.5
+  _endFadeDuration: 0.15
 --- !u!1 &6811492729166359947
 GameObject:
   m_ObjectHideFlags: 0
@@ -14403,6 +14611,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossController
   _afterSpawnWaitTime: 5
   _phaseTransitionDuration: 3
+  _fakeDeathDuration: 4
+  _dualSwordAppearTiming: 0.4
+  _leftHandSword: {fileID: 6797936330695212701}
+  _dualSwordAppearEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _powerUpEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
@@ -14410,7 +14623,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
   - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
   - {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
-  _phase2Patterns: []
+  _phase2Patterns:
+  - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
+  - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
+  - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
+  - {fileID: 11400000, guid: c27f1f4f44c307d4787d166afd12fa6a, type: 2}
+  - {fileID: 11400000, guid: 2d2c776be60cda0478e14f3ebff706f6, type: 2}
+  - {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
+  - {fileID: 11400000, guid: aaeab1a2be10a90479520af89204407e, type: 2}
   _approachTriggerDistance: 6
   _approachPatterns:
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
@@ -14437,7 +14657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
   _maxHealth: 1000
-  _phaseTransitionHealthRatio: 0.5
+  _phase2MaxHealth: 1000
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14626,7 +14846,7 @@ MonoBehaviour:
   _patternData: {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
   _rightHandSword: {fileID: 7301249503985657400}
   _rightReleaseTiming: 0.1
-  _leftHandSword: {fileID: 0}
+  _leftHandSword: {fileID: 6797936330695212701}
   _leftReleaseTiming: 0.1
   _swordSpeed: 18
   _swordRange: 25

@@ -94,7 +94,7 @@ public class BossDashComboPattern : BossPatternBase
         base.Awake();
 
         if (BossMove != null)
-            _swordTrail = BossMove.GetComponentInChildren<BossSwordTrail>(true);
+            _swordTrail = BossSwordTrail.FindRightHand(BossMove.transform);
     }
 
     protected override IEnumerator RunPattern()

@@ -68,7 +68,7 @@ public class BossComboAttackPattern : BossPatternBase
         base.Awake();
 
         if (BossMove != null)
-            _swordTrail = BossMove.GetComponentInChildren<BossSwordTrail>(true);
+            _swordTrail = BossSwordTrail.FindRightHand(BossMove.transform);
     }
 
     private static readonly int[] ComboStateHashes =

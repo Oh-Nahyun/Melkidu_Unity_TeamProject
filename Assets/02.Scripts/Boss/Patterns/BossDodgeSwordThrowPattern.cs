@@ -106,7 +106,9 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         BossMove.Stop();
 
         SetHeldSwordVisible(_rightHandSword, true);
-        SetHeldSwordVisible(_leftHandSword, true);
+
+        // 왼손 검은 2페이즈에 각성하면서 나타나므로, 1페이즈에는 다시 보이지 않게 둔다
+        SetHeldSwordVisible(_leftHandSword, IsPhase2());
     }
 
     private bool IsPhase2()
