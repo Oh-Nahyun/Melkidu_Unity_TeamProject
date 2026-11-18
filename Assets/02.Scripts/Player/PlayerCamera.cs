@@ -39,12 +39,16 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float _focusBlendInTime = 0.4f;  // 대상 쪽으로 도는 시간 (비추는 시간에 포함)
     [SerializeField] private float _focusBlendOutTime = 0.5f; // 원래 시점으로 돌아오는 시간
 
+    [Header("무기 전환 구도 설정값")]
+    [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
+
     private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
     private float _yaw;
     private float _pitch;
     private float _yawVelocity;
     private float _distanceVelocity;
+    private float _distanceOffset;
 
     private Camera _mainCamera;
     private Transform _cameraTransform;
@@ -218,7 +222,17 @@ public class PlayerCamera : MonoBehaviour
             distance = Mathf.Max(distance, bossCameraDistance);
         }
 
-        return distance;
+        return distance + _distanceOffset;
+    }
+
+    public void BeginWeaponSwitchZoom()
+    {
+        _distanceOffset = _weaponSwitchDistanceOffset;
+    }
+
+    public void EndWeaponSwitchZoom()
+    {
+        _distanceOffset = 0f;
     }
 
     private float GetCombatRangeDistance()
