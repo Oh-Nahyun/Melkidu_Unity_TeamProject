@@ -5340,6 +5340,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 3969839173938423984, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: _dualBladeSlashes.Array.data[0]._width
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3969839173938423984, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: _dualBladeSlashes.Array.data[0]._radius
+      value: 1.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3969839173938423984, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: _dualBladeSlashes.Array.data[0]._endAngle
+      value: -140
+      objectReference: {fileID: 0}
+    - target: {fileID: 3969839173938423984, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: _dualBladeSlashes.Array.data[0]._startAngle
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 3969839173938423984, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
+      propertyPath: _dualBladeSlashes.Array.data[0]._pivotOffset.y
+      value: 1.3
+      objectReference: {fileID: 0}
     - target: {fileID: 9090489698086589909, guid: 530e4f77e25d1ca4fa056cdf291c0bf2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.3
@@ -20675,6 +20695,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &514838218 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -28252,7 +28279,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -29105,6 +29132,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &724565008 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -32909,6 +32943,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &816752848 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -43748,6 +43789,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1028060514 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -61466,6 +61514,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030976922
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62993,6 +63048,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030977266
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67094,6 +67156,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!208 &1030978136
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -67872,6 +67941,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030978253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -68630,6 +68706,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030978353
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70716,6 +70799,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030978827
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -73131,6 +73221,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1030979343
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -317524,6 +317621,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031048020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -318512,6 +318616,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031048252
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -324944,6 +325055,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031049913
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -331015,6 +331133,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031052082
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -349259,6 +349384,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031057927
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -361933,6 +362065,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031063024
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -362090,6 +362229,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031063044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -366161,6 +366307,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031064302
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -366318,6 +366471,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031064322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -375556,6 +375716,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031066816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -375713,6 +375880,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031066856
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -477106,6 +477280,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031100990
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -477263,6 +477444,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -477551,6 +477739,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101056
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -477708,6 +477903,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101076
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -478458,6 +478660,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -478615,6 +478824,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101300
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -479014,6 +479230,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101380
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -479714,6 +479937,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101495
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -479983,6 +480213,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101531
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -480315,6 +480552,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101571
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -480882,6 +481126,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101686
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -481394,6 +481645,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031101766
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -484418,6 +484676,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031102879
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -484881,6 +485146,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031102939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -492412,6 +492684,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031105325
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -492561,6 +492840,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031105341
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -493318,6 +493604,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031105577
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -494818,6 +495111,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031106194
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -494975,6 +495275,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031106214
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -510116,6 +510423,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031111165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -517298,6 +517612,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031113777
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -520968,6 +521289,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031115024
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -521125,6 +521453,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031115044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -530656,6 +530991,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031117863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -531814,6 +532156,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031118141
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -532195,6 +532544,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031118193
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -534427,6 +534783,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031118669
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -534808,6 +535171,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031118729
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -536252,6 +536622,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031118945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -536895,6 +537272,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031119054
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -537052,6 +537436,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031119075
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -552578,6 +552969,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031123017
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -552727,6 +553125,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031123035
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -558058,6 +558463,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031124555
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -567682,6 +568094,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031127807
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -568055,6 +568474,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1001 &1031127863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -637118,6 +637544,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1039969006 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030974369, guid: abc00000000002488180748450230933, type: 3}
@@ -637393,6 +637826,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1047774379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -637805,6 +638245,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1053578225 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184245, guid: abc00000000006637166887088378677, type: 3}
@@ -638413,6 +638860,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1070944893 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030977959, guid: abc00000000006604591344747485110, type: 3}
@@ -638939,6 +639393,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1083078854 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -639109,6 +639570,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1086350712 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979720, guid: abc00000000014547951861858111491, type: 3}
@@ -639337,6 +639805,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1092046254 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -639564,6 +640039,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1096625103 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -639922,6 +640404,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1111153637 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -640647,6 +641136,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1116516960 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030976843, guid: abc00000000004810293677553810085, type: 3}
@@ -640689,6 +641185,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1116638439 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031077877, guid: abc00000000009038014825658838842, type: 3}
@@ -640882,6 +641385,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1119780805 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -641104,6 +641614,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1125294862 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -641349,6 +641866,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1128610963 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030971925, guid: abc00000000011697853940912642466, type: 3}
@@ -641498,6 +642022,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1 &1129060271
 GameObject:
   m_ObjectHideFlags: 0
@@ -642725,6 +643256,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1149879828 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -643371,6 +643909,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1159705409 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030995071, guid: abc00000000007353669277565149060, type: 3}
@@ -643588,6 +644133,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1162352679 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -645221,6 +645773,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1200326002 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031077485, guid: abc00000000002564024019829509770, type: 3}
@@ -645283,6 +645842,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1200996095 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031078421, guid: abc00000000004248298039216697035, type: 3}
@@ -646426,6 +646992,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1 &1224608712
 GameObject:
   m_ObjectHideFlags: 0
@@ -646847,6 +647420,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1229084589 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030991716, guid: abc00000000017395766719883138101, type: 3}
@@ -648102,6 +648682,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1255701389 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030971925, guid: abc00000000011697853940912642466, type: 3}
@@ -649524,6 +650111,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1280604362 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030972047, guid: abc00000000000394178604798078187, type: 3}
@@ -653821,6 +654415,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1350774497 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986599, guid: abc00000000000100642821791236507, type: 3}
@@ -656645,6 +657246,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1400534797 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -657024,6 +657632,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1408809719 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -657804,6 +658419,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1428374959 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031050881, guid: abc00000000017392837577526687264, type: 3}
@@ -658210,6 +658832,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1434856606 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031021345, guid: abc00000000001234956416862446868, type: 3}
@@ -658262,6 +658891,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1435443401 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973047, guid: abc00000000009689654803062927194, type: 3}
@@ -658319,6 +658955,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1436044111 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031021345, guid: abc00000000001234956416862446868, type: 3}
@@ -658552,6 +659195,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1439749519 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030985448, guid: abc00000000009644103944610579816, type: 3}
@@ -659117,6 +659767,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1452006990 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -660089,6 +660746,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1480456034 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030971925, guid: abc00000000011697853940912642466, type: 3}
@@ -660810,6 +661474,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1490377701 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -662498,6 +663169,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1520076541 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -662776,6 +663454,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1525237682 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030980836, guid: abc00000000006432749339319736000, type: 3}
@@ -662950,6 +663635,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1528916716 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -663132,6 +663824,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1531880569 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986545, guid: abc00000000004965599500097773840, type: 3}
@@ -663189,6 +663888,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1532461895 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030974369, guid: abc00000000002488180748450230933, type: 3}
@@ -663640,6 +664346,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1547301126 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -663722,6 +664435,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1549008952 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031000702, guid: abc00000000007804462914551031207, type: 3}
@@ -664081,6 +664801,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1553859770 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031075841, guid: abc00000000005807476540043995453, type: 3}
@@ -666053,6 +666780,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1584148850 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -667230,6 +667964,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1608354961 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031118298, guid: abc00000000016963407616900722575, type: 3}
@@ -667272,6 +668013,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1608493252 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973047, guid: abc00000000009689654803062927194, type: 3}
@@ -668032,6 +668780,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1624902238 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031023221, guid: abc00000000007536084919961344421, type: 3}
@@ -668716,6 +669471,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1633242630 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986777, guid: abc00000000000204123489806942937, type: 3}
@@ -670558,6 +671320,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1668831952 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986147, guid: abc00000000009880604955175660409, type: 3}
@@ -670689,6 +671458,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1671258309 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -671417,6 +672193,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1690907122 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -673247,6 +674030,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1734092654 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -673309,6 +674099,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1734367553 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -673855,6 +674652,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1746156961 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031022599, guid: abc00000000004577417800016835627, type: 3}
@@ -674005,6 +674809,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1748731346 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -674067,6 +674878,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1749576279 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -674684,6 +675502,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1760573542 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031073409, guid: abc00000000004084266743716526967, type: 3}
@@ -675265,6 +676090,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1770547118 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031063629, guid: abc00000000002242791020744581436, type: 3}
@@ -675307,6 +676139,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1770740473 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030985448, guid: abc00000000009644103944610579816, type: 3}
@@ -675565,6 +676404,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1773446137 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -677369,6 +678215,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1811788461 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031055954, guid: abc00000000000886022146375132788, type: 3}
@@ -680296,6 +681149,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!1 &1863367393
 GameObject:
   m_ObjectHideFlags: 0
@@ -680470,6 +681330,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1866819011 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -680862,6 +681729,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1873694698 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -681780,6 +682654,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1895369418 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -682106,6 +682987,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1901456470 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -682855,6 +683743,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1912913233 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015328, guid: abc00000000008943688127126760199, type: 3}
@@ -683220,6 +684115,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1920917876 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -683717,6 +684619,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1928113646 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031025093, guid: abc00000000016416444833952448161, type: 3}
@@ -684190,6 +685099,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1939806216 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031043993, guid: abc00000000016867689430215522274, type: 3}
@@ -684936,6 +685852,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1954835289 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031078383, guid: abc00000000003684935965862594495, type: 3}
@@ -685242,6 +686165,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1965436414 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031053707, guid: abc00000000017442110940414318627, type: 3}
@@ -686366,6 +687296,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1986736953 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031022349, guid: abc00000000000878423195640090972, type: 3}
@@ -686795,6 +687732,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1994300646 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031044015, guid: abc00000000009512300857236005233, type: 3}
@@ -686994,6 +687938,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1996001426 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030976843, guid: abc00000000004810293677553810085, type: 3}
@@ -687081,6 +688032,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &1997681226 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979720, guid: abc00000000014547951861858111491, type: 3}
@@ -687608,6 +688566,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2004951708 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030974369, guid: abc00000000002488180748450230933, type: 3}
@@ -687965,6 +688930,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2012856231 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031027733, guid: abc00000000005885388340864457562, type: 3}
@@ -688344,6 +689316,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2020247992 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031043709, guid: abc00000000009826486954178529756, type: 3}
@@ -688686,6 +689665,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2031479109 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030998160, guid: abc00000000013314008769764484266, type: 3}
@@ -689578,6 +690564,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2048991575 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031029608, guid: abc00000000000566446672411070214, type: 3}
@@ -690187,6 +691180,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2059096552 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -691874,6 +692874,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2086797316 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986147, guid: abc00000000009880604955175660409, type: 3}
@@ -692825,6 +693832,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2106826486 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031033401, guid: abc00000000003291220503402591387, type: 3}
@@ -693862,6 +694876,13 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _pushLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _pushForce: 2
+  _pushUpwardForce: 0.5
+  _sensorPadding: 0.2
+  _pushCooldown: 0.3
 --- !u!4 &2127449101 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031053707, guid: abc00000000017442110940414318627, type: 3}
