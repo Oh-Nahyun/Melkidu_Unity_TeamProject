@@ -6,6 +6,8 @@ public class PlayerDualBlade : MonoBehaviour
 {
     [Header("쌍검 프리팹")]
     [SerializeField] private GameObject _weaponSocketL;
+    [SerializeField] private GameObject _weaponSocketR;
+    [SerializeField] private GameObject _weaponSocketRDualBlade;
 
     [Header("쌍검 게이지 설정값")]
     [SerializeField] private float _maxGauge = 100f;
@@ -80,7 +82,9 @@ public class PlayerDualBlade : MonoBehaviour
 
         _isDualBladeMode = !_isDualBladeMode;
 
+        _weaponSocketR.SetActive(!_isDualBladeMode);
         _weaponSocketL.SetActive(_isDualBladeMode);
+        _weaponSocketRDualBlade.SetActive(_isDualBladeMode);
         _playerAnimation.SetAnimatorControllerOfWeaponMode(_isDualBladeMode);
         _playerAnimation.PlayWeaponSwitchAnimation(_isDualBladeMode);
     }
@@ -111,6 +115,8 @@ public class PlayerDualBlade : MonoBehaviour
         _gauge = 0f;
 
         _weaponSocketL.SetActive(false);
+        _weaponSocketR.SetActive(true);
+        _weaponSocketRDualBlade.SetActive(false);
         _playerAnimation.SetAnimatorControllerOfWeaponMode(false);
 
         GaugeChangedEvent?.Invoke(_gauge, _maxGauge);

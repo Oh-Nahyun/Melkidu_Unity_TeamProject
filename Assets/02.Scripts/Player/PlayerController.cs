@@ -14,6 +14,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerTargeting))]
 [RequireComponent(typeof(PlayerStamina))]
 [RequireComponent(typeof(PlayerBattleTracker))]
+[RequireComponent(typeof(PlayerGameFeel))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -30,6 +31,7 @@ public class PlayerController : MonoBehaviour
     private PlayerTargeting _playerTargeting;
     private PlayerStamina _playerStamina;
     private PlayerAnimation _playerAnimation;
+    private PlayerGameFeel _playerGameFeel;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -54,6 +56,7 @@ public class PlayerController : MonoBehaviour
         _playerTargeting = GetComponent<PlayerTargeting>();
         _playerStamina = GetComponent<PlayerStamina>();
         _playerAnimation = GetComponent<PlayerAnimation>();
+        _playerGameFeel = GetComponent<PlayerGameFeel>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -75,6 +78,7 @@ public class PlayerController : MonoBehaviour
 
         _playerAnimationEventReceiver.AttackEndEvent += OnAttackEnded;
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
+        _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
@@ -95,6 +99,7 @@ public class PlayerController : MonoBehaviour
 
         _playerAnimationEventReceiver.AttackEndEvent -= OnAttackEnded;
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
+        _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
@@ -204,6 +209,13 @@ public class PlayerController : MonoBehaviour
 
         int hitEnemyCount = _playerCombat.PerformHit(_playerDualBlade.IsDualBladeMode);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
+    }
+
+    private void OnSlash(int slashIndex)
+    {
+        if (!IsAttackingState()) return;
+
+        _playerGameFeel.PlaySlash(slashIndex, _playerDualBlade.IsDualBladeMode);
     }
 
     private void OnParrySuccessEnded()
