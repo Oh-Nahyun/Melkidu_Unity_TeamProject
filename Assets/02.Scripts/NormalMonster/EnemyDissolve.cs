@@ -27,6 +27,10 @@ public class EnemyDissolve : MonoBehaviour
     [SerializeField]
     private SoundCue _dissolveSoundCue;
 
+    [Tooltip("디졸브를 시작한 뒤 소리를 재생하기까지 기다리는 시간(초). 디졸브 시간보다 길면 디졸브가 끝날 때 재생한다")]
+    [SerializeField, Min(0f)]
+    private float _dissolveSoundDelay = 0.1f;
+
     private MaterialPropertyBlock _propertyBlock;
     private Coroutine _dissolveRoutine;
 
@@ -68,7 +72,6 @@ public class EnemyDissolve : MonoBehaviour
         }
 
         _dissolveRoutine = StartCoroutine(DissolveAndDeactivate());
-        PlayDissolveSound();
     }
 
     // 디졸브가 끝나 몬스터가 꺼져도 끝까지 들리도록 핸들을 보관하지 않는다.
@@ -82,16 +85,29 @@ public class EnemyDissolve : MonoBehaviour
 
     private IEnumerator DissolveAndDeactivate()
     {
-        // 1. _duration 동안 _Cutoff를 1 → 0으로 내린다.
+        // 1. _duration 동안 _Cutoff를 1 → 0으로 내린다. _dissolveSoundDelay가 지나면 디졸브음을 한 번 낸다.
         float elapsed = 0f;
+        bool isSoundPlayed = false;
         while (elapsed < _duration)
         {
+            if (!isSoundPlayed && elapsed >= _dissolveSoundDelay)
+            {
+                PlayDissolveSound();
+                isSoundPlayed = true;
+            }
+
             SetCutoff(Mathf.Lerp(VisibleCutoff, DissolvedCutoff, elapsed / _duration));
             yield return null;
             elapsed += Time.deltaTime;
         }
 
         SetCutoff(DissolvedCutoff);
+
+        // 지연이 디졸브 시간보다 길면 끝날 때 낸다.
+        if (!isSoundPlayed)
+        {
+            PlayDissolveSound();
+        }
 
         // 2. 비활성화 전에 핸들을 비워 OnDisable에서 실행 중인 자기 자신을 멈추지 않게 한다.
         _dissolveRoutine = null;
