@@ -868,6 +868,8 @@ MonoBehaviour:
   _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
   _headAnchor: {fileID: 5154298041144033021}
   _heightOffset: 0.55
+  _groggySoundCue: {fileID: 11400000, guid: 85cb60ed80ef5d94e9fb098972456dc3, type: 2}
+  _soundFadeOutTime: 0.35
 --- !u!114 &3409542931132911704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2371,6 +2373,7 @@ MonoBehaviour:
   _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
   _dissolveSoundCue: {fileID: 11400000, guid: 1e0108a0f22300a4ebb2db4bddf351df, type: 2}
+  _dissolveSoundDelay: 0.1
 --- !u!114 &4515013826210470252
 MonoBehaviour:
   m_ObjectHideFlags: 0
