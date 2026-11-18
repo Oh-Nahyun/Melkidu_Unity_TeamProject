@@ -26,24 +26,30 @@ Material:
     m_Ints: []
     m_Floats:
     - _BackFadePower: 1.1
-    - _BodyOpacity: 1.6
+    - _BodyAlpha: 0.8
+    - _BodyOpacity: 1.4
     - _CoreWidth: 0.03
+    - _Dissolve: 0
+    - _DissolveEdgeWidth: 0.08
     - _EmberDensity: 0.1
     - _EmberSpeed: 1.4
     - _EndTaper: 0.18
     - _Fade: 1
+    - _Flash: 0
     - _FlowSpeed: 2.5
     - _Ghost: 0
     - _GhostDarken: 0.55
     - _RimWidth: 0.18
     - _Seed: 0
     m_Colors:
-    - _BodyColor: {r: 0.9, g: 0.03, b: 0.05, a: 1}
-    - _BodyFrontColor: {r: 3, g: 0.1, b: 0.05, a: 1}
-    - _CoreColor: {r: 4.5, g: 1.8, b: 1, a: 1}
-    - _EmberColor: {r: 4, g: 1.2, b: 0.25, a: 1}
+    - _BodyColor: {r: 0.1, g: 0.045, b: 0.02, a: 1}
+    - _BodyFrontColor: {r: 0.4, g: 0.17, b: 0.05, a: 1}
+    - _CoreColor: {r: 1.8, g: 0.95, b: 0.4, a: 1}
+    - _DissolveEdgeColor: {r: 2, g: 0.5, b: 0.08, a: 1}
+    - _DissolveScale: {r: 9, g: 3, b: 0, a: 0}
+    - _EmberColor: {r: 1.8, g: 0.6, b: 0.12, a: 1}
     - _EmberGrid: {r: 36, g: 7, b: 0, a: 0}
-    - _RimColor: {r: 4, g: 0.22, b: 0.07, a: 1}
+    - _RimColor: {r: 1.2, g: 0.38, b: 0.1, a: 1}
     - _StreakContrast: {r: 0.3, g: 0.75, b: 0, a: 0}
     - _StreakScale: {r: 3, g: 22, b: 0, a: 0}
   m_BuildTextureStacks: []

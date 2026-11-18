@@ -122,13 +122,13 @@ public class EliteSwordWave : MonoBehaviour
 
         if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            Finish();
+            Finish(true);
             return;
         }
 
         if (TryDamage() && !_pierce)
         {
-            Finish();
+            Finish(true);
             return;
         }
 
@@ -141,7 +141,7 @@ public class EliteSwordWave : MonoBehaviour
 
         if (_traveled >= _range)
         {
-            Finish();
+            Finish(false);
         }
     }
 
@@ -174,11 +174,33 @@ public class EliteSwordWave : MonoBehaviour
         EliteParticleShadow.AttachToSolidParticles(visual);
     }
 
-    private void Finish()
+    // 패링 등으로 엘리트가 검기를 지울 때 부른다. 판정은 이번 프레임부터 바로 멈추고, 외형은 터지며 사라진다.
+    public void Dismiss()
+    {
+        ReleaseVisual(true);
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+
+    // isImpact: 벽·대상에 막혀 멈췄는지. 아니면 사거리 끝에 닿은 것이다.
+    private void Finish(bool isImpact)
     {
         EliteVfx.SpawnParticle(
             _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+        ReleaseVisual(isImpact);
         Destroy(gameObject);
+    }
+
+    // 초승달 검기 외형은 판정과 함께 지우지 않고 떼어 내 사라지는 연출을 마저 하게 한다.
+    private void ReleaseVisual(bool isImpact)
+    {
+        if (_slashVisual == null)
+        {
+            return;
+        }
+
+        _slashVisual.Release(_direction * _speed, isImpact);
+        _slashVisual = null;
     }
 
     private bool TryDamage()
