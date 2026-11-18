@@ -23,8 +23,8 @@ MonoBehaviour:
   _projectileRange: 6
   _parryable: 1
   _isHeavy: 0
-  _useInNormal: 1
-  _useInRage: 1
+  _useInNormal: 0
+  _useInRage: 0
   _minUseDistance: 4
   _maxUseDistance: 6.2
   _knockback: 0
@@ -43,3 +43,5 @@ MonoBehaviour:
   _projectileVisual: {fileID: 0}
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
+  _projectileDelay: 0
+  _releasesSwordWave: 0

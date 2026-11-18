@@ -25,7 +25,7 @@ MonoBehaviour:
   _isHeavy: 1
   _useInNormal: 0
   _useInRage: 1
-  _minUseDistance: 2.5
+  _minUseDistance: 0
   _maxUseDistance: 8
   _knockback: 0
   _finisher: {fileID: 0}
@@ -43,3 +43,5 @@ MonoBehaviour:
   _projectileVisual: {fileID: 0}
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
+  _projectileDelay: 0
+  _releasesSwordWave: 0
