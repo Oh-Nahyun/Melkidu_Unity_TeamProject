@@ -4241,6 +4241,7 @@ GameObject:
   - component: {fileID: 5491797646185416756}
   - component: {fileID: 2558462100348907030}
   - component: {fileID: 4156306491597747787}
+  - component: {fileID: 3081197050739799075}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4694,6 +4695,21 @@ MonoBehaviour:
   _fadeOutTime: 3
   _rageCrossfadeTime: 1.5
   _deathFadeOutTime: 4
+--- !u!114 &3081197050739799075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42cfbf0a73fcaa4f9307e7dc0d91aab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroggyBroadcaster
+  _parryStack: {fileID: 7970878621073773715}
+  _displayName: "\uD0C0\uB77D\uD55C \uAC80\uADC0"
+  _type: 0
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
