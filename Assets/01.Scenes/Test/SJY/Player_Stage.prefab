@@ -25,6 +25,8 @@ GameObject:
   - component: {fileID: 5293862010057565989}
   - component: {fileID: 4172839506172839501}
   - component: {fileID: 4172839506172839502}
+  - component: {fileID: 3969839173938423984}
+  - component: {fileID: 6524817986801629725}
   m_Layer: 8
   m_Name: Player_Stage
   m_TagString: Player
@@ -300,6 +302,7 @@ MonoBehaviour:
   _parryInvincibleDuration: 0.3
   _weaponSwitchInvincibleDuration: 0.6
   _dashInvincibleDuration: 0.3
+  _reviveInvincibleDuration: 1
 --- !u!114 &6549557571322280222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -313,6 +316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBlade
   _weaponSocketL: {fileID: 3600984929068979453}
+  _weaponSocketR: {fileID: 9173114783831387419}
+  _weaponSocketRDualBlade: {fileID: 6388337878374740864}
   _maxGauge: 100
   _parryGaugeReward: 10
   _attackHitGaugeReward: 1
@@ -350,6 +355,239 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bc5227b88e855346ba93454b39ac41b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHit
+  _guardBreakStunDuration: 1
+  _guardBreakKnockbackDistance: 1.5
+  _guardBreakKnockbackDuration: 0.2
+--- !u!114 &4172839506172839501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353a2fa8da79ae2428092800617052d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  _maxStamina: 100
+  _regenDelay: 1
+  _regenPerSecond: 30
+  _dashCost: 25
+  _chargeCostPerSecond: 20
+  _parryableGuardCostMultiplier: 3
+--- !u!114 &4172839506172839502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fcb0e85fa78de4b9a480d6b819ca1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBattleTracker
+  _isAlwaysInBattle: 0
+--- !u!114 &3969839173938423984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b763266032d4bd42a50377c3658d556, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSlashVfx
+  _rightBladeTip: {fileID: 2654297791433300904}
+  _rightDualBladeTip: {fileID: 4349636400835349056}
+  _leftBladeTip: {fileID: 9036110332995829633}
+  _oneHandSlashPrefab: {fileID: 3294244415946285010, guid: da9230c0595711f46bec13b3f7f0851e, type: 3}
+  _oneHandSlashes:
+  - _name: "\uD55C\uC190 1\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.2
+    _lifetime: 0.18
+    _radius: 1.5
+    _width: 1.1
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 2\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.2
+    _lifetime: 0.18
+    _radius: 1.5
+    _width: 1.1
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 3\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.2
+    _lifetime: 0.18
+    _radius: 1.5
+    _width: 1.1
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 4\uD0C0"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.22
+    _lifetime: 0.2
+    _radius: 1.6
+    _width: 1.2
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  - _name: "\uD55C\uC190 \uAC15\uACF5\uACA9"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.25
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.3
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 0
+    _endAngle: 0
+    _tilt: 0
+    _pitch: 0
+  _dualBladeSlashPrefab: {fileID: 1171053582483696701, guid: cb394aa9a6b45de4f9f2d8d1b852c023, type: 3}
+  _dualBladeSlashes:
+  - _name: "\uC30D\uAC80 1\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.5
+    _width: 1.8
+    _pivotOffset: {x: 0, y: 1.5, z: 0.5}
+    _startAngle: 150
+    _endAngle: -150
+    _tilt: 40
+    _pitch: -5
+  - _name: "\uC30D\uAC80 1\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 1
+    _blade: 1
+    _emitDuration: 0.12
+    _lifetime: 0.22
+    _radius: 1.3
+    _width: 1.5
+    _pivotOffset: {x: 0, y: 1.3, z: 0}
+    _startAngle: 140
+    _endAngle: -140
+    _tilt: 20
+    _pitch: 7
+  - _name: "\uC30D\uAC80 2\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 1.3
+    _width: 1.5
+    _pivotOffset: {x: 0, y: 1.2, z: 0}
+    _startAngle: -40
+    _endAngle: 200
+    _tilt: 0
+    _pitch: 15
+  - _name: "\uC30D\uAC80 2\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 1
+    _blade: 1
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 1.5
+    _width: 1.8
+    _pivotOffset: {x: 0, y: 1.2, z: 0}
+    _startAngle: -50
+    _endAngle: 260
+    _tilt: -50
+    _pitch: 10
+  - _name: "\uC30D\uAC80 3\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 0
+    _blade: 0
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: 80
+    _endAngle: -80
+    _tilt: 12
+    _pitch: 40
+  - _name: "\uC30D\uAC80 3\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 0
+    _blade: 1
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 1.75
+    _width: 1.4
+    _pivotOffset: {x: 0, y: 1, z: 0}
+    _startAngle: -80
+    _endAngle: 80
+    _tilt: -12
+    _pitch: 40
+  - _name: "\uC30D\uAC80 4\uD0C0 \uCCAB \uBC88\uC9F8"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 2
+    _width: 1.3
+    _pivotOffset: {x: 0, y: 1.7, z: 0.6}
+    _startAngle: -30
+    _endAngle: 150
+    _tilt: -65
+    _pitch: 5
+  - _name: "\uC30D\uAC80 4\uD0C0 \uB450 \uBC88\uC9F8"
+    _shape: 1
+    _blade: 1
+    _emitDuration: 0.15
+    _lifetime: 0.22
+    _radius: 2
+    _width: 1.3
+    _pivotOffset: {x: 0, y: 1.7, z: 0.6}
+    _startAngle: 30
+    _endAngle: -150
+    _tilt: 65
+    _pitch: 5
+  - _name: "\uC30D\uAC80 \uD68C\uC804 \uBCA0\uAE30"
+    _shape: 1
+    _blade: 0
+    _emitDuration: 0.35
+    _lifetime: 0.3
+    _radius: 2.3
+    _width: 1.9
+    _pivotOffset: {x: 0, y: 0.6, z: 0}
+    _startAngle: -180
+    _endAngle: 180
+    _tilt: 0
+    _pitch: 12
+--- !u!114 &6524817986801629725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ba2bf22cc85894e8fba7f8b6e81fe6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGameFeel
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
@@ -378,7 +616,7 @@ Transform:
   m_GameObject: {fileID: 2903319565530740404}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1, y: 1.5000001, z: -2.9}
+  m_LocalPosition: {x: 1, y: 1.4999999, z: -2.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -498,6 +736,38 @@ Transform:
   - {fileID: 662697082945151400}
   m_Father: {fileID: 1302945027709241121}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6388337878374740864
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5676699390514435932}
+  m_Layer: 0
+  m_Name: Socket_Weapon_R_Dual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &5676699390514435932
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6388337878374740864}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.74656093, y: 0.4943012, z: 0.07760206, w: 0.43851}
+  m_LocalPosition: {x: 0.027, y: -0.03, z: -0.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5190937633873171561}
+  m_Father: {fileID: 947910996993239062}
+  m_LocalEulerAnglesHint: {x: -47.009, y: 152.236, z: -100.713}
 --- !u!1 &9173114783831387419
 GameObject:
   m_ObjectHideFlags: 0
@@ -561,6 +831,73 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9090489698086589909}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &554252822480364509
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5676699390514435932}
+    m_Modifications:
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6788651240210253525, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+      propertyPath: m_Name
+      value: Sword_OneHand
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+--- !u!4 &4349636400835349056 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4317853921421126045, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+  m_PrefabInstance: {fileID: 554252822480364509}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5190937633873171561 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+  m_PrefabInstance: {fileID: 554252822480364509}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2250089542678295093
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -618,6 +955,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+--- !u!4 &2654297791433300904 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4317853921421126045, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+  m_PrefabInstance: {fileID: 2250089542678295093}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5800949421318178177 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
@@ -687,6 +1029,11 @@ PrefabInstance:
 --- !u!4 &662697082945151400 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5744605512738322356, guid: 58c8f2084862bd149bde19570d513113, type: 3}
+  m_PrefabInstance: {fileID: 5083067798706886172}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9036110332995829633 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4317853921421126045, guid: 58c8f2084862bd149bde19570d513113, type: 3}
   m_PrefabInstance: {fileID: 5083067798706886172}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7592324801100999720
@@ -766,6 +1113,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7240366711784113214, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4155276712172027050}
+    - targetCorrespondingSourceObject: {fileID: 7240366711784113214, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5676699390514435932}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8980437782815217653, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
       insertIndex: -1
@@ -818,34 +1168,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8641066529284345167, guid: 24a33f16a9d1bdd4c84f49a539c760c4, type: 3}
   m_PrefabInstance: {fileID: 7592324801100999720}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4172839506172839501
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2321596679535674934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 353a2fa8da79ae2428092800617052d9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
-  _maxStamina: 100
-  _regenDelay: 1
-  _regenPerSecond: 30
-  _dashCost: 25
-  _chargeCostPerSecond: 20
-  _parryableGuardCostMultiplier: 3
---- !u!114 &4172839506172839502
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2321596679535674934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2fcb0e85fa78de4b9a480d6b819ca1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerBattleTracker
-  _isAlwaysInBattle: 0
