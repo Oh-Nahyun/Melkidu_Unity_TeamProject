@@ -114,6 +114,10 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("판정이 열린 뒤(AnimEvent_HitOn) 몇 초 뒤에 투사체(검기)를 날릴지. 무기가 정면을 지나는 순간에 맞출 때 쓴다. 그 사이 패링되거나 공격이 끊기면 날리지 않는다. 판정이 닫히기(AnimEvent_HitOff) 전으로 잡는다.")]
     [SerializeField, Min(0f)] private float _projectileDelay;
 
+    // 패링 전조
+    [Tooltip("낫 궤적 공격에서 타격마다 '맞는 순간'이 판정 시작(AnimEvent_HitOn)보다 몇 초 뒤인지 (클립 기준 초, 콤보는 타격 순서대로). 낫 끝이 정면을 지나는 순간으로 잡는다. 낫 끝 번쩍임이 이 순간 직전에 켜져 이 순간에 꺼진다. 비우면 판정 시작 순간이다. 범위 공격은 판정 끝(피해가 들어가는 순간)을, 투사체는 투사체가 닿는 순간을 쓰므로 비워 둔다.")]
+    [SerializeField] private float[] _contactDelays = System.Array.Empty<float>();
+
     // 낫 궤적 + 검기
     [Tooltip("낫 궤적(WeaponTrace) 공격이 판정이 열릴 때 검기도 함께 날릴지. 검기는 투사체 설정(속도·사거리·발사 지연·외형·명중 효과)과 거리·반지름(폭의 절반)·높이를 쓴다. 낫에 이미 맞은 대상은 검기에 다시 맞지 않는다.")]
     [SerializeField] private bool _releasesSwordWave;
@@ -161,4 +165,29 @@ public class EliteAttackData : ScriptableObject
     public bool ProjectilePierce => _projectilePierce;
     public bool ReleasesSwordWave => _shape == EliteAttack.AttackShape.WeaponTrace && _releasesSwordWave;
     public float ProjectileDelay => _projectileDelay;
+
+    // 타격 하나가 플레이어에게 맞는 순간 (클립 기준 초). 낫 끝 패링 전조(번쩍임)를 이 순간에 맞춘다.
+    // 범위 공격은 피해가 들어가는 판정 끝, 낫 궤적은 판정 시작 + ContactDelay. 투사체는 투사체가 직접 번쩍이므로 false.
+    public bool TryGetContactTime(int hitIndex, float hitOnTime, float hitOffTime, out float contactTime)
+    {
+        contactTime = hitOnTime;
+
+        if (EliteAttackHitbox.UsesArea(this))
+        {
+            contactTime = hitOffTime;
+            return true;
+        }
+
+        if (_shape != EliteAttack.AttackShape.WeaponTrace)
+        {
+            return false;
+        }
+
+        if (_contactDelays.Length > 0)
+        {
+            contactTime += _contactDelays[Mathf.Clamp(hitIndex, 0, _contactDelays.Length - 1)];
+        }
+
+        return true;
+    }
 }

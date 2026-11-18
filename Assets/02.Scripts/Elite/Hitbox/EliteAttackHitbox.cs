@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,18 +8,16 @@ public static class EliteAttackHitbox
     // 이보다 짧은 방향 벡터는 방향을 정할 수 없는 것으로 본다(대상이 엘리트 중심에 겹쳐 있을 때).
     private const float MinDirectionSqr = 0.0001f;
 
-    // 범위 안 대상을 매 프레임 찾을 때(원거리 범위 공격 패링) 할당 없이 쓰는 버퍼.
-    private const int MaxAreaTargets = 8;
-    private static readonly Collider[] AreaTargets = new Collider[MaxAreaTargets];
-
     // 투사체·낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서 다루지 않는다.
     // damaged 를 넘기면 같은 타격의 다른 판정과 맞힌 대상을 공유해 두 번 맞지 않게 한다.
+    // deliver 를 넘기면 피해를 바로 넣지 않고 그쪽에 맡긴다 (맞는 순간을 보류하는 EliteHitQueue).
     public static void DealDamage(
         Transform origin,
         EliteAttackData attack,
         LayerMask targetMask,
         float sizeScale,
-        List<IDamageable> damaged = null
+        List<IDamageable> damaged = null,
+        Action<IDamageable, DamageInfo> deliver = null
     )
     {
         if (attack == null
@@ -45,7 +44,7 @@ public static class EliteAttackHitbox
             }
 
             damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
+            var info = new DamageInfo(
                 attack.Damage,
                 hit.bounds.center,
                 GetHitDirection(origin, attack, hit.bounds.center),
@@ -53,7 +52,16 @@ public static class EliteAttackHitbox
                 attack.IsHeavy,
                 attack.Knockback,
                 attack.Parryable
-            ));
+            );
+
+            if (deliver != null)
+            {
+                deliver(damageable, info);
+            }
+            else
+            {
+                damageable.TakeDamage(info);
+            }
         }
     }
 
@@ -68,47 +76,6 @@ public static class EliteAttackHitbox
         Vector3 outward = hitPoint - origin.position;
         outward.y = 0f;
         return outward.sqrMagnitude > MinDirectionSqr ? outward.normalized : origin.forward;
-    }
-
-    // 범위 공격(원·부채꼴·빔)의 판정 범위 안에 있는 첫 대상을 찾는다. 낫 궤적·투사체는 찾지 않는다.
-    public static bool TryFindTargetInArea(
-        Transform origin,
-        EliteAttackData attack,
-        LayerMask targetMask,
-        float sizeScale,
-        out Bounds targetBounds
-    )
-    {
-        targetBounds = default;
-        if (attack == null || !UsesArea(attack))
-            return false;
-
-        float radius = attack.Radius * sizeScale;
-        int count;
-
-        if (attack.Shape == EliteAttack.AttackShape.Line)
-        {
-            Vector3 start = GetProjectileOrigin(origin, attack, sizeScale);
-            Vector3 end = GetAttackEnd(origin, attack, sizeScale);
-            count = Physics.OverlapCapsuleNonAlloc(start, end, radius, AreaTargets, targetMask, QueryTriggerInteraction.Ignore);
-        }
-        else
-        {
-            Vector3 center = GetHitCenter(origin, attack, sizeScale);
-            count = Physics.OverlapSphereNonAlloc(center, radius, AreaTargets, targetMask, QueryTriggerInteraction.Ignore);
-        }
-
-        for (int i = 0; i < count; i++)
-        {
-            Bounds bounds = AreaTargets[i].bounds;
-            if (attack.Shape == EliteAttack.AttackShape.Fan && !IsInFan(origin, attack, bounds, sizeScale))
-                continue;
-
-            targetBounds = bounds;
-            return true;
-        }
-
-        return false;
     }
 
     // 판정 범위로 맞히는 공격인지 (낫 궤적·투사체·형태 없음이 아닌 공격).

@@ -32,6 +32,7 @@ public class EliteRig : MonoBehaviour
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
+    public EliteParryFeedback ParryFeedback { get; private set; }
 
     public float SizeScale => transform.lossyScale.y;
 
@@ -58,6 +59,7 @@ public class EliteRig : MonoBehaviour
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();
+        ParryFeedback = GetComponent<EliteParryFeedback>();
     }
 
     private void OnDestroy()
@@ -168,7 +170,9 @@ public class EliteRig : MonoBehaviour
         List<IDamageable> sharedDamaged = null
     )
     {
-        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale, Parryable, sharedDamaged);
+        ParticleSystem warningVfx = WeaponGlow != null ? WeaponGlow.GlintPrefab : null;
+        var wave = EliteSwordWave.Spawn(
+            attack, position, rotation, targetMask, SizeScale, Parryable, warningVfx, sharedDamaged);
 
         if (wave == null)
         {

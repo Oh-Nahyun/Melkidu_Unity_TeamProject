@@ -75,13 +75,13 @@ public class EliteAttack : MonoBehaviour
     private EliteVfxLeadCue _vfxLeadCue;
     private EliteWeaponTrace _trace;
 
+    // 맞는 순간의 피해를 한 프레임 보류해 그 사이에 패링을 받는다. 패링 가능 여부는 보류 중인 피해가 있는지로 정한다.
+    private readonly EliteHitQueue _hitQueue = new EliteHitQueue();
+
     private EliteAttackData _current;
     private int _attackStateHash;
     private bool _hitWindowOpen;
     private bool _parriedThisWindow;
-
-    // 맞은 뒤에는 같은 타격을 패링할 수 없다.
-    private bool _traceHitLanded;
 
     private EliteAttackData _activeFinisher;
 
@@ -94,16 +94,19 @@ public class EliteAttack : MonoBehaviour
     // 투사체를 늦게 날리는 코루틴(ProjectileDelay).
     private Coroutine _swordWaveRoutine;
 
+    // 공격이 플레이어에게 닿아 피해를 보류했을 때 부른다(맞은 대상 몸 중심). 엘리트가 멀어도 패링되도록 대리 판정을 그 자리에 둔다.
+    public event Action<Vector3> ContactQueued;
+
     public EliteAttackData Current => _current;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
-    public bool IsParryableAttack => _hitWindowOpen
-        && _current != null
-        && _current.Parryable
-        && !_parriedThisWindow
-        && !_traceHitLanded;
+    // 기획: 공격이 맞는 순간에만 패링할 수 있다. 맞는 순간의 피해를 보류한 한 프레임 동안 true 다.
+    public bool IsParryableAttack => _hitQueue.IsParryable;
 
-    public bool IsHeavyAttack => IsParryableAttack && _current.IsHeavy;
+    public bool IsHeavyAttack => IsParryableAttack && _hitQueue.PendingAttack.IsHeavy;
+
+    // 지금 패링하면 막히는 공격 (보류 중인 피해의 공격). 마무리 범위 공격처럼 현재 공격과 다를 수 있다.
+    public EliteAttackData ParryingAttack => _hitQueue.PendingAttack;
 
     public EliteAttackData GetAttack(int index)
     {
@@ -142,7 +145,14 @@ public class EliteAttack : MonoBehaviour
         _vfxLeadCue = new EliteVfxLeadCue(_rig, _states, _timeline, _effects);
 
         _trace = new EliteWeaponTrace(
-            transform, _tracePoints, _traceRadius, _traceMaxHeight, _traceGroundMargin, _rig.SizeScale);
+            transform,
+            _tracePoints,
+            _traceRadius,
+            _traceMaxHeight,
+            _traceGroundMargin,
+            _rig.SizeScale,
+            (target, info) => QueueHit(_current, target, info)
+        );
         if (!_trace.IsUsable && HasWeaponTraceAttack())
         {
             Debug.LogError("[EliteAttack] 낫 궤적 공격이 있는데 궤적 기준점(Trace Points)이 비어 있습니다. 궤적 공격은 데미지를 주지 못합니다.", this);
@@ -152,6 +162,7 @@ public class EliteAttack : MonoBehaviour
     private void OnDisable()
     {
         _trace?.End();
+        _hitQueue.Clear();
         StopFinisherFeedback();
         StopSwordWaveRelease();
     }
@@ -168,24 +179,25 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
+    // 지난 프레임에 보류한 피해를 넣는다. 플레이어의 패링 판정(Update)이 끝난 뒤라 그 사이 패링됐으면 이미 비워져 있다.
     // 낫 궤적은 애니메이터가 뼈대를 움직인 뒤에 검사해야 이번 프레임의 낫 위치를 읽는다.
     private void LateUpdate()
     {
+        if (_rig.IsDead)
+        {
+            _hitQueue.Clear();
+            _trace.End();
+            return;
+        }
+
+        _hitQueue.Flush();
+
         if (!_trace.IsActive)
         {
             return;
         }
 
-        if (_rig.IsDead)
-        {
-            _trace.End();
-            return;
-        }
-
-        if (_trace.Tick(_rig.SizeScale))
-        {
-            _traceHitLanded = true;
-        }
+        _trace.Tick(_rig.SizeScale);
 
         // AnimEvent_HitOff 로 창이 닫힌 프레임까지 검사한 뒤 끝낸다.
         if (!_hitWindowOpen)
@@ -267,9 +279,29 @@ public class EliteAttack : MonoBehaviour
         }
 
         // 투사체·낫 궤적은 DealDamage 가 거른다. 낫 궤적과 마무리 범위는 맞힌 대상을 공유해 한 번만 맞힌다.
+        // 범위 공격은 이 순간이 맞는 순간이라 피해를 보류해 패링을 받는다.
         List<IDamageable> damaged = _trace.DamagedThisWindow;
-        EliteAttackHitbox.DealDamage(transform, attack, _targetMask, _rig.SizeScale, damaged);
-        EliteAttackHitbox.DealDamage(transform, finisher, _targetMask, _rig.SizeScale, damaged);
+        EliteAttackHitbox.DealDamage(
+            transform, attack, _targetMask, _rig.SizeScale, damaged, (target, info) => QueueHit(attack, target, info));
+
+        if (finisher != null)
+        {
+            EliteAttackHitbox.DealDamage(
+                transform, finisher, _targetMask, _rig.SizeScale, damaged, (target, info) => QueueHit(finisher, target, info));
+        }
+    }
+
+    // 패링할 수 있는 공격은 맞는 순간의 피해를 한 프레임 보류하고, 아니면 바로 넣는다.
+    private void QueueHit(EliteAttackData attack, IDamageable target, DamageInfo info)
+    {
+        if (attack == null || !attack.Parryable)
+        {
+            target.TakeDamage(info);
+            return;
+        }
+
+        _hitQueue.Enqueue(target, info, attack);
+        ContactQueued?.Invoke(info.HitPoint);
     }
 
     public void StopActiveVfx()
@@ -277,38 +309,20 @@ public class EliteAttack : MonoBehaviour
         _effects?.StopActiveVfx();
     }
 
-    // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다. 패링된 타격의 마무리 효과·늦게 날릴 검기도 취소한다.
+    // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다. 패링된 타격의 보류한 피해·마무리 효과·늦게 날릴 검기도 취소한다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
+        _hitQueue.Clear();
         StopSwordWaveRelease();
         StopFinisherFeedback();
         CloseHitWindow();
     }
 
-    // 원거리 범위 공격(솟구치기·대지 빔 등)을 패링할 위치. 판정 범위 안에 대상이 있으면 대상 몸에서 엘리트 쪽으로 조금 앞을 돌려준다.
-    // 플레이어 패링은 플레이어 주변에서 엘리트를 찾으므로, 엘리트가 멀리 있으면 이 위치에 패링 판정을 대신 둔다(EliteParryable).
-    public bool TryGetAreaParryPoint(float offset, out Vector3 point)
-    {
-        point = default;
-        if (!IsParryableAttack)
-            return false;
-
-        float sizeScale = _rig.SizeScale;
-        if (!EliteAttackHitbox.TryFindTargetInArea(transform, _current, _targetMask, sizeScale, out Bounds target))
-            return false;
-
-        Vector3 toElite = transform.position - target.center;
-        toElite.y = 0f;
-        Vector3 direction = toElite.sqrMagnitude > 0f ? toElite.normalized : transform.forward;
-
-        point = target.center + direction * (offset * sizeScale);
-        return true;
-    }
-
     public void CancelAttack()
     {
         _attackCancelled = true;
+        _hitQueue.Clear();
         _hitCue.Disarm();
         _vfxLeadCue.Disarm();
         StopFinisherFeedback();
@@ -322,7 +336,6 @@ public class EliteAttack : MonoBehaviour
         _attackStateHash = stateHash;
         _hitWindowOpen = true;
         _parriedThisWindow = false;
-        _traceHitLanded = false;
 
         // 맞힌 대상 목록은 판정 창마다 새로 시작한다. 낫 궤적이 시작될 때만 비우면, 낫에 맞은 대상이
         // 다음 낫 공격 전까지 범위 공격(내려찍기 등)에 걸러져 피해를 받지 않는다.

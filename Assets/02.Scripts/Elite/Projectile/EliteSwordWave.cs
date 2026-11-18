@@ -7,6 +7,8 @@ using UnityEngine.Rendering;
 // 플레이어의 패링 판정(Update)이 먼저 돌아야 가까이서 날린 검기도 미리 누른 패링으로 막을 수 있어, 실행 순서를 뒤로 미룬다.
 // 투사체 자체를 패링할 수 있다(IParryable). 플레이어 패링은 주변 Enemy 레이어 콜라이더에서 대상을 찾으므로 작은 콜라이더를 단다.
 // 엘리트가 멀리 있어도 날아온 투사체만 맞받아치며, 패링 누적은 오르지 않는다(체력·쌍검 보상은 플레이어 쪽에서 받는다).
+// 기획: 맞는 순간이 패링을 누른 뒤 0.2초 안이면 패링이다. 그래서 대상에 닿은 프레임의 피해를 한 프레임 보류하고 그동안만 패링을 받는다.
+// 전조: 대상에 닿기 직전(0.15초 전)에 투사체가 번쩍인다. 번쩍이는 동안 누르면 패링된다.
 [DefaultExecutionOrder(100)]
 public class EliteSwordWave : MonoBehaviour, IParryable
 {
@@ -14,6 +16,20 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
     // 패링 판정 콜라이더 반지름 (m, 엘리트 크기 1 기준). 검기 폭 전체로 잡으면 너무 먼 곳에서도 패링되어 작게 둔다.
     private const float ParryColliderRadius = 0.25f;
+
+    // 대상에 닿기 몇 초 전에 번쩍일지. 플레이어가 패링을 받는 시간(누른 뒤 0.2초)보다 조금 짧게 둔다.
+    // 맞는 순간은 닿은 다음 프레임에 판정되므로, 0.2초로 두면 번쩍임 첫 프레임에 누를 때 경계에 걸려 가드가 된다.
+    // 낫 끝 번쩍임 길이(EliteWeaponGlow.FlashDuration)와 같게 맞춘다.
+    private const float WarningLeadTime = 0.15f;
+
+    private const int MaxHits = 8;
+
+    private readonly Collider[] _hits = new Collider[MaxHits];
+
+    // 대상에 닿아 한 프레임 보류한 피해.
+    private readonly List<IDamageable> _pendingTargets = new List<IDamageable>();
+    private readonly List<DamageInfo> _pendingInfos = new List<DamageInfo>();
+    private int _pendingFrame;
 
     // 같은 타격의 낫 궤적과 공유할 수 있다. 공유하면 낫에 맞은 대상은 검기에 다시 맞지 않는다.
     private List<IDamageable> _damaged;
@@ -41,6 +57,10 @@ public class EliteSwordWave : MonoBehaviour, IParryable
     private EliteParryable _owner;
     private bool _isParried;
 
+    // 닿기 전 번쩍임. 검기는 외형이 번쩍이고, 그 밖의 투사체(돌)는 이 효과를 붙인다.
+    private ParticleSystem _warningVfx;
+    private bool _hasWarned;
+
     private EliteSwordWaveVisual _visual;
     private EliteSlashWaveVisual _slashVisual;
     private float _sizeScale = 1f;
@@ -48,7 +68,12 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
     public event Action<EliteSwordWave> Destroyed;
 
-    public bool IsParryableAttackActive => _initialized && _isParryable && !_isParried && isActiveAndEnabled;
+    // 맞는 순간(대상에 닿아 피해를 보류한 한 프레임)에만 패링할 수 있다.
+    public bool IsParryableAttackActive => _initialized
+        && _isParryable
+        && !_isParried
+        && _pendingTargets.Count > 0
+        && isActiveAndEnabled;
 
     public bool IsHeavyAttackActive => IsParryableAttackActive && _ignoresDashInvincibility;
 
@@ -61,6 +86,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         LayerMask targetMask,
         float sizeScale,
         EliteParryable owner,
+        ParticleSystem warningVfx,
         List<IDamageable> sharedDamaged = null
     )
     {
@@ -74,6 +100,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         waveObject.transform.SetPositionAndRotation(position, rotation);
 
         EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
+        wave._warningVfx = warningVfx;
         wave.Initialize(attack, targetMask, sizeScale, owner, sharedDamaged);
 
         return wave;
@@ -138,6 +165,18 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             return;
         }
 
+        // 지난 프레임에 닿아 보류한 피해를 넣는다. 그 사이 패링됐으면 이 투사체는 이미 지워졌다.
+        if (_pendingTargets.Count > 0 && _pendingFrame < Time.frameCount)
+        {
+            DeliverPendingHits();
+
+            if (!_pierce)
+            {
+                Finish(true);
+                return;
+            }
+        }
+
         float step = _speed * Time.deltaTime;
         Vector3 previous = transform.position;
 
@@ -150,11 +189,14 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             return;
         }
 
-        if (TryDamage() && !_pierce)
+        // 패링할 수 없는 투사체는 닿는 즉시 피해가 들어가므로 관통하지 않으면 여기서 멈춘다.
+        if (QueueContacts() && !_pierce)
         {
             Finish(true);
             return;
         }
+
+        TryWarn();
 
         _visual?.UpdateFade(_traveled, _range);
 
@@ -221,7 +263,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             return ParryResult.Blocked;
         }
 
-        ParryResult result = _owner.OnProjectileParried(_attack);
+        ParryResult result = _owner.OnProjectileParried(_attack, transform.position);
         if (result == ParryResult.Blocked)
         {
             return result;
@@ -268,14 +310,17 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         _slashVisual = null;
     }
 
-    private bool TryDamage()
+    // 대상에 닿으면 피해를 바로 넣지 않고 한 프레임 보류한다. 패링할 수 없는 투사체는 바로 넣고 true 를 돌려준다.
+    private bool QueueContacts()
     {
-        Collider[] hits = Physics.OverlapSphere(
-            transform.position, _radius, _targetMask, QueryTriggerInteraction.Ignore);
-        bool hitAny = false;
+        bool deliveredNow = false;
 
-        foreach (Collider hit in hits)
+        int count = Physics.OverlapSphereNonAlloc(
+            transform.position, _radius, _hits, _targetMask, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
         {
+            Collider hit = _hits[i];
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
             if (damageable == null || _damaged.Contains(damageable))
             {
@@ -283,11 +328,71 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             }
 
             _damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
-                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
-            hitAny = true;
+            var info = new DamageInfo(
+                _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable);
+
+            if (!_isParryable)
+            {
+                damageable.TakeDamage(info);
+                deliveredNow = true;
+                continue;
+            }
+
+            _pendingTargets.Add(damageable);
+            _pendingInfos.Add(info);
+            _pendingFrame = Time.frameCount;
         }
 
-        return hitAny;
+        return deliveredNow;
+    }
+
+    private void DeliverPendingHits()
+    {
+        for (int i = 0; i < _pendingTargets.Count; i++)
+        {
+            IDamageable target = _pendingTargets[i];
+            if (target is UnityEngine.Object targetObject && targetObject == null)
+            {
+                continue;
+            }
+
+            target.TakeDamage(_pendingInfos[i]);
+        }
+
+        _pendingTargets.Clear();
+        _pendingInfos.Clear();
+    }
+
+    // 날아가는 앞쪽에서 대상에 닿기까지 남은 시간이 WarningLeadTime 이하가 되면 한 번 번쩍인다. 번쩍임은 닿는 순간에 끝난다.
+    private void TryWarn()
+    {
+        if (_hasWarned || !_isParryable)
+        {
+            return;
+        }
+
+        float lookAhead = _speed * WarningLeadTime;
+        if (!Physics.SphereCast(
+                transform.position, _radius, _direction, out RaycastHit hit, lookAhead, _targetMask,
+                QueryTriggerInteraction.Ignore))
+        {
+            return;
+        }
+
+        _hasWarned = true;
+        float timeToContact = hit.distance / _speed;
+
+        if (_slashVisual != null)
+        {
+            _slashVisual.PlayWarning(timeToContact);
+            return;
+        }
+
+        if (_warningVfx != null)
+        {
+            ParticleSystem warning = Instantiate(_warningVfx, transform);
+            warning.transform.localPosition = Vector3.zero;
+            warning.Play(true);
+        }
     }
 }

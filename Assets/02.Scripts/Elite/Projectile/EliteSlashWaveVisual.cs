@@ -178,6 +178,10 @@ public class EliteSlashWaveVisual : MonoBehaviour
     private float _sparkDebt;
     private float _debrisDebt;
 
+    // 대상에 닿기 직전 번쩍임 (패링 전조). 시작 시각과 길이.
+    private float _warningStartTime = float.NegativeInfinity;
+    private float _warningDuration;
+
     // 끝난 뒤 사라지는 연출 상태.
     private bool _released;
     private EndStyle _endStyle;
@@ -237,7 +241,20 @@ public class EliteSlashWaveVisual : MonoBehaviour
         _lastTraveled = traveled;
         EmitWhileFlying(step);
 
-        ApplyLayers(1f, 0f, 1f);
+        ApplyLayers(1f, GetWarningFlash(), 1f);
+    }
+
+    // 대상에 닿기 직전(패링 전조) 검기가 번쩍인다. duration 뒤 닿는 순간에 번쩍임이 끝난다.
+    public void PlayWarning(float duration)
+    {
+        _warningStartTime = Time.time;
+        _warningDuration = Mathf.Max(0.01f, duration);
+    }
+
+    private float GetWarningFlash()
+    {
+        float t = (Time.time - _warningStartTime) / _warningDuration;
+        return t >= 0f && t <= 1f ? Mathf.Sin(t * Mathf.PI) : 0f;
     }
 
     // 검기가 끝날 때 EliteSwordWave 가 부른다. 판정에서 떨어져 나와 사라지는 연출을 마치고 스스로 지워진다.
