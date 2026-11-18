@@ -105,6 +105,10 @@ public class BossDashComboPattern : BossPatternBase
 
         yield return DashUntilArrived();
         Animator.SetTrigger(UseAirAttackComboHash);
+
+        // 보라 예고 : 검기는 패링할 수 없으므로 검에 검보라 연기를 감아 알린다
+        FlashWeapon(BossTelegraphType.Unparryable);
+
         yield return WaitUntilState(AirAttackComboStateHash, false);
 
         yield return WaitAirComboWithSwordWaves();

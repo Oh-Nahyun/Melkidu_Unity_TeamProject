@@ -76,6 +76,10 @@ public class BossStealthSlamPattern : BossPatternBase
         BossMove.ExitStealth();
         SetInvulnerable(false);
         Animator.SetTrigger(UseStealthSlamHash);
+
+        // 보라 예고 : 다시 나타나며 검에 검보라 연기를 감아, 패링할 수 없는 공격임을 알린다
+        FlashWeapon(BossTelegraphType.Unparryable);
+
         yield return WaitForStateProgress(StealthSlamStartStateHash, _slamStartEndTiming);
 
         // 3. 내려찍기 : 플레이어 앞까지 돌진

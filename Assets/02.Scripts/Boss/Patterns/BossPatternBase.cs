@@ -6,6 +6,9 @@ public abstract class BossPatternBase : MonoBehaviour
     [Header("패턴 설정 데이터")]
     [SerializeField] private BossPatternDataSO _patternData;
 
+    [Header("빨강 예고 공격: 타격 몇 초 전부터 패링을 받아 줄지")]
+    [SerializeField, Min(0f)] private float _parryWindowLeadTime = 0.3f;
+
     /// <summary>
     /// 보스 패턴 설정값
     /// </summary>
@@ -26,10 +29,26 @@ public abstract class BossPatternBase : MonoBehaviour
     /// </summary>
     protected Animator Animator { get; private set; }
 
+    /// <summary>
+    /// 보스 공격 예고 표시 (없으면 null)
+    /// </summary>
+    protected BossTelegraph Telegraph { get; private set; }
+
+    /// <summary>
+    /// 빨강 예고 공격의 패링 창을 여닫는 보스 패링 클래스
+    /// </summary>
+    private BossParryable _parryable;
+
+    // 지금 패턴이 빨강 예고 공격을 준비 중인지, 그 공격의 패링 창을 열었는지
+    private bool _isParryableStrikeActive;
+    private bool _isParryWindowOpened;
+
     protected virtual void Awake()
     {
         BossMove = GetComponentInParent<BossMove>();
         Animator = GetComponentInParent<Animator>();
+        Telegraph = GetComponentInParent<BossTelegraph>();
+        _parryable = GetComponentInParent<BossParryable>();
     }
 
     public virtual bool IsConditional => false;
@@ -50,6 +69,7 @@ public abstract class BossPatternBase : MonoBehaviour
         yield return RunPattern();
 
         IsRunning = false;
+        ResetTelegraph();
         CleanUp();
     }
 
@@ -58,6 +78,7 @@ public abstract class BossPatternBase : MonoBehaviour
         if (!IsRunning) return;
 
         IsRunning = false;
+        ResetTelegraph();
         CleanUp();
     }
 
@@ -66,5 +87,87 @@ public abstract class BossPatternBase : MonoBehaviour
     protected virtual void CleanUp()
     {
         // TODO : 패턴으로 인해 바뀐 부분 되돌리기
+    }
+
+    // 무기 예고로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다
+    protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false)
+    {
+        if (Telegraph == null) return;
+
+        Telegraph.FlashWeapon(type, isLeftHand);
+    }
+
+    // 빨강 예고 공격을 시작한다. 칼날에 검붉은 섬광을 흘리고, 타격 직전에 패링 창을 열 준비를 한다
+    protected void BeginParryableStrike()
+    {
+        CloseParryWindow();
+
+        _isParryableStrikeActive = true;
+        FlashWeapon(BossTelegraphType.Parryable);
+    }
+
+    // 빨강 예고 공격의 타격까지 남은 시간을 알린다. 남은 시간이 패링 창 길이 안으로 들어오면 패링 창을 연다
+    protected void TickParryableStrike(float secondsToImpact)
+    {
+        if (!_isParryableStrikeActive || _isParryWindowOpened) return;
+        if (secondsToImpact > _parryWindowLeadTime) return;
+
+        _isParryWindowOpened = true;
+
+        if (_parryable != null)
+            _parryable.OpenParryWindow();
+    }
+
+    // 빨강 예고 공격의 타격 순간. 패링 창을 닫고, 그 전에 플레이어가 패링했으면 true 를 돌려준다
+    protected bool EndParryableStrike()
+    {
+        // 패링에 성공하면 BossParryable 이 스스로 창을 닫으므로, 열어 둔 창이 닫혀 있으면 패링당한 것이다
+        bool wasParried = _isParryWindowOpened && _parryable != null && !_parryable.IsParryableAttackActive;
+
+        CloseParryWindow();
+
+        return wasParried;
+    }
+
+    // stateHash 상태가 timing(정규화 시간)에 닿기까지 남은 시간(초)을 구한다.
+    // 그 상태로 넘어가는 중이면 다음 상태 기준으로 구하고, 아직 그 상태가 아니면 false
+    protected bool TryGetSecondsToTiming(int stateHash, float timing, out float seconds)
+    {
+        AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);
+
+        if (Animator.IsInTransition(0))
+        {
+            AnimatorStateInfo nextStateInfo = Animator.GetNextAnimatorStateInfo(0);
+
+            if (nextStateInfo.shortNameHash == stateHash)
+                stateInfo = nextStateInfo;
+        }
+
+        if (stateInfo.shortNameHash != stateHash)
+        {
+            seconds = 0f;
+            return false;
+        }
+
+        seconds = (timing - stateInfo.normalizedTime) * stateInfo.length;
+        return true;
+    }
+
+    // 패턴이 끝나거나 끊기면 열어 둔 패링 창을 닫고 남은 무기 예고를 멈춘다
+    private void ResetTelegraph()
+    {
+        CloseParryWindow();
+
+        if (Telegraph != null)
+            Telegraph.StopAll();
+    }
+
+    private void CloseParryWindow()
+    {
+        if (_isParryWindowOpened && _parryable != null)
+            _parryable.CloseParryWindow();
+
+        _isParryableStrikeActive = false;
+        _isParryWindowOpened = false;
     }
 }

@@ -111,17 +111,27 @@ public class BossJumpAirSlashPattern : BossPatternBase
         BossMove.Stop();
         _groundY = BossMove.transform.position.y;
 
+        // 1타는 빨강 예고 : 몸을 돌리는 동안 칼날에 검붉은 섬광을 흘리고, 그어 올리기 직전에 패링 창을 연다
+        BeginParryableStrike();
+
         yield return TurnToPlayer();
 
         Animator.SetTrigger(UseJumpAirSlashHash);
 
-        yield return WaitForProgress(_upSlashTiming);
-        DealUpSlashDamage();
+        yield return WaitForProgress(_upSlashTiming, true);
 
-        yield return WaitForProgress(_airSlashTiming);
+        bool wasParried = EndParryableStrike();
+
+        if (!wasParried)
+            DealUpSlashDamage();
+
+        // 2타 X자 검기는 보라 예고 : 정점으로 솟구치는 동안 검에 검보라 연기를 감는다
+        FlashWeapon(BossTelegraphType.Unparryable);
+
+        yield return WaitForProgress(_airSlashTiming, false);
         LaunchSwordWave();
 
-        yield return WaitForProgress(_fallStartTiming);
+        yield return WaitForProgress(_fallStartTiming, false);
         yield return FallToGround();
         yield return WaitWhileLanding();
     }
@@ -165,12 +175,16 @@ public class BossJumpAirSlashPattern : BossPatternBase
         }
     }
 
-    private IEnumerator WaitForProgress(float timing)
+    // timing 까지 기다린다. isParryableStrike 면 그동안 타격까지 남은 시간에 맞춰 패링 창을 연다
+    private IEnumerator WaitForProgress(float timing, bool isParryableStrike)
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (Time.time < timeoutTime)
         {
+            if (isParryableStrike && TryGetSecondsToTiming(JumpAirSlashStateHash, timing, out float secondsToImpact))
+                TickParryableStrike(secondsToImpact);
+
             AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);
 
             if (stateInfo.shortNameHash == JumpAirSlashStateHash && stateInfo.normalizedTime >= timing) yield break;
@@ -239,7 +253,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
             _damagedTargets.Add(damageable);
             damageable.TakeDamage(new DamageInfo(GetDamage(), hit.bounds.center, bossTransform.forward, false,
-                _ignoresDashInvincibility));
+                _ignoresDashInvincibility, isParryable: true));
         }
     }
 

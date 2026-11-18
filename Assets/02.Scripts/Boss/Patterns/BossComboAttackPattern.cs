@@ -36,6 +36,9 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("마지막 공격에서 검 손잡이가 바닥에 꽂히는 시점 (ComboAttack5 정규화 시간)")]
     [SerializeField, Range(0f, 1f)] private float _finalImpactTiming = 0.26f;
 
+    [Header("공격마다 칼이 닿는 시점 (ComboAttack1~5 정규화 시간). 2타 이상 콤보의 마지막 공격을 빨강 예고(패링 가능)로 쓴다")]
+    [SerializeField] private float[] _hitTimings = { 0.12f, 0.16f, 0.18f, 0.2f, 0.26f };
+
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
@@ -57,6 +60,13 @@ public class BossComboAttackPattern : BossPatternBase
     private const float GroundCheckStartHeight = 1f;
 
     private const float GroundCheckDistance = 3f;
+
+    /// <summary>
+    /// 마지막 공격을 빨강 예고(패링 가능)로 쓰는 최소 콤보 횟수와, 빨강 예고가 아닌 공격을 나타내는 시점 값
+    /// </summary>
+    private const int MinParryableComboCount = 2;
+
+    private const float NoStrikeTiming = -1f;
 
     /// <summary>
     /// 칼끝 위치를 알려 주는 보스 검 트레일
@@ -97,14 +107,31 @@ public class BossComboAttackPattern : BossPatternBase
             bool isLastAttack = i == comboCount - 1;
             float endTiming = isLastAttack ? _lastAttackEndTiming : _nextAttackTiming;
             bool isFinalSlam = i == ComboStateHashes.Length - 1;
+            bool isParryableStrike = isLastAttack && IsParryableCombo(comboCount);
 
-            yield return WaitForAttackProgress(ComboStateHashes[i], endTiming, isFinalSlam);
+            yield return WaitForAttackProgress(ComboStateHashes[i], endTiming, isFinalSlam,
+                isParryableStrike ? GetHitTiming(i) : NoStrikeTiming);
 
             if (!isLastAttack)
             {
                 Animator.SetInteger(ComboAttackCountHash, i + 1);
+
+                // 다음 공격이 마지막 공격이면, 그 공격으로 넘어가는 지금 검을 빨갛게 번쩍여 미리 알린다
+                if (i + 1 == comboCount - 1 && IsParryableCombo(comboCount))
+                    BeginParryableStrike();
             }
         }
+    }
+
+    // 1타로 끝나는 콤보는 칼이 너무 빨리 닿아 예고를 볼 틈이 없으므로, 2타 이상일 때만 마지막 공격을 빨강 예고로 쓴다
+    private static bool IsParryableCombo(int comboCount)
+    {
+        return comboCount >= MinParryableComboCount;
+    }
+
+    private float GetHitTiming(int attackIndex)
+    {
+        return (attackIndex < _hitTimings.Length) ? _hitTimings[attackIndex] : _nextAttackTiming;
     }
 
     protected override void CleanUp()
@@ -137,17 +164,31 @@ public class BossComboAttackPattern : BossPatternBase
         return Random.Range(minCount, maxCount + 1);
     }
 
-    // playsFinalImpact 가 true 면 검 손잡이가 바닥에 꽂히는 시점에 폭발을 한 번 터뜨린다
-    private IEnumerator WaitForAttackProgress(int stateHash, float endTiming, bool playsFinalImpact)
+    // playsFinalImpact 가 true 면 검 손잡이가 바닥에 꽂히는 시점에 폭발을 한 번 터뜨린다.
+    // strikeTiming 이 0 이상이면 빨강 예고 공격으로 보고, 그 시점 직전에 패링 창을 열었다가 그 시점에 닫는다
+    private IEnumerator WaitForAttackProgress(int stateHash, float endTiming, bool playsFinalImpact,
+        float strikeTiming)
     {
         float timeoutTime = Time.time + _maxAttackWaitTime;
         bool hasPlayedImpact = false;
+        bool isStrikePending = strikeTiming >= 0f;
 
         while (Time.time < timeoutTime)
         {
             if (_lookAtPlayerWhileAttacking)
             {
                 BossMove.LookAtPlayer();
+            }
+
+            if (isStrikePending && TryGetSecondsToTiming(stateHash, strikeTiming, out float secondsToImpact))
+            {
+                TickParryableStrike(secondsToImpact);
+
+                if (secondsToImpact <= 0f)
+                {
+                    EndParryableStrike();
+                    isStrikePending = false;
+                }
             }
 
             AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);

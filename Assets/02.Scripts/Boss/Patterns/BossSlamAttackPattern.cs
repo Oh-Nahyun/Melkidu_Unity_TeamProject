@@ -61,11 +61,16 @@ public class BossSlamAttackPattern : BossPatternBase
 
         yield return TurnToPlayer();
 
+        // 빨강 예고 : 칼날에 검붉은 섬광을 흘려 패링할 수 있는 공격임을 알리고, 타격 직전에 패링 창을 연다
         Animator.SetTrigger(UseSlamAttackHash);
+        BeginParryableStrike();
         yield return WaitForAttackProgress(_impactTiming);
 
+        bool wasParried = EndParryableStrike();
         PlayImpactEffect();
-        DealDamage();
+
+        if (!wasParried)
+            DealDamage();
 
         yield return WaitUntilSlamFinished();
     }
@@ -115,7 +120,8 @@ public class BossSlamAttackPattern : BossPatternBase
                 hit.bounds.center,
                 bossTransform.forward,
                 false,
-                _ignoresDashInvincibility
+                _ignoresDashInvincibility,
+                isParryable: true
             ));
         }
     }
@@ -161,6 +167,9 @@ public class BossSlamAttackPattern : BossPatternBase
 
         while (Time.time < timeoutTime)
         {
+            if (TryGetSecondsToTiming(SlamAttackStateHash, endTiming, out float secondsToImpact))
+                TickParryableStrike(secondsToImpact);
+
             AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);
             bool isTargetState = stateInfo.shortNameHash == SlamAttackStateHash && !Animator.IsInTransition(0);
 
