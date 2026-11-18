@@ -598,6 +598,7 @@ GameObject:
   - component: {fileID: 8565432023455297478}
   - component: {fileID: 9202672907294065522}
   - component: {fileID: 483817656383261684}
+  - component: {fileID: 3409542931132911704}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -867,6 +868,19 @@ MonoBehaviour:
   _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
   _headAnchor: {fileID: 5154298041144033021}
   _heightOffset: 0.55
+--- !u!114 &3409542931132911704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b156a1b7c45c784d8d2a5133b8c1dd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterDeathSound
+  _deathCue: {fileID: 11400000, guid: b2ad70113d76ae34d8ac5840056b5acd, type: 2}
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -2356,6 +2370,7 @@ MonoBehaviour:
   _targetRenderer: {fileID: 8233965789050915322}
   _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
+  _dissolveSoundCue: {fileID: 11400000, guid: 1e0108a0f22300a4ebb2db4bddf351df, type: 2}
 --- !u!114 &4515013826210470252
 MonoBehaviour:
   m_ObjectHideFlags: 0
