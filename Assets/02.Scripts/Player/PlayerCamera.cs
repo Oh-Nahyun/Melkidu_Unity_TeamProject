@@ -35,12 +35,16 @@ public class PlayerCamera : MonoBehaviour
 
     [SerializeField] private float _lockOnRecenterSmoothTime = 0.2f; // 벗어난 대상을 중앙 영역 가장자리로 되돌리는 시간
 
+    [Header("무기 전환 구도 설정값")]
+    [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
+
     private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
     private float _yaw;
     private float _pitch;
     private float _yawVelocity;
     private float _distanceVelocity;
+    private float _distanceOffset;
 
     private Camera _mainCamera;
     private Transform _cameraTransform;
@@ -147,7 +151,17 @@ public class PlayerCamera : MonoBehaviour
             distance = Mathf.Max(distance, bossCameraDistance);
         }
 
-        return distance;
+        return distance + _distanceOffset;
+    }
+
+    public void BeginWeaponSwitchZoom()
+    {
+        _distanceOffset = _weaponSwitchDistanceOffset;
+    }
+
+    public void EndWeaponSwitchZoom()
+    {
+        _distanceOffset = 0f;
     }
 
     private float GetCombatRangeDistance()
