@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 모델 자식 오브젝트(Animator가 있는 Demon)에 붙여, 받은 애니메이션 이벤트를 루트의 기능 컴포넌트로 넘긴다.
 // 애니메이션 이벤트는 Animator와 같은 오브젝트의 컴포넌트만 받을 수 있어서 필요하다.
-// 메서드 이름은 클립(Punch2, Walk1·Walk2·Run)에 저장된 이벤트 이름과 같아야 한다. 이름을 바꾸면 클립의 이벤트도 함께 바꿔야 한다.
+// 메서드 이름은 클립(Punch2, Walk1·Walk2·Run, Come-out1·Come-out2)에 저장된 이벤트 이름과 같아야 한다. 이름을 바꾸면 클립의 이벤트도 함께 바꿔야 한다.
 public class NormalMonsterAnimationEventRelay : MonoBehaviour
 {
     // Locomotion 블렌드 트리에서는 섞인 클립 모두의 이벤트가 호출된다.
@@ -18,8 +18,16 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
     // 비워 두면 부모에서 찾는다. 없으면 할퀴기 궤적을 그리지 않는다.
     [SerializeField] private NormalMonsterClawTrail _clawTrail;
 
+    // 비워 두면 부모에서 찾는다. 없으면 소환 소리를 내지 않는다.
+    [SerializeField] private NormalMonsterSpawnSound _spawnSound;
+
     private void Awake()
     {
+        if (_spawnSound == null)
+        {
+            _spawnSound = GetComponentInParent<NormalMonsterSpawnSound>();
+        }
+
         if (_attack == null)
         {
             _attack = GetComponentInParent<NormalMonsterAttack>();
@@ -63,6 +71,24 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
             return;
 
         _clawTrail.End();
+    }
+
+    // Come-out1 이벤트: 땅에서 올라오기 시작할 때 소환 소리를 낸다.
+    public void OnSpawnRiseSound()
+    {
+        if (_spawnSound == null)
+            return;
+
+        _spawnSound.PlayRise();
+    }
+
+    // Come-out2 이벤트: 올라온 뒤 자세를 잡을 때 두 번째 소환 소리를 낸다.
+    public void OnSpawnSettleSound()
+    {
+        if (_spawnSound == null)
+            return;
+
+        _spawnSound.PlaySettle();
     }
 
     // Walk1·Walk2·Run 이벤트: 발이 땅에 닿는 프레임.
