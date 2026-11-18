@@ -80,6 +80,8 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
+        _playerParry.ParriedEvent += OnParried;
+        _playerParry.GuardHitEvent += OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
@@ -102,6 +104,8 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
+        _playerParry.ParriedEvent -= OnParried;
+        _playerParry.GuardHitEvent -= OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
@@ -225,6 +229,16 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.WeaponSwitch || !_playerDualBlade.IsDualBladeMode) return;
 
         _playerGameFeel.PlayWeaponSwitchRelease();
+    }
+
+    private void OnParried(ParryResult result, Vector3 hitPoint)
+    {
+        _playerGameFeel.PlayParry(result, hitPoint);
+    }
+
+    private void OnGuardHit(Vector3 hitPoint)
+    {
+        _playerGameFeel.PlayGuardHit(hitPoint);
     }
 
     private void OnParrySuccessEnded()

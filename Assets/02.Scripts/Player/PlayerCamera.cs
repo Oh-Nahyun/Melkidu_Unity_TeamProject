@@ -38,6 +38,10 @@ public class PlayerCamera : MonoBehaviour
     [Header("무기 전환 구도 설정값")]
     [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
 
+    [Header("줌 펀치 설정값")]
+    [SerializeField] private float _zoomPunchInDuration = 0.08f;
+    [SerializeField] private float _zoomPunchOutDuration = 0.25f;
+
     private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
     private float _yaw;
@@ -45,6 +49,9 @@ public class PlayerCamera : MonoBehaviour
     private float _yawVelocity;
     private float _distanceVelocity;
     private float _distanceOffset;
+    private float _smoothedDistance;
+    private float _zoomPunchAmount;
+    private float _zoomPunchStartTime = float.NegativeInfinity;
 
     private Camera _mainCamera;
     private Transform _cameraTransform;
@@ -60,6 +67,7 @@ public class PlayerCamera : MonoBehaviour
         _mainCamera = Camera.main;
         _cameraTransform = _mainCamera.transform;
         _playerTargeting = GetComponent<PlayerTargeting>();
+        _smoothedDistance = _thirdPersonFollow.CameraDistance;
     }
 
     private void OnEnable()
@@ -131,12 +139,38 @@ public class PlayerCamera : MonoBehaviour
     // 전투 거리 단계에 맞춰 카메라 거리를 부드럽게 바꾼다
     private void UpdateCameraDistance()
     {
-        _thirdPersonFollow.CameraDistance = Mathf.SmoothDamp(
-            _thirdPersonFollow.CameraDistance,
+        _smoothedDistance = Mathf.SmoothDamp(
+            _smoothedDistance,
             GetTargetDistance(),
             ref _distanceVelocity,
             _distanceSmoothTime
         );
+
+        _thirdPersonFollow.CameraDistance = _smoothedDistance - GetZoomPunchOffset();
+    }
+
+    public void PlayZoomPunch(float amount)
+    {
+        _zoomPunchAmount = amount;
+        _zoomPunchStartTime = Time.time;
+    }
+
+    private float GetZoomPunchOffset()
+    {
+        float elapsed = Time.time - _zoomPunchStartTime;
+
+        if (elapsed < _zoomPunchInDuration)
+        {
+            return _zoomPunchAmount * Mathf.SmoothStep(0f, 1f, elapsed / _zoomPunchInDuration);
+        }
+
+        float outElapsed = elapsed - _zoomPunchInDuration;
+        if (outElapsed < _zoomPunchOutDuration)
+        {
+            return _zoomPunchAmount * Mathf.SmoothStep(1f, 0f, outElapsed / _zoomPunchOutDuration);
+        }
+
+        return 0f;
     }
 
     private float GetTargetDistance()

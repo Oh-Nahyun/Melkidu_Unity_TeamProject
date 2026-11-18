@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerWeaponSwitchVfx))]
 [RequireComponent(typeof(PlayerHitStop))]
 [RequireComponent(typeof(PlayerRageVisual))]
+[RequireComponent(typeof(PlayerParryVfx))]
 public class PlayerGameFeel : MonoBehaviour
 {
     [Header("무기 전환 해방")]
@@ -11,10 +12,15 @@ public class PlayerGameFeel : MonoBehaviour
     [SerializeField] private float _weaponSwitchHitStopDuration = 0.06f;
     [SerializeField] private float _weaponSwitchHitStopTimeScale = 0.05f;
 
+    [Header("패링 줌 펀치")]
+    [SerializeField] private float _parryZoomPunch = 0.4f;
+    [SerializeField] private float _groggyParryZoomPunch = 0.6f;
+
     private PlayerSlashVfx _playerSlashVfx;
     private PlayerWeaponSwitchVfx _playerWeaponSwitchVfx;
     private PlayerHitStop _playerHitStop;
     private PlayerRageVisual _playerRageVisual;
+    private PlayerParryVfx _playerParryVfx;
     private PlayerCamera _playerCamera;
 
     private void Awake()
@@ -23,12 +29,36 @@ public class PlayerGameFeel : MonoBehaviour
         _playerWeaponSwitchVfx = GetComponent<PlayerWeaponSwitchVfx>();
         _playerHitStop = GetComponent<PlayerHitStop>();
         _playerRageVisual = GetComponent<PlayerRageVisual>();
+        _playerParryVfx = GetComponent<PlayerParryVfx>();
         _playerCamera = GetComponent<PlayerCamera>();
     }
 
     public void PlaySlash(int slashIndex, bool isDualBlade)
     {
         _playerSlashVfx.Play(slashIndex, isDualBlade);
+    }
+
+    public void PlayParry(ParryResult result, Vector3 hitPoint)
+    {
+        switch (result)
+        {
+            case ParryResult.Groggy:
+                _playerParryVfx.PlayGroggyParry(hitPoint);
+                _playerCamera.PlayZoomPunch(_groggyParryZoomPunch);
+                break;
+            case ParryResult.Staggered:
+                _playerParryVfx.PlayParry(hitPoint);
+                _playerCamera.PlayZoomPunch(_parryZoomPunch);
+                break;
+            default:
+                _playerParryVfx.PlayGuard(hitPoint);
+                break;
+        }
+    }
+
+    public void PlayGuardHit(Vector3 hitPoint)
+    {
+        _playerParryVfx.PlayGuard(hitPoint);
     }
 
     public void StartWeaponSwitch(bool isDualBlade)
