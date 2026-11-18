@@ -151,7 +151,8 @@ public class EliteRig : MonoBehaviour
         }
     }
 
-    private void StopAttackVfx()
+    // 지금 재생 중인 공격 효과(땅 솟구침·빔 등)를 바로 끈다. 원거리 공격을 패링했을 때도 쓴다.
+    public void StopAttackVfx()
     {
         if (Attack != null)
         {
@@ -167,7 +168,7 @@ public class EliteRig : MonoBehaviour
         List<IDamageable> sharedDamaged = null
     )
     {
-        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale, sharedDamaged);
+        var wave = EliteSwordWave.Spawn(attack, position, rotation, targetMask, SizeScale, Parryable, sharedDamaged);
 
         if (wave == null)
         {

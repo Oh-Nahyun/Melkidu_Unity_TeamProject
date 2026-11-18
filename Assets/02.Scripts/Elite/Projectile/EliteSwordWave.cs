@@ -5,10 +5,15 @@ using UnityEngine.Rendering;
 
 // 엘리트 투사체. 날아가며 닿은 대상을 한 번씩 맞힌다. 외형 프리팹이 없으면 EliteSwordWaveVisual 이 검기를 그린다.
 // 플레이어의 패링 판정(Update)이 먼저 돌아야 가까이서 날린 검기도 미리 누른 패링으로 막을 수 있어, 실행 순서를 뒤로 미룬다.
+// 투사체 자체를 패링할 수 있다(IParryable). 플레이어 패링은 주변 Enemy 레이어 콜라이더에서 대상을 찾으므로 작은 콜라이더를 단다.
+// 엘리트가 멀리 있어도 날아온 투사체만 맞받아치며, 패링 누적은 오르지 않는다(체력·쌍검 보상은 플레이어 쪽에서 받는다).
 [DefaultExecutionOrder(100)]
-public class EliteSwordWave : MonoBehaviour
+public class EliteSwordWave : MonoBehaviour, IParryable
 {
     private const float HitVfxLifetime = 2f;
+
+    // 패링 판정 콜라이더 반지름 (m, 엘리트 크기 1 기준). 검기 폭 전체로 잡으면 너무 먼 곳에서도 패링되어 작게 둔다.
+    private const float ParryColliderRadius = 0.25f;
 
     // 같은 타격의 낫 궤적과 공유할 수 있다. 공유하면 낫에 맞은 대상은 검기에 다시 맞지 않는다.
     private List<IDamageable> _damaged;
@@ -31,12 +36,21 @@ public class EliteSwordWave : MonoBehaviour
     private bool _isParryable;
     private bool _initialized;
 
+    // 이 투사체를 날린 공격과 엘리트. 패링 결과(그로기·저항 중이면 막기만 함)는 엘리트가 정한다.
+    private EliteAttackData _attack;
+    private EliteParryable _owner;
+    private bool _isParried;
+
     private EliteSwordWaveVisual _visual;
     private EliteSlashWaveVisual _slashVisual;
     private float _sizeScale = 1f;
     private float _traveled;
 
     public event Action<EliteSwordWave> Destroyed;
+
+    public bool IsParryableAttackActive => _initialized && _isParryable && !_isParried && isActiveAndEnabled;
+
+    public bool IsHeavyAttackActive => IsParryableAttackActive && _ignoresDashInvincibility;
 
     // 검기는 엘리트의 자식이 아니라서 sizeScale 을 폭·사거리·속도·외형에 직접 곱한다.
     // sharedDamaged 를 넘기면 그 목록에 든 대상은 맞히지 않고, 맞힌 대상을 그 목록에 더한다.
@@ -46,6 +60,7 @@ public class EliteSwordWave : MonoBehaviour
         Quaternion rotation,
         LayerMask targetMask,
         float sizeScale,
+        EliteParryable owner,
         List<IDamageable> sharedDamaged = null
     )
     {
@@ -59,7 +74,7 @@ public class EliteSwordWave : MonoBehaviour
         waveObject.transform.SetPositionAndRotation(position, rotation);
 
         EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
-        wave.Initialize(attack, targetMask, sizeScale, sharedDamaged);
+        wave.Initialize(attack, targetMask, sizeScale, owner, sharedDamaged);
 
         return wave;
     }
@@ -68,9 +83,12 @@ public class EliteSwordWave : MonoBehaviour
         EliteAttackData attack,
         LayerMask targetMask,
         float sizeScale,
+        EliteParryable owner,
         List<IDamageable> sharedDamaged
     )
     {
+        _attack = attack;
+        _owner = owner;
         _damaged = sharedDamaged ?? new List<IDamageable>();
         _sizeScale = sizeScale;
         _damage = attack.Damage;
@@ -96,6 +114,12 @@ public class EliteSwordWave : MonoBehaviour
         else
         {
             _visual = EliteSwordWaveVisual.Attach(gameObject, attack, _radius, sizeScale);
+        }
+
+        // 기본 검기 외형은 이 오브젝트의 스케일을 바꾸므로 외형을 붙인 뒤에 콜라이더 크기를 정한다.
+        if (_isParryable)
+        {
+            AddParryCollider();
         }
 
         _initialized = true;
@@ -175,11 +199,52 @@ public class EliteSwordWave : MonoBehaviour
     }
 
     // 패링 등으로 엘리트가 검기를 지울 때 부른다. 판정은 이번 프레임부터 바로 멈추고, 외형은 터지며 사라진다.
+    // 검기가 아닌 투사체(돌 등)는 명중 효과를 남기고 바로 사라진다.
     public void Dismiss()
     {
+        if (_slashVisual == null)
+        {
+            EliteVfx.SpawnParticle(
+                _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+        }
+
         ReleaseVisual(true);
         gameObject.SetActive(false);
         Destroy(gameObject);
+    }
+
+    // 투사체를 패링하면 엘리트가 결과를 정하고, 막아 낸 투사체는 바로 터지며 사라진다.
+    public ParryResult OnParried(in ParryContext context)
+    {
+        if (_owner == null)
+        {
+            return ParryResult.Blocked;
+        }
+
+        ParryResult result = _owner.OnProjectileParried(_attack);
+        if (result == ParryResult.Blocked)
+        {
+            return result;
+        }
+
+        _isParried = true;
+        Dismiss();
+        return result;
+    }
+
+    // 물리 접촉 없이(excludeLayers) 플레이어 패링 검사에만 걸리는 작은 콜라이더. 움직이는 콜라이더라 키네마틱 리지드바디를 단다.
+    private void AddParryCollider()
+    {
+        Rigidbody body = gameObject.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+
+        Vector3 scale = transform.lossyScale;
+        float maxScale = Mathf.Max(0.01f, Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)));
+
+        SphereCollider parryCollider = gameObject.AddComponent<SphereCollider>();
+        parryCollider.radius = ParryColliderRadius * _sizeScale / maxScale;
+        parryCollider.excludeLayers = ~0;
     }
 
     // isImpact: 벽·대상에 막혀 멈췄는지. 아니면 사거리 끝에 닿은 것이다.

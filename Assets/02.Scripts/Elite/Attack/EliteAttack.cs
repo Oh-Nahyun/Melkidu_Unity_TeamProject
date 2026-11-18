@@ -277,12 +277,33 @@ public class EliteAttack : MonoBehaviour
         _effects?.StopActiveVfx();
     }
 
-    // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다.
+    // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다. 패링된 타격의 마무리 효과·늦게 날릴 검기도 취소한다.
     public void NotifyParried()
     {
         _parriedThisWindow = true;
         StopSwordWaveRelease();
+        StopFinisherFeedback();
         CloseHitWindow();
+    }
+
+    // 원거리 범위 공격(솟구치기·대지 빔 등)을 패링할 위치. 판정 범위 안에 대상이 있으면 대상 몸에서 엘리트 쪽으로 조금 앞을 돌려준다.
+    // 플레이어 패링은 플레이어 주변에서 엘리트를 찾으므로, 엘리트가 멀리 있으면 이 위치에 패링 판정을 대신 둔다(EliteParryable).
+    public bool TryGetAreaParryPoint(float offset, out Vector3 point)
+    {
+        point = default;
+        if (!IsParryableAttack)
+            return false;
+
+        float sizeScale = _rig.SizeScale;
+        if (!EliteAttackHitbox.TryFindTargetInArea(transform, _current, _targetMask, sizeScale, out Bounds target))
+            return false;
+
+        Vector3 toElite = transform.position - target.center;
+        toElite.y = 0f;
+        Vector3 direction = toElite.sqrMagnitude > 0f ? toElite.normalized : transform.forward;
+
+        point = target.center + direction * (offset * sizeScale);
+        return true;
     }
 
     public void CancelAttack()
