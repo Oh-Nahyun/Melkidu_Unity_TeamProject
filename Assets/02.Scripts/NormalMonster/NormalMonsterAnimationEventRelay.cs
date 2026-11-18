@@ -15,6 +15,9 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
     // 비워 두면 부모에서 찾는다. 없으면 발소리를 내지 않는다.
     [SerializeField] private NormalMonsterFootstepSound _footstepSound;
 
+    // 비워 두면 부모에서 찾는다. 없으면 할퀴기 궤적을 그리지 않는다.
+    [SerializeField] private NormalMonsterClawTrail _clawTrail;
+
     private void Awake()
     {
         if (_attack == null)
@@ -26,6 +29,30 @@ public class NormalMonsterAnimationEventRelay : MonoBehaviour
         {
             _footstepSound = GetComponentInParent<NormalMonsterFootstepSound>();
         }
+
+        if (_clawTrail == null)
+        {
+            _clawTrail = GetComponentInParent<NormalMonsterClawTrail>();
+        }
+    }
+
+    // Punch2 이벤트: 손을 휘두르기 시작할 때 할퀴기 궤적을 켠다.
+    // 패링당해 역재생할 때 이 지점을 다시 지나도 궤적을 켜지 않는다.
+    public void OnClawTrailBegin(AnimationEvent animationEvent)
+    {
+        if (_clawTrail == null || IsPlayingBackward(animationEvent))
+            return;
+
+        _clawTrail.Begin();
+    }
+
+    // Punch2 이벤트: 휘두르기가 끝날 때 할퀴기 궤적을 끈다.
+    public void OnClawTrailEnd()
+    {
+        if (_clawTrail == null)
+            return;
+
+        _clawTrail.End();
     }
 
     // Walk1·Walk2·Run 이벤트: 발이 땅에 닿는 프레임.
