@@ -37,6 +37,9 @@ public class NormalMonsterAI : MonoBehaviour
     // 웨이브에 사망을 알리는 컴포넌트. 웨이브 밖(테스트 씬 배치 등)에서 쓰면 없을 수 있다.
     private WaveMember _waveMember;
 
+    // 사망음을 내는 컴포넌트. 없으면 소리 없이 죽는다.
+    private NormalMonsterDeathSound _deathSound;
+
     // 소환 모션이 끝난 뒤 공격하지 않고 기다리는 시간(초). 스폰한 쪽(BattleZone)이 넣는다. 기본 0.
     private float _postSpawnAttackDelay;
 
@@ -188,6 +191,15 @@ public class NormalMonsterAI : MonoBehaviour
         }
     }
 
+    // 사망음을 낸다. Dead 상태가 들어갈 때 호출한다.
+    public void PlayDeathSound()
+    {
+        if (_deathSound != null)
+        {
+            _deathSound.Play();
+        }
+    }
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -197,6 +209,7 @@ public class NormalMonsterAI : MonoBehaviour
         _attack = GetComponent<NormalMonsterAttack>();
         _parryStack = GetComponent<ParryStack>();
         _waveMember = GetComponent<WaveMember>();
+        _deathSound = GetComponent<NormalMonsterDeathSound>();
 
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
         _stateMachine = new NormalMonsterStateMachine();

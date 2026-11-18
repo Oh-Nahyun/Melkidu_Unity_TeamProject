@@ -52,6 +52,18 @@ public class NormalMonsterAttack : MonoBehaviour
     [SerializeField]
     private Transform _telegraphAnchor;
 
+    [Header("예고 사운드")]
+
+    [Tooltip("공격을 시작할 때 재생하는 예고음. 클립은 소리가 가장 커지는 구간이 Punch2 판정 구간(0.32~0.48초)에 오도록 잘라 둔다. 비워 두면 소리 없이 공격한다")]
+    [SerializeField]
+    private SoundCue _telegraphSoundCue;
+
+    [Header("휘두르기 사운드")]
+
+    [Tooltip("손톱으로 할퀼 때 재생하는 휘두르는 소리. Punch2의 OnAttackSwing 이벤트 시점에 재생한다. 비워 두면 소리 없이 휘두른다")]
+    [SerializeField]
+    private SoundCue _swingSoundCue;
+
     [Header("판정")]
 
     [Tooltip("판정 중심의 높이(m). 발밑이 아니라 몸통 높이에서 판정 거리를 잰다. 기준 크기(프리팹 스케일) 값이고 몸 크기에 비례해 바뀐다")]
@@ -78,6 +90,12 @@ public class NormalMonsterAttack : MonoBehaviour
     // 예고 이펙트를 끄는 시각. 예고 이펙트가 켜져 있을 때만 의미가 있다.
     private float _telegraphEndTime;
     private bool _isTelegraphShown;
+
+    // 피격·그로기·사망으로 공격이 끊기면 예고음을 바로 멈추기 위한 핸들.
+    private SoundHandle _telegraphSoundHandle;
+
+    // 판정 구간이 열리기 전에 공격이 끊기면 휘두르는 소리를 바로 멈추기 위한 핸들.
+    private SoundHandle _swingSoundHandle;
 
     // 후딜레이가 끝나는 시각. Recovery 단계에서만 의미가 있다.
     private float _recoveryEndTime;
@@ -115,6 +133,8 @@ public class NormalMonsterAttack : MonoBehaviour
         _parry.Parried -= OnParried;
         _phase = Phase.None;
         HideTelegraph();
+        StopTelegraphSound();
+        StopSwingSound();
     }
 
     private void Update()
@@ -166,6 +186,7 @@ public class NormalMonsterAttack : MonoBehaviour
 
         _phase = Phase.Telegraph;
         ShowTelegraph();
+        PlayTelegraphSound();
         return true;
     }
 
@@ -176,10 +197,38 @@ public class NormalMonsterAttack : MonoBehaviour
         if (_phase == Phase.None)
             return;
 
+        // 공격을 내지르던 중에 끊겼을 때만 예고음을 멈춘다.
+        // 패링당하거나 판정이 끝난 뒤(후딜레이)에는 이미 소리의 절정이 지났으므로 남은 꼬리를 끝까지 들려준다.
+        bool wasStriking = IsStriking;
+
+        // 휘두르는 소리는 손이 아직 지나가기 전(판정 구간 전)에 끊겼을 때만 멈춘다.
+        bool wasBeforeHitWindow = _phase == Phase.Telegraph;
+
         _phase = Phase.None;
         _parry.CloseParryWindow();
         _animation.CancelAttack();
         HideTelegraph();
+
+        if (wasStriking)
+        {
+            StopTelegraphSound();
+        }
+
+        if (wasBeforeHitWindow)
+        {
+            StopSwingSound();
+        }
+    }
+
+    // 공격 애니메이션 이벤트: 손을 휘두르기 시작할 때. NormalMonsterAnimationEventRelay가 호출한다.
+    // 소리의 절정이 손이 가장 빠르게 지나가는 순간에 오도록 이벤트를 판정 구간보다 앞에 둔다.
+    // 이미 끊긴 공격이면 재생하지 않는다.
+    public void PlaySwingSound()
+    {
+        if (_phase != Phase.Telegraph || _swingSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        _swingSoundHandle = SoundManager.Instance.Play(_swingSoundCue, transform.position);
     }
 
     // 공격 애니메이션 이벤트: 판정 구간 시작. NormalMonsterAnimationEventRelay가 호출한다.
@@ -318,6 +367,30 @@ public class NormalMonsterAttack : MonoBehaviour
 
         _isTelegraphShown = false;
         _telegraphEffect.SetActive(false);
+    }
+
+    // 예고음을 몬스터 위치에서 재생한다. 공격 중에는 방향을 바꾸지 않고 제자리에서 휘두르므로 위치를 따라가지 않는다.
+    // 판정 뒤에 남는 꼬리는 짧아서 판정이 끝나거나 패링당해도 끊지 않고 자연스럽게 사라지게 둔다.
+    private void PlayTelegraphSound()
+    {
+        if (_telegraphSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        _telegraphSoundHandle = SoundManager.Instance.Play(_telegraphSoundCue, transform.position);
+    }
+
+    // 공격이 끊기거나 풀로 돌아갈 때 남은 예고음을 멈춘다. 이미 끝났으면 아무 일도 없다.
+    private void StopTelegraphSound()
+    {
+        _telegraphSoundHandle.Stop();
+        _telegraphSoundHandle = SoundHandle.None;
+    }
+
+    // 공격이 손을 휘두르기 전에 끊기거나 풀로 돌아갈 때 휘두르는 소리를 멈춘다. 이미 끝났으면 아무 일도 없다.
+    private void StopSwingSound()
+    {
+        _swingSoundHandle.Stop();
+        _swingSoundHandle = SoundHandle.None;
     }
 
     // 선택했을 때 판정 범위(전방 부채꼴의 양 끝과 정면)를 그린다. 수치를 맞출 때 쓴다.
