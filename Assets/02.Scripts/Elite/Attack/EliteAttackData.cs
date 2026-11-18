@@ -1,14 +1,15 @@
 using UnityEngine;
 
 // 엘리트 공격 하나의 설정. 11.ScriptableObjects/Elite/Attack 폴더에 두면 EliteAttack 목록에 자동으로 들어간다.
+// 인스펙터는 EliteAttackDataEditor 가 공격 형태에 맞는 항목만 묶어서 보여 준다. 묶음 제목은 그쪽에서 그리므로 여기에는 [Header] 를 달지 않는다.
 [CreateAssetMenu(fileName = "EliteAttack", menuName = "Scriptable Objects/EliteAttackData")]
 public class EliteAttackData : ScriptableObject
 {
-    [Header("애니메이션")]
+    // 애니메이션
     [Tooltip("Animator 상태 이름이자 트리거 이름 (Attack1 ~ Attack10)")]
     [SerializeField] private string _stateName = "Attack1";
 
-    [Header("판정")]
+    // 판정
     [Tooltip("공격 형태. WeaponTrace(낫 궤적)는 낫이 실제로 지나간 자리로 판정하므로 아래 거리·반지름·높이를 쓰지 않고 바닥 예고도 그리지 않는다.")]
     [SerializeField] private EliteAttack.AttackShape _shape = EliteAttack.AttackShape.ForwardCircle;
 
@@ -33,7 +34,7 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("투사체·빔이 닿는 거리 (m). 예고 표시 길이도 같다.")]
     [SerializeField] private float _projectileRange = 6f;
 
-    [Header("패링 / 강 공격 / 공격 풀")]
+    // 패링 / 강 공격 / 공격 풀
     [Tooltip("패링 가능한 공격인지. 기획상 모든 공격은 패링할 수 있다.")]
     [SerializeField] private bool _parryable = true;
 
@@ -55,21 +56,21 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("맞은 쪽을 밀어내는 종류. 밀려나는 거리와 넉백 여부는 맞은 쪽이 정한다. 밀어내지 않으면 None.")]
     [SerializeField] private KnockbackType _knockback = KnockbackType.None;
 
-    [Header("마무리 타격")]
+    // 마무리 타격
     [Tooltip("콤보의 마지막 타격(AnimEvent_HitOn)에서 함께 발동할 공격. 그 공격의 바닥 예고·땅 속성 효과·충격음·범위 판정이 이 공격의 판정에 더해진다. 비우면 없다.")]
     [SerializeField] private EliteAttackData _finisher;
 
     [Tooltip("마무리 타격의 땅 속성 효과·충격음을 판정이 열린 뒤(AnimEvent_HitOn) 몇 초 늦게 재생할지. 무기가 땅에 닿는 순간에 맞출 때 쓴다. 판정과 범위 피해 시점은 바뀌지 않는다. 범위 피해는 판정이 끝날 때(AnimEvent_HitOff) 들어가므로 그보다 길게 잡지 않는다.")]
     [SerializeField, Min(0f)] private float _finisherDelay;
 
-    [Header("소리")]
+    // 소리
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 엘리트 위치에서 내는 휘두르기 소리. 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _swingCue;
 
     [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _impactCue;
 
-    [Header("땅 속성 효과")]
+    // 땅 속성 효과
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹. PixPlays 효과(EarthBlast, EarthSlamSpikesAoeVFX, EarthBeam 등)나 일반 파티클 프리팹. 비우면 효과 없이 공격한다.")]
     [SerializeField] private GameObject _elementVfx;
 
@@ -106,10 +107,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("판정이 열린 뒤(AnimEvent_HitOn) 몇 초 뒤에 투사체(검기)를 날릴지. 무기가 정면을 지나는 순간에 맞출 때 쓴다. 그 사이 패링되거나 공격이 끊기면 날리지 않는다. 판정이 닫히기(AnimEvent_HitOff) 전으로 잡는다.")]
     [SerializeField, Min(0f)] private float _projectileDelay;
 
-    [Header("낫 궤적 + 검기")]
+    // 낫 궤적 + 검기
     [Tooltip("낫 궤적(WeaponTrace) 공격이 판정이 열릴 때 검기도 함께 날릴지. 검기는 투사체 설정(속도·사거리·발사 지연·외형·명중 효과)과 거리·반지름(폭의 절반)·높이를 쓴다. 낫에 이미 맞은 대상은 검기에 다시 맞지 않는다.")]
     [SerializeField] private bool _releasesSwordWave;
-
 
     public string StateName => _stateName;
     public EliteAttack.AttackShape Shape => _shape;

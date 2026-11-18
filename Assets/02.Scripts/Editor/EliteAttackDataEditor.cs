@@ -1,0 +1,372 @@
+using UnityEditor;
+using UnityEngine;
+
+// EliteAttackData 인스펙터. 공격 형태(Shape)에 맞는 항목만 접고 펼 수 있는 묶음으로 보여 준다.
+// 숨긴 항목의 값은 지워지지 않고 에셋에 그대로 남는다. 여러 에셋을 함께 고를 때 형태가 서로 다르면 모든 항목을 보여 준다.
+[CustomEditor(typeof(EliteAttackData))]
+[CanEditMultipleObjects]
+public class EliteAttackDataEditor : Editor
+{
+    private const string FoldoutPrefsPrefix = "Melkidu.EliteAttackData.Foldout.";
+
+    // 지금 그리는 묶음이 펼쳐져 있는지. EndGroup 이 들여쓰기를 되돌릴 때 쓴다.
+    private static bool _isGroupExpanded;
+
+    private SerializedProperty _stateName;
+    private SerializedProperty _shape;
+    private SerializedProperty _damage;
+    private SerializedProperty _distance;
+    private SerializedProperty _radius;
+    private SerializedProperty _height;
+    private SerializedProperty _fanAngle;
+    private SerializedProperty _projectileSpeed;
+    private SerializedProperty _projectileRange;
+    private SerializedProperty _parryable;
+    private SerializedProperty _isHeavy;
+    private SerializedProperty _useInNormal;
+    private SerializedProperty _useInRage;
+    private SerializedProperty _minUseDistance;
+    private SerializedProperty _maxUseDistance;
+    private SerializedProperty _knockback;
+    private SerializedProperty _finisher;
+    private SerializedProperty _finisherDelay;
+    private SerializedProperty _swingCue;
+    private SerializedProperty _impactCue;
+    private SerializedProperty _elementVfx;
+    private SerializedProperty _vfxSource;
+    private SerializedProperty _vfxDuration;
+    private SerializedProperty _vfxLeadTime;
+    private SerializedProperty _overrideVfxColor;
+    private SerializedProperty _vfxColor;
+    private SerializedProperty _vfxRadiusMultiplier;
+    private SerializedProperty _vfxScale;
+    private SerializedProperty _projectileVisual;
+    private SerializedProperty _projectileHitVfx;
+    private SerializedProperty _projectilePierce;
+    private SerializedProperty _projectileDelay;
+    private SerializedProperty _releasesSwordWave;
+
+    private bool IsShapeMixed => _shape.hasMultipleDifferentValues;
+    private EliteAttack.AttackShape Shape => (EliteAttack.AttackShape)_shape.intValue;
+
+    private bool ReleasesSwordWave => _releasesSwordWave.hasMultipleDifferentValues || _releasesSwordWave.boolValue;
+    private bool HasElementVfx => _elementVfx.hasMultipleDifferentValues || _elementVfx.objectReferenceValue != null;
+    private bool HasFinisher => _finisher.hasMultipleDifferentValues || _finisher.objectReferenceValue != null;
+
+    // 낫 궤적만 쓰는 공격은 거리·반지름·높이를 쓰지 않는다. 검기를 함께 날리면 검기 위치와 폭으로 쓴다.
+    private bool UsesHitArea => !ShapeIs(EliteAttack.AttackShape.WeaponTrace) || IsShapeMixed || ReleasesSwordWave;
+
+    private bool FiresProjectile => ShapeIs(EliteAttack.AttackShape.Projectile)
+        || (ShapeIs(EliteAttack.AttackShape.WeaponTrace) && ReleasesSwordWave);
+
+    private bool IsLane => FiresProjectile || ShapeIs(EliteAttack.AttackShape.Line);
+
+    private void OnEnable()
+    {
+        _stateName = serializedObject.FindProperty("_stateName");
+        _shape = serializedObject.FindProperty("_shape");
+        _damage = serializedObject.FindProperty("_damage");
+        _distance = serializedObject.FindProperty("_distance");
+        _radius = serializedObject.FindProperty("_radius");
+        _height = serializedObject.FindProperty("_height");
+        _fanAngle = serializedObject.FindProperty("_fanAngle");
+        _projectileSpeed = serializedObject.FindProperty("_projectileSpeed");
+        _projectileRange = serializedObject.FindProperty("_projectileRange");
+        _parryable = serializedObject.FindProperty("_parryable");
+        _isHeavy = serializedObject.FindProperty("_isHeavy");
+        _useInNormal = serializedObject.FindProperty("_useInNormal");
+        _useInRage = serializedObject.FindProperty("_useInRage");
+        _minUseDistance = serializedObject.FindProperty("_minUseDistance");
+        _maxUseDistance = serializedObject.FindProperty("_maxUseDistance");
+        _knockback = serializedObject.FindProperty("_knockback");
+        _finisher = serializedObject.FindProperty("_finisher");
+        _finisherDelay = serializedObject.FindProperty("_finisherDelay");
+        _swingCue = serializedObject.FindProperty("_swingCue");
+        _impactCue = serializedObject.FindProperty("_impactCue");
+        _elementVfx = serializedObject.FindProperty("_elementVfx");
+        _vfxSource = serializedObject.FindProperty("_vfxSource");
+        _vfxDuration = serializedObject.FindProperty("_vfxDuration");
+        _vfxLeadTime = serializedObject.FindProperty("_vfxLeadTime");
+        _overrideVfxColor = serializedObject.FindProperty("_overrideVfxColor");
+        _vfxColor = serializedObject.FindProperty("_vfxColor");
+        _vfxRadiusMultiplier = serializedObject.FindProperty("_vfxRadiusMultiplier");
+        _vfxScale = serializedObject.FindProperty("_vfxScale");
+        _projectileVisual = serializedObject.FindProperty("_projectileVisual");
+        _projectileHitVfx = serializedObject.FindProperty("_projectileHitVfx");
+        _projectilePierce = serializedObject.FindProperty("_projectilePierce");
+        _projectileDelay = serializedObject.FindProperty("_projectileDelay");
+        _releasesSwordWave = serializedObject.FindProperty("_releasesSwordWave");
+    }
+
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+
+        DrawSummary();
+        DrawBasic();
+        DrawHitArea();
+        DrawParryAndAi();
+        DrawProjectile();
+        DrawFinisher();
+        DrawSound();
+        DrawElementVfx();
+
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    // 형태와 예고 색, 패링 누적 여부처럼 여러 값에서 정해지는 결과를 한 줄로 보여 준다.
+    private void DrawSummary()
+    {
+        if (serializedObject.isEditingMultipleObjects)
+            return;
+
+        var attack = (EliteAttackData)target;
+        string shape = GetShapeLabel(attack.Shape) + (attack.ReleasesSwordWave ? " + 검기" : string.Empty);
+        string warning = attack.UsesDangerWarning ? "빨간 예고" : "노란 예고";
+        string stack = attack.AddsParryStack ? "패링 누적 오름" : "패링 누적 없음";
+        string telegraph = attack.UsesGroundTelegraph ? "바닥 예고 있음" : "바닥 예고 없음";
+
+        EditorGUILayout.HelpBox($"{shape} · {warning} · {stack} · {telegraph}", MessageType.None);
+        EditorGUILayout.Space(2f);
+    }
+
+    private void DrawBasic()
+    {
+        if (BeginGroup("Basic", "기본"))
+        {
+            Field(_stateName, "애니메이터 상태");
+            Field(_shape, "공격 형태");
+            Field(_damage, "데미지");
+            Field(_knockback, "넉백");
+
+            if (!IsShapeMixed && Shape == EliteAttack.AttackShape.Unset)
+            {
+                EditorGUILayout.HelpBox("공격 형태가 지정되지 않았습니다.", MessageType.Warning);
+            }
+        }
+
+        EndGroup();
+    }
+
+    private void DrawHitArea()
+    {
+        if (BeginGroup("HitArea", "판정 범위"))
+        {
+            if (!IsShapeMixed && Shape == EliteAttack.AttackShape.WeaponTrace)
+            {
+                Field(_releasesSwordWave, "검기도 함께 날림");
+
+                string message = ReleasesSwordWave
+                    ? "낫은 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
+                    : "낫이 지나간 자리로 판정하므로 거리·반지름·높이를 쓰지 않습니다.";
+                EditorGUILayout.HelpBox(message, MessageType.Info);
+            }
+
+            if (UsesHitArea)
+            {
+                Field(_distance, GetDistanceLabel());
+                Field(_radius, GetRadiusLabel());
+                Field(_height, "높이");
+            }
+
+            if (ShapeIs(EliteAttack.AttackShape.Fan))
+            {
+                Field(_fanAngle, "부채꼴 각도");
+            }
+        }
+
+        EndGroup();
+    }
+
+    private void DrawParryAndAi()
+    {
+        if (BeginGroup("ParryAi", "패링 · AI"))
+        {
+            Field(_parryable, "패링 가능");
+            Field(_isHeavy, "강 공격");
+            Field(_useInNormal, "일반 상태 풀");
+            Field(_useInRage, "격노 상태 풀");
+            Field(_minUseDistance, "최소 사용 거리");
+            Field(_maxUseDistance, "최대 사용 거리");
+
+            bool hasMixedDistance = _minUseDistance.hasMultipleDifferentValues || _maxUseDistance.hasMultipleDifferentValues;
+            if (!hasMixedDistance && _minUseDistance.floatValue > _maxUseDistance.floatValue)
+            {
+                EditorGUILayout.HelpBox("최소 사용 거리가 최대 사용 거리보다 커서 AI 가 이 공격을 고르지 못합니다.", MessageType.Warning);
+            }
+        }
+
+        EndGroup();
+    }
+
+    private void DrawProjectile()
+    {
+        if (!IsLane)
+            return;
+
+        string title = FiresProjectile ? "투사체 · 검기" : "빔";
+        if (BeginGroup("Projectile", title))
+        {
+            if (FiresProjectile)
+            {
+                Field(_projectileSpeed, "속도");
+                Field(_projectileRange, "사거리");
+                Field(_projectileDelay, "발사 지연");
+                Field(_projectilePierce, "관통");
+                Field(_projectileVisual, "외형 프리팹");
+                Field(_projectileHitVfx, "명중 효과");
+
+                // 땅 속성 효과가 없으면 효과 묶음이 접히므로, 투사체에도 쓰이는 두 값은 여기서 보여 준다.
+                if (!HasElementVfx)
+                {
+                    Field(_vfxSource, "발사 위치");
+                    Field(_vfxScale, "효과 크기 배율");
+                }
+            }
+            else
+            {
+                Field(_projectileRange, "빔 길이");
+            }
+        }
+
+        EndGroup();
+    }
+
+    private void DrawFinisher()
+    {
+        if (BeginGroup("Finisher", "마무리 타격"))
+        {
+            Field(_finisher, "마무리 공격");
+
+            if (HasFinisher)
+            {
+                Field(_finisherDelay, "효과 지연");
+            }
+        }
+
+        EndGroup();
+    }
+
+    private void DrawSound()
+    {
+        if (BeginGroup("Sound", "소리"))
+        {
+            Field(_swingCue, "휘두르기");
+            Field(_impactCue, "충격음");
+        }
+
+        EndGroup();
+    }
+
+    private void DrawElementVfx()
+    {
+        if (BeginGroup("ElementVfx", "땅 속성 효과"))
+        {
+            Field(_elementVfx, "효과 프리팹");
+
+            if (HasElementVfx)
+            {
+                Field(_vfxSource, "효과 위치");
+                Field(_vfxDuration, "재생 시간");
+                Field(_vfxLeadTime, "먼저 재생");
+                Field(_vfxRadiusMultiplier, "반지름 배율");
+                Field(_vfxScale, "크기 배율");
+                Field(_overrideVfxColor, "색 바꾸기");
+
+                if (_overrideVfxColor.hasMultipleDifferentValues || _overrideVfxColor.boolValue)
+                {
+                    Field(_vfxColor, "색");
+                }
+            }
+        }
+
+        EndGroup();
+    }
+
+    private bool ShapeIs(EliteAttack.AttackShape shape)
+    {
+        return IsShapeMixed || Shape == shape;
+    }
+
+    private string GetDistanceLabel()
+    {
+        if (IsShapeMixed)
+            return "거리";
+
+        if (IsLane)
+            return "시작 거리";
+
+        return Shape == EliteAttack.AttackShape.Fan ? "꼭짓점 거리" : "중심 거리";
+    }
+
+    private string GetRadiusLabel()
+    {
+        if (IsShapeMixed)
+            return "반지름";
+
+        if (IsLane)
+            return "폭의 절반";
+
+        return Shape == EliteAttack.AttackShape.Fan ? "부채꼴 길이" : "반지름";
+    }
+
+    private static string GetShapeLabel(EliteAttack.AttackShape shape)
+    {
+        switch (shape)
+        {
+            case EliteAttack.AttackShape.ForwardCircle:
+                return "정면 원";
+            case EliteAttack.AttackShape.AroundSelf:
+                return "주변 원";
+            case EliteAttack.AttackShape.Projectile:
+                return "투사체";
+            case EliteAttack.AttackShape.Line:
+                return "직선 빔";
+            case EliteAttack.AttackShape.WeaponTrace:
+                return "낫 궤적";
+            case EliteAttack.AttackShape.Fan:
+                return "부채꼴";
+            default:
+                return "형태 없음";
+        }
+    }
+
+    // 원래 필드의 툴팁은 유지하고 이름만 한국어로 바꾼다.
+    private static void Field(SerializedProperty property, string label)
+    {
+        EditorGUILayout.PropertyField(property, new GUIContent(label, property.tooltip));
+    }
+
+    // 묶음을 펼친 상태는 이 PC 의 EditorPrefs 에 남아 다른 공격 에셋을 열어도 유지된다.
+    private static bool BeginGroup(string key, string title)
+    {
+        string prefsKey = FoldoutPrefsPrefix + key;
+        bool expanded = EditorPrefs.GetBool(prefsKey, true);
+        bool next = EditorGUILayout.BeginFoldoutHeaderGroup(expanded, title);
+
+        if (next != expanded)
+        {
+            EditorPrefs.SetBool(prefsKey, next);
+        }
+
+        if (next)
+        {
+            EditorGUI.indentLevel++;
+        }
+
+        _isGroupExpanded = next;
+        return next;
+    }
+
+    private static void EndGroup()
+    {
+        if (_isGroupExpanded)
+        {
+            EditorGUI.indentLevel--;
+        }
+
+        _isGroupExpanded = false;
+        EditorGUILayout.EndFoldoutHeaderGroup();
+        EditorGUILayout.Space(2f);
+    }
+}
