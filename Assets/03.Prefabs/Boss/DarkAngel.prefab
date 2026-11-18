@@ -13919,6 +13919,12 @@ MonoBehaviour:
   - StateName: StealthSlamEnd
     Start: 0
     End: 0.14
+  - StateName: JumpAirSlash
+    Start: 0.17
+    End: 0.31
+  - StateName: JumpAirSlash
+    Start: 0.62
+    End: 0.77
   _minSwingSpeed: 7
   _stopDelay: 0.05
   _subdivisions: 6
@@ -14206,6 +14212,7 @@ GameObject:
   - component: {fileID: 8602343757701234122}
   - component: {fileID: 2762864113883580775}
   - component: {fileID: 7876637106857098599}
+  - component: {fileID: 8583435310614563524}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14691,6 +14698,38 @@ MonoBehaviour:
   _maxRollAngle: 25
   _minSwingSpeed: 1.5
   _minInterval: 0.05
+--- !u!114 &8583435310614563524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73526edb7cafb20448ec03b1a5acb2f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossJumpAirSlashPattern
+  _patternData: {fileID: 11400000, guid: aaeab1a2be10a90479520af89204407e, type: 2}
+  _turnDuration: 0.25
+  _upSlashTiming: 0.22
+  _upSlashForward: 1.2
+  _upSlashHeight: 1
+  _upSlashRadius: 1.4
+  _airSlashTiming: 0.68
+  _fallStartTiming: 0.88
+  _fallDuration: 0.35
+  _maxStepWaitTime: 5
+  _ignoresDashInvincibility: 0
+  _swordWaveMaterial: {fileID: 2100000, guid: edcc3eaa3bef86944a2fbd320bc60740, type: 2}
+  _swordWaveSmokePrefab: {fileID: 7546825840660366917, guid: 3e45d8e73fd1473438968523de09122b, type: 3}
+  _swordWaveSpeed: 18
+  _swordWaveRadius: 1.4
+  _swordWaveThickness: 0.7
+  _swordWaveArcAngle: 200
+  _swordWaveExtraRange: 6
+  _aimHeight: 1
+  _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
