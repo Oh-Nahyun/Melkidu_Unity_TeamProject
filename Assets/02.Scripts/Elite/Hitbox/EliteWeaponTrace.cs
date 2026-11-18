@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,9 @@ public class EliteWeaponTrace
 
     private readonly Transform _owner;
     private readonly Transform[] _points;
+
+    // 낫이 닿은 대상에 피해를 넣는 곳. EliteAttack 이 맞는 순간을 한 프레임 보류했다가 넣는다(EliteHitQueue).
+    private readonly Action<IDamageable, DamageInfo> _deliver;
 
     private readonly float _baseRadius;
     private readonly float _baseMaxHeight;
@@ -54,10 +58,12 @@ public class EliteWeaponTrace
         float radius,
         float maxHeight,
         float groundMargin,
-        float sizeScale
+        float sizeScale,
+        Action<IDamageable, DamageInfo> deliver
     )
     {
         _owner = owner;
+        _deliver = deliver;
         _points = CollectValidPoints(points);
         _baseRadius = Mathf.Max(0.05f, radius);
         _baseMaxHeight = maxHeight;
@@ -209,7 +215,7 @@ public class EliteWeaponTrace
         }
 
         _damaged.Add(damageable);
-        damageable.TakeDamage(new DamageInfo(
+        _deliver(damageable, new DamageInfo(
             _damage, hit.bounds.center, direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
         return true;
     }

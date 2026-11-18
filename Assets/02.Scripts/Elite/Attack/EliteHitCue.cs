@@ -1,4 +1,6 @@
-// 타격 직전 무기 번쩍임 예약. 번쩍임 길이만큼 앞서 시작해 번쩍임이 끝나는 순간 판정이 열린다.
+// 타격 직전 무기 번쩍임 예약 (패링 전조). 번쩍임 길이만큼 앞서 시작해 공격이 플레이어에게 맞는 순간에 끝난다.
+// 기획: 맞는 순간이 패링을 누른 뒤 0.2초 안이면 패링이므로, 번쩍이는 동안 누르면 패링된다.
+// 맞는 순간은 다음 프레임에 판정되므로 번쩍임 길이(EliteWeaponGlow, 0.15초)는 0.2초보다 조금 짧게 둔다.
 public class EliteHitCue
 {
     private readonly EliteRig _rig;
@@ -66,7 +68,8 @@ public class EliteHitCue
 
         _hasEnteredState = true;
 
-        if (!_timeline.TryGetPlayback(stateHash, out float[] hitTimes, out float now, out float playbackSpeed))
+        if (!_timeline.TryGetPlayback(
+                stateHash, out float[] hitTimes, out float[] offTimes, out float now, out float playbackSpeed))
         {
             return;
         }
@@ -77,7 +80,15 @@ public class EliteHitCue
             return;
         }
 
-        float remaining = (hitTimes[_nextHitIndex] - now) / playbackSpeed;
+        // 투사체는 날아가다 닿기 직전에 투사체가 직접 번쩍이므로 낫은 번쩍이지 않는다.
+        int hitIndex = _nextHitIndex;
+        if (!attack.TryGetContactTime(hitIndex, hitTimes[hitIndex], offTimes[hitIndex], out float contactTime))
+        {
+            _nextHitIndex++;
+            return;
+        }
+
+        float remaining = (contactTime - now) / playbackSpeed;
         if (remaining > glow.FlashDuration)
         {
             return;

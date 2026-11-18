@@ -32,6 +32,8 @@ MonoBehaviour:
   _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: 8b5cb0a065d3ccb46a4a110f3a253d5c, type: 2}
   _impactCue: {fileID: 0}
+  _cameraShake: {fileID: 0}
+  _cameraShakeStrength: 1
   _elementVfx: {fileID: 0}
   _vfxSource: 0
   _vfxDuration: 1
@@ -44,4 +46,6 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
   _projectileDelay: 0.17
+  _contactDelays:
+  - 0.21
   _releasesSwordWave: 1
