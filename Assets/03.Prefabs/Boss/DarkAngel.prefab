@@ -14205,6 +14205,7 @@ GameObject:
   - component: {fileID: 5145395064483331398}
   - component: {fileID: 8602343757701234122}
   - component: {fileID: 2762864113883580775}
+  - component: {fileID: 7876637106857098599}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14671,6 +14672,25 @@ MonoBehaviour:
   _behindOffset: 0.12
   _maxGroundGap: 0.15
   _airborneVerticalSpeed: 0.8
+--- !u!114 &7876637106857098599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4635d123936a7e14bbcc515f0eb91f30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHitVfx
+  _hitEffectPrefab: {fileID: 5895152561690558927, guid: e2f9b694059bb4940a233a3bde6e484d, type: 3}
+  _dualBladeHitEffectPrefab: {fileID: 6104011575977131078, guid: 47c881d7f4c6d0a4aaa2863a62a7550c, type: 3}
+  _surfaceOffset: 0.05
+  _hitHeightRange: {x: 0.6, y: 1.7}
+  _maxRollAngle: 25
+  _minSwingSpeed: 1.5
+  _minInterval: 0.05
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
