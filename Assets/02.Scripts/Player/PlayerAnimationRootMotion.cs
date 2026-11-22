@@ -13,6 +13,7 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     private static readonly int AttackTagHash = Animator.StringToHash("Attack");
     private static readonly int DashTagHash = Animator.StringToHash("Dash");
     private static readonly int ReviveTagHash = Animator.StringToHash("Revive");
+    private static readonly int SkillTagHash = Animator.StringToHash("Skill");
     private const int BaseLayerIndex = 0;
 
     private void Awake()
@@ -30,7 +31,8 @@ public class PlayerAnimationRootMotion : MonoBehaviour
 
         int tagHash = _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash;
 
-        if (tagHash == AttackTagHash)
+        // 스킬도 공격처럼 전진하되 적 앞에서 멈춘다
+        if (tagHash == AttackTagHash || tagHash == SkillTagHash)
         {
             _playerMovement.ApplyAttackRootMotion(_animator.deltaPosition);
         }
