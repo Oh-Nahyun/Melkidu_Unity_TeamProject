@@ -45,9 +45,10 @@ public abstract class BossPatternBase : MonoBehaviour
     /// </summary>
     private BossSound _bossSound;
 
-    // 지금 패턴이 빨강 예고 공격을 준비 중인지, 그 공격의 패링 창을 열었는지
+    // 지금 패턴이 빨강 예고 공격을 준비 중인지, 그 공격의 패링 창을 열었는지, 강 공격(대시 무적 무시)인지
     private bool _isParryableStrikeActive;
     private bool _isParryWindowOpened;
+    private bool _isCurrentStrikeHeavy;
 
     /// <summary>
     /// 근접 공격이 맞히는 레이어
@@ -137,12 +138,14 @@ public abstract class BossPatternBase : MonoBehaviour
         BossSound.Follow(cue, target);
     }
 
-    // 패링할 수 있는 근접 공격을 시작한다. 칼날에 빨강 예고(검붉은 섬광)를 흘리고, 타격 직전에 패링 창을 열 준비를 한다
-    protected void BeginParryableStrike()
+    // 패링할 수 있는 근접 공격을 시작한다. 칼날에 빨강 예고(검붉은 섬광)를 흘리고, 타격 직전에 패링 창을 열 준비를 한다.
+    // isHeavy 면 대시 무적으로 피할 수 없는 강 공격이다
+    protected void BeginParryableStrike(bool isHeavy = false)
     {
         CloseParryWindow();
 
         _isParryableStrikeActive = true;
+        _isCurrentStrikeHeavy = isHeavy;
         FlashWeapon(BossTelegraphType.Parryable);
     }
 
@@ -155,7 +158,7 @@ public abstract class BossPatternBase : MonoBehaviour
         _isParryWindowOpened = true;
 
         if (_parryable != null)
-            _parryable.OpenParryWindow();
+            _parryable.OpenParryWindow(_isCurrentStrikeHeavy);
     }
 
     // 빨강 예고 공격의 타격 순간. 패링 창을 닫고, 그 전에 플레이어가 패링했으면 true 를 돌려준다
@@ -171,8 +174,8 @@ public abstract class BossPatternBase : MonoBehaviour
 
     // center 반경 radius 안의 플레이어에게 근접 공격 피해를 준다.
     // wasParried 면 패링당한 공격이라 플레이어는 맞히지 않는다.
-    // ignoresDashInvincibility 면 대시 무적으로 피할 수 없다. 근접 공격은 모두 빨강 예고(패링 가능) 공격이다
-    protected void DealMeleeDamage(Vector3 center, float radius, bool ignoresDashInvincibility, bool wasParried)
+    // isHeavy 면 대시 무적으로 피할 수 없다. 근접 공격은 모두 빨강 예고(패링 가능) 공격이다
+    protected void DealMeleeDamage(Vector3 center, float radius, bool isHeavy, bool wasParried)
     {
         Transform bossTransform = BossMove.transform;
 
@@ -209,7 +212,7 @@ public abstract class BossPatternBase : MonoBehaviour
                 hitPoint,
                 hitDirection,
                 false,
-                ignoresDashInvincibility,
+                isHeavy,
                 isParryable: true
             ));
         }
@@ -255,5 +258,6 @@ public abstract class BossPatternBase : MonoBehaviour
 
         _isParryableStrikeActive = false;
         _isParryWindowOpened = false;
+        _isCurrentStrikeHeavy = false;
     }
 }

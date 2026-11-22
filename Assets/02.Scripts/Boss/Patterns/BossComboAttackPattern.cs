@@ -44,6 +44,9 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("피격 판정 반지름 (m)")]
     [SerializeField, Min(0f)] private float _hitRadius = 1.3f;
 
+    [Header("2타 이상 콤보의 마지막 공격을 강 공격(대시 무적 무시)으로 쓸지 여부")]
+    [SerializeField] private bool _isFinalStrikeHeavy = true;
+
     [Header("효과음 : 일반 베기, 콤보 마지막 베기, ComboAttack5 바닥 폭발")]
     [SerializeField] private SoundCue _swingLightCue;
 
@@ -74,6 +77,11 @@ public class BossComboAttackPattern : BossPatternBase
     private const float GroundCheckStartHeight = 1f;
 
     private const float GroundCheckDistance = 3f;
+
+    /// <summary>
+    /// 마지막 공격을 강 공격으로 쓰는 최소 콤보 횟수. 1타로 끝나는 콤보는 예고를 볼 틈이 없어 일반 공격으로 둔다
+    /// </summary>
+    private const int MinHeavyComboCount = 2;
 
     /// <summary>
     /// 칼끝 위치를 알려 주는 보스 검 트레일
@@ -107,7 +115,7 @@ public class BossComboAttackPattern : BossPatternBase
 
         // 모든 공격은 빨강 예고(패링 가능)다. 공격이 시작될 때마다 검을 번쩍여 알리고, 칼이 닿기 직전에 패링 창을 연다.
         // 패링해도 연속 공격은 끊기지 않는다 (그로기에 들어갈 때만 컨트롤러가 패턴을 취소한다)
-        BeginParryableStrike();
+        BeginParryableStrike(IsHeavyAttack(0, comboCount));
 
         Animator.SetBool(IsComboAttackingHash, true);
         Animator.SetInteger(ComboAttackCountHash, 0);
@@ -121,14 +129,20 @@ public class BossComboAttackPattern : BossPatternBase
 
             SoundCue swingCue = isLastAttack ? _swingHeavyCue : _swingLightCue;
 
-            yield return WaitForAttackProgress(i, endTiming, isFinalSlam, swingCue);
+            yield return WaitForAttackProgress(i, endTiming, isFinalSlam, IsHeavyAttack(i, comboCount), swingCue);
 
             if (!isLastAttack)
             {
                 Animator.SetInteger(ComboAttackCountHash, i + 1);
-                BeginParryableStrike();
+                BeginParryableStrike(IsHeavyAttack(i + 1, comboCount));
             }
         }
+    }
+
+    // 2타 이상 콤보의 마지막 공격만 강 공격이다
+    private bool IsHeavyAttack(int attackIndex, int comboCount)
+    {
+        return _isFinalStrikeHeavy && comboCount >= MinHeavyComboCount && attackIndex == comboCount - 1;
     }
 
     private Vector3 GetHitCenter()
@@ -180,6 +194,7 @@ public class BossComboAttackPattern : BossPatternBase
         int attackIndex,
         float endTiming,
         bool playsFinalImpact,
+        bool isHeavy,
         SoundCue swingCue
     )
     {
@@ -210,7 +225,7 @@ public class BossComboAttackPattern : BossPatternBase
                 if (secondsToHit <= 0f)
                 {
                     bool wasParried = EndParryableStrike();
-                    DealMeleeDamage(GetHitCenter(), _hitRadius, false, wasParried);
+                    DealMeleeDamage(GetHitCenter(), _hitRadius, isHeavy, wasParried);
                     isStrikePending = false;
                 }
             }

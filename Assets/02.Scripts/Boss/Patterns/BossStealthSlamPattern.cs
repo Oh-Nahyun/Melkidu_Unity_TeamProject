@@ -27,6 +27,9 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("바람 VFX 를 붙이는 보스 기준 위치")]
     [SerializeField] private Vector3 _rushEffectOffset = new Vector3(0f, 1f, 0f);
 
+    [Header("강 공격 여부 : 대시 무적으로 피할 수 없다")]
+    [SerializeField] private bool _isHeavyAttack = true;
+
     [Header("내려찍기 피격 판정 중심의 보스 앞쪽 거리와 높이, 반지름 (m)")]
     [SerializeField, Min(0f)] private float _hitForwardDistance = 1f;
 
@@ -89,7 +92,7 @@ public class BossStealthSlamPattern : BossPatternBase
         Animator.SetTrigger(UseStealthSlamHash);
 
         // 빨강 예고 : 다시 나타나며 칼날에 검붉은 섬광을 흘려 패링할 수 있는 공격임을 알린다. 도착 직전에 패링 창을 연다
-        BeginParryableStrike();
+        BeginParryableStrike(_isHeavyAttack);
 
         yield return WaitForStateProgress(StealthSlamStartStateHash, _slamStartEndTiming);
 
@@ -103,7 +106,7 @@ public class BossStealthSlamPattern : BossPatternBase
 
         // 패링당해도 내려찍기는 그대로 땅에 닿는다. 패링한 플레이어만 피해를 받지 않는다
         bool wasParried = EndParryableStrike();
-        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, false, wasParried);
+        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, _isHeavyAttack, wasParried);
         Animator.SetBool(IsSlammingHash, false);
 
         // 4. 착지 : 착지 동작이 끝나 Idle로 넘어갈 때까지 대기

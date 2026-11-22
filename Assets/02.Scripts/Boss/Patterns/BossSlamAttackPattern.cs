@@ -18,8 +18,8 @@ public class BossSlamAttackPattern : BossPatternBase
     [Header("피격 판정 반지름")]
     [SerializeField, Min(0f)] private float _hitRadius = 1.2f;
 
-    [Header("대시 무적 중인 플레이어도 맞힐지 여부")]
-    [SerializeField] private bool _ignoresDashInvincibility;
+    [Header("강 공격 여부 : 대시 무적으로 피할 수 없다")]
+    [SerializeField] private bool _isHeavyAttack = true;
 
     [Header("공격을 기다리는 최대 시간")]
     [SerializeField] private float _maxAttackWaitTime = 5f;
@@ -45,13 +45,13 @@ public class BossSlamAttackPattern : BossPatternBase
 
         // 빨강 예고 : 칼날에 검붉은 섬광을 흘려 패링할 수 있는 공격임을 알리고, 타격 직전에 패링 창을 연다
         Animator.SetTrigger(UseSlamAttackHash);
-        BeginParryableStrike();
+        BeginParryableStrike(_isHeavyAttack);
         yield return WaitForAttackProgress(_impactTiming);
 
         // 패링당해도 내려찍기는 그대로 땅에 닿는다. 패링한 플레이어만 피해를 받지 않는다
         bool wasParried = EndParryableStrike();
         PlayImpactEffect();
-        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, _ignoresDashInvincibility, wasParried);
+        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, _isHeavyAttack, wasParried);
 
         yield return WaitUntilSlamFinished();
     }

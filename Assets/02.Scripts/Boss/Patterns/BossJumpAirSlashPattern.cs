@@ -29,8 +29,11 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
-    [Header("대시 무적 중인 플레이어도 맞힐지 여부")]
-    [SerializeField] private bool _ignoresDashInvincibility;
+    [Header("1타 강 공격 여부 : 대시 무적으로 피할 수 없다")]
+    [SerializeField] private bool _isHeavyAttack = true;
+
+    [Header("2타 X자 검기가 대시 무적을 무시하는지 여부")]
+    [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
     [Header("공중 가르기 검기 머티리얼")]
     [SerializeField] private Material _swordWaveMaterial;
@@ -107,7 +110,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
         _groundY = BossMove.transform.position.y;
 
         // 1타는 빨강 예고 : 몸을 돌리는 동안 칼날에 검붉은 섬광을 흘리고, 그어 올리기 직전에 패링 창을 연다
-        BeginParryableStrike();
+        BeginParryableStrike(_isHeavyAttack);
 
         yield return TurnToPlayer();
 
@@ -117,7 +120,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         PlaySound(_jumpTakeoffCue, BossMove.transform.position);
         bool wasParried = EndParryableStrike();
-        DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _ignoresDashInvincibility, wasParried);
+        DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _isHeavyAttack, wasParried);
 
         // 2타 X자 검기는 보라 예고 : 정점으로 솟구치는 동안 검에 검보라 연기를 감는다
         FlashWeapon(BossTelegraphType.Unparryable);
@@ -255,7 +258,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
             SwordWaveHitRadius,
             SwordWaveGrowScale,
             SwordWaveFadeOutDuration,
-            _ignoresDashInvincibility,
+            _swordWaveIgnoresDashInvincibility,
             false,
             _groundY
         );
