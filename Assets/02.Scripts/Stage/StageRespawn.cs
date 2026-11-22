@@ -7,6 +7,7 @@ using UnityEngine;
 //   (필드 적 회수, 웨이브 1부터, 출입구 열림). 플레이어가 다시 들어가면 처음부터 싸운다
 // - 그 구역을 이미 클리어했으면(다음 구역으로 가는 길에서 죽었으면) 되돌리지 않고 그 구역 입구에서 되살린다
 // - 아직 어느 구역에도 들어가지 않았으면 게임을 시작한 위치에서 되살린다
+// 사망 화면(UI_DeathScreen)이 있으면 그것을 띄우고, 플레이어가 키를 눌러 화면이 불타 가려졌을 때 되살린다. 없으면 바로 되살린다.
 // 되살리기(체력·상태·애니메이션 초기화)는 PlayerController.Revive가 한다.
 // 씬에 하나만 둔다.
 public class StageRespawn : MonoBehaviour
@@ -23,6 +24,9 @@ public class StageRespawn : MonoBehaviour
     // 죽고 나서 되살릴 때까지 기다리는 시간 (초). 사망 애니메이션을 보여 주는 시간이다
     [SerializeField] private float _restartDelay = 3f;
 
+    // 사망 화면. 비어 있으면 씬에서 찾는다. 씬에도 없으면 사망 화면 없이 되살린다
+    [SerializeField] private UI_DeathScreen _deathScreen;
+
     private readonly HashSet<WaveStartArea> _clearedAreas = new HashSet<WaveStartArea>();
     private PlayerController _playerController;
     private WaveStartArea[] _waveStartAreas;
@@ -38,6 +42,9 @@ public class StageRespawn : MonoBehaviour
 
         if (_playerHealth != null)
             _playerController = _playerHealth.GetComponent<PlayerController>();
+
+        if (_deathScreen == null)
+            _deathScreen = FindAnyObjectByType<UI_DeathScreen>();
 
         _waveStartAreas = FindObjectsByType<WaveStartArea>(FindObjectsSortMode.None);
     }
@@ -108,7 +115,10 @@ public class StageRespawn : MonoBehaviour
         yield return new WaitForSeconds(_restartDelay);
 
         _restartRoutine = null;
-        Restart();
+        if (_deathScreen != null)
+            _deathScreen.Play(Restart);
+        else
+            Restart();
     }
 
     // 싸우던 구역을 되돌리고 그 구역 입구에서 되살린다
