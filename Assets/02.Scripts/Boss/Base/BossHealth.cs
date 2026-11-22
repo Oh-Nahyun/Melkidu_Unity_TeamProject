@@ -56,6 +56,11 @@ public class BossHealth : MonoBehaviour, IDamageable
     public event Action Phase1Defeated;
 
     /// <summary>
+    /// 페이즈 전환 연출이 끝나 2페이즈 체력으로 다시 찼을 때 발생할 액션 (보스 바 다시 띄우기 등)
+    /// </summary>
+    public event Action Phase2Started;
+
+    /// <summary>
     /// 2페이즈 체력이 0 이 되었을 때 발생할 액션 (진짜 사망)
     /// </summary>
     public event Action Died;
@@ -93,6 +98,7 @@ public class BossHealth : MonoBehaviour, IDamageable
 
         _isPhase2 = true;
         _currentHealth = _phase2MaxHealth;
+        Phase2Started?.Invoke();
         HealthChanged?.Invoke(_currentHealth, MaxHealth);
     }
 

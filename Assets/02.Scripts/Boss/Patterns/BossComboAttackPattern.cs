@@ -27,9 +27,6 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("공격 중 플레이어를 바라볼지 여부")]
     [SerializeField] private bool _lookAtPlayerWhileAttacking = true;
 
-    [Header("공격이 끝난 뒤 Idle로 돌아가는 전환 시간")]
-    [SerializeField] private float _returnToIdleDuration = 0.25f;
-
     [Header("마지막 공격(ComboAttack5)에서 검 손잡이로 바닥을 찍을 때 터지는 폭발 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
     [SerializeField] private GameObject _finalImpactEffectPrefab;
 

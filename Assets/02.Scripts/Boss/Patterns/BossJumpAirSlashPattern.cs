@@ -98,9 +98,8 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private Transform _hips;
 
-    // 떨어지는 중 땅으로 되돌릴 원래 높이와 패턴 도중 끊겼을 때 되돌리기 위한 여부
+    // 떨어지는 중이나 패턴 도중 끊겼을 때 땅으로 되돌릴 원래 높이
     private float _groundY;
-    private bool _isAirborne;
 
     protected override void Awake()
     {
@@ -166,7 +165,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         Animator.ResetTrigger(UseJumpAirSlashHash);
 
         SetHeight(_groundY);
-        _isAirborne = false;
 
         Animator.speed = 1f;
         BossMove.Stop();
@@ -212,7 +210,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         float landingHipsOffset = (_hips != null) ? _hips.position.y - bossTransform.position.y : 0f;
         float startY = _groundY + Mathf.Max(0f, apexHipsOffset - landingHipsOffset);
 
-        _isAirborne = true;
         Animator.speed = 0f;
         SetHeight(startY);
 
@@ -228,7 +225,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         }
 
         SetHeight(_groundY);
-        _isAirborne = false;
         Animator.speed = 1f;
 
         PlayLandingEffect();
