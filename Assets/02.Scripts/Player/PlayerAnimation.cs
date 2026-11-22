@@ -41,6 +41,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int HitYHash = Animator.StringToHash("HitY");
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeadHash = Animator.StringToHash("Dead");
+    private static readonly int ReviveHash = Animator.StringToHash("Revive");
     private static readonly int ComboAttackSpeedHash = Animator.StringToHash("ComboAttackSpeed");
 
     // 컴포넌트
@@ -181,6 +182,11 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayDeadAnimation()
     {
         _animator.SetTrigger(DeadHash);
+    }
+
+    public void PlayReviveAnimation()
+    {
+        _animator.SetTrigger(ReviveHash);
     }
 
     public void ReturnModelRotation()

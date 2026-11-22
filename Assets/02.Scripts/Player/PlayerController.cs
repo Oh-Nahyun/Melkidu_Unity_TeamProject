@@ -278,6 +278,8 @@ public class PlayerController : MonoBehaviour
         _playerDualBlade.ResetDualBlade();
         _playerGameFeel.ResetWeaponSwitch();
         _playerAnimation.ResetToIdle();
+        // ResetToIdle의 Rebind가 트리거를 지우므로 일어나기 애니메이션은 그 뒤에 재생한다
+        _playerHit.StartRevive();
         _playerMovement.Teleport(position, rotation);
         _playerStamina.ResetStamina();
         _playerHealth.Revive();
@@ -443,6 +445,9 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Dead:
                 PerformDead();
                 break;
+            case PlayerState.Revive:
+                PerformRevive();
+                break;
         }
     }
 
@@ -553,5 +558,13 @@ public class PlayerController : MonoBehaviour
     private void PerformDead()
     {
         _playerMovement.HoldPosition();
+    }
+
+    // 일어나는 동안은 이동·행동 입력을 받지 않고, 클립이 끝나면 이동 상태로 돌아간다
+    private void PerformRevive()
+    {
+        _playerMovement.HoldPosition();
+
+        if (_playerHit.CheckReviveFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 }
