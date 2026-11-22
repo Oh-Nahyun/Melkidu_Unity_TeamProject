@@ -63,6 +63,13 @@ public class BossDashComboPattern : BossPatternBase
     [Header("검기가 대시 무적을 무시하는지 여부")]
     [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
+    [Header("효과음 : 돌진, 검기 발사, 날아가는 검기(반복), 땅을 긋는 검기")]
+    [SerializeField] private SoundCue _dashRushCue;
+
+    [SerializeField] private SoundCue _swordWaveLaunchCue;
+    [SerializeField] private SoundCue _swordWaveFlyCue;
+    [SerializeField] private SoundCue _groundCrackCue;
+
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
@@ -102,6 +109,7 @@ public class BossDashComboPattern : BossPatternBase
         BossMove.Stop();
 
         Animator.SetTrigger(UseDashComboHash);
+        PlaySoundFollow(_dashRushCue, BossMove.transform);
 
         yield return DashUntilArrived();
         Animator.SetTrigger(UseAirAttackComboHash);
@@ -195,7 +203,7 @@ public class BossDashComboPattern : BossPatternBase
             FindGroundY(bossTransform.position)
         );
 
-        BossSwordWave.Spawn(
+        var wave = BossSwordWave.Spawn(
             _swordWaveMaterial,
             _swordWaveSmokePrefab,
             _swordWaveGroundScrapePrefab,
@@ -204,6 +212,12 @@ public class BossDashComboPattern : BossPatternBase
             rotation,
             settings
         );
+
+        PlaySound(_swordWaveLaunchCue, position);
+        PlaySoundFollow(_swordWaveFlyCue, wave.transform);
+
+        if (_swordWaveGroundSlash)
+            PlaySoundFollow(_groundCrackCue, wave.transform);
     }
 
     // 공중에서 휘둘러도 검기가 땅을 긋도록, 보스 아래 바닥 높이를 찾는다. 바닥을 못 찾으면 보스 발밑 높이를 쓴다

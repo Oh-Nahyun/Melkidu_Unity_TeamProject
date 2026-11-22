@@ -39,6 +39,15 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("공격마다 칼이 닿는 시점 (ComboAttack1~5 정규화 시간). 2타 이상 콤보의 마지막 공격을 빨강 예고(패링 가능)로 쓴다")]
     [SerializeField] private float[] _hitTimings = { 0.12f, 0.16f, 0.18f, 0.2f, 0.26f };
 
+    [Header("효과음 : 일반 베기, 콤보 마지막 베기, ComboAttack5 바닥 폭발")]
+    [SerializeField] private SoundCue _swingLightCue;
+
+    [SerializeField] private SoundCue _swingHeavyCue;
+    [SerializeField] private SoundCue _comboFinisherBlastCue;
+
+    [Header("휘두르는 소리를 칼이 닿기 몇 초 전에 낼지")]
+    [SerializeField, Min(0f)] private float _swingSoundLeadTime = 0.1f;
+
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
@@ -62,11 +71,9 @@ public class BossComboAttackPattern : BossPatternBase
     private const float GroundCheckDistance = 3f;
 
     /// <summary>
-    /// 마지막 공격을 빨강 예고(패링 가능)로 쓰는 최소 콤보 횟수와, 빨강 예고가 아닌 공격을 나타내는 시점 값
+    /// 마지막 공격을 빨강 예고(패링 가능)로 쓰는 최소 콤보 횟수
     /// </summary>
     private const int MinParryableComboCount = 2;
-
-    private const float NoStrikeTiming = -1f;
 
     /// <summary>
     /// 칼끝 위치를 알려 주는 보스 검 트레일
@@ -109,8 +116,9 @@ public class BossComboAttackPattern : BossPatternBase
             bool isFinalSlam = i == ComboStateHashes.Length - 1;
             bool isParryableStrike = isLastAttack && IsParryableCombo(comboCount);
 
-            yield return WaitForAttackProgress(ComboStateHashes[i], endTiming, isFinalSlam,
-                isParryableStrike ? GetHitTiming(i) : NoStrikeTiming);
+            SoundCue swingCue = isLastAttack ? _swingHeavyCue : _swingLightCue;
+
+            yield return WaitForAttackProgress(i, endTiming, isFinalSlam, isParryableStrike, swingCue);
 
             if (!isLastAttack)
             {
@@ -164,14 +172,23 @@ public class BossComboAttackPattern : BossPatternBase
         return Random.Range(minCount, maxCount + 1);
     }
 
+    // 칼이 닿기 조금 전에 휘두르는 소리를 한 번 낸다.
     // playsFinalImpact 가 true 면 검 손잡이가 바닥에 꽂히는 시점에 폭발을 한 번 터뜨린다.
-    // strikeTiming 이 0 이상이면 빨강 예고 공격으로 보고, 그 시점 직전에 패링 창을 열었다가 그 시점에 닫는다
-    private IEnumerator WaitForAttackProgress(int stateHash, float endTiming, bool playsFinalImpact,
-        float strikeTiming)
+    // isParryableStrike 면 빨강 예고 공격으로 보고, 칼이 닿기 직전에 패링 창을 열었다가 닿는 순간 닫는다
+    private IEnumerator WaitForAttackProgress(
+        int attackIndex,
+        float endTiming,
+        bool playsFinalImpact,
+        bool isParryableStrike,
+        SoundCue swingCue
+    )
     {
+        int stateHash = ComboStateHashes[attackIndex];
+        float hitTiming = GetHitTiming(attackIndex);
         float timeoutTime = Time.time + _maxAttackWaitTime;
         bool hasPlayedImpact = false;
-        bool isStrikePending = strikeTiming >= 0f;
+        bool hasPlayedSwing = false;
+        bool isStrikePending = isParryableStrike;
 
         while (Time.time < timeoutTime)
         {
@@ -180,14 +197,23 @@ public class BossComboAttackPattern : BossPatternBase
                 BossMove.LookAtPlayer();
             }
 
-            if (isStrikePending && TryGetSecondsToTiming(stateHash, strikeTiming, out float secondsToImpact))
+            if (TryGetSecondsToTiming(stateHash, hitTiming, out float secondsToHit))
             {
-                TickParryableStrike(secondsToImpact);
-
-                if (secondsToImpact <= 0f)
+                if (!hasPlayedSwing && secondsToHit <= _swingSoundLeadTime)
                 {
-                    EndParryableStrike();
-                    isStrikePending = false;
+                    PlaySound(swingCue, BossMove.transform.position);
+                    hasPlayedSwing = true;
+                }
+
+                if (isStrikePending)
+                {
+                    TickParryableStrike(secondsToHit);
+
+                    if (secondsToHit <= 0f)
+                    {
+                        EndParryableStrike();
+                        isStrikePending = false;
+                    }
                 }
             }
 
@@ -206,16 +232,18 @@ public class BossComboAttackPattern : BossPatternBase
         }
     }
 
-    // 검 손잡이 끝 바로 아래 바닥에서 폭발을 터뜨린다. 검을 모르면 보스 앞 바닥에서 터뜨린다
+    // 검 손잡이 끝 바로 아래 바닥에서 폭발음과 폭발을 터뜨린다. 검을 모르면 보스 앞 바닥에서 터뜨린다
     private void PlayFinalImpactEffect()
     {
-        if (_finalImpactEffectPrefab == null) return;
-
         Transform bossTransform = BossMove.transform;
         Vector3 position = (_swordTrail != null)
             ? _swordTrail.HiltEndPosition
             : bossTransform.position + bossTransform.forward;
         position.y = FindGroundY(position, bossTransform.position.y);
+
+        PlaySound(_comboFinisherBlastCue, position);
+
+        if (_finalImpactEffectPrefab == null) return;
 
         Instantiate(_finalImpactEffectPrefab, position, bossTransform.rotation);
     }

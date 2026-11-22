@@ -39,6 +39,11 @@ public abstract class BossPatternBase : MonoBehaviour
     /// </summary>
     private BossParryable _parryable;
 
+    /// <summary>
+    /// 무기 예고와 함께 예고음을 내는 보스 공통 효과음 (없으면 null)
+    /// </summary>
+    private BossSound _bossSound;
+
     // 지금 패턴이 빨강 예고 공격을 준비 중인지, 그 공격의 패링 창을 열었는지
     private bool _isParryableStrikeActive;
     private bool _isParryWindowOpened;
@@ -49,6 +54,7 @@ public abstract class BossPatternBase : MonoBehaviour
         Animator = GetComponentInParent<Animator>();
         Telegraph = GetComponentInParent<BossTelegraph>();
         _parryable = GetComponentInParent<BossParryable>();
+        _bossSound = GetComponentInParent<BossSound>();
     }
 
     public virtual bool IsConditional => false;
@@ -89,12 +95,27 @@ public abstract class BossPatternBase : MonoBehaviour
         // TODO : 패턴으로 인해 바뀐 부분 되돌리기
     }
 
-    // 무기 예고로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다
+    // 무기 예고와 예고음으로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다
     protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false)
     {
+        if (_bossSound != null)
+            _bossSound.PlayAttackWarning(type);
+
         if (Telegraph == null) return;
 
         Telegraph.FlashWeapon(type, isLeftHand);
+    }
+
+    // 패턴에만 있는 효과음을 position 에서 한 번 낸다. 큐가 비어 있으면 건너뛴다
+    protected static void PlaySound(SoundCue cue, Vector3 position)
+    {
+        BossSound.Play(cue, position);
+    }
+
+    // target 을 따라다니며 효과음을 낸다. target 이 사라지면 반복 소리도 멈춘다
+    protected static void PlaySoundFollow(SoundCue cue, Transform target)
+    {
+        BossSound.Follow(cue, target);
     }
 
     // 빨강 예고 공격을 시작한다. 칼날에 검붉은 섬광을 흘리고, 타격 직전에 패링 창을 열 준비를 한다

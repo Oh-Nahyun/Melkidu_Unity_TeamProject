@@ -58,6 +58,13 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("착지할 때 터지는 먼지 VFX")]
     [SerializeField] private GameObject _landingEffectPrefab;
 
+    [Header("효과음 : 도약하며 그어 올리기, X자 검기, 날아가는 검기(반복), 착지")]
+    [SerializeField] private SoundCue _jumpTakeoffCue;
+
+    [SerializeField] private SoundCue _xSlashCue;
+    [SerializeField] private SoundCue _swordWaveFlyCue;
+    [SerializeField] private SoundCue _heavyLandingCue;
+
     /// <summary>
     /// 피격 판정 대상 레이어와 결과 버퍼
     /// </summary>
@@ -120,6 +127,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         yield return WaitForProgress(_upSlashTiming, true);
 
+        PlaySound(_jumpTakeoffCue, BossMove.transform.position);
         bool wasParried = EndParryableStrike();
 
         if (!wasParried)
@@ -286,20 +294,25 @@ public class BossJumpAirSlashPattern : BossPatternBase
             _groundY
         );
 
+        PlaySound(_xSlashCue, origin);
+
         if (_crossAngle <= 0f)
         {
-            BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
-                GetSwordWaveRotation(direction), settings);
+            var singleWave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin,
+                direction, GetSwordWaveRotation(direction), settings);
+            PlaySoundFollow(_swordWaveFlyCue, singleWave.transform);
             return;
         }
 
         var upright = Quaternion.LookRotation(direction, Vector3.Cross(direction, Vector3.up));
         float half = _crossAngle * 0.5f;
 
-        BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
+        // 두 날은 함께 날아가므로 날아가는 소리는 한 번만 붙인다
+        var wave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
             Quaternion.AngleAxis(half, direction) * upright, settings);
         BossSwordWave.Spawn(_swordWaveMaterial, null, null, origin, direction,
             Quaternion.AngleAxis(-half, direction) * upright, settings);
+        PlaySoundFollow(_swordWaveFlyCue, wave.transform);
     }
 
     private Quaternion GetSwordWaveRotation(Vector3 direction)
@@ -317,9 +330,11 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private void PlayLandingEffect()
     {
+        Transform bossTransform = BossMove.transform;
+        PlaySound(_heavyLandingCue, bossTransform.position);
+
         if (_landingEffectPrefab == null) return;
 
-        Transform bossTransform = BossMove.transform;
         Instantiate(_landingEffectPrefab, bossTransform.position, bossTransform.rotation);
     }
 

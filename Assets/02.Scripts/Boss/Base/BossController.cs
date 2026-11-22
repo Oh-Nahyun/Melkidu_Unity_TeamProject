@@ -53,12 +53,6 @@ public class BossController : MonoBehaviour
     [Header("몸통 피격 판정 콜라이더")]
     [SerializeField] private Collider _bodyCollider;
 
-    [Header("피격 효과음")]
-    [SerializeField] private SoundCue _hitSound;
-
-    [Header("사망 효과음")]
-    [SerializeField] private SoundCue _deathSound;
-
     [Header("Grogging2 상태의 애니메이션 클립")]
     [SerializeField] private AnimationClip _grogging2Clip;
 
@@ -94,6 +88,11 @@ public class BossController : MonoBehaviour
     /// 보스 패링 처리 클래스
     /// </summary>
     private BossParryable _bossParryable;
+
+    /// <summary>
+    /// 등장·페이즈 전환 효과음을 내는 보스 공통 효과음 (없으면 null). 피격·사망음은 BossSound 가 스스로 낸다
+    /// </summary>
+    private BossSound _bossSound;
 
     /// <summary>
     /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
@@ -195,6 +194,7 @@ public class BossController : MonoBehaviour
         _bossHealth = GetComponent<BossHealth>();
         _parryStack = GetComponent<ParryStack>();
         _bossParryable = GetComponent<BossParryable>();
+        _bossSound = GetComponent<BossSound>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
 
@@ -251,7 +251,6 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged += HandleStateChanged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
         _bossHealth.Died += HandleDied;
-        _bossHealth.Damaged += HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -275,7 +274,6 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged -= HandleStateChanged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
         _bossHealth.Died -= HandleDied;
-        _bossHealth.Damaged -= HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -367,12 +365,6 @@ public class BossController : MonoBehaviour
         }
     }
 
-    private void HandleDamaged(DamageInfo damageInfo)
-    {
-        PlaySound(_hitSound, damageInfo.HitPoint);
-    }
-
-
     private void PlayDeath()
     {
         _bossMove.Stop();
@@ -384,15 +376,6 @@ public class BossController : MonoBehaviour
         }
 
         gameObject.layer = Layers.Corpse;
-
-        PlaySound(_deathSound, transform.position);
-    }
-
-    private void PlaySound(SoundCue cue, Vector3 position)
-    {
-        if (cue == null || SoundManager.Instance == null) return;
-
-        SoundManager.Instance.Play(cue, position);
     }
 
     private void HandlePhase1Defeated()
@@ -522,6 +505,11 @@ public class BossController : MonoBehaviour
     {
         // TODO : 등장 연출
 
+        if (_bossSound != null)
+        {
+            _bossSound.PlayRoar();
+        }
+
         _bossHealth.SetInvulnerable(true);
 
         StopSpawn();
@@ -555,9 +543,8 @@ public class BossController : MonoBehaviour
     // 1페이즈 체력이 0 이 되면: 진짜처럼 쓰러져 죽은 척 → 일어나기 → 각성하며 왼손에 검 복제 → 2페이즈 체력으로 전투 재개
     private IEnumerator PhaseTransitionCoroutine()
     {
-        // 1. 가짜 사망: 진짜 사망과 같은 동작·효과음으로 플레이어가 클리어했다고 착각하게 한다
+        // 1. 가짜 사망: 진짜 사망과 같은 동작으로 플레이어가 클리어했다고 착각하게 한다 (쓰러지는 소리는 BossSound 가 낸다)
         _animator.SetTrigger(DieHash);
-        PlaySound(_deathSound, transform.position);
         yield return new WaitForSeconds(_fakeDeathDuration);
 
         // 2. 일어나기: 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작으로 잇는다
@@ -571,6 +558,12 @@ public class BossController : MonoBehaviour
         // 일어나기 클립은 반복 재생이라, 끝나서 처음 자세로 돌아가기 전에 넘어간다
         _animator.CrossFade(Phase2PowerUpStateHash, GetUpToPowerUpBlend, 0, 0f);
         PlayEffect(_powerUpEffectPrefab, transform.position);
+
+        if (_bossSound != null)
+        {
+            _bossSound.PlayPhase2Awaken();
+        }
+
         yield return WaitForTransitionClip(Phase2PowerUpStateHash, _dualSwordAppearTiming, true);
         ShowLeftHandSword();
         yield return WaitForTransitionClip(Phase2PowerUpStateHash, TransitionClipEndTiming, true);
@@ -637,6 +630,11 @@ public class BossController : MonoBehaviour
 
         _leftHandSword.SetActive(true);
         PlayEffect(_dualSwordAppearEffectPrefab, _leftHandSword.transform.position);
+
+        if (_bossSound != null)
+        {
+            _bossSound.PlayDualSwordSummon(_leftHandSword.transform.position);
+        }
     }
 
     private void PlayEffect(GameObject effectPrefab, Vector3 position)

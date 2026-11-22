@@ -51,6 +51,11 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("날아가는 검 뒤에 남는 검은 연기 꼬리 (비워두면 없음. 반복, World 시뮬레이션, Stop Action = Destroy)")]
     [SerializeField] private ParticleSystem _swordSmokeTrailPrefab;
 
+    [Header("효과음 : 검 던지기, 회전하며 날아가는 검(반복). 회피음은 BossSound 가 낸다")]
+    [SerializeField] private SoundCue _swordThrowCue;
+
+    [SerializeField] private SoundCue _thrownSwordSpinCue;
+
     /// <summary>
     /// 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
@@ -187,7 +192,10 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             _swordSmokeTrailPrefab
         );
 
-        BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
+        var thrownSword = BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
+
+        PlaySound(_swordThrowCue, origin);
+        PlaySoundFollow(_thrownSwordSpinCue, thrownSword.transform);
 
         SetHeldSwordVisible(heldSword, false);
     }

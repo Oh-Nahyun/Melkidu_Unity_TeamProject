@@ -27,6 +27,11 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("바람 VFX 를 붙이는 보스 기준 위치")]
     [SerializeField] private Vector3 _rushEffectOffset = new Vector3(0f, 1f, 0f);
 
+    [Header("효과음 : 플레이어에게 날아드는 소리, 내려찍으며 착지 (사라지기·나타나기는 BossSound 가 낸다)")]
+    [SerializeField] private SoundCue _stealthSlamDiveCue;
+
+    [SerializeField] private SoundCue _heavyLandingCue;
+
     /// <summary>
     /// 보스에 붙여 둔 바람 VFX
     /// </summary>
@@ -85,8 +90,10 @@ public class BossStealthSlamPattern : BossPatternBase
         // 3. 내려찍기 : 플레이어 앞까지 돌진
         Animator.SetBool(IsSlammingHash, true);
         PlayRushEffect(true);
+        PlaySoundFollow(_stealthSlamDiveCue, BossMove.transform);
         yield return SlamToPlayer();
         PlayRushEffect(false);
+        PlaySound(_heavyLandingCue, BossMove.transform.position);
         Animator.SetBool(IsSlammingHash, false);
 
         // 4. 착지 : 착지 동작이 끝나 Idle로 넘어갈 때까지 대기

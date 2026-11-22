@@ -14,6 +14,11 @@ public class BossMove : MonoBehaviour
     /// </summary>
     public event Action<Vector3> StealthExited;
 
+    /// <summary>
+    /// 회피로 뛰어오르기 시작할 때 알린다 (회피 효과음 등)
+    /// </summary>
+    public event Action Dodged;
+
     [Header("추적 대상")]
     [SerializeField] private Transform _player;
 
@@ -400,6 +405,8 @@ public class BossMove : MonoBehaviour
         _animator.applyRootMotion = false;
         _animator.SetTrigger(UseDodgeHash);
         _animator.SetBool(IsDodgingHash, true);
+
+        Dodged?.Invoke();
     }
 
     private Vector3 FindOpenDodgeDirection(Vector3 awayDirection, int obstacleMask)
