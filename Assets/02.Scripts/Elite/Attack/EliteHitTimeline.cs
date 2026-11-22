@@ -10,11 +10,15 @@ public class EliteHitTimeline
     private readonly struct Timeline
     {
         public readonly float[] HitTimes;
+
+        // HitTimes 와 같은 순서의 AnimEvent_HitOff 시각. 짝이 없으면 HitOn 시각과 같다.
+        public readonly float[] OffTimes;
         public readonly float ClipLength;
 
-        public Timeline(float[] hitTimes, float clipLength)
+        public Timeline(float[] hitTimes, float[] offTimes, float clipLength)
         {
             HitTimes = hitTimes;
+            OffTimes = offTimes;
             ClipLength = clipLength;
         }
     }
@@ -52,7 +56,20 @@ public class EliteHitTimeline
     // 재생 중이 아니거나 멈춰 있으면 false.
     public bool TryGetPlayback(int stateHash, out float[] hitTimes, out float now, out float playbackSpeed)
     {
+        return TryGetPlayback(stateHash, out hitTimes, out _, out now, out playbackSpeed);
+    }
+
+    // offTimes 는 hitTimes 와 같은 순서의 판정 끝(AnimEvent_HitOff) 시각이다.
+    public bool TryGetPlayback(
+        int stateHash,
+        out float[] hitTimes,
+        out float[] offTimes,
+        out float now,
+        out float playbackSpeed
+    )
+    {
         hitTimes = null;
+        offTimes = null;
         now = 0f;
         playbackSpeed = 0f;
 
@@ -82,6 +99,7 @@ public class EliteHitTimeline
             return false;
 
         hitTimes = timeline.HitTimes;
+        offTimes = timeline.OffTimes;
         now = Mathf.Repeat(state.normalizedTime, 1f) * timeline.ClipLength;
         return true;
     }
@@ -100,6 +118,7 @@ public class EliteHitTimeline
 
         AnimationClip clip = clips[0].clip;
         var hitTimes = new List<float>();
+        var offEvents = new List<float>();
 
         foreach (AnimationEvent animationEvent in clip.events)
         {
@@ -107,10 +126,31 @@ public class EliteHitTimeline
             {
                 hitTimes.Add(animationEvent.time);
             }
+            else if (animationEvent.functionName == nameof(EliteAttack.AnimEvent_HitOff))
+            {
+                offEvents.Add(animationEvent.time);
+            }
         }
 
         hitTimes.Sort();
-        timeline = new Timeline(hitTimes.ToArray(), clip.length);
+        offEvents.Sort();
+
+        // 각 HitOn 뒤의 첫 HitOff 를 짝으로 삼는다.
+        float[] offTimes = new float[hitTimes.Count];
+        for (int i = 0; i < hitTimes.Count; i++)
+        {
+            offTimes[i] = hitTimes[i];
+            foreach (float off in offEvents)
+            {
+                if (off >= hitTimes[i])
+                {
+                    offTimes[i] = off;
+                    break;
+                }
+            }
+        }
+
+        timeline = new Timeline(hitTimes.ToArray(), offTimes, clip.length);
         _timelineByState[stateHash] = timeline;
         return true;
     }

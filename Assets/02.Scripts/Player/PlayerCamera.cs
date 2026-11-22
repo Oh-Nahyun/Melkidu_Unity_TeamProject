@@ -35,6 +35,10 @@ public class PlayerCamera : MonoBehaviour
 
     [SerializeField] private float _lockOnRecenterSmoothTime = 0.2f; // 벗어난 대상을 중앙 영역 가장자리로 되돌리는 시간
 
+    [Header("잠깐 비추기 설정값 (빛무리 길 안내 등)")]
+    [SerializeField] private float _focusBlendInTime = 0.4f;  // 대상 쪽으로 도는 시간 (비추는 시간에 포함)
+    [SerializeField] private float _focusBlendOutTime = 0.5f; // 원래 시점으로 돌아오는 시간
+
     [Header("무기 전환 구도 설정값")]
     [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
 
@@ -56,10 +60,18 @@ public class PlayerCamera : MonoBehaviour
     private Camera _mainCamera;
     private Transform _cameraTransform;
 
+    // 잠깐 비추기: 비추는 대상, 시작 시각(실제 시간), 비추는 시간, 돌아갈 원래 시점
+    private Transform _focusTarget;
+    private float _focusStartTime;
+    private float _focusDuration;
+    private float _focusReturnYaw;
+    private float _focusReturnPitch;
+
     public Vector3 Forward => FlattenDirection(_cameraTransform.forward);
     public Vector3 Right => FlattenDirection(_cameraTransform.right);
     public Quaternion ForwardRotation => Quaternion.LookRotation(Forward);
     public float YawAngle => _cameraTransform.eulerAngles.y;
+    public bool IsFocusing => _focusTarget != null;
 
     private void Awake()
     {
@@ -78,15 +90,22 @@ public class PlayerCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        UpdateLookRotation();
-
-        if (_playerTargeting.IsLockedOn)
+        if (_focusTarget != null)
         {
-            KeepLockOnTargetInCenterZone();
+            UpdateFocus();
         }
         else
         {
-            _yawVelocity = 0f;
+            UpdateLookRotation();
+
+            if (_playerTargeting.IsLockedOn)
+            {
+                KeepLockOnTargetInCenterZone();
+            }
+            else
+            {
+                _yawVelocity = 0f;
+            }
         }
 
         _playerCameraTransform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
@@ -96,6 +115,58 @@ public class PlayerCamera : MonoBehaviour
     public Vector3 GetRelativeDirection(Vector2 input)
     {
         return Forward * input.y + Right * input.x;
+    }
+
+    // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간) 동안 비춘 뒤 원래 시점으로 되돌린다.
+    // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 원래 시점은 그대로 두고 대상과 시간만 바꾼다
+    public void FocusOn(Transform target, float duration)
+    {
+        if (target == null)
+            return;
+
+        if (_focusTarget == null)
+        {
+            _focusReturnYaw = _yaw;
+            _focusReturnPitch = _pitch;
+        }
+
+        _focusTarget = target;
+        _focusDuration = Mathf.Max(duration, _focusBlendInTime);
+        _focusStartTime = Time.unscaledTime;
+        _yawVelocity = 0f;
+    }
+
+    // 대상 쪽으로 돌고(_focusBlendInTime) → 비추고 → 원래 시점으로 돌아온다(_focusBlendOutTime)
+    private void UpdateFocus()
+    {
+        float elapsed = Time.unscaledTime - _focusStartTime;
+        if (elapsed >= _focusDuration + _focusBlendOutTime || !_focusTarget.gameObject.activeInHierarchy)
+        {
+            _yaw = _focusReturnYaw;
+            _pitch = _focusReturnPitch;
+            _focusTarget = null;
+            return;
+        }
+
+        float weight = elapsed < _focusDuration
+            ? SmoothStep01(elapsed / Mathf.Max(_focusBlendInTime, Mathf.Epsilon))
+            : 1f - SmoothStep01((elapsed - _focusDuration) / Mathf.Max(_focusBlendOutTime, Mathf.Epsilon));
+
+        Vector3 toTarget = _focusTarget.position - _playerCameraTransform.position;
+        var flat = new Vector3(toTarget.x, 0f, toTarget.z);
+        if (flat.sqrMagnitude <= Mathf.Epsilon) return;
+
+        float targetYaw = Quaternion.LookRotation(flat).eulerAngles.y;
+        float targetPitch = Mathf.Clamp(-Mathf.Atan2(toTarget.y, flat.magnitude) * Mathf.Rad2Deg, _minPitch, _maxPitch);
+
+        _yaw = _focusReturnYaw + Mathf.DeltaAngle(_focusReturnYaw, targetYaw) * weight;
+        _pitch = Mathf.Lerp(_focusReturnPitch, targetPitch, weight);
+    }
+
+    private static float SmoothStep01(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return t * t * (3f - 2f * t);
     }
 
     // 마우스 입력으로 시점을 돌린다 (고정 중에도 동일)

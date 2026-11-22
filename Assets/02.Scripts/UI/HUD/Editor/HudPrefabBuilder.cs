@@ -936,9 +936,10 @@ public static class HudPrefabBuilder
         Animator shakeAnimator = AddAnimator(shakeRoot, shakeController);
 
         ImageStretch(shakeRoot, "Track", track, null, 1f);
+        Image guardImage = null;
         if (guard != null)
         {
-            Image guardImage = ImageStretch(shakeRoot, "Guard", guard, null, 1f);
+            guardImage = ImageStretch(shakeRoot, "Guard", guard, null, 1f);
             SetFilled(guardImage, Image.FillMethod.Horizontal, (int)Image.OriginHorizontal.Left);
             guardImage.fillAmount = 0f;
         }
@@ -961,6 +962,7 @@ public static class HudPrefabBuilder
         UI_ResourceBar bar = barRoot.gameObject.AddComponent<UI_ResourceBar>();
         Wire(bar, "_fill", fillImage);
         Wire(bar, "_chip", chipImage);
+        Wire(bar, "_guard", guardImage);
         Wire(bar, "_edgeGlow", edgeRect);
         Wire(bar, "_shakeAnimator", shakeAnimator);
         return bar;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,12 +10,14 @@ public static class EliteAttackHitbox
 
     // 투사체·낫 궤적은 닿는 순간 각자 데미지를 주므로 여기서 다루지 않는다.
     // damaged 를 넘기면 같은 타격의 다른 판정과 맞힌 대상을 공유해 두 번 맞지 않게 한다.
+    // deliver 를 넘기면 피해를 바로 넣지 않고 그쪽에 맡긴다 (맞는 순간을 보류하는 EliteHitQueue).
     public static void DealDamage(
         Transform origin,
         EliteAttackData attack,
         LayerMask targetMask,
         float sizeScale,
-        List<IDamageable> damaged = null
+        List<IDamageable> damaged = null,
+        Action<IDamageable, DamageInfo> deliver = null
     )
     {
         if (attack == null
@@ -41,7 +44,7 @@ public static class EliteAttackHitbox
             }
 
             damaged.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
+            var info = new DamageInfo(
                 attack.Damage,
                 hit.bounds.center,
                 GetHitDirection(origin, attack, hit.bounds.center),
@@ -49,7 +52,16 @@ public static class EliteAttackHitbox
                 attack.IsHeavy,
                 attack.Knockback,
                 attack.Parryable
-            ));
+            );
+
+            if (deliver != null)
+            {
+                deliver(damageable, info);
+            }
+            else
+            {
+                damageable.TakeDamage(info);
+            }
         }
     }
 
@@ -64,6 +76,21 @@ public static class EliteAttackHitbox
         Vector3 outward = hitPoint - origin.position;
         outward.y = 0f;
         return outward.sqrMagnitude > MinDirectionSqr ? outward.normalized : origin.forward;
+    }
+
+    // 판정 범위로 맞히는 공격인지 (낫 궤적·투사체·형태 없음이 아닌 공격).
+    public static bool UsesArea(EliteAttackData attack)
+    {
+        switch (attack.Shape)
+        {
+            case EliteAttack.AttackShape.ForwardCircle:
+            case EliteAttack.AttackShape.AroundSelf:
+            case EliteAttack.AttackShape.Line:
+            case EliteAttack.AttackShape.Fan:
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static Collider[] Overlap(Transform origin, EliteAttackData attack, LayerMask targetMask, float sizeScale)

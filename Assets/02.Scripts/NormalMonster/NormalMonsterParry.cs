@@ -9,6 +9,10 @@ using UnityEngine;
 [RequireComponent(typeof(ParryStack))]
 public class NormalMonsterParry : MonoBehaviour, IParryable
 {
+    [Tooltip("공격이 패링당했을 때 맞부딪힌 지점에서 재생하는 소리. 비워 두면 재생하지 않는다")]
+    [SerializeField]
+    private SoundCue _parriedSoundCue;
+
     private NormalMonster _monster;
     private NormalMonsterAnimation _animation;
     private ParryStack _parryStack;
@@ -79,8 +83,18 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
 
         // 결과가 Blocked여도 이번 공격은 막힌 것이므로 피해가 들어가지 않게 알린다.
         Parried?.Invoke();
+        PlayParriedSound(context.HitPoint);
 
         return result;
+    }
+
+    // 패링 소리는 결과(Blocked·Staggered·Groggy)와 상관없이 공격이 막힐 때마다 낸다.
+    private void PlayParriedSound(Vector3 hitPoint)
+    {
+        if (_parriedSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        SoundManager.Instance.Play(_parriedSoundCue, hitPoint);
     }
 
     private void OnGroggyChanged(bool isGroggy)

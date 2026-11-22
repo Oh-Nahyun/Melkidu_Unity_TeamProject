@@ -13,6 +13,8 @@ using UnityEngine.SceneManagement;
 // 그래서 구역 안의 NavMesh는 벽 밖과 이어지지 않고, 적이 길찾기로 구역 밖으로 나가지 않는다.
 // 부서지는 소품은 굽기에서 빼고 NavMeshObstacle(구멍 뚫기)로 막는다. 부서지면 장애물이 꺼져서 그 자리로 다닐 수 있다.
 // 장애물 크기는 소품의 보이는 모습(메시)에 맞춘다. 적이 소품을 뚫고 지나가거나, 보이지 않는 벽에 막히지 않게 한다.
+// 구멍 뚫기는 장애물 둘레에 에이전트 반경(0.8m)만큼 더 뚫으므로, 그만큼 장애물을 줄여 구멍이 소품 둘레 CarveMargin까지만 뚫리게 한다.
+// 구멍이 크면 플레이어가 소품에 붙어 섰을 때 작은 몹의 공격이 닿지 않는다 (작은 몹 공격 거리 약 1m).
 public static class ZoneNavMeshBaker
 {
     private const string MenuPath = "Tools/Map/구역 NavMesh 굽기";
@@ -29,6 +31,12 @@ public static class ZoneNavMeshBaker
     private const float TempWallHeight = 6f;
     private const float TempWallDepth = 3f;
     private const float TempWallThickness = 0.5f;
+
+    // 부서지는 소품 둘레에 남기는 구멍 폭 (m). 적이 소품에 이만큼 가까이 붙을 수 있다
+    private const float CarveMargin = 0.3f;
+
+    // 줄인 장애물의 최소 크기 (m). 말뚝처럼 작은 소품도 구멍은 남긴다
+    private const float MinObstacleSize = 0.1f;
 
     // 굽기에서 뺄 레이어. 움직이는 캐릭터·판정·시체·결계·감지 영역은 지형이 아니다
     private static readonly int[] ExcludedLayers =
@@ -59,11 +67,12 @@ public static class ZoneNavMeshBaker
             return;
         }
 
-        int breakableCount = PrepareBreakableProps();
-
         Bounds volume = CalculateZoneBounds(zones);
         NavMeshSurface surface = FindOrCreateSurface();
         ConfigureSurface(surface, volume);
+
+        float agentRadius = NavMesh.GetSettingsByID(surface.agentTypeID).agentRadius;
+        int breakableCount = PrepareBreakableProps(agentRadius);
 
         var tempWalls = new List<GameObject>();
         try
@@ -91,7 +100,7 @@ public static class ZoneNavMeshBaker
         EditorUtility.DisplayDialog(
             "구역 NavMesh 굽기",
             $"구역 {zones.Length}개, 임시 벽 {tempWalls.Count}개로 구웠습니다.\n" +
-            $"부서지는 소품 {breakableCount}개는 굽기에서 빼고 장애물(구멍 뚫기)로 설정했습니다.\n" +
+            $"부서지는 소품 {breakableCount}개는 굽기에서 빼고 장애물(구멍 뚫기, 둘레 {CarveMargin}m)로 설정했습니다.\n" +
             $"삼각형 {triangulation.indices.Length / 3}개\n" +
             $"저장 위치: {assetPath}\n\n" +
             "씬을 저장해야 결과가 남습니다.",
@@ -99,8 +108,11 @@ public static class ZoneNavMeshBaker
     }
 
     // 부서지는 소품마다 굽기 제외 + 구멍 뚫는 장애물을 붙인다. 이미 붙어 있으면 크기만 다시 맞춘다
-    private static int PrepareBreakableProps()
+    private static int PrepareBreakableProps(float agentRadius)
     {
+        // 구멍 뚫기가 에이전트 반경만큼 더 뚫으므로, 둘레마다 (반경 - 남길 폭)만큼 장애물을 줄인다
+        float shrinkPerSide = Mathf.Max(0f, agentRadius - CarveMargin);
+
         BreakableProp[] props = Object.FindObjectsByType<BreakableProp>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         int count = 0;
 
@@ -125,7 +137,7 @@ public static class ZoneNavMeshBaker
             Undo.RecordObject(obstacle, "부서지는 소품 장애물");
             obstacle.shape = NavMeshObstacleShape.Box;
             obstacle.center = localBounds.center;
-            obstacle.size = localBounds.size;
+            obstacle.size = ShrinkFootprint(localBounds.size, prop.transform.lossyScale, shrinkPerSide);
             obstacle.carving = true;
 
             // 서 있는 동안은 한 번만 구멍을 뚫는다. 매 프레임 다시 뚫지 않아 가볍다
@@ -135,6 +147,17 @@ public static class ZoneNavMeshBaker
         }
 
         return count;
+    }
+
+    // 바닥 넓이(X·Z)만 둘레마다 shrinkPerSide(m, 월드)만큼 줄인다. 높이는 그대로 둔다
+    private static Vector3 ShrinkFootprint(Vector3 localSize, Vector3 lossyScale, float shrinkPerSide)
+    {
+        float scaleX = Mathf.Max(Mathf.Abs(lossyScale.x), 0.0001f);
+        float scaleZ = Mathf.Max(Mathf.Abs(lossyScale.z), 0.0001f);
+
+        float worldX = Mathf.Max(MinObstacleSize, localSize.x * scaleX - shrinkPerSide * 2f);
+        float worldZ = Mathf.Max(MinObstacleSize, localSize.z * scaleZ - shrinkPerSide * 2f);
+        return new Vector3(worldX / scaleX, localSize.y, worldZ / scaleZ);
     }
 
     // 소품의 보이는 모습(가장 가까운 LOD의 메시)을 감싸는 상자 (소품 기준 로컬 좌표).

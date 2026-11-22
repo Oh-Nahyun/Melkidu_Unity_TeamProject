@@ -23,6 +23,10 @@ public class EnemyDissolve : MonoBehaviour
     [SerializeField]
     private GameObject _deactivateTarget;
 
+    [Tooltip("디졸브를 시작할 때 재생하는 소리. 비워 두면 재생하지 않는다")]
+    [SerializeField]
+    private SoundCue _dissolveSoundCue;
+
     private MaterialPropertyBlock _propertyBlock;
     private Coroutine _dissolveRoutine;
 
@@ -64,6 +68,16 @@ public class EnemyDissolve : MonoBehaviour
         }
 
         _dissolveRoutine = StartCoroutine(DissolveAndDeactivate());
+        PlayDissolveSound();
+    }
+
+    // 디졸브가 끝나 몬스터가 꺼져도 끝까지 들리도록 핸들을 보관하지 않는다.
+    private void PlayDissolveSound()
+    {
+        if (_dissolveSoundCue == null || SoundManager.Instance == null)
+            return;
+
+        SoundManager.Instance.Play(_dissolveSoundCue, transform.position);
     }
 
     private IEnumerator DissolveAndDeactivate()
