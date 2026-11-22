@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BossSlamAttackPattern : BossPatternBase
@@ -32,31 +31,11 @@ public class BossSlamAttackPattern : BossPatternBase
     [SerializeField] private SoundCue _slamImpactCue;
 
     /// <summary>
-    /// 피격 판정 대상 레이어
-    /// </summary>
-    private static readonly int TargetLayerMask = 1 << Layers.Player;
-
-    /// <summary>
-    /// 피격 판정 결과를 담는 버퍼 크기
-    /// </summary>
-    private const int HitBufferSize = 8;
-
-    /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
     private static readonly int UseSlamAttackHash = Animator.StringToHash("UseSlamAttack");
 
     private static readonly int SlamAttackStateHash = Animator.StringToHash("SlamAttack");
-
-    /// <summary>
-    /// 피격 판정 결과 콜라이더
-    /// </summary>
-    private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
-
-    /// <summary>
-    /// 한 번의 내려찍기에서 이미 피해를 준 대상
-    /// </summary>
-    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
 
     protected override IEnumerator RunPattern()
     {
@@ -69,11 +48,10 @@ public class BossSlamAttackPattern : BossPatternBase
         BeginParryableStrike();
         yield return WaitForAttackProgress(_impactTiming);
 
+        // 패링당해도 내려찍기는 그대로 땅에 닿는다. 패링한 플레이어만 피해를 받지 않는다
         bool wasParried = EndParryableStrike();
         PlayImpactEffect();
-
-        if (!wasParried)
-            DealDamage();
+        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, _ignoresDashInvincibility, wasParried);
 
         yield return WaitUntilSlamFinished();
     }
@@ -95,45 +73,6 @@ public class BossSlamAttackPattern : BossPatternBase
     {
         Animator.ResetTrigger(UseSlamAttackHash);
         BossMove.Stop();
-    }
-
-    private void DealDamage()
-    {
-        Transform bossTransform = BossMove.transform;
-        Vector3 hitCenter = GetHitCenter(bossTransform);
-
-        int hitCount = Physics.OverlapSphereNonAlloc(
-            hitCenter,
-            _hitRadius,
-            _hitColliders,
-            TargetLayerMask,
-            QueryTriggerInteraction.Ignore
-        );
-
-        _damagedTargets.Clear();
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            Collider hit = _hitColliders[i];
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-
-            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
-
-            _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
-                GetDamage(),
-                hit.bounds.center,
-                bossTransform.forward,
-                false,
-                _ignoresDashInvincibility,
-                isParryable: true
-            ));
-        }
-    }
-
-    private float GetDamage()
-    {
-        return (PatternData != null) ? PatternData.Damage : 0f;
     }
 
     private Vector3 GetHitCenter(Transform bossTransform)

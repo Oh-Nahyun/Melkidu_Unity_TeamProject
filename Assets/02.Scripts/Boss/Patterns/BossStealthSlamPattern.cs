@@ -27,6 +27,12 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("바람 VFX 를 붙이는 보스 기준 위치")]
     [SerializeField] private Vector3 _rushEffectOffset = new Vector3(0f, 1f, 0f);
 
+    [Header("내려찍기 피격 판정 중심의 보스 앞쪽 거리와 높이, 반지름 (m)")]
+    [SerializeField, Min(0f)] private float _hitForwardDistance = 1f;
+
+    [SerializeField, Min(0f)] private float _hitHeight = 0.5f;
+    [SerializeField, Min(0f)] private float _hitRadius = 1.5f;
+
     [Header("효과음 : 플레이어에게 날아드는 소리, 내려찍으며 착지 (사라지기·나타나기는 BossSound 가 낸다)")]
     [SerializeField] private SoundCue _stealthSlamDiveCue;
 
@@ -82,18 +88,22 @@ public class BossStealthSlamPattern : BossPatternBase
         SetInvulnerable(false);
         Animator.SetTrigger(UseStealthSlamHash);
 
-        // 보라 예고 : 다시 나타나며 검에 검보라 연기를 감아, 패링할 수 없는 공격임을 알린다
-        FlashWeapon(BossTelegraphType.Unparryable);
+        // 빨강 예고 : 다시 나타나며 칼날에 검붉은 섬광을 흘려 패링할 수 있는 공격임을 알린다. 도착 직전에 패링 창을 연다
+        BeginParryableStrike();
 
         yield return WaitForStateProgress(StealthSlamStartStateHash, _slamStartEndTiming);
 
-        // 3. 내려찍기 : 플레이어 앞까지 돌진
+        // 3. 내려찍기 : 플레이어 앞까지 돌진하고, 도착하기 직전에 패링 창을 연다
         Animator.SetBool(IsSlammingHash, true);
         PlayRushEffect(true);
         PlaySoundFollow(_stealthSlamDiveCue, BossMove.transform);
         yield return SlamToPlayer();
         PlayRushEffect(false);
         PlaySound(_heavyLandingCue, BossMove.transform.position);
+
+        // 패링당해도 내려찍기는 그대로 땅에 닿는다. 패링한 플레이어만 피해를 받지 않는다
+        bool wasParried = EndParryableStrike();
+        DealMeleeDamage(GetHitCenter(BossMove.transform), _hitRadius, false, wasParried);
         Animator.SetBool(IsSlammingHash, false);
 
         // 4. 착지 : 착지 동작이 끝나 Idle로 넘어갈 때까지 대기
@@ -133,14 +143,36 @@ public class BossStealthSlamPattern : BossPatternBase
         _bossHealth.SetInvulnerable(isInvulnerable);
     }
 
+    // 플레이어 앞까지 돌진한다. 도착까지 남은 시간이 패링 창 길이 안으로 들어오면 패링 창을 연다
     private IEnumerator SlamToPlayer()
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (!BossMove.Dash(_slamStopDistance) && Time.time < timeoutTime)
         {
+            TickParryableStrike(GetSecondsToArrive());
             yield return null;
         }
+    }
+
+    private float GetSecondsToArrive()
+    {
+        if (BossMove.DashSpeed <= 0f) return 0f;
+
+        return Mathf.Max(0f, BossMove.DistanceToPlayer - _slamStopDistance) / BossMove.DashSpeed;
+    }
+
+    private Vector3 GetHitCenter(Transform bossTransform)
+    {
+        return bossTransform.position + Vector3.up * _hitHeight + bossTransform.forward * _hitForwardDistance;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Transform bossTransform = (BossMove != null) ? BossMove.transform : transform;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(GetHitCenter(bossTransform), _hitRadius);
     }
 
     /// <summary>

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BossJumpAirSlashPattern : BossPatternBase
@@ -66,13 +65,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [SerializeField] private SoundCue _heavyLandingCue;
 
     /// <summary>
-    /// 피격 판정 대상 레이어와 결과 버퍼
-    /// </summary>
-    private static readonly int TargetLayerMask = 1 << Layers.Player;
-
-    private const int HitBufferSize = 8;
-
-    /// <summary>
     /// 검기 피격 반경과 날아가며 커지는 배율, 사라지는 시간
     /// </summary>
     private const float SwordWaveHitRadius = 0.6f;
@@ -87,9 +79,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private static readonly int JumpAirSlashStateHash = Animator.StringToHash("JumpAirSlash");
     private static readonly int JumpOutStateHash = Animator.StringToHash("JumpOut");
-
-    private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
-    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
 
     /// <summary>
     /// 검기를 칼을 그은 방향으로 눕히고, 정점 높이를 재기 위한 보스 검 트레일·골반 뼈
@@ -128,9 +117,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         PlaySound(_jumpTakeoffCue, BossMove.transform.position);
         bool wasParried = EndParryableStrike();
-
-        if (!wasParried)
-            DealUpSlashDamage();
+        DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _ignoresDashInvincibility, wasParried);
 
         // 2타 X자 검기는 보라 예고 : 정점으로 솟구치는 동안 검에 검보라 연기를 감는다
         FlashWeapon(BossTelegraphType.Unparryable);
@@ -238,27 +225,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
         bossTransform.position = position;
     }
 
-    private void DealUpSlashDamage()
+    // 1타 그어 올리기 피격 판정 중심
+    private Vector3 GetUpSlashCenter(Transform bossTransform)
     {
-        Transform bossTransform = BossMove.transform;
-        Vector3 center = bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward;
-
-        int hitCount = Physics.OverlapSphereNonAlloc(center, _upSlashRadius, _hitColliders, TargetLayerMask,
-            QueryTriggerInteraction.Ignore);
-
-        _damagedTargets.Clear();
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            Collider hit = _hitColliders[i];
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-
-            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
-
-            _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(GetDamage(), hit.bounds.center, bossTransform.forward, false,
-                _ignoresDashInvincibility, isParryable: true));
-        }
+        return bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward;
     }
 
     private void LaunchSwordWave()
@@ -344,8 +314,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         Transform bossTransform = (BossMove != null) ? BossMove.transform : transform;
 
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(
-            bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward,
-            _upSlashRadius);
+        Gizmos.DrawWireSphere(GetUpSlashCenter(bossTransform), _upSlashRadius);
     }
 }

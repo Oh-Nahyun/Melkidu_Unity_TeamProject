@@ -46,6 +46,11 @@ public class BossMove : MonoBehaviour
 
     public float DodgeDistance => _dodgeDistance;
 
+    /// <summary>
+    /// 돌진 속도 (m/s). 돌진 공격이 닿기까지 남은 시간을 셀 때 쓴다
+    /// </summary>
+    public float DashSpeed => _dashSpeed;
+
     [Header("회피 시간")]
     [SerializeField] private float _dodgeDuration = 0.5f;
 

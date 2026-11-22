@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class BossPatternBase : MonoBehaviour
@@ -47,6 +48,24 @@ public abstract class BossPatternBase : MonoBehaviour
     // 지금 패턴이 빨강 예고 공격을 준비 중인지, 그 공격의 패링 창을 열었는지
     private bool _isParryableStrikeActive;
     private bool _isParryWindowOpened;
+
+    /// <summary>
+    /// 근접 공격이 맞히는 레이어
+    /// </summary>
+    private static readonly int MeleeTargetLayerMask = 1 << Layers.Player;
+
+    /// <summary>
+    /// 근접 공격 피격 판정 결과 버퍼 크기
+    /// </summary>
+    private const int MeleeHitBufferSize = 16;
+
+    private readonly Collider[] _meleeHitColliders = new Collider[MeleeHitBufferSize];
+    private readonly List<IDamageable> _meleeDamagedTargets = new List<IDamageable>();
+
+    /// <summary>
+    /// 이 패턴 공격 한 번의 피해량
+    /// </summary>
+    protected float Damage => (_patternData != null) ? _patternData.Damage : 0f;
 
     protected virtual void Awake()
     {
@@ -118,7 +137,7 @@ public abstract class BossPatternBase : MonoBehaviour
         BossSound.Follow(cue, target);
     }
 
-    // 빨강 예고 공격을 시작한다. 칼날에 검붉은 섬광을 흘리고, 타격 직전에 패링 창을 열 준비를 한다
+    // 패링할 수 있는 근접 공격을 시작한다. 칼날에 빨강 예고(검붉은 섬광)를 흘리고, 타격 직전에 패링 창을 열 준비를 한다
     protected void BeginParryableStrike()
     {
         CloseParryWindow();
@@ -148,6 +167,52 @@ public abstract class BossPatternBase : MonoBehaviour
         CloseParryWindow();
 
         return wasParried;
+    }
+
+    // center 반경 radius 안의 플레이어에게 근접 공격 피해를 준다.
+    // wasParried 면 패링당한 공격이라 플레이어는 맞히지 않는다.
+    // ignoresDashInvincibility 면 대시 무적으로 피할 수 없다. 근접 공격은 모두 빨강 예고(패링 가능) 공격이다
+    protected void DealMeleeDamage(Vector3 center, float radius, bool ignoresDashInvincibility, bool wasParried)
+    {
+        Transform bossTransform = BossMove.transform;
+
+        int hitCount = Physics.OverlapSphereNonAlloc(
+            center,
+            radius,
+            _meleeHitColliders,
+            MeleeTargetLayerMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        _meleeDamagedTargets.Clear();
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hit = _meleeHitColliders[i];
+
+            if (wasParried && hit.gameObject.layer == Layers.Player) continue;
+
+            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
+
+            if (damageable == null || _meleeDamagedTargets.Contains(damageable)) continue;
+
+            _meleeDamagedTargets.Add(damageable);
+
+            // 보스에서 맞은 대상 쪽으로 미는 방향
+            Vector3 hitPoint = hit.bounds.center;
+            Vector3 hitDirection = hitPoint - bossTransform.position;
+            hitDirection.y = 0f;
+            hitDirection = (hitDirection.sqrMagnitude > Mathf.Epsilon) ? hitDirection.normalized : bossTransform.forward;
+
+            damageable.TakeDamage(new DamageInfo(
+                Damage,
+                hitPoint,
+                hitDirection,
+                false,
+                ignoresDashInvincibility,
+                isParryable: true
+            ));
+        }
     }
 
     // stateHash 상태가 timing(정규화 시간)에 닿기까지 남은 시간(초)을 구한다.
