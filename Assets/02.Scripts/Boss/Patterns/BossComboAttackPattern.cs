@@ -1,8 +1,30 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BossComboAttackPattern : BossPatternBase
 {
+    // 한 공격 안의 추가 베기. 어느 공격(1~5)의 몇 초 지점(정규화 시간)에서 한 번 더 베는지
+    [System.Serializable]
+    private struct ComboExtraHit
+    {
+        public int AttackNumber;
+        public float Timing;
+
+        public ComboExtraHit(int attackNumber, float timing)
+        {
+            AttackNumber = attackNumber;
+            Timing = timing;
+        }
+    }
+
+    /// <summary>
+    /// ComboAttack3 은 두 번 벤다. 두 번째 베기 시점은 애니메이션을 보고 맞춘 값이 아니라 첫 추정값이다
+    /// </summary>
+    private const int ComboAttack3Number = 3;
+
+    private const float ComboAttack3SecondHitTiming = 0.4f;
+
     [Header("공격 전 돌진을 멈추는 플레이어와의 거리")]
     [SerializeField, Min(0f)] private float _approachStopDistance = 1.5f;
 
@@ -35,6 +57,10 @@ public class BossComboAttackPattern : BossPatternBase
 
     [Header("공격마다 칼이 닿는 시점 (ComboAttack1~5 정규화 시간). 모든 공격이 빨강 예고(패링 가능)이고, 이 시점 직전에 패링 창이 열린다")]
     [SerializeField] private float[] _hitTimings = { 0.12f, 0.16f, 0.18f, 0.2f, 0.26f };
+
+    [Header("한 공격 안에서 한 번 더 베는 시점 (공격 번호 1~5, 정규화 시간). 베기마다 빨강 예고와 패링 창이 따로 있다")]
+    [SerializeField]
+    private ComboExtraHit[] _extraHits = { new ComboExtraHit(ComboAttack3Number, ComboAttack3SecondHitTiming) };
 
     [Header("피격 판정 중심의 보스 앞쪽 거리와 높이 (m)")]
     [SerializeField, Min(0f)] private float _hitForwardDistance = 1.2f;
@@ -88,6 +114,11 @@ public class BossComboAttackPattern : BossPatternBase
     /// </summary>
     private BossSwordTrail _swordTrail;
 
+    /// <summary>
+    /// 지금 공격에서 칼이 닿는 시점들 (매 공격마다 다시 채운다)
+    /// </summary>
+    private readonly List<float> _strikeTimings = new List<float>();
+
     protected override void Awake()
     {
         base.Awake();
@@ -115,7 +146,7 @@ public class BossComboAttackPattern : BossPatternBase
 
         // 모든 공격은 빨강 예고(패링 가능)다. 공격이 시작될 때마다 검을 번쩍여 알리고, 칼이 닿기 직전에 패링 창을 연다.
         // 패링해도 연속 공격은 끊기지 않는다 (그로기에 들어갈 때만 컨트롤러가 패턴을 취소한다)
-        BeginParryableStrike(IsHeavyAttack(0, comboCount));
+        BeginParryableStrike(IsFirstStrikeHeavy(0, comboCount));
 
         Animator.SetBool(IsComboAttackingHash, true);
         Animator.SetInteger(ComboAttackCountHash, 0);
@@ -134,9 +165,27 @@ public class BossComboAttackPattern : BossPatternBase
             if (!isLastAttack)
             {
                 Animator.SetInteger(ComboAttackCountHash, i + 1);
-                BeginParryableStrike(IsHeavyAttack(i + 1, comboCount));
+                BeginParryableStrike(IsFirstStrikeHeavy(i + 1, comboCount));
             }
         }
+    }
+
+    // 공격의 첫 베기가 강 공격인지. 두 번 베는 공격이면 마지막 베기만 강 공격이라 첫 베기는 일반 공격이다
+    private bool IsFirstStrikeHeavy(int attackIndex, int comboCount)
+    {
+        return IsHeavyAttack(attackIndex, comboCount) && !HasExtraHit(attackIndex);
+    }
+
+    private bool HasExtraHit(int attackIndex)
+    {
+        int attackNumber = attackIndex + 1;
+
+        foreach (ComboExtraHit extraHit in _extraHits)
+        {
+            if (extraHit.AttackNumber == attackNumber) return true;
+        }
+
+        return false;
     }
 
     // 2타 이상 콤보의 마지막 공격만 강 공격이다
@@ -187,8 +236,9 @@ public class BossComboAttackPattern : BossPatternBase
         return Random.Range(minCount, maxCount + 1);
     }
 
-    // 칼이 닿기 조금 전에 휘두르는 소리를 한 번 내고,
+    // 한 공격 안의 베기마다(ComboAttack3 처럼 두 번 베는 공격도 있다) 칼이 닿기 조금 전에 휘두르는 소리를 내고,
     // 칼이 닿기 직전에 패링 창을 열었다가, 닿는 순간 닫고 피해를 준다 (패링당했으면 플레이어는 맞지 않는다).
+    // 다음 베기가 남아 있으면 바로 다음 베기의 빨강 예고를 띄운다. 강 공격이면 그 공격의 마지막 베기만 강 공격이다.
     // playsFinalImpact 가 true 면 검 손잡이가 바닥에 꽂히는 시점에 폭발을 한 번 터뜨린다
     private IEnumerator WaitForAttackProgress(
         int attackIndex,
@@ -199,11 +249,12 @@ public class BossComboAttackPattern : BossPatternBase
     )
     {
         int stateHash = ComboStateHashes[attackIndex];
-        float hitTiming = GetHitTiming(attackIndex);
+        CollectHitTimings(attackIndex);
+
         float timeoutTime = Time.time + _maxAttackWaitTime;
         bool hasPlayedImpact = false;
         bool hasPlayedSwing = false;
-        bool isStrikePending = true;
+        int strikeIndex = 0;
 
         while (Time.time < timeoutTime)
         {
@@ -212,7 +263,10 @@ public class BossComboAttackPattern : BossPatternBase
                 BossMove.LookAtPlayer();
             }
 
-            if (isStrikePending && TryGetSecondsToTiming(stateHash, hitTiming, out float secondsToHit))
+            bool isStrikePending = strikeIndex < _strikeTimings.Count;
+
+            if (isStrikePending
+                && TryGetSecondsToTiming(stateHash, _strikeTimings[strikeIndex], out float secondsToHit))
             {
                 if (!hasPlayedSwing && secondsToHit <= _swingSoundLeadTime)
                 {
@@ -224,9 +278,15 @@ public class BossComboAttackPattern : BossPatternBase
 
                 if (secondsToHit <= 0f)
                 {
+                    bool isLastStrike = strikeIndex == _strikeTimings.Count - 1;
                     bool wasParried = EndParryableStrike();
-                    DealMeleeDamage(GetHitCenter(), _hitRadius, isHeavy, wasParried);
-                    isStrikePending = false;
+                    DealMeleeDamage(GetHitCenter(), _hitRadius, isHeavy && isLastStrike, wasParried);
+
+                    strikeIndex++;
+                    hasPlayedSwing = false;
+
+                    if (strikeIndex < _strikeTimings.Count)
+                        BeginParryableStrike(isHeavy && strikeIndex == _strikeTimings.Count - 1);
                 }
             }
 
@@ -245,8 +305,25 @@ public class BossComboAttackPattern : BossPatternBase
         }
 
         // 타격 시점을 못 만나고 끝났으면 열어 둔 패링 창만 닫는다
-        if (isStrikePending)
+        if (strikeIndex < _strikeTimings.Count)
             EndParryableStrike();
+    }
+
+    // 이 공격에서 칼이 닿는 시점들을 순서대로 모은다 (기본 베기 + 추가 베기)
+    private void CollectHitTimings(int attackIndex)
+    {
+        _strikeTimings.Clear();
+        _strikeTimings.Add(GetHitTiming(attackIndex));
+
+        int attackNumber = attackIndex + 1;
+
+        foreach (ComboExtraHit extraHit in _extraHits)
+        {
+            if (extraHit.AttackNumber == attackNumber)
+                _strikeTimings.Add(extraHit.Timing);
+        }
+
+        _strikeTimings.Sort();
     }
 
     // 검 손잡이 끝 바로 아래 바닥에서 폭발음과 폭발을 터뜨린다. 검을 모르면 보스 앞 바닥에서 터뜨린다
