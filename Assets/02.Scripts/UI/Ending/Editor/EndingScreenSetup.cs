@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // - 그림: 기록 사이 세로선(Ending_Divider)을 코드로 그린다. 제목·기록 뒤 그을린 띠(Ending_ScorchTitle · Ending_ScorchStats)는
 //   웨이브 표시의 그을림과 같은 질감으로 미리 그려 둔 그림을 쓰고, 여기서는 스프라이트 가져오기 설정만 맞춘다
 // - 머티리얼: 09.Materials/UI/Ending의 Ending_Text(글자·선)·Ending_Scorch(그을린 띠, 불씨 깜빡임). 둘 다 HUD/Ending Reveal 셰이더
-//   Ending_Burn(타이틀로 넘어갈 때 화면을 태우는 덮개). 사망 화면과 같은 HUD/Death Screen 셰이더를 쓰고, 타기 전에는 투명하게 둔다
+//   Ending_Burn(타이틀로 넘어갈 때 화면을 태우는 덮개). ScreenTransitionSetup.CreateBurnMaterial로 만든다
 // - 화면 분위기는 보스 처치 때 나오는 스테이지 클리어 연출을 그대로 쓰므로, 프리팹에는 문구만 넣는다
 // - 프리팹: 그을린 띠 2개 + 제목 "DAWN BREAKS" + 선·마름모 + 마무리 문장 + 플레이 기록 4칸 + "PRESS ANY KEY TO RETURN TO TITLE" + 불길 덮개 + PlayRecord + EndingFlow. 다시 실행하면 덮어쓴다(GUID 유지)
 //   선·마름모 그림은 타이틀 화면 것(04.Images/UI/Title)을 쓰므로 타이틀 화면 생성을 먼저 한 번 해야 한다
@@ -29,7 +29,6 @@ public static class EndingScreenSetup
     private const string ScorchMaterialPath = MaterialFolder + "/Ending_Scorch.mat";
     private const string RevealShaderName = "HUD/Ending Reveal";
     private const string BurnMaterialPath = MaterialFolder + "/Ending_Burn.mat";
-    private const string BurnShaderName = "HUD/Death Screen";
     private const string ScorchNamePrefix = "Scorch";
     private const string HeaderName = "Header";
 
@@ -139,7 +138,7 @@ public static class EndingScreenSetup
 
         Material textMaterial = CreateRevealMaterial(TextMaterialPath, false);
         Material scorchMaterial = CreateRevealMaterial(ScorchMaterialPath, true);
-        Material burnMaterial = CreateBurnMaterial();
+        Material burnMaterial = ScreenTransitionSetup.CreateBurnMaterial(BurnMaterialPath);
         if (textMaterial == null || scorchMaterial == null || burnMaterial == null)
             return;
 
@@ -212,44 +211,6 @@ public static class EndingScreenSetup
             material.SetFloat("_CoolWidth", ScorchCoolWidth);
         }
 
-        EditorUtility.SetDirty(material);
-        AssetDatabase.SaveAssets();
-        return material;
-    }
-
-    // 불길 덮개 머티리얼. 사망 화면 배경과 같은 셰이더로, 타기 전 덮개·가장자리 기운·글자 뒤 띠·불똥을 모두 꺼서 투명하게 두고
-    // 탄 자리(까맣게 그을린 화면 · 아래쪽 붉은 빛 · 불똥)만 보이게 한다. 다시 만들 때마다 셰이더 기본값에서 시작한다(GUID 유지)
-    private static Material CreateBurnMaterial()
-    {
-        Shader shader = Shader.Find(BurnShaderName);
-        if (shader == null)
-        {
-            Debug.LogError($"[EndingScreenSetup] {BurnShaderName} 셰이더를 찾지 못했습니다.");
-            return null;
-        }
-
-        EnsureFolder(MaterialFolder);
-        Material material = AssetDatabase.LoadAssetAtPath<Material>(BurnMaterialPath);
-        if (material == null)
-        {
-            material = new Material(shader);
-            AssetDatabase.CreateAsset(material, BurnMaterialPath);
-        }
-
-        var fresh = new Material(shader);
-        EditorUtility.CopySerialized(fresh, material);
-        Object.DestroyImmediate(fresh);
-        material.name = Path.GetFileNameWithoutExtension(BurnMaterialPath);
-        material.SetFloat("_IsOverlay", 1f);
-        material.SetVector("_DimAlpha", Vector4.zero);
-        material.SetFloat("_RimStrength", 0f);
-        Vector4 band = material.GetVector("_Band");
-        band.z = 0f;
-        material.SetVector("_Band", band);
-        Vector4 embers = material.GetVector("_EmberStrength");
-        embers.x = 0f;
-        material.SetVector("_EmberStrength", embers);
-        material.SetTexture("_BurnNoise", AssetDatabase.LoadAssetAtPath<Texture2D>(BurnNoisePath));
         EditorUtility.SetDirty(material);
         AssetDatabase.SaveAssets();
         return material;

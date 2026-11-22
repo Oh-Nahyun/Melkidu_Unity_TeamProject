@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // 타이틀 화면 프리팹(HUD_Title)과 테스트 씬(Test_Title)을 만드는 에디터 전용 도구.
 // 메뉴: Tools > HUD > 타이틀 화면 생성
 // - 그림: 04.Images/UI/Title의 배경 2장(푸른 밤·붉은 밤)과 노이즈 2장의 가져오기 설정을 맞추고, 금빛 선·마름모를 코드로 그린다
-// - 머티리얼: 09.Materials/UI/Title/Title_Background (HUD/Title Background 셰이더)
+// - 머티리얼: 09.Materials/UI/Title/Title_Background (HUD/Title Background 셰이더), Title_Burn (START 때 화면을 태우는 덮개, ScreenTransitionSetup.CreateBurnMaterial)
 // - 프리팹: 오른쪽 정렬 제목 "MELKIDU" + 금빛 선 + 메뉴(START · SETTINGS · QUIT). 글꼴: 08.Fonts/LiberationSerif (SIL OFL)
 //   제목·선·메뉴는 Content 묶음에 넣고, 시작 연출(UI_TitleIntro)이 배경이 식어 푸른 밤이 드러난 뒤에 보이게 한다
 //   다시 실행하면 덮어쓴다(GUID 유지)
@@ -28,6 +28,7 @@ public static class TitleScreenSetup
     private const string BurnNoisePath = "Assets/04.Images/UI/HUD/Common/HUD_BurnNoise.png";
     private const string MaterialFolder = "Assets/09.Materials/UI/Title";
     private const string MaterialPath = MaterialFolder + "/Title_Background.mat";
+    private const string BurnMaterialPath = MaterialFolder + "/Title_Burn.mat";
     private const string ShaderName = "HUD/Title Background";
     private const string PrefabFolder = "Assets/03.Prefabs/UI/Title";
     private const string PrefabPath = PrefabFolder + "/HUD_Title.prefab";
@@ -92,10 +93,11 @@ public static class TitleScreenSetup
         Sprite lineSprite = CreateSprite(LineSpritePath, LineTextureWidth, LineTextureHeight, LineAlphaAt);
         Sprite diamondSprite = CreateSprite(DiamondSpritePath, DiamondTextureSize, DiamondTextureSize, DiamondAlphaAt);
         Material material = CreateMaterial();
-        if (material == null)
+        Material burnMaterial = ScreenTransitionSetup.CreateBurnMaterial(BurnMaterialPath);
+        if (material == null || burnMaterial == null)
             return;
 
-        GameObject prefab = BuildPrefab(material, lineSprite, diamondSprite);
+        GameObject prefab = BuildPrefab(material, burnMaterial, lineSprite, diamondSprite);
         OpenTestScene(prefab);
         Debug.Log("[TitleScreenSetup] 타이틀 화면 프리팹과 테스트 씬을 만들었습니다.");
     }
@@ -220,7 +222,7 @@ public static class TitleScreenSetup
 
     // ---------------- 프리팹 ----------------
 
-    private static GameObject BuildPrefab(Material material, Sprite lineSprite, Sprite diamondSprite)
+    private static GameObject BuildPrefab(Material material, Material burnMaterial, Sprite lineSprite, Sprite diamondSprite)
     {
         RectTransform root = CreateRect("HUD_Title", null);
         Canvas canvas = root.gameObject.AddComponent<Canvas>();
@@ -268,8 +270,17 @@ public static class TitleScreenSetup
 
         serializedMenu.ApplyModifiedPropertiesWithoutUndo();
 
+        // START를 고르면 화면을 태우는 덮개. 모든 글자 위에 그리도록 맨 마지막에 만든다
+        RectTransform burnRect = CreateRect("ScreenBurn", root);
+        Stretch(burnRect);
+        RawImage burnImage = burnRect.gameObject.AddComponent<RawImage>();
+        burnImage.material = burnMaterial;
+        burnImage.raycastTarget = false;
+        UI_ScreenBurn screenBurn = burnRect.gameObject.AddComponent<UI_ScreenBurn>();
+
         TitleFlow flow = root.gameObject.AddComponent<TitleFlow>();
         Wire(flow, "_menu", menu);
+        Wire(flow, "_screenBurn", screenBurn);
 
         UI_TitleIntro intro = root.gameObject.AddComponent<UI_TitleIntro>();
         Wire(intro, "_background", titleBackground);
