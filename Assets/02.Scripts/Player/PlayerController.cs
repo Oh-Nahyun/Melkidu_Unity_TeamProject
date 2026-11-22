@@ -15,6 +15,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerStamina))]
 [RequireComponent(typeof(PlayerBattleTracker))]
 [RequireComponent(typeof(PlayerGameFeel))]
+[RequireComponent(typeof(PlayerSkill))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -32,6 +33,7 @@ public class PlayerController : MonoBehaviour
     private PlayerStamina _playerStamina;
     private PlayerAnimation _playerAnimation;
     private PlayerGameFeel _playerGameFeel;
+    private PlayerSkill _playerSkill;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -57,6 +59,7 @@ public class PlayerController : MonoBehaviour
         _playerStamina = GetComponent<PlayerStamina>();
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerGameFeel = GetComponent<PlayerGameFeel>();
+        _playerSkill = GetComponent<PlayerSkill>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -80,6 +83,9 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
+        _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
+        _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
+        _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
         _playerParry.ParriedEvent += OnParried;
         _playerParry.GuardHitEvent += OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
@@ -104,6 +110,9 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
+        _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
+        _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
+        _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
         _playerParry.ParriedEvent -= OnParried;
         _playerParry.GuardHitEvent -= OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
@@ -177,10 +186,12 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
 
+    // 한손검 스킬. 쌍검 상태의 스킬은 따로 만든다
     private void OnSkillDown()
     {
-        Debug.Log("Skill Down");
-        // _playerStateMachine.TryChangeState(PlayerState.Skill);
+        if (_playerDualBlade.IsDualBladeMode || !_playerSkill.IsReady) return;
+
+        _playerStateMachine.TryChangeState(PlayerState.Skill);
     }
 
     private void OnWeaponSwitchDown()
@@ -231,6 +242,31 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlayWeaponSwitchRelease();
     }
 
+    // 스킬 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
+    private void OnSkillSlash(int slashIndex)
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
+
+        _playerGameFeel.PlaySkillSlash(slashIndex);
+    }
+
+    private void OnSkillHit(int hitIndex)
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
+
+        int hitEnemyCount = _playerSkill.PerformSpinHit(hitIndex);
+        _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
+    }
+
+    private void OnSkillImpact()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
+
+        int hitEnemyCount = _playerSkill.PerformSlamHit(out Vector3 impactPoint);
+        _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
+        _playerGameFeel.PlaySkillImpact(impactPoint);
+    }
+
     private void OnParried(ParryResult result, Vector3 hitPoint)
     {
         _playerGameFeel.PlayParry(result, hitPoint);
@@ -278,6 +314,8 @@ public class PlayerController : MonoBehaviour
         _playerDualBlade.ResetDualBlade();
         _playerGameFeel.ResetWeaponSwitch();
         _playerAnimation.ResetToIdle();
+        // ResetToIdle의 Rebind가 트리거를 지우므로 일어나기 애니메이션은 그 뒤에 재생한다
+        _playerHit.StartRevive();
         _playerMovement.Teleport(position, rotation);
         _playerStamina.ResetStamina();
         _playerHealth.Revive();
@@ -349,6 +387,12 @@ public class PlayerController : MonoBehaviour
                 _playerParry.BeginGuard();
                 _playerStamina.BeginHold();
                 break;
+            case PlayerState.Skill:
+                _playerCombat.EndAttackPress();
+                _playerMovement.BeginAttackRotation();
+                _playerSkill.StartSkill();
+                _playerGameFeel.StartSkill();
+                break;
             case PlayerState.WeaponSwitch:
                 _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
@@ -392,6 +436,9 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Guard:
                 _playerParry.EndGuard();
                 _playerStamina.EndHold();
+                break;
+            case PlayerState.Skill:
+                _playerGameFeel.EndSkill();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
@@ -442,6 +489,9 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.Dead:
                 PerformDead();
+                break;
+            case PlayerState.Revive:
+                PerformRevive();
                 break;
         }
     }
@@ -523,6 +573,9 @@ public class PlayerController : MonoBehaviour
 
     private void PerformSkill()
     {
+        _playerMovement.HoldPosition();
+
+        if (_playerSkill.CheckSkillFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void PerformWeaponSwitch()
@@ -553,5 +606,13 @@ public class PlayerController : MonoBehaviour
     private void PerformDead()
     {
         _playerMovement.HoldPosition();
+    }
+
+    // 일어나는 동안은 이동·행동 입력을 받지 않고, 클립이 끝나면 이동 상태로 돌아간다
+    private void PerformRevive()
+    {
+        _playerMovement.HoldPosition();
+
+        if (_playerHit.CheckReviveFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 }
