@@ -236,9 +236,9 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlayParry(result, hitPoint);
     }
 
-    private void OnGuardHit(Vector3 hitPoint)
+    private void OnGuardHit(Vector3 toAttacker)
     {
-        _playerGameFeel.PlayGuardHit(hitPoint);
+        _playerGameFeel.PlayGuardHit(toAttacker);
     }
 
     private void OnParrySuccessEnded()

@@ -56,9 +56,9 @@ public class PlayerGameFeel : MonoBehaviour
         }
     }
 
-    public void PlayGuardHit(Vector3 hitPoint)
+    public void PlayGuardHit(Vector3 toAttacker)
     {
-        _playerParryVfx.PlayGuard(hitPoint);
+        _playerParryVfx.PlayGuardHit(toAttacker);
     }
 
     public void StartWeaponSwitch(bool isDualBlade)
