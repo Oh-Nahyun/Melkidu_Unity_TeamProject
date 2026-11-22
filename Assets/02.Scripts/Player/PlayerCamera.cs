@@ -239,14 +239,25 @@ public class PlayerCamera : MonoBehaviour
 
     public void BeginSkillWideShot()
     {
-        _skillWideTarget = _skillWideDistanceOffset;
-        _skillWideSmoothTime = _skillWideOutTime;
+        BeginSkillWideShot(_skillWideDistanceOffset, _skillWideOutTime);
+    }
+
+    // 스킬마다 다른 거리·시간으로 카메라를 뒤로 뺀다 (쌍검 스킬처럼 범위가 넓으면 더 멀리)
+    public void BeginSkillWideShot(float distanceOffset, float outTime)
+    {
+        _skillWideTarget = distanceOffset;
+        _skillWideSmoothTime = outTime;
     }
 
     public void EndSkillWideShot()
     {
+        EndSkillWideShot(_skillWideInTime);
+    }
+
+    public void EndSkillWideShot(float inTime)
+    {
         _skillWideTarget = 0f;
-        _skillWideSmoothTime = _skillWideInTime;
+        _skillWideSmoothTime = inTime;
     }
 
     public void PlayZoomPunch(float amount)

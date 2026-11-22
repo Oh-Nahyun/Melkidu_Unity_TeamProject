@@ -1,0 +1,404 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 쌍검 스킬 연출: 분신, 돌진, 타격.
+// 스킬 자세에 들어간 순간 플레이어 메시를 스냅샷(BakeMesh)으로 떠서 분신 자리마다 검은 실루엣 분신을 세운다.
+// 플레이어가 분신 자리에 도착하면 그 분신은 몸 모양의 검붉은 연기로 풀어지며 불씨를 남기고 사라진다.
+// 돌진할 때마다 출발점에 잔상·연기를 남기고 경로에 속도선을 긋고, 적을 벨 때 교차 베기와 핏빛 파편을 터뜨린다
+public class PlayerDualBladeSkillVfx : MonoBehaviour
+{
+    [Header("분신")]
+    [SerializeField] private Transform _modelRoot;     // 스냅샷을 뜰 플레이어 모델 (Animator가 붙은 오브젝트)
+    [SerializeField] private Material _cloneMaterial;  // 검은 실루엣 + 진홍 가장자리 (PlayerShadowClone 셰이더)
+    [SerializeField] private int _maxClones = 5;
+    [SerializeField] private float _cloneAppearTime = 0.2f;   // 녹아 있던 모습에서 드러나는 시간
+    [SerializeField] private float _cloneDissolveTime = 0.35f; // 플레이어가 닿은 뒤 녹아 사라지는 시간
+
+    [Header("분신 파티클")]
+    [SerializeField] private ParticleSystem _summonPrefab; // 분신 발밑의 진홍 빛과 연기
+    [SerializeField] private ParticleSystem _burnPrefab;   // 분신이 녹을 때 흩날리는 불씨
+
+    // 분신이 녹을 때 몸 모양대로 맺혔다가 풀어지는 검붉은 연기. 한 번 만들어 두고, 분신 몸 표면 위치마다 직접 뿜는다
+    [SerializeField] private ParticleSystem _cloneSmokePrefab;
+    [SerializeField] private int _cloneSmokeCount = 450; // 분신 하나가 녹을 때 뿜는 연기 입자 수
+
+    [Header("돌진")]
+    [SerializeField] private ParticleSystem _dashStartPrefab; // 출발점의 검은 연기
+    [SerializeField] private ParticleSystem _dashLinePrefab;  // 경로를 따라 그어지는 속도선 (Box 모양 길이를 돌진 거리에 맞춘다)
+    [SerializeField] private int _maxAfterimages = 4;
+    [SerializeField] private float _afterimageFadeTime = 0.3f; // 출발점에 남는 잔상이 녹아 사라지는 시간
+
+    [Header("타격")]
+    [SerializeField] private ParticleSystem _hitPrefab;        // 섬광과 핏빛 파편
+    [SerializeField] private SwordSlashTrail _hitSlashPrefab; // 맞은 적 위에서 교차하는 베기 (쌍검 크림슨 슬래시 재사용)
+    [SerializeField] private float _hitSlashAnchorLifetime = 1f;
+    [SerializeField] private float _finishScale = 1.8f; // 일괄 절단 때 타격 연출을 키우는 배율
+
+    [SerializeField]
+    private SlashTrailData[] _hitSlashes =
+    {
+        SlashTrailData.FixedArc("교차 베기 1", 0.07f, 0.18f, 1.3f, 0.9f, Vector3.zero, 75f, -75f, 50f, 0f),
+        SlashTrailData.FixedArc("교차 베기 2", 0.07f, 0.18f, 1.3f, 0.9f, Vector3.zero, -75f, 75f, -50f, 0f)
+    };
+
+    // 상수
+    private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+
+    // 분신 하나: 메시 조각들과 녹는 정도
+    private sealed class Clone
+    {
+        public GameObject Root;
+        public MeshRenderer[] Renderers;
+        public Mesh[] BakedMeshes;
+        public float Dissolve;
+        public float TargetDissolve;
+        public float Speed;
+    }
+
+    // 스냅샷 원본
+    private SkinnedMeshRenderer[] _skinnedSources;
+    private MeshRenderer[] _meshSources;
+
+    private readonly List<Clone> _clones = new List<Clone>();
+    private readonly List<Clone> _afterimages = new List<Clone>();
+    private readonly List<Vector3> _smokeVertices = new List<Vector3>();
+    private int _nextAfterimage;
+    private MaterialPropertyBlock _propertyBlock;
+    private ParticleSystem _cloneSmoke;
+
+    private void Awake()
+    {
+        _propertyBlock = new MaterialPropertyBlock();
+
+        if (_modelRoot == null) return;
+
+        _skinnedSources = _modelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        _meshSources = _modelRoot.GetComponentsInChildren<MeshRenderer>(true);
+    }
+
+    private void OnDestroy()
+    {
+        DestroyClones(_clones);
+        DestroyClones(_afterimages);
+
+        if (_cloneSmoke != null) Destroy(_cloneSmoke.gameObject);
+    }
+
+    private static void DestroyClones(List<Clone> clones)
+    {
+        foreach (Clone clone in clones)
+        {
+            foreach (Mesh mesh in clone.BakedMeshes)
+            {
+                if (mesh != null) Destroy(mesh);
+            }
+
+            if (clone.Root != null) Destroy(clone.Root);
+        }
+    }
+
+    // 분신·잔상이 나타나고 사라지는 정도를 시간에 맞춰 움직인다
+    private void Update()
+    {
+        UpdateDissolve(_clones);
+        UpdateDissolve(_afterimages);
+    }
+
+    private void UpdateDissolve(List<Clone> clones)
+    {
+        foreach (Clone clone in clones)
+        {
+            if (!clone.Root.activeSelf) continue;
+
+            clone.Dissolve = Mathf.MoveTowards(clone.Dissolve, clone.TargetDissolve, clone.Speed * Time.deltaTime);
+            ApplyDissolve(clone);
+
+            if (clone.TargetDissolve >= 1f && clone.Dissolve >= 1f) clone.Root.SetActive(false);
+        }
+    }
+
+    // 분신 자리마다 지금 자세의 스냅샷을 세운다
+    public void SummonClones(IReadOnlyList<Pose> poses)
+    {
+        if (_modelRoot == null || _cloneMaterial == null) return;
+
+        int count = Mathf.Min(poses.Count, _maxClones);
+        for (int i = 0; i < count; i++)
+        {
+            Clone clone = GetClone(i);
+            BakePose(clone);
+
+            clone.Root.transform.SetPositionAndRotation(poses[i].position, poses[i].rotation);
+            clone.Root.SetActive(true);
+            clone.Dissolve = 1f;
+            clone.TargetDissolve = 0f;
+            clone.Speed = 1f / Mathf.Max(_cloneAppearTime, Mathf.Epsilon);
+            ApplyDissolve(clone);
+
+            if (_summonPrefab != null) Instantiate(_summonPrefab, poses[i].position, poses[i].rotation);
+        }
+
+        for (int i = count; i < _clones.Count; i++)
+        {
+            _clones[i].Root.SetActive(false);
+        }
+    }
+
+    // 플레이어가 닿은 분신을 녹인다: 몸 모양대로 검붉은 연기가 맺혔다가 풀어지고, 불씨가 흩날린다
+    public void BurnClone(int index)
+    {
+        if (index < 0 || index >= _clones.Count || !_clones[index].Root.activeSelf) return;
+
+        Clone clone = _clones[index];
+        clone.TargetDissolve = 1f;
+        clone.Speed = 1f / Mathf.Max(_cloneDissolveTime, Mathf.Epsilon);
+
+        EmitBodySmoke(clone);
+
+        if (_burnPrefab != null) Instantiate(_burnPrefab, clone.Root.transform.position, clone.Root.transform.rotation);
+    }
+
+    // 분신을 이루는 메시 조각들의 정점 위치에서 연기 입자를 뿜어, 처음엔 분신과 같은 실루엣으로 보이게 한다.
+    // 조각마다 크기(경계 상자 크기)에 비례해 입자를 나눈다. 머리카락처럼 정점만 많은 조각에 몰리지 않게 하기 위해서다
+    private void EmitBodySmoke(Clone clone)
+    {
+        if (_cloneSmokePrefab == null || _cloneSmokeCount <= 0) return;
+
+        if (_cloneSmoke == null) _cloneSmoke = Instantiate(_cloneSmokePrefab);
+
+        float totalWeight = 0f;
+        foreach (MeshRenderer part in clone.Renderers)
+        {
+            totalWeight += GetSmokeWeight(part);
+        }
+
+        if (totalWeight <= 0f) return;
+
+        var emitParams = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+
+        foreach (MeshRenderer part in clone.Renderers)
+        {
+            float weight = GetSmokeWeight(part);
+            if (weight <= 0f) continue;
+
+            int count = Mathf.RoundToInt(_cloneSmokeCount * weight / totalWeight);
+            if (count <= 0) continue;
+
+            part.GetComponent<MeshFilter>().sharedMesh.GetVertices(_smokeVertices);
+            if (_smokeVertices.Count == 0) continue;
+
+            Matrix4x4 toWorld = part.transform.localToWorldMatrix;
+            for (int i = 0; i < count; i++)
+            {
+                emitParams.position = toWorld.MultiplyPoint3x4(_smokeVertices[Random.Range(0, _smokeVertices.Count)]);
+                _cloneSmoke.Emit(emitParams, 1);
+            }
+        }
+    }
+
+    // 보이는 조각이고 정점을 읽을 수 있으면, 경계 상자 크기의 제곱(대략 겉넓이)을 연기 비중으로 쓴다
+    private static float GetSmokeWeight(MeshRenderer part)
+    {
+        if (!part.gameObject.activeInHierarchy) return 0f;
+
+        Mesh mesh = part.GetComponent<MeshFilter>().sharedMesh;
+        if (mesh == null || !mesh.isReadable) return 0f;
+
+        return part.bounds.size.sqrMagnitude;
+    }
+
+    // 돌진 출발: 지금 자세의 잔상과 연기를 남기고, 도착점까지 속도선을 긋는다
+    public void PlayDash(Vector3 from, Vector3 to)
+    {
+        Vector3 offset = to - from;
+        offset.y = 0f;
+        float length = offset.magnitude;
+        Quaternion facing = length > Mathf.Epsilon ? Quaternion.LookRotation(offset) : transform.rotation;
+
+        SpawnAfterimage();
+
+        if (_dashStartPrefab != null) Instantiate(_dashStartPrefab, from, facing);
+
+        if (_dashLinePrefab == null || length <= Mathf.Epsilon) return;
+
+        ParticleSystem line = Instantiate(_dashLinePrefab, (from + to) * 0.5f, facing);
+        foreach (ParticleSystem system in line.GetComponentsInChildren<ParticleSystem>())
+        {
+            ParticleSystem.ShapeModule shape = system.shape;
+            if (!shape.enabled || shape.shapeType != ParticleSystemShapeType.Box) continue;
+
+            shape.scale = new Vector3(shape.scale.x, shape.scale.y, length);
+        }
+    }
+
+    // 적을 벨 때: 맞은 지점에서 교차 베기 두 줄과 섬광·파편
+    public void PlayHit(Vector3 hitPoint, Vector3 dashDirection)
+    {
+        dashDirection.y = 0f;
+        Quaternion facing = dashDirection.sqrMagnitude > Mathf.Epsilon ? Quaternion.LookRotation(dashDirection) : transform.rotation;
+
+        if (_hitPrefab != null) Instantiate(_hitPrefab, hitPoint, facing);
+        if (_hitSlashPrefab == null) return;
+
+        // 고정 호 슬래시는 기준 Transform을 중심으로 그려지므로, 맞은 지점에 잠깐 쓸 기준점을 둔다
+        var anchor = new GameObject("DualBladeSkillHitSlashAnchor");
+        anchor.transform.SetPositionAndRotation(hitPoint, facing);
+
+        foreach (SlashTrailData slash in _hitSlashes)
+        {
+            SwordSlashTrail trail = Instantiate(_hitSlashPrefab, Vector3.zero, Quaternion.identity);
+            trail.Play(null, anchor.transform, slash);
+        }
+
+        Destroy(anchor, _hitSlashAnchorLifetime);
+    }
+
+    // 일괄 절단: 벤 적마다 타격 연출을 크게 한 번 더 터뜨린다
+    public void PlayFinish(IReadOnlyList<Vector3> finishPoints)
+    {
+        foreach (Vector3 point in finishPoints)
+        {
+            Vector3 toTarget = point - transform.position;
+            PlayHit(point, toTarget);
+
+            if (_hitPrefab == null) continue;
+
+            ParticleSystem burst = Instantiate(_hitPrefab, point, Quaternion.identity);
+            burst.transform.localScale = Vector3.one * _finishScale;
+        }
+    }
+
+    private void SpawnAfterimage()
+    {
+        if (_modelRoot == null || _cloneMaterial == null || _maxAfterimages <= 0) return;
+
+        while (_afterimages.Count < _maxAfterimages)
+        {
+            _afterimages.Add(CreateClone($"DualBladeSkillAfterimage_{_afterimages.Count}"));
+        }
+
+        Clone afterimage = _afterimages[_nextAfterimage];
+        _nextAfterimage = (_nextAfterimage + 1) % _afterimages.Count;
+
+        BakePose(afterimage);
+        afterimage.Root.transform.SetPositionAndRotation(transform.position, transform.rotation);
+        afterimage.Root.SetActive(true);
+        afterimage.Dissolve = 0f;
+        afterimage.TargetDissolve = 1f;
+        afterimage.Speed = 1f / Mathf.Max(_afterimageFadeTime, Mathf.Epsilon);
+        ApplyDissolve(afterimage);
+    }
+
+    // 스킬이 끝나거나 끊기면 남은 분신을 모두 녹인다
+    public void EndSkill()
+    {
+        for (int i = 0; i < _clones.Count; i++)
+        {
+            if (_clones[i].Root.activeSelf && _clones[i].TargetDissolve < 1f) BurnClone(i);
+        }
+    }
+
+    // ==========================
+    // 분신 만들기
+    // ==========================
+    private Clone GetClone(int index)
+    {
+        while (_clones.Count <= index)
+        {
+            _clones.Add(CreateClone($"DualBladeSkillClone_{_clones.Count}"));
+        }
+
+        return _clones[index];
+    }
+
+    // 원본 메시 조각마다 MeshFilter/MeshRenderer 한 쌍을 만든다. 스킨드 메시는 스냅샷용 메시를 미리 만들어 재사용한다
+    private Clone CreateClone(string cloneName)
+    {
+        var root = new GameObject(cloneName);
+        int partCount = _skinnedSources.Length + _meshSources.Length;
+        var clone = new Clone
+        {
+            Root = root,
+            Renderers = new MeshRenderer[partCount],
+            BakedMeshes = new Mesh[_skinnedSources.Length]
+        };
+
+        for (int i = 0; i < partCount; i++)
+        {
+            var part = new GameObject($"Part_{i}");
+            part.transform.SetParent(root.transform, false);
+            part.AddComponent<MeshFilter>();
+
+            MeshRenderer meshRenderer = part.AddComponent<MeshRenderer>();
+            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = false;
+            clone.Renderers[i] = meshRenderer;
+        }
+
+        for (int i = 0; i < _skinnedSources.Length; i++)
+        {
+            clone.BakedMeshes[i] = new Mesh { name = $"{cloneName}_{i}" };
+        }
+
+        root.SetActive(false);
+        return clone;
+    }
+
+    // 지금 보이는 메시 조각만 스냅샷으로 옮긴다. 위치는 플레이어 기준 상대 위치로 맞춘다
+    private void BakePose(Clone clone)
+    {
+        Transform player = transform;
+
+        for (int i = 0; i < _skinnedSources.Length; i++)
+        {
+            SkinnedMeshRenderer source = _skinnedSources[i];
+            MeshRenderer target = clone.Renderers[i];
+            bool isVisible = source.enabled && source.gameObject.activeInHierarchy;
+            target.gameObject.SetActive(isVisible);
+            if (!isVisible) continue;
+
+            source.BakeMesh(clone.BakedMeshes[i], true);
+            SetupPart(target, clone.BakedMeshes[i], source.transform, player, Vector3.one);
+        }
+
+        for (int i = 0; i < _meshSources.Length; i++)
+        {
+            MeshRenderer source = _meshSources[i];
+            MeshRenderer target = clone.Renderers[_skinnedSources.Length + i];
+            MeshFilter sourceFilter = source.GetComponent<MeshFilter>();
+            bool isVisible = source.enabled && source.gameObject.activeInHierarchy && sourceFilter != null && sourceFilter.sharedMesh != null;
+            target.gameObject.SetActive(isVisible);
+            if (!isVisible) continue;
+
+            SetupPart(target, sourceFilter.sharedMesh, source.transform, player, source.transform.lossyScale);
+        }
+    }
+
+    private void SetupPart(MeshRenderer target, Mesh mesh, Transform source, Transform player, Vector3 scale)
+    {
+        target.GetComponent<MeshFilter>().sharedMesh = mesh;
+
+        var materials = new Material[mesh.subMeshCount];
+        for (int i = 0; i < materials.Length; i++)
+        {
+            materials[i] = _cloneMaterial;
+        }
+
+        target.sharedMaterials = materials;
+
+        Transform part = target.transform;
+        part.localPosition = player.InverseTransformPoint(source.position);
+        part.localRotation = Quaternion.Inverse(player.rotation) * source.rotation;
+        part.localScale = scale;
+    }
+
+    private void ApplyDissolve(Clone clone)
+    {
+        _propertyBlock.SetFloat(DissolveId, clone.Dissolve);
+
+        foreach (MeshRenderer meshRenderer in clone.Renderers)
+        {
+            meshRenderer.SetPropertyBlock(_propertyBlock);
+        }
+    }
+}

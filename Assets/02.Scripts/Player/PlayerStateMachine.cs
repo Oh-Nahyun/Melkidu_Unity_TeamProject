@@ -15,7 +15,8 @@ public enum PlayerState
     Hit,          // 피격
     GuardBreak,   // 가드 브레이크
     Dead,         // 사망
-    Revive        // 부활 후 일어나기
+    Revive,       // 부활 후 일어나기
+    DualBladeSkill // 쌍검 스킬 (분신 연속 돌진)
 }
 
 public class PlayerStateMachine
@@ -65,6 +66,7 @@ public class PlayerStateMachine
             case PlayerState.ComboAttack:
             case PlayerState.Charge:
             case PlayerState.Skill:
+            case PlayerState.DualBladeSkill:
             case PlayerState.WeaponSwitch:
                 return currentState == PlayerState.Locomotion;
 
@@ -76,7 +78,7 @@ public class PlayerStateMachine
 
             // 스킬 중에는 피격 모션으로 끊기지 않는다(슈퍼아머). 피해는 그대로 받는다
             case PlayerState.Hit:
-                return currentState != PlayerState.Skill;
+                return currentState is not (PlayerState.Skill or PlayerState.DualBladeSkill);
 
             case PlayerState.Dead:
                 return true;

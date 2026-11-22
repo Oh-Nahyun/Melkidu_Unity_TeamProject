@@ -282,6 +282,50 @@ public class PlayerCombat : MonoBehaviour
         return hitEnemyCount;
     }
 
+    // 돌진처럼 지나간 바닥 선분을 따라 캡슐 범위로 판정한다.
+    // excluded에 이미 든 대상은 건너뛰고, 새로 맞은 대상은 excluded에 더한다 (한 번의 돌진에서 같은 적을 한 번만 벤다).
+    // hitPoints를 넘기면 새로 맞은 지점을 담아 준다 (타격 연출 위치)
+    public int PerformHitAlong(
+        Vector3 groundFrom,
+        Vector3 groundTo,
+        AttackHitData hit,
+        bool isDualBlade,
+        HashSet<IDamageable> excluded,
+        List<Vector3> hitPoints
+    )
+    {
+        Vector3 up = Vector3.up * _hitCenterHeight;
+        int count = Physics.OverlapCapsuleNonAlloc(
+            groundFrom + up,
+            groundTo + up,
+            hit.Radius,
+            _hitColliders,
+            HitMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        Vector3 direction = groundTo - groundFrom;
+        direction.y = 0f;
+        direction = direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : transform.forward;
+        int hitEnemyCount = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider hitCollider = _hitColliders[i];
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+            if (target == null || !excluded.Add(target)) continue;
+
+            Vector3 hitPoint = hitCollider.bounds.ClosestPoint(groundTo + up);
+            target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, direction, isDualBlade, false, hit.Knockback));
+            hitPoints?.Add(hitCollider.bounds.center);
+            Debug.Log($"[PlayerCombat] - {hitCollider.name} 돌진 적중, 피해 {hit.Damage}");
+
+            if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
+        }
+
+        return hitEnemyCount;
+    }
+
     private bool TryGetCurrentHit(bool isDualBlade, out AttackHitData hit)
     {
         WeaponAttackData weaponAttack = isDualBlade ? _dualBladeAttack : _oneHandAttack;

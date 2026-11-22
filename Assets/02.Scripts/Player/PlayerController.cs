@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(PlayerInputReader))]
@@ -16,6 +17,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerBattleTracker))]
 [RequireComponent(typeof(PlayerGameFeel))]
 [RequireComponent(typeof(PlayerSkill))]
+[RequireComponent(typeof(PlayerDualBladeSkill))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -34,6 +36,7 @@ public class PlayerController : MonoBehaviour
     private PlayerAnimation _playerAnimation;
     private PlayerGameFeel _playerGameFeel;
     private PlayerSkill _playerSkill;
+    private PlayerDualBladeSkill _playerDualBladeSkill;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -60,6 +63,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerGameFeel = GetComponent<PlayerGameFeel>();
         _playerSkill = GetComponent<PlayerSkill>();
+        _playerDualBladeSkill = GetComponent<PlayerDualBladeSkill>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -94,6 +98,11 @@ public class PlayerController : MonoBehaviour
         _playerHealth.DiedEvent += OnDied;
         _playerStateMachine.StateChangeEvent += OnStateChanged;
         _playerCombat.AttackHeldEvent += OnAttackHeld;
+        _playerDualBladeSkill.ClonesSummonedEvent += OnDualBladeSkillClonesSummoned;
+        _playerDualBladeSkill.CloneReachedEvent += OnDualBladeSkillCloneReached;
+        _playerDualBladeSkill.DashStartedEvent += OnDualBladeSkillDashStarted;
+        _playerDualBladeSkill.DashHitEvent += OnDualBladeSkillDashHit;
+        _playerDualBladeSkill.FinishedEvent += OnDualBladeSkillFinished;
     }
 
     private void OnDisable()
@@ -122,6 +131,11 @@ public class PlayerController : MonoBehaviour
         _playerHealth.DiedEvent -= OnDied;
         _playerStateMachine.StateChangeEvent -= OnStateChanged;
         _playerCombat.AttackHeldEvent -= OnAttackHeld;
+        _playerDualBladeSkill.ClonesSummonedEvent -= OnDualBladeSkillClonesSummoned;
+        _playerDualBladeSkill.CloneReachedEvent -= OnDualBladeSkillCloneReached;
+        _playerDualBladeSkill.DashStartedEvent -= OnDualBladeSkillDashStarted;
+        _playerDualBladeSkill.DashHitEvent -= OnDualBladeSkillDashHit;
+        _playerDualBladeSkill.FinishedEvent -= OnDualBladeSkillFinished;
     }
 
     private void OnAttackDown()
@@ -191,7 +205,14 @@ public class PlayerController : MonoBehaviour
     // 한손검 스킬. 쌍검 상태의 스킬은 따로 만든다
     private void OnSkillDown()
     {
-        if (_playerDualBlade.IsDualBladeMode || !_playerSkill.IsReady) return;
+        if (_playerDualBlade.IsDualBladeMode)
+        {
+            // 쌍검 스킬은 쌍검 모드에 들어갈 때마다 한 번만 쓸 수 있다
+            if (_playerDualBladeSkill.CanUse) _playerStateMachine.TryChangeState(PlayerState.DualBladeSkill);
+            return;
+        }
+
+        if (!_playerSkill.IsReady) return;
 
         _playerStateMachine.TryChangeState(PlayerState.Skill);
     }
@@ -276,6 +297,31 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlaySkillWideShot();
     }
 
+    private void OnDualBladeSkillClonesSummoned(IReadOnlyList<Pose> clonePoses)
+    {
+        _playerGameFeel.PlayDualBladeSkillClones(clonePoses);
+    }
+
+    private void OnDualBladeSkillCloneReached(int cloneIndex)
+    {
+        _playerGameFeel.PlayDualBladeSkillCloneReached(cloneIndex);
+    }
+
+    private void OnDualBladeSkillDashStarted(Vector3 from, Vector3 to, bool isNewDash)
+    {
+        _playerGameFeel.PlayDualBladeSkillDash(from, to, isNewDash);
+    }
+
+    private void OnDualBladeSkillDashHit(Vector3 hitPoint, Vector3 dashDirection)
+    {
+        _playerGameFeel.PlayDualBladeSkillHit(hitPoint, dashDirection);
+    }
+
+    private void OnDualBladeSkillFinished(IReadOnlyList<Vector3> finishPoints)
+    {
+        _playerGameFeel.PlayDualBladeSkillFinish(finishPoints);
+    }
+
     private void OnParried(ParryResult result, Vector3 hitPoint)
     {
         _playerGameFeel.PlayParry(result, hitPoint);
@@ -321,6 +367,7 @@ public class PlayerController : MonoBehaviour
         _playerCombat.ResetCombat();
         _playerTargeting.ReleaseLockOn();
         _playerDualBlade.ResetDualBlade();
+        _playerDualBladeSkill.ResetCharge();
         _playerGameFeel.ResetWeaponSwitch();
         _playerAnimation.ResetToIdle();
         // ResetToIdle의 Rebind가 트리거를 지우므로 일어나기 애니메이션은 그 뒤에 재생한다
@@ -402,6 +449,10 @@ public class PlayerController : MonoBehaviour
                 _playerSkill.StartSkill();
                 _playerGameFeel.StartSkill();
                 break;
+            case PlayerState.DualBladeSkill:
+                _playerCombat.EndAttackPress();
+                _playerDualBladeSkill.StartSkill(_playerCamera.Forward);
+                break;
             case PlayerState.WeaponSwitch:
                 _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
@@ -452,6 +503,14 @@ public class PlayerController : MonoBehaviour
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
                 _playerGameFeel.EndWeaponSwitch(_playerDualBlade.IsDualBladeMode);
+
+                // 쌍검 모드에 들어가면 쌍검 스킬 사용권을 채우고, 한손검으로 돌아가면 없앤다
+                if (_playerDualBlade.IsDualBladeMode) _playerDualBladeSkill.Recharge();
+                else _playerDualBladeSkill.ResetCharge();
+                break;
+            case PlayerState.DualBladeSkill:
+                _playerDualBladeSkill.EndSkill();
+                _playerGameFeel.EndDualBladeSkill();
                 break;
         }
     }
@@ -501,6 +560,9 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.Revive:
                 PerformRevive();
+                break;
+            case PlayerState.DualBladeSkill:
+                PerformDualBladeSkill();
                 break;
         }
     }
@@ -585,6 +647,15 @@ public class PlayerController : MonoBehaviour
         _playerMovement.HoldPosition();
 
         if (_playerSkill.CheckSkillFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+    }
+
+    // 이동은 쌍검 스킬이 정한 경로를 따르고, 입력으로는 움직이지 않는다
+    private void PerformDualBladeSkill()
+    {
+        _playerMovement.HoldPosition();
+        _playerDualBladeSkill.UpdateSkill();
+
+        if (_playerDualBladeSkill.CheckSkillFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
     }
 
     private void PerformWeaponSwitch()
