@@ -156,7 +156,7 @@ public class PlayerController : MonoBehaviour
 
         if (_playerParry.IsReparryLocked)
         {
-            _playerStateMachine.TryChangeState(PlayerState.Guard);
+            if (!_playerStamina.IsEmpty) _playerStateMachine.TryChangeState(PlayerState.Guard);
             return;
         }
 
@@ -245,7 +245,7 @@ public class PlayerController : MonoBehaviour
     {
         if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
 
-        _playerStateMachine.TryChangeState(_playerInputReader.IsGuardHeld ? PlayerState.Guard : PlayerState.Locomotion);
+        _playerStateMachine.TryChangeState(_playerInputReader.IsGuardHeld ? GetGuardOrLocomotion() : PlayerState.Locomotion);
     }
 
     private void OnDamageReceived(DamageInfo damageInfo)
@@ -302,6 +302,12 @@ public class PlayerController : MonoBehaviour
         if (_playerParry.IsParrySucceeded) return false;
 
         return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
+    }
+
+    // 패링이 끝난 뒤 가드 키를 누르고 있을 때 갈 상태. 스태미나가 0이면 가드로 버틸 수 없어 이동 상태로 돌아간다
+    private PlayerState GetGuardOrLocomotion()
+    {
+        return _playerStamina.IsEmpty ? PlayerState.Locomotion : PlayerState.Guard;
     }
 
     private void OnStateChanged(PlayerState currentState, PlayerState nextState)
@@ -472,6 +478,10 @@ public class PlayerController : MonoBehaviour
     {
         _playerMovement.Move(_playerInputReader.MoveInput, false);
         _playerCombat.UpdateCharge();
+
+        // 준비 중에는 회복만 멈추고, 준비가 끝난 뒤부터 스태미나를 쓴다
+        if (!_playerCombat.IsChargeReady) return;
+
         _playerStamina.ConsumeCharge();
 
         if (!_playerStamina.IsEmpty) return;
@@ -503,7 +513,7 @@ public class PlayerController : MonoBehaviour
 
         if (_playerParry.IsParrySucceeded) return;
 
-        if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(PlayerState.Guard);
+        if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(GetGuardOrLocomotion());
     }
 
     private void PerformGuard()

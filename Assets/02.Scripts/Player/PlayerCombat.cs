@@ -126,6 +126,9 @@ public class PlayerCombat : MonoBehaviour
     public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
 
+    // 강공격 준비가 끝나, 지금 손을 떼면 강공격이 나가는 상태인지
+    public bool IsChargeReady => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime + _chargeReadyTime;
+
     private void Awake()
     {
         _playerAnimation = GetComponent<PlayerAnimation>();
