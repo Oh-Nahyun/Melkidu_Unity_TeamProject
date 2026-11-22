@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Title_Background
+  m_Shader: {fileID: 4800000, guid: a2795ad57b403c848872cb172ccb1da1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BurnNoise:
+        m_Texture: {fileID: 2800000, guid: 5b2af63fa4945cd47b3ec9cdf9c1855d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FireTex:
+        m_Texture: {fileID: 2800000, guid: 58e584a066fc77f42a4c5271f3e5de3c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FogTex:
+        m_Texture: {fileID: 2800000, guid: e8215d5ef2110d247a44f7f80eb0c24b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HazeTex:
+        m_Texture: {fileID: 2800000, guid: 9562de1ddd239ff49aceed4c51078589, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AshCells: 9
+    - _AshDensity: 0.3
+    - _AshSize: 0.07
+    - _AshSpeed: 0.05
+    - _AshStrength: 0.9
+    - _Burn: 0
+    - _BurnCharWidth: 0.05
+    - _BurnEdgeWidth: 0.012
+    - _BurnNoiseScale: 2.2
+    - _BurnRagged: 0.22
+    - _ColorMask: 15
+    - _Cool: 0
+    - _CoolDarken: 0.65
+    - _CoolSoftness: 0.4
+    - _EmberCells: 13
+    - _EmberDensity: 0.14
+    - _EmberSize: 0.055
+    - _EmberSpeed: 0.11
+    - _EmberStrength: 2.4
+    - _FogFireStrength: 0.22
+    - _FogNightStrength: 0.1
+    - _FogScale: 1.1
+    - _HazeScale: 2.5
+    - _HazeSpeed: 0.07
+    - _MoonFogLight: 0.6
+    - _MoonGlow: 0.09
+    - _MoonRadius: 0.044
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _TorchFlame: 1.8
+    - _TorchGlow: 0.22
+    - _TorchSpeed: 1.8
+    - _TorchWobble: 0.35
+    m_Colors:
+    - _AshColor: {r: 0.8, g: 0.78, b: 0.74, a: 1}
+    - _BurnEdgeColor: {r: 1, g: 0.45, b: 0.11999995, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _EmberColor: {r: 1, g: 0.5, b: 0.14999998, a: 1}
+    - _FogBand: {r: 0.35, g: 0.21, b: 0.56, a: 0.35}
+    - _FogFireColor: {r: 0.19999996, g: 0.059999965, b: 0.04, a: 1}
+    - _FogNightColor: {r: 0.54999995, g: 0.62, b: 0.78, a: 1}
+    - _FogSpeed: {r: 0.012, g: -0.008, b: 0, a: 0}
+    - _HazeAmp: {r: 0.0012, g: 0.0055, b: 0, a: 0}
+    - _MoonColor: {r: 0.62, g: 0.7, b: 0.88, a: 1}
+    - _MoonPos: {r: 0.3047, g: 0.7917, b: 0, a: 0}
+    - _MoonPulse: {r: 6, g: 0.25, b: 0, a: 0}
+    - _OverlayBottom: {r: 0.4, g: 0.6, b: 0, a: 0}
+    - _OverlayFire: {r: 0.06299998, g: 0.016, b: 0.016, a: 1}
+    - _OverlayNight: {r: 0.02, g: 0.031, b: 0.058999978, a: 1}
+    - _OverlayRight: {r: 0.94, g: 0.82, b: 0.35, a: 0}
+    - _Torch0: {r: 0.3984, g: 0.5278, b: 0.013, a: 1}
+    - _Torch1: {r: 0.5109, g: 0.5241, b: 0.012, a: 1}
+    - _Torch2: {r: 0.6755, g: 0.5843, b: 0.008, a: 0.8}
+    - _TorchColor: {r: 1, g: 0.5, b: 0.14999998, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
