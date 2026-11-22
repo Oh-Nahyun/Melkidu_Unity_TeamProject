@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 
 public readonly struct BossThrownSwordSettings
@@ -43,17 +45,25 @@ public readonly struct BossThrownSwordVfx
     public readonly float TipTrailWidth;
     public readonly ParticleSystem SmokeTrailPrefab;
 
+    // 검이 사라질 때 쓰는 디졸브 머티리얼(Elite/DissolveLit)과 사라지는 시간. 머티리얼이 없으면 바로 사라진다
+    public readonly Material DissolveMaterial;
+    public readonly float DissolveDuration;
+
     public BossThrownSwordVfx(
         Material tipTrailMaterial,
         float tipTrailTime,
         float tipTrailWidth,
-        ParticleSystem smokeTrailPrefab
+        ParticleSystem smokeTrailPrefab,
+        Material dissolveMaterial = null,
+        float dissolveDuration = 0f
     )
     {
         TipTrailMaterial = tipTrailMaterial;
         TipTrailTime = tipTrailTime;
         TipTrailWidth = tipTrailWidth;
         SmokeTrailPrefab = smokeTrailPrefab;
+        DissolveMaterial = dissolveMaterial;
+        DissolveDuration = dissolveDuration;
     }
 }
 
@@ -123,6 +133,11 @@ public class BossThrownSword : MonoBehaviour, IParryable
     public bool IsParryableAttackActive => _settings.IsParryable && !_isDeflected && _hits.HasPending;
 
     /// <summary>
+    /// 검이 사라질 때(플레이어·장애물에 닿거나 사거리 끝) 사라진 자리를 알린다. 사라지는 VFX·손에 검 되돌리기 등
+    /// </summary>
+    public event Action<Vector3> Vanished;
+
+    /// <summary>
     /// 투사체 설정값
     /// </summary>
     private BossThrownSwordSettings _settings;
@@ -146,6 +161,19 @@ public class BossThrownSword : MonoBehaviour, IParryable
     /// 검 뒤에 남는 검은 연기 꼬리
     /// </summary>
     private ParticleSystem _smokeTrail;
+
+    /// <summary>
+    /// 플레이어 패링 판정 콜라이더 오브젝트. 사라지는 동안에는 끈다
+    /// </summary>
+    private GameObject _parryTarget;
+
+    // 사라질 때 쓰는 디졸브 머티리얼과 시간
+    private Material _dissolveMaterial;
+    private float _dissolveDuration;
+
+    // 사라지는 중인지와, 디졸브로 바꿔 둔 검 외형
+    private bool _isVanishing;
+    private BossSwordDissolver _dissolver;
 
     public static BossThrownSword Spawn(GameObject visualSource, Vector3 position, Vector3 direction,
         in BossThrownSwordSettings settings)
@@ -175,6 +203,9 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
         if (vfx.SmokeTrailPrefab != null)
             _smokeTrail = Instantiate(vfx.SmokeTrailPrefab, transform.position, transform.rotation, transform);
+
+        _dissolveMaterial = vfx.DissolveMaterial;
+        _dissolveDuration = vfx.DissolveDuration;
     }
 
     // 검 메시의 가장 긴 축 끝(칼끝)에 TrailRenderer 를 붙인다. 검이 돌기 때문에 꼬리가 나선 고리처럼 남는다
@@ -219,6 +250,7 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private void OnDestroy()
     {
         ReleaseSmokeTrail();
+        _dissolver?.Restore();
     }
 
     private void Initialize(GameObject visualSource, Vector3 direction, in BossThrownSwordSettings settings)
@@ -228,7 +260,7 @@ public class BossThrownSword : MonoBehaviour, IParryable
         _maxTravelDistance = settings.Range;
 
         if (settings.IsParryable)
-            BossProjectileHits.AttachParryTarget(transform, ParryTargetRadius);
+            _parryTarget = BossProjectileHits.AttachParryTarget(transform, ParryTargetRadius);
 
         if (visualSource == null) return;
 
@@ -271,11 +303,18 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
     private void Update()
     {
+        // 사라지는 중에는 그 자리에서 돌기만 하고 아무도 맞히지 않는다
+        if (_isVanishing)
+        {
+            Spin();
+            return;
+        }
+
         // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고 사라진다
         if (_hits.HasPending)
         {
             _hits.ApplyPending();
-            Destroy(gameObject);
+            Vanish();
             return;
         }
 
@@ -285,7 +324,7 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
         if (Physics.Linecast(previousPosition, nextPosition, ObstacleLayerMask, QueryTriggerInteraction.Ignore))
         {
-            Destroy(gameObject);
+            Vanish();
             return;
         }
 
@@ -299,8 +338,47 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
         if (_traveledDistance >= _maxTravelDistance)
         {
-            Destroy(gameObject);
+            Vanish();
         }
+    }
+
+    // 사라진 자리를 알리고 검을 없앤다. 디졸브 머티리얼이 있으면 그 자리에서 가장자리부터 타들어 가며 사라진 뒤 없앤다
+    private void Vanish()
+    {
+        if (_isVanishing) return;
+
+        _isVanishing = true;
+        Vanished?.Invoke(transform.position);
+        Vanished = null;
+
+        ReleaseSmokeTrail();
+
+        if (_parryTarget != null)
+            _parryTarget.SetActive(false);
+
+        if (_dissolveMaterial == null || _visual == null || _dissolveDuration <= 0f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        StartCoroutine(DissolveAndDestroy());
+    }
+
+    private IEnumerator DissolveAndDestroy()
+    {
+        _dissolver = new BossSwordDissolver(_visual.gameObject, _dissolveMaterial);
+
+        float elapsed = 0f;
+
+        while (elapsed < _dissolveDuration)
+        {
+            elapsed += Time.deltaTime;
+            _dissolver.SetVisibility(1f - elapsed / _dissolveDuration);
+            yield return null;
+        }
+
+        Destroy(gameObject);
     }
 
     // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽으로 튕겨 낸다. 원거리 공격이라 패링 누적은 오르지 않는다
