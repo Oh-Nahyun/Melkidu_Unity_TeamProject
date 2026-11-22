@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d12eec8054ab4e948a88e6ba39324895, type: 3}
+  m_Name: FDP_Default
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepDustProfile
+  _dustPrefab: {fileID: 673265867937169678, guid: e70418c279e035742bdd5014cd09d5ca, type: 3}
+  _dustPerStep: 6
+  _doubleDustSpeed: 6
+  _sizeRange: {x: 0.3, y: 0.6}
+  _backwardSpeed: 1.2
+  _upwardSpeed: 0.5
+  _spread: 0.5
+  _behindOffset: 0.12
+  _minMoveSpeed: 0.5
+  _swingSpeedRatio: 1.5
+  _plantSpeedRatio: 1
+  _maxPlantHeight: 0.25
+  _maxGroundGap: 0.15
+  _airborneVerticalSpeed: 0.8

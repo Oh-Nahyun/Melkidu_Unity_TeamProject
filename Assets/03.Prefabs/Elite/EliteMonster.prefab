@@ -4239,8 +4239,10 @@ GameObject:
   - component: {fileID: 2074339139147095635}
   - component: {fileID: 5709648157582948494}
   - component: {fileID: 5491797646185416756}
-  - component: {fileID: 2558462100348907030}
   - component: {fileID: 4156306491597747787}
+  - component: {fileID: 3081197050739799075}
+  - component: {fileID: 293794596588771216}
+  - component: {fileID: 871461504919040788}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4461,6 +4463,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8185d7b1124ab764bae42f761e9756a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteParryable
+  _proxyRadius: 0.3
+  _proxyOffset: 0.5
 --- !u!114 &5541346345484304249
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4518,7 +4522,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponGlow
   _normalColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
   _dangerColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
-  _flashDuration: 0.1
+  _flashDuration: 0.15
   _flashIntensity: 6
   _range: 3
   _glintPrefab: {fileID: 7322384314746228208, guid: 1c3e7f3e8d7071b439f6fb63ac4c5734, type: 3}
@@ -4586,6 +4590,7 @@ MonoBehaviour:
   _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
   _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
   _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
+  _parryDeflectCue: {fileID: 11400000, guid: 4b5bf5db23dec3442904acb1c8f5a14c, type: 2}
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
   _deathCue: {fileID: 11400000, guid: 1e87afe2bb8b7bd49a43e531f773027f, type: 2}
@@ -4651,26 +4656,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponTrail
   _trail: {fileID: 387828312159914874}
   _width: 0.6
---- !u!114 &2558462100348907030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d661d0d832177394e8549b66e3b26af3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteFootstepDust
-  _dustPrefab: {fileID: 1979879230584702664, guid: f1d7076f6af056d49972bfc7d29a464f, type: 3}
-  _particlesPerStep: 6
-  _feet:
-  - {fileID: 5650900721287264283}
-  - {fileID: 3390538090436398041}
-  _plantHeight: 0.1
-  _liftHeight: 0.14
-  _minMoveSpeed: 0.5
 --- !u!114 &4156306491597747787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4694,6 +4679,59 @@ MonoBehaviour:
   _fadeOutTime: 3
   _rageCrossfadeTime: 1.5
   _deathFadeOutTime: 4
+--- !u!114 &3081197050739799075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42cfbf0a73fcaa4f9307e7dc0d91aab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroggyBroadcaster
+  _parryStack: {fileID: 7970878621073773715}
+  _displayName: "\uD0C0\uB77D\uD55C \uAC80\uADC0"
+  _type: 0
+--- !u!114 &293794596588771216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbf27f94631ae8145b034d73eee89159, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepDust
+  _profile: {fileID: 11400000, guid: 8a1d61176462b9e4a91171e6c2ab4426, type: 2}
+  _feet:
+  - {fileID: 5650900721287264283}
+  - {fileID: 3390538090436398041}
+  _stepChance: 1
+  _intensity: 1
+  _sizeMultiplier: 1
+--- !u!114 &871461504919040788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e979dd488be79445947815adf44e28a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteParryFeedback
+  _deflectVfx: {fileID: 7083234661511115064, guid: d953a6e6130df744782d619c706d6b97, type: 3}
+  _deflectVfxScale: 1
+  _cameraShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+  _cameraShakeStrength: 1
+  _residualDustVfx: {fileID: 2658073267649415340, guid: 14eccd1f0643404499ae508d8463a370, type: 3}
+  _recoilDistance: 0.4
+  _recoilDuration: 0.25
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
