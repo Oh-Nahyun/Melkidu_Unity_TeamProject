@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // 사망 화면. 아래 순서로 한 번 재생한다.
@@ -130,7 +129,7 @@ public class UI_DeathScreen : MonoBehaviour
     private IEnumerator WaitForRestartKey()
     {
         float elapsed = 0f;
-        while (!RestartKeyPressed())
+        while (!MenuInput.AnyPressed())
         {
             elapsed += Time.unscaledDeltaTime;
             float appear = Mathf.Clamp01(elapsed / Mathf.Max(_hintFadeDuration, Mathf.Epsilon));
@@ -138,16 +137,6 @@ public class UI_DeathScreen : MonoBehaviour
             SetHintAlpha(appear * pulse);
             yield return null;
         }
-    }
-
-    private static bool RestartKeyPressed()
-    {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
-            return true;
-
-        Mouse mouse = Mouse.current;
-        return mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
     }
 
     private IEnumerator AnimateBurn()

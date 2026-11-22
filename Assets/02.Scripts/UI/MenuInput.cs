@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 // 이전: W · A · ↑   다음: S · D · ↓   확인: Space · Enter
 // 세로 메뉴(타이틀 등)에서는 이전 = 위, 다음 = 아래로 쓰고,
 // 가로로 고르는 메뉴(설정 값 바꾸기 등)에서는 같은 키를 이전 = 왼쪽, 다음 = 오른쪽으로 쓴다.
+// "아무 키나 누르세요" 화면(사망·엔딩)은 아무 키 또는 마우스 왼쪽·오른쪽 버튼을 받는다.
 public static class MenuInput
 {
     public static bool PreviousPressed(Keyboard keyboard)
@@ -25,5 +26,16 @@ public static class MenuInput
         return keyboard.spaceKey.wasPressedThisFrame
             || keyboard.enterKey.wasPressedThisFrame
             || keyboard.numpadEnterKey.wasPressedThisFrame;
+    }
+
+    // 이번 프레임에 키보드의 아무 키나 마우스 왼쪽·오른쪽 버튼을 눌렀는지
+    public static bool AnyPressed()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
+            return true;
+
+        Mouse mouse = Mouse.current;
+        return mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
     }
 }
