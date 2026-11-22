@@ -14422,6 +14422,7 @@ GameObject:
   - component: {fileID: 7876637106857098599}
   - component: {fileID: 8583435310614563524}
   - component: {fileID: 5072778874011617888}
+  - component: {fileID: 605462669224352806}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14641,8 +14642,6 @@ MonoBehaviour:
   _dodgeTriggerDistance: 2
   _dodgeChance: 0.7
   _bodyCollider: {fileID: 3910649129283835146}
-  _hitSound: {fileID: 0}
-  _deathSound: {fileID: 0}
   _grogging2Clip: {fileID: 0}
   _maxGroggyRecoveryWaitTime: 5
 --- !u!114 &39690419609193170
@@ -14730,7 +14729,6 @@ MonoBehaviour:
   _lastAttackEndTiming: 0.95
   _maxAttackWaitTime: 5
   _lookAtPlayerWhileAttacking: 1
-  _returnToIdleDuration: 0.25
   _finalImpactEffectPrefab: {fileID: 4201465329131770601, guid: 6621aefd6c9a0dd42a1d38b8afe71432, type: 3}
   _finalImpactTiming: 0.26
   _hitTimings:
@@ -14739,6 +14737,17 @@ MonoBehaviour:
   - 0.18
   - 0.2
   - 0.26
+  _extraHits:
+  - AttackNumber: 3
+    Timing: 0.4
+  _hitForwardDistance: 1.2
+  _hitHeight: 1
+  _hitRadius: 1.3
+  _isFinalStrikeHeavy: 1
+  _swingLightCue: {fileID: 11400000, guid: a3124a2fb3ea07f48bfde22b0551ac7d, type: 2}
+  _swingHeavyCue: {fileID: 11400000, guid: 4f1259f283573e44ca77fce87fdeef6a, type: 2}
+  _comboFinisherBlastCue: {fileID: 11400000, guid: 3ef42a2dff28f624a90fa869c353888f, type: 2}
+  _swingSoundLeadTime: 0.1
 --- !u!114 &2611025075938154757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14781,6 +14790,10 @@ MonoBehaviour:
   _swordWaveGrowScale: 1.2
   _swordWaveFadeOutDuration: 0.35
   _swordWaveIgnoresDashInvincibility: 0
+  _dashRushCue: {fileID: 11400000, guid: d65fb71ef7700184997d0038b86e3c29, type: 2}
+  _swordWaveLaunchCue: {fileID: 11400000, guid: e47822c461f5044448b7577b690d1357, type: 2}
+  _swordWaveFlyCue: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
+  _groundCrackCue: {fileID: 11400000, guid: 95860195a70166d42ae2a279af764d4d, type: 2}
 --- !u!114 &4946122119745659724
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14800,9 +14813,10 @@ MonoBehaviour:
   _hitForwardDistance: 1.2
   _hitHeight: 0.5
   _hitRadius: 1.2
-  _ignoresDashInvincibility: 0
+  _isHeavyAttack: 1
   _maxAttackWaitTime: 5
   _impactEffectPrefab: {fileID: 4201465329131770601, guid: 6621aefd6c9a0dd42a1d38b8afe71432, type: 3}
+  _slamImpactCue: {fileID: 11400000, guid: af41a77411a8d0442abc8222e0a6826a, type: 2}
 --- !u!114 &2032606509225172893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14825,6 +14839,12 @@ MonoBehaviour:
   _maxStepWaitTime: 5
   _rushEffectPrefab: {fileID: 5618640728151751723, guid: a282d1d790dcdf747a916ec77ca4fba4, type: 3}
   _rushEffectOffset: {x: 0, y: 1, z: 0}
+  _isHeavyAttack: 1
+  _hitForwardDistance: 1
+  _hitHeight: 0.5
+  _hitRadius: 1.5
+  _stealthSlamDiveCue: {fileID: 11400000, guid: 2627fa5a19ea38c4e98c01e8fa9ceb06, type: 2}
+  _heavyLandingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
 --- !u!114 &9186112443084276924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14873,6 +14893,11 @@ MonoBehaviour:
   _swordTipTrailTime: 0.18
   _swordTipTrailWidth: 0.18
   _swordSmokeTrailPrefab: {fileID: 1234774189491327835, guid: 979315f7c2819084da51180a6145635b, type: 3}
+  _thrownSwordVanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+  _swordReturnEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _swordReturnDelay: 0.2
+  _swordThrowCue: {fileID: 11400000, guid: 200c6a29bc884d14c88a9720f8a7d7ca, type: 2}
+  _thrownSwordSpinCue: {fileID: 11400000, guid: 710fcbb81b79c7247a5ce1e416b99799, type: 2}
 --- !u!114 &8602343757701234122
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14954,7 +14979,9 @@ MonoBehaviour:
   _fallStartTiming: 0.88
   _fallDuration: 0.35
   _maxStepWaitTime: 5
-  _ignoresDashInvincibility: 0
+  _isHeavyAttack: 1
+  _isSwordWaveParryable: 0
+  _swordWaveIgnoresDashInvincibility: 0
   _swordWaveMaterial: {fileID: 2100000, guid: edcc3eaa3bef86944a2fbd320bc60740, type: 2}
   _swordWaveSmokePrefab: {fileID: 7546825840660366917, guid: 3e45d8e73fd1473438968523de09122b, type: 3}
   _swordWaveSpeed: 18
@@ -14965,6 +14992,10 @@ MonoBehaviour:
   _swordWaveExtraRange: 6
   _aimHeight: 1
   _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
+  _jumpTakeoffCue: {fileID: 11400000, guid: 7b519a4ec42e7174fa5dfd8589cf97e5, type: 2}
+  _xSlashCue: {fileID: 11400000, guid: 1723b5cfc4fffe14fa8eb21ee96d6175, type: 2}
+  _swordWaveFlyCue: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
+  _heavyLandingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
 --- !u!114 &5072778874011617888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14985,6 +15016,33 @@ MonoBehaviour:
   _tipFlareSize: 1.5
   _unparryableSmokePrefab: {fileID: 4926388897238512892, guid: a124e3dde89669d40b6829cbdb8c80fe, type: 3}
   _smokeDuration: 0.6
+--- !u!114 &605462669224352806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88bd5709e0dde44a84f34fb98537ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSound
+  _redAttackWarningCue: {fileID: 11400000, guid: bd211293abee53f489e34f96525aedb3, type: 2}
+  _attackWarningCue: {fileID: 11400000, guid: 30ea8438150d6344093c559919039d23, type: 2}
+  _hitCue: {fileID: 11400000, guid: 07289ad5c685c43428c90fd2449a68a2, type: 2}
+  _hitGruntCue: {fileID: 11400000, guid: a09797bf270c9de4aa9eea038095af7e, type: 2}
+  _groggyEnterCue: {fileID: 11400000, guid: 85587a27d4ed2964992c844a28f381dd, type: 2}
+  _groggyRecoverCue: {fileID: 11400000, guid: 1bf7eee33545f2342948852ddf7e741e, type: 2}
+  _footstepCue: {fileID: 11400000, guid: b5ff8b50067f55d448d19e69b5fe5a81, type: 2}
+  _dodgeCue: {fileID: 11400000, guid: 52400e8b7f030cc4eb07f985b72e3edf, type: 2}
+  _stealthVanishCue: {fileID: 11400000, guid: 1e17d71dd914c8442a94ecd856764978, type: 2}
+  _stealthAppearCue: {fileID: 11400000, guid: 687fe90cc26c22747b74c5dbd4cd2fc1, type: 2}
+  _roarCue: {fileID: 11400000, guid: bcdfd34429d0b6f46a5ac14e2dd3519a, type: 2}
+  _fakeDeathFallCue: {fileID: 11400000, guid: b01a862513c05644bada49b4e0b334d8, type: 2}
+  _phase2AwakenCue: {fileID: 11400000, guid: 98f579027dad6284a818653b856b0001, type: 2}
+  _dualSwordSummonCue: {fileID: 11400000, guid: 409938eb2168eb74991dbdd79689c20c, type: 2}
+  _deathCue: {fileID: 11400000, guid: ac9084ba4b77f9d4a9358648b7cdcc5a, type: 2}
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0

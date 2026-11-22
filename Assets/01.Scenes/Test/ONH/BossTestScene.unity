@@ -297,30 +297,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2032606509225172893, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _heavyLandingCue
-      value: 
-      objectReference: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
-    - target: {fileID: 2032606509225172893, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _stealthSlamDiveCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 2627fa5a19ea38c4e98c01e8fa9ceb06, type: 2}
-    - target: {fileID: 2611025075938154757, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _dashRushCue
-      value: 
-      objectReference: {fileID: 11400000, guid: d65fb71ef7700184997d0038b86e3c29, type: 2}
-    - target: {fileID: 2611025075938154757, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _groundCrackCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 95860195a70166d42ae2a279af764d4d, type: 2}
-    - target: {fileID: 2611025075938154757, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swordWaveFlyCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
-    - target: {fileID: 2611025075938154757, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swordWaveLaunchCue
-      value: 
-      objectReference: {fileID: 11400000, guid: e47822c461f5044448b7577b690d1357, type: 2}
     - target: {fileID: 2692805893384798715, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -361,64 +337,25 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4946122119745659724, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _slamImpactCue
-      value: 
-      objectReference: {fileID: 11400000, guid: af41a77411a8d0442abc8222e0a6826a, type: 2}
     - target: {fileID: 5145395064483331398, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swordThrowCue
+      propertyPath: _swordDissolveMaterial
       value: 
-      objectReference: {fileID: 11400000, guid: 200c6a29bc884d14c88a9720f8a7d7ca, type: 2}
-    - target: {fileID: 5145395064483331398, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _thrownSwordSpinCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 710fcbb81b79c7247a5ce1e416b99799, type: 2}
-    - target: {fileID: 7362756975873424845, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swingHeavyCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 4f1259f283573e44ca77fce87fdeef6a, type: 2}
-    - target: {fileID: 7362756975873424845, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swingLightCue
-      value: 
-      objectReference: {fileID: 11400000, guid: a3124a2fb3ea07f48bfde22b0551ac7d, type: 2}
-    - target: {fileID: 7362756975873424845, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _comboFinisherBlastCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 3ef42a2dff28f624a90fa869c353888f, type: 2}
+      objectReference: {fileID: 2100000, guid: eb2de40c1d78a834db2743736b323f29, type: 2}
     - target: {fileID: 7501496545614125209, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
       propertyPath: m_Name
       value: DarkAngel
       objectReference: {fileID: 0}
-    - target: {fileID: 8583435310614563524, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _xSlashCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 1723b5cfc4fffe14fa8eb21ee96d6175, type: 2}
-    - target: {fileID: 8583435310614563524, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _jumpTakeoffCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 7b519a4ec42e7174fa5dfd8589cf97e5, type: 2}
-    - target: {fileID: 8583435310614563524, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _heavyLandingCue
-      value: 
-      objectReference: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
-    - target: {fileID: 8583435310614563524, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      propertyPath: _swordWaveFlyCue
-      value: 
-      objectReference: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7501496545614125209, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1052856350}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
 --- !u!114 &234213480 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5253193930516033372, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
   m_PrefabInstance: {fileID: 234213479}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1052856329}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e491edf0037aed4a97c7870bb79449f, type: 3}
@@ -567,38 +504,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1052856329 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7501496545614125209, guid: f3e5fb7e2af336841808cacc3e341729, type: 3}
-  m_PrefabInstance: {fileID: 234213479}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1052856350
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1052856329}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c88bd5709e0dde44a84f34fb98537ced, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossSound
-  _redAttackWarningCue: {fileID: 11400000, guid: bd211293abee53f489e34f96525aedb3, type: 2}
-  _attackWarningCue: {fileID: 11400000, guid: 30ea8438150d6344093c559919039d23, type: 2}
-  _hitCue: {fileID: 11400000, guid: 07289ad5c685c43428c90fd2449a68a2, type: 2}
-  _hitGruntCue: {fileID: 11400000, guid: a09797bf270c9de4aa9eea038095af7e, type: 2}
-  _groggyEnterCue: {fileID: 11400000, guid: 85587a27d4ed2964992c844a28f381dd, type: 2}
-  _groggyRecoverCue: {fileID: 11400000, guid: 1bf7eee33545f2342948852ddf7e741e, type: 2}
-  _footstepCue: {fileID: 11400000, guid: b5ff8b50067f55d448d19e69b5fe5a81, type: 2}
-  _dodgeCue: {fileID: 11400000, guid: 52400e8b7f030cc4eb07f985b72e3edf, type: 2}
-  _stealthVanishCue: {fileID: 11400000, guid: 1e17d71dd914c8442a94ecd856764978, type: 2}
-  _stealthAppearCue: {fileID: 11400000, guid: 687fe90cc26c22747b74c5dbd4cd2fc1, type: 2}
-  _roarCue: {fileID: 11400000, guid: bcdfd34429d0b6f46a5ac14e2dd3519a, type: 2}
-  _fakeDeathFallCue: {fileID: 11400000, guid: b01a862513c05644bada49b4e0b334d8, type: 2}
-  _phase2AwakenCue: {fileID: 11400000, guid: 98f579027dad6284a818653b856b0001, type: 2}
-  _dualSwordSummonCue: {fileID: 11400000, guid: 409938eb2168eb74991dbdd79689c20c, type: 2}
-  _deathCue: {fileID: 11400000, guid: ac9084ba4b77f9d4a9358648b7cdcc5a, type: 2}
 --- !u!1 &1120337903
 GameObject:
   m_ObjectHideFlags: 0
