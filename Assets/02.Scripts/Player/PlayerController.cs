@@ -86,6 +86,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
+        _playerAnimationEventReceiver.SkillCameraWideEvent += OnSkillCameraWide;
         _playerParry.ParriedEvent += OnParried;
         _playerParry.GuardHitEvent += OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
@@ -113,6 +114,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
+        _playerAnimationEventReceiver.SkillCameraWideEvent -= OnSkillCameraWide;
         _playerParry.ParriedEvent -= OnParried;
         _playerParry.GuardHitEvent -= OnGuardHit;
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
@@ -265,6 +267,13 @@ public class PlayerController : MonoBehaviour
         int hitEnemyCount = _playerSkill.PerformSlamHit(out Vector3 impactPoint);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
         _playerGameFeel.PlaySkillImpact(impactPoint);
+    }
+
+    private void OnSkillCameraWide()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
+
+        _playerGameFeel.PlaySkillWideShot();
     }
 
     private void OnParried(ParryResult result, Vector3 hitPoint)

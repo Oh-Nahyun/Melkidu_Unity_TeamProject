@@ -115,15 +115,23 @@ public class PlayerGameFeel : MonoBehaviour
     public void PlaySkillImpact(Vector3 impactPoint)
     {
         _playerSkillVfx.PlayImpact(impactPoint);
+        _playerCamera.EndSkillWideShot();
         _playerCamera.PlayZoomPunch(_skillImpactZoomPunch);
         _playerHitStop.Play(_skillImpactHitStopDuration, _skillImpactHitStopTimeScale);
 
         if (_skillImpactShake != null) _skillImpactShake.Play(impactPoint);
     }
 
+    // 도약 직전 카메라를 뒤로 빼 도약~내려찍기 전체가 보이게 한다. 착지(PlaySkillImpact)에서 되돌린다
+    public void PlaySkillWideShot()
+    {
+        _playerCamera.BeginSkillWideShot();
+    }
+
     public void EndSkill()
     {
-        _playerSkillVfx.StopCharge();
+        _playerSkillVfx.EndSkill();
+        _playerCamera.EndSkillWideShot();
     }
 
     public void ResetWeaponSwitch()

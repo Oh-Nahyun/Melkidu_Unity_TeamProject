@@ -12,6 +12,7 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public event Action<int> SkillSlashEvent;
     public event Action<int> SkillHitEvent;
     public event Action SkillImpactEvent;
+    public event Action SkillCameraWideEvent;
 
     public void OnAttackEnd()
     {
@@ -51,5 +52,10 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnSkillImpact()
     {
         SkillImpactEvent?.Invoke();
+    }
+
+    public void OnSkillCameraWide()
+    {
+        SkillCameraWideEvent?.Invoke();
     }
 }
