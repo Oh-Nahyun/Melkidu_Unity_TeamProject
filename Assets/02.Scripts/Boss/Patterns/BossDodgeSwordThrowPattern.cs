@@ -131,8 +131,11 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         }
     }
 
+    // 던지기 동작을 시작하며 던질 검에 빨강 예고를 띄운다. 던진 검은 닿는 순간 패링하면 보스 쪽으로 튕겨 나간다
     private IEnumerator ThrowAt(int stateHash, float releaseTiming, GameObject heldSword, HumanBodyBones hand)
     {
+        FlashWeapon(BossTelegraphType.Parryable, hand == HumanBodyBones.LeftHand);
+
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (!HasReachedProgress(stateHash, releaseTiming) && Time.time < timeoutTime)

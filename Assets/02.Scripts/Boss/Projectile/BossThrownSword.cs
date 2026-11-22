@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public readonly struct BossThrownSwordSettings
@@ -11,6 +10,9 @@ public readonly struct BossThrownSwordSettings
     public readonly Vector3 FlatRotationEuler;
     public readonly bool IgnoresDashInvincibility;
 
+    // 플레이어가 패링할 수 있는 검인지. 패링하면 보스 쪽으로 튕겨 나간다
+    public readonly bool IsParryable;
+
     public BossThrownSwordSettings(
         float damage,
         float speed,
@@ -18,7 +20,8 @@ public readonly struct BossThrownSwordSettings
         float hitRadius,
         float spinSpeed,
         Vector3 flatRotationEuler,
-        bool ignoresDashInvincibility
+        bool ignoresDashInvincibility,
+        bool isParryable = true
     )
     {
         Damage = damage;
@@ -28,6 +31,7 @@ public readonly struct BossThrownSwordSettings
         SpinSpeed = spinSpeed;
         FlatRotationEuler = flatRotationEuler;
         IgnoresDashInvincibility = ignoresDashInvincibility;
+        IsParryable = isParryable;
     }
 }
 
@@ -53,12 +57,25 @@ public readonly struct BossThrownSwordVfx
     }
 }
 
-public class BossThrownSword : MonoBehaviour
+// 보스가 던진 검. 돌면서 날아가다 플레이어에게 닿으면 사라진다.
+// 플레이어에게 닿은 순간 패링하면 보스 쪽으로 튕겨 나가며, 그 뒤로는 아무도 맞히지 않는다 (BossProjectileHits).
+[DefaultExecutionOrder(BossProjectileExecutionOrder)]
+public class BossThrownSword : MonoBehaviour, IParryable
 {
     /// <summary>
-    /// 피격 판정 대상 레이어
+    /// 플레이어의 패링 판정보다 늦게 돌도록 미룬 실행 순서
     /// </summary>
-    private static readonly int TargetLayerMask = 1 << Layers.Player;
+    private const int BossProjectileExecutionOrder = 100;
+
+    /// <summary>
+    /// 플레이어 패링 판정 콜라이더 반지름 (m)
+    /// </summary>
+    private const float ParryTargetRadius = 0.3f;
+
+    /// <summary>
+    /// 튕겨 나간 검이 날아온 거리의 몇 배까지 되돌아갈지 (지금까지 날아간 거리 기준)
+    /// </summary>
+    private const float DeflectTravelMultiplier = 2f;
 
     /// <summary>
     /// 닿으면 사라지는 장애물 레이어
@@ -92,9 +109,18 @@ public class BossThrownSword : MonoBehaviour
     private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
 
     /// <summary>
-    /// 이미 피해를 준 대상
+    /// 맞힌 대상과 패링 받을 동안 보류한 피해
     /// </summary>
-    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
+    private readonly BossProjectileHits _hits = new BossProjectileHits();
+
+    // 이 거리까지 날아가면 사라진다. 처음엔 사거리, 튕겨 나가면 되돌아갈 거리까지 늘어난다
+    private float _maxTravelDistance;
+
+    // 패링으로 튕겨 나갔는지. 튕겨 나간 검은 아무도 맞히지 않는다
+    private bool _isDeflected;
+
+    // 플레이어에게 닿은 순간에만 패링할 수 있다
+    public bool IsParryableAttackActive => _settings.IsParryable && !_isDeflected && _hits.HasPending;
 
     /// <summary>
     /// 투사체 설정값
@@ -199,6 +225,10 @@ public class BossThrownSword : MonoBehaviour
     {
         _settings = settings;
         _direction = direction;
+        _maxTravelDistance = settings.Range;
+
+        if (settings.IsParryable)
+            BossProjectileHits.AttachParryTarget(transform, ParryTargetRadius);
 
         if (visualSource == null) return;
 
@@ -241,6 +271,14 @@ public class BossThrownSword : MonoBehaviour
 
     private void Update()
     {
+        // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고 사라진다
+        if (_hits.HasPending)
+        {
+            _hits.ApplyPending();
+            Destroy(gameObject);
+            return;
+        }
+
         float step = _settings.Speed * Time.deltaTime;
         Vector3 previousPosition = transform.position;
         Vector3 nextPosition = previousPosition + _direction * step;
@@ -256,10 +294,26 @@ public class BossThrownSword : MonoBehaviour
 
         Spin();
 
-        if (TryDamage() || _traveledDistance >= _settings.Range)
+        // 플레이어에게 닿았으면 그 자리에 멈춰 한 프레임 패링을 기다린다
+        if (!_isDeflected && TryDamage()) return;
+
+        if (_traveledDistance >= _maxTravelDistance)
         {
             Destroy(gameObject);
         }
+    }
+
+    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽으로 튕겨 낸다. 원거리 공격이라 패링 누적은 오르지 않는다
+    public ParryResult OnParried(in ParryContext context)
+    {
+        if (!IsParryableAttackActive) return ParryResult.Blocked;
+
+        _hits.ClearPending();
+        _isDeflected = true;
+        _direction = -_direction;
+        _maxTravelDistance = _traveledDistance * DeflectTravelMultiplier;
+
+        return ParryResult.Staggered;
     }
 
     private void Spin()
@@ -269,38 +323,34 @@ public class BossThrownSword : MonoBehaviour
         _visual.RotateAround(transform.position, Vector3.up, _settings.SpinSpeed * Time.deltaTime);
     }
 
+    // 닿은 대상에 피해를 준다. 플레이어를 맞혔으면 true (피해는 한 프레임 보류한다)
     private bool TryDamage()
     {
         int hitCount = Physics.OverlapSphereNonAlloc(
             transform.position,
             _settings.HitRadius,
             _hitColliders,
-            TargetLayerMask,
+            BossProjectileHits.TargetLayerMask,
             QueryTriggerInteraction.Ignore
         );
 
-        bool hasHit = false;
+        bool hasHitPlayer = false;
 
         for (int i = 0; i < hitCount; i++)
         {
             Collider hit = _hitColliders[i];
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
 
-            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
-
-            _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
+            hasHitPlayer |= _hits.Hit(hit, new DamageInfo(
                 _settings.Damage,
                 hit.bounds.center,
                 _direction,
                 false,
-                _settings.IgnoresDashInvincibility
+                _settings.IgnoresDashInvincibility,
+                isParryable: _settings.IsParryable
             ));
-
-            hasHit = true;
         }
 
-        return hasHit;
+        return hasHitPlayer;
     }
 
     private void OnDrawGizmosSelected()

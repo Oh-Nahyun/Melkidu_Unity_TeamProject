@@ -32,6 +32,9 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("1타 강 공격 여부 : 대시 무적으로 피할 수 없다")]
     [SerializeField] private bool _isHeavyAttack = true;
 
+    [Header("2타 X자 검기를 패링할 수 있는지 (끄면 보라 예고, 패링 불가)")]
+    [SerializeField] private bool _isSwordWaveParryable;
+
     [Header("2타 X자 검기가 대시 무적을 무시하는지 여부")]
     [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
@@ -122,8 +125,8 @@ public class BossJumpAirSlashPattern : BossPatternBase
         bool wasParried = EndParryableStrike();
         DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _isHeavyAttack, wasParried);
 
-        // 2타 X자 검기는 보라 예고 : 정점으로 솟구치는 동안 검에 검보라 연기를 감는다
-        FlashWeapon(BossTelegraphType.Unparryable);
+        // 2타 X자 검기 : 패링할 수 없으면 보라 예고(검보라 연기), 패링할 수 있으면 빨강 예고(칼날 섬광)
+        FlashWeapon(_isSwordWaveParryable ? BossTelegraphType.Parryable : BossTelegraphType.Unparryable);
 
         yield return WaitForProgress(_airSlashTiming, false);
         LaunchSwordWave();
@@ -260,7 +263,8 @@ public class BossJumpAirSlashPattern : BossPatternBase
             SwordWaveFadeOutDuration,
             _swordWaveIgnoresDashInvincibility,
             false,
-            _groundY
+            _groundY,
+            _isSwordWaveParryable
         );
 
         PlaySound(_xSlashCue, origin);
