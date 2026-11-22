@@ -9,9 +9,9 @@ using UnityEngine;
 public class BossProjectileHits
 {
     /// <summary>
-    /// 투사체가 맞히는 레이어
+    /// 투사체가 맞히는 레이어. 부서지는 소품도 맞으면 힘을 받아 부서진다
     /// </summary>
-    public static readonly int TargetLayerMask = 1 << Layers.Player;
+    public static readonly int TargetLayerMask = (1 << Layers.Player) | (1 << Layers.Destructible);
 
     /// <summary>
     /// 플레이어 패링 판정 콜라이더 오브젝트 이름

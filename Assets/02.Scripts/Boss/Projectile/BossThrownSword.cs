@@ -57,7 +57,7 @@ public readonly struct BossThrownSwordVfx
     }
 }
 
-// 보스가 던진 검. 돌면서 날아가다 플레이어에게 닿으면 사라진다.
+// 보스가 던진 검. 돌면서 날아가다 플레이어에게 닿으면 사라진다. 부서지는 소품은 부수고 계속 날아간다.
 // 플레이어에게 닿은 순간 패링하면 보스 쪽으로 튕겨 나가며, 그 뒤로는 아무도 맞히지 않는다 (BossProjectileHits).
 [DefaultExecutionOrder(BossProjectileExecutionOrder)]
 public class BossThrownSword : MonoBehaviour, IParryable

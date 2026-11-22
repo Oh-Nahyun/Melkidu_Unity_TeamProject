@@ -51,9 +51,9 @@ public abstract class BossPatternBase : MonoBehaviour
     private bool _isCurrentStrikeHeavy;
 
     /// <summary>
-    /// 근접 공격이 맞히는 레이어
+    /// 근접 공격이 맞히는 레이어. 부서지는 소품도 보스 공격에 맞으면 힘을 받아 부서진다
     /// </summary>
-    private static readonly int MeleeTargetLayerMask = 1 << Layers.Player;
+    private static readonly int MeleeTargetLayerMask = (1 << Layers.Player) | (1 << Layers.Destructible);
 
     /// <summary>
     /// 근접 공격 피격 판정 결과 버퍼 크기
@@ -172,8 +172,8 @@ public abstract class BossPatternBase : MonoBehaviour
         return wasParried;
     }
 
-    // center 반경 radius 안의 플레이어에게 근접 공격 피해를 준다.
-    // wasParried 면 패링당한 공격이라 플레이어는 맞히지 않는다.
+    // center 반경 radius 안의 플레이어와 부서지는 소품에 근접 공격 피해를 준다.
+    // wasParried 면 패링당한 공격이라 플레이어는 맞히지 않고, 소품만 부순다.
     // isHeavy 면 대시 무적으로 피할 수 없다. 근접 공격은 모두 빨강 예고(패링 가능) 공격이다
     protected void DealMeleeDamage(Vector3 center, float radius, bool isHeavy, bool wasParried)
     {
@@ -201,7 +201,7 @@ public abstract class BossPatternBase : MonoBehaviour
 
             _meleeDamagedTargets.Add(damageable);
 
-            // 보스에서 맞은 대상 쪽으로 미는 방향
+            // 보스에서 맞은 대상 쪽으로 미는 방향. 소품은 이 방향으로 날아간다
             Vector3 hitPoint = hit.bounds.center;
             Vector3 hitDirection = hitPoint - bossTransform.position;
             hitDirection.y = 0f;
