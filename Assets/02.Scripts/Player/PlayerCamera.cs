@@ -50,7 +50,7 @@ public class PlayerCamera : MonoBehaviour
     [Header("스킬 와이드샷 설정값")]
     [SerializeField] private float _skillWideDistanceOffset = 2.5f; // 뒤로 빼는 거리
     [SerializeField] private float _skillWideOutTime = 0.35f;       // 뒤로 빠지는 시간
-    [SerializeField] private float _skillWideInTime = 0.12f;        // 착지 순간 되돌아오는 시간
+    [SerializeField] private float _skillWideInTime = 0.8f;         // 착지 후 천천히 되돌아오는 시간
 
     private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
