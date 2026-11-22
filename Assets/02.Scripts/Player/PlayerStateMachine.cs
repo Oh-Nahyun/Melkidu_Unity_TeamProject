@@ -14,8 +14,7 @@ public enum PlayerState
     WeaponSwitch, // 무기 전환
     Hit,          // 피격
     GuardBreak,   // 가드 브레이크
-    Dead,         // 사망
-    Revive        // 부활 후 일어나기
+    Dead          // 사망
 }
 
 public class PlayerStateMachine
@@ -74,10 +73,7 @@ public class PlayerStateMachine
             case PlayerState.GuardBreak:
                 return currentState is PlayerState.Parry or PlayerState.Guard;
 
-            // 스킬 중에는 피격 모션으로 끊기지 않는다(슈퍼아머). 피해는 그대로 받는다
             case PlayerState.Hit:
-                return currentState != PlayerState.Skill;
-
             case PlayerState.Dead:
                 return true;
 
@@ -99,7 +95,7 @@ public class PlayerStateMachine
         if (_currentState != PlayerState.Dead) return false;
 
         PlayerState previousState = _currentState;
-        _currentState = PlayerState.Revive;
+        _currentState = PlayerState.Locomotion;
         Debug.Log($"[PlayerStateMachine.cs] - 부활: {previousState} -> {_currentState}");
 
         StateChangeEvent?.Invoke(previousState, _currentState);

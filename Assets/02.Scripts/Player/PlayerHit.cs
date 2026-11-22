@@ -13,11 +13,9 @@ public class PlayerHit : MonoBehaviour
 
     // 상수
     private static readonly int HitTagHash = Animator.StringToHash("Hit");
-    private static readonly int ReviveTagHash = Animator.StringToHash("Revive");
 
     // 필드 값
     private bool _hasEnteredHit;
-    private bool _hasEnteredRevive;
     private float _guardBreakStartTime;
     private Vector3 _guardBreakDirection;
 
@@ -79,23 +77,5 @@ public class PlayerHit : MonoBehaviour
     public void StartDeath()
     {
         _playerAnimation.PlayDeadAnimation();
-    }
-
-    public void StartRevive()
-    {
-        _hasEnteredRevive = false;
-        _playerAnimation.PlayReviveAnimation();
-    }
-
-    // 일어나기 클립에 들어갔다가 빠져나오면 끝난 것으로 본다
-    public bool CheckReviveFinished()
-    {
-        if (_playerAnimation.IsPlayingTag(ReviveTagHash))
-        {
-            _hasEnteredRevive = true;
-            return false;
-        }
-
-        return _hasEnteredRevive;
     }
 }

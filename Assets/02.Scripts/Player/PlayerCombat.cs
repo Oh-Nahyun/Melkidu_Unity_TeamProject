@@ -240,14 +240,8 @@ public class PlayerCombat : MonoBehaviour
             return 0;
         }
 
-        return PerformHitAt(transform.position + transform.forward * hit.ForwardOffset, hit, isDualBlade);
-    }
-
-    // 지정한 바닥 지점을 중심으로 판정한다. 스킬 내려찍기처럼 판정 중심이 캐릭터 앞이 아닌 공격도 같은 규칙으로 피해를 준다
-    public int PerformHitAt(Vector3 groundPoint, AttackHitData hit, bool isDualBlade)
-    {
         Vector3 origin = transform.position + Vector3.up * _hitCenterHeight;
-        Vector3 center = groundPoint + Vector3.up * _hitCenterHeight;
+        Vector3 center = origin + transform.forward * hit.ForwardOffset;
         int count = Physics.OverlapSphereNonAlloc(
             center,
             hit.Radius,

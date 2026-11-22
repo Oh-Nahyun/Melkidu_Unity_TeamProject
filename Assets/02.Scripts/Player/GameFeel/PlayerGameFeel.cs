@@ -5,7 +5,6 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerHitStop))]
 [RequireComponent(typeof(PlayerRageVisual))]
 [RequireComponent(typeof(PlayerParryVfx))]
-[RequireComponent(typeof(PlayerSkillVfx))]
 public class PlayerGameFeel : MonoBehaviour
 {
     [Header("무기 전환 해방")]
@@ -17,14 +16,7 @@ public class PlayerGameFeel : MonoBehaviour
     [SerializeField] private float _parryZoomPunch = 0.4f;
     [SerializeField] private float _groggyParryZoomPunch = 0.6f;
 
-    [Header("스킬 내려찍기")]
-    [SerializeField] private CameraShakePreset _skillImpactShake;
-    [SerializeField] private float _skillImpactHitStopDuration = 0.08f;
-    [SerializeField] private float _skillImpactHitStopTimeScale = 0.05f;
-    [SerializeField] private float _skillImpactZoomPunch = 0.6f;
-
     private PlayerSlashVfx _playerSlashVfx;
-    private PlayerSkillVfx _playerSkillVfx;
     private PlayerWeaponSwitchVfx _playerWeaponSwitchVfx;
     private PlayerHitStop _playerHitStop;
     private PlayerRageVisual _playerRageVisual;
@@ -34,7 +26,6 @@ public class PlayerGameFeel : MonoBehaviour
     private void Awake()
     {
         _playerSlashVfx = GetComponent<PlayerSlashVfx>();
-        _playerSkillVfx = GetComponent<PlayerSkillVfx>();
         _playerWeaponSwitchVfx = GetComponent<PlayerWeaponSwitchVfx>();
         _playerHitStop = GetComponent<PlayerHitStop>();
         _playerRageVisual = GetComponent<PlayerRageVisual>();
@@ -100,30 +91,6 @@ public class PlayerGameFeel : MonoBehaviour
         _playerCamera.EndWeaponSwitchZoom();
 
         if (isDualBlade) _playerRageVisual.Sustain();
-    }
-
-    public void StartSkill()
-    {
-        _playerSkillVfx.PlayCharge();
-    }
-
-    public void PlaySkillSlash(int slashIndex)
-    {
-        _playerSkillVfx.PlaySlash(slashIndex);
-    }
-
-    public void PlaySkillImpact(Vector3 impactPoint)
-    {
-        _playerSkillVfx.PlayImpact(impactPoint);
-        _playerCamera.PlayZoomPunch(_skillImpactZoomPunch);
-        _playerHitStop.Play(_skillImpactHitStopDuration, _skillImpactHitStopTimeScale);
-
-        if (_skillImpactShake != null) _skillImpactShake.Play(impactPoint);
-    }
-
-    public void EndSkill()
-    {
-        _playerSkillVfx.StopCharge();
     }
 
     public void ResetWeaponSwitch()
