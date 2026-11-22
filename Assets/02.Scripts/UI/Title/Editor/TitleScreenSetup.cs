@@ -12,6 +12,7 @@ using UnityEngine.UI;
 // - 그림: 04.Images/UI/Title의 배경 2장(푸른 밤·붉은 밤)과 노이즈 2장의 가져오기 설정을 맞추고, 금빛 선·마름모를 코드로 그린다
 // - 머티리얼: 09.Materials/UI/Title/Title_Background (HUD/Title Background 셰이더)
 // - 프리팹: 오른쪽 정렬 제목 "MELKIDU" + 금빛 선 + 메뉴(START · SETTINGS · QUIT). 글꼴: 08.Fonts/LiberationSerif (SIL OFL)
+//   제목·선·메뉴는 Content 묶음에 넣고, 시작 연출(UI_TitleIntro)이 배경이 식어 푸른 밤이 드러난 뒤에 보이게 한다
 //   다시 실행하면 덮어쓴다(GUID 유지)
 // - 씬: 01.Scenes/Test/SJY/Test_Title (카메라 · EventSystem · 프리팹). 이미 있으면 덮어쓰지 않고 연다
 // 게임 빌드에는 포함되지 않는다.
@@ -236,18 +237,23 @@ public static class TitleScreenSetup
         backgroundImage.texture = AssetDatabase.LoadAssetAtPath<Texture2D>(NightTexturePath);
         backgroundImage.material = material;
         backgroundImage.raycastTarget = false;
-        background.gameObject.AddComponent<UI_TitleBackground>();
+        UI_TitleBackground titleBackground = background.gameObject.AddComponent<UI_TitleBackground>();
+
+        // 제목·선·메뉴 묶음. 시작 연출이 끝난 뒤 나타난다
+        RectTransform content = CreateRect("Content", root);
+        Stretch(content);
+        CanvasGroup contentGroup = content.gameObject.AddComponent<CanvasGroup>();
 
         Font titleFont = LoadFont(TitleFontPath);
-        Text title = AddLabel(root, "Title", TitleText, titleFont, TitleFontSize, TitleSpacing, TitleColor, false);
+        Text title = AddLabel(content, "Title", TitleText, titleFont, TitleFontSize, TitleSpacing, TitleColor, false);
         PlaceRight((RectTransform)title.transform, -RightMargin - SpacingOverhang(TitleText, TitleSpacing), TitleY, ItemWidth * 2f, TitleHeight);
         AddShadow(title.gameObject);
 
-        RectTransform titleLine = CreateRect("TitleLine", root);
+        RectTransform titleLine = CreateRect("TitleLine", content);
         PlaceRight(titleLine, -RightMargin, TitleLineY, TitleLineWidth, TitleLineHeight);
         AddImage(titleLine, lineSprite, GoldColor);
 
-        RectTransform menuRect = CreateRect("Menu", root);
+        RectTransform menuRect = CreateRect("Menu", content);
         Stretch(menuRect);
         UI_TitleMenu menu = menuRect.gameObject.AddComponent<UI_TitleMenu>();
         var items = new UI_TitleMenuItem[MenuLabels.Length];
@@ -264,6 +270,11 @@ public static class TitleScreenSetup
 
         TitleFlow flow = root.gameObject.AddComponent<TitleFlow>();
         Wire(flow, "_menu", menu);
+
+        UI_TitleIntro intro = root.gameObject.AddComponent<UI_TitleIntro>();
+        Wire(intro, "_background", titleBackground);
+        Wire(intro, "_content", contentGroup);
+        Wire(intro, "_menu", menu);
 
         EnsureFolder(PrefabFolder);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath);

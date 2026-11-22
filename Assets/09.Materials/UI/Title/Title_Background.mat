@@ -69,6 +69,7 @@ Material:
     - _FogScale: 1.1
     - _HazeScale: 2.5
     - _HazeSpeed: 0.07
+    - _Intro: 0
     - _MoonFogLight: 0.6
     - _MoonGlow: 0.09
     - _MoonRadius: 0.044
@@ -91,6 +92,9 @@ Material:
     - _FogNightColor: {r: 0.54999995, g: 0.62, b: 0.78, a: 1}
     - _FogSpeed: {r: 0.012, g: -0.008, b: 0, a: 0}
     - _HazeAmp: {r: 0.0012, g: 0.0055, b: 0, a: 0}
+    - _IntroCharColor: {r: 0.025, g: 0.012, b: 0.01, a: 1}
+    - _IntroGlow: {r: 0.55, g: 0.6, b: 0, a: 0}
+    - _IntroGlowColor: {r: 0.37999994, g: 0.06999998, b: 0.02, a: 1}
     - _MoonColor: {r: 0.62, g: 0.7, b: 0.88, a: 1}
     - _MoonPos: {r: 0.3047, g: 0.7917, b: 0, a: 0}
     - _MoonPulse: {r: 6, g: 0.25, b: 0, a: 0}

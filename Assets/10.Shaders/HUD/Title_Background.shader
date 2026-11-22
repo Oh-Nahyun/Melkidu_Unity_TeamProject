@@ -6,6 +6,8 @@
 //   불길 앞은 그을리고, 불꽃 테두리가 빛나고, 그 뒤는 까맣게 탄 자리를 지나 붉은 밤이 드러난다.
 // _Cool(0~1): 붉은 밤이 식어 다시 푸른 밤으로 돌아간다. 불똥이 사그라들고 하얀 재가 천천히 떨어지며,
 //   아래부터 화면이 식어 어두워진 뒤 그 밑에서 푸른 밤이 스며 나온다. 끝나면 UI_TitleBackground가 _Burn·_Cool을 0으로 되돌린다.
+// _Intro(1~0): 타이틀 씬이 열릴 때의 시작 연출. 1이면 까맣게 그을린 화면(아래쪽이 붉게 달아오르고 불똥이 떠오름)이고,
+//   0으로 내려가며 아래부터 식어 재가 떨어지고 그 밑에서 푸른 밤이 스며 나온다. UI_TitleBackground가 넣는다.
 // 오른쪽(제목·메뉴 자리)과 아래쪽을 어둡게 깔아 글자가 잘 읽히게 한다.
 Shader "HUD/Title Background"
 {
@@ -76,6 +78,12 @@ Shader "HUD/Title Background"
         _AshSpeed ("Ash Fall Speed (화면 높이/s)", Float) = 0.05
         _AshDensity ("Ash Density (0~1)", Float) = 0.3
         _AshSize ("Ash Size (칸 비율)", Float) = 0.07
+
+        [Header(Intro)]
+        _Intro ("Intro (1 = 그을린 화면, 0 = 푸른 밤)", Range(0, 1)) = 0
+        _IntroCharColor ("Intro Char Color", Color) = (0.025, 0.012, 0.01, 1)
+        _IntroGlowColor ("Intro Glow Color", Color) = (0.38, 0.07, 0.02, 1)
+        _IntroGlow ("Intro Glow (높이, 세기)", Vector) = (0.55, 0.6, 0, 0)
 
         [Header(Overlay)]
         _OverlayNight ("Overlay Night Color", Color) = (0.02, 0.031, 0.059, 1)
@@ -203,6 +211,11 @@ Shader "HUD/Title Background"
             float _AshSpeed;
             float _AshDensity;
             float _AshSize;
+
+            float _Intro;
+            fixed4 _IntroCharColor;
+            fixed4 _IntroGlowColor;
+            float4 _IntroGlow;
 
             fixed4 _OverlayNight;
             fixed4 _OverlayFire;
@@ -413,10 +426,39 @@ Shader "HUD/Title Background"
                 return color + _AshColor.rgb * ash * _AshStrength * ashEnvelope;
             }
 
+            // 시작 연출: 그을린 화면이 아래부터 식으며 푸른 밤이 드러난다 (CoolDown과 같은 방식)
+            float3 IntroColor(float3 night, float2 uv)
+            {
+                float progress = 1.0 - _Intro;
+                float2 aspectUv = float2(uv.x * Aspect(), uv.y);
+
+                // 그을린 화면: 아래가 붉게 달아올라 일렁이고 불똥이 떠오른다. 식을수록 빛과 불똥이 사그라든다
+                float flicker = 0.65 + 0.35 * tex2D(_BurnNoise, aspectUv * 1.4 + float2(0.0, -_Time.y * 0.05)).r;
+                float glow = pow(saturate(1.0 - uv.y / max(_IntroGlow.x, 0.01)), 2.0) * _IntroGlow.y * flicker;
+                float embers = Embers(uv, 0.0) + Embers(uv, 1.0) * 0.7 + Embers(uv, 2.0) * 0.45;
+                float emberFade = 1.0 - smoothstep(0.0, 0.7, progress);
+                float3 charred = _IntroCharColor.rgb + _IntroGlowColor.rgb * glow * (1.0 - progress)
+                    + _EmberColor.rgb * embers * _EmberStrength * emberFade;
+
+                float noise = tex2D(_BurnNoise, aspectUv * _BurnNoiseScale).r - 0.5;
+                float field = uv.y + noise * 0.12;
+                float front = lerp(-0.3, 1.0 + _CoolSoftness * 2.0, progress);
+                float cooled = saturate((front - field) / _CoolSoftness);
+                float3 color = lerp(charred, night, smoothstep(0.35, 1.0, cooled));
+
+                // 재는 식기 시작하면 나타났다가 끝에 다다르면 사라진다
+                float ashEnvelope = saturate(progress * 4.0) * (1.0 - smoothstep(0.7, 1.0, progress));
+                float ash = Ash(uv, 0.0) + Ash(uv, 1.0) * 0.6;
+                return color + _AshColor.rgb * ash * _AshStrength * ashEnvelope;
+            }
+
             fixed4 frag(v2f IN) : SV_Target
             {
                 float2 uv = IN.texcoord;
                 float3 night = ApplyOverlay(NightColor(uv), uv, _OverlayNight.rgb);
+                if (_Intro > 0.0)
+                    return fixed4(IntroColor(night, uv) * IN.color.rgb, IN.color.a);
+
                 if (_Burn <= 0.0)
                     return fixed4(night * IN.color.rgb, IN.color.a);
 
