@@ -32,19 +32,22 @@ public class BossSwordTrail : MonoBehaviour
         }
     }
 
-    // 공격 애니메이션 안에서 실제로 베는 구간. 이 구간 밖에서는 검이 빠르게 움직여도 트레일을 남기지 않는다
+    // 공격 애니메이션 안에서 실제로 베는 구간. 이 구간 밖에서는 검이 빠르게 움직여도 트레일을 남기지 않는다.
+    // UseAltLook 을 켠 구간은 대체 모양(다른 색의 머티리얼·조각 색)으로 그린다 (패턴 9 한손검 스킬의 검파란 트레일 등)
     [System.Serializable]
     private struct AttackTrailWindow
     {
         public string StateName;
         [Range(0f, 1f)] public float Start;
         [Range(0f, 1f)] public float End;
+        public bool UseAltLook;
 
-        public AttackTrailWindow(string stateName, float start, float end)
+        public AttackTrailWindow(string stateName, float start, float end, bool useAltLook = false)
         {
             StateName = stateName;
             Start = start;
             End = end;
+            UseAltLook = useAltLook;
         }
     }
 
@@ -159,6 +162,14 @@ public class BossSwordTrail : MonoBehaviour
     [Header("베는 구간이 끝난 뒤 트레일이 사라지는 시간 (초)")]
     [SerializeField, Min(0.01f)] private float _endFadeDuration = 0.15f;
 
+    [Header("대체 모양 : UseAltLook 구간에서 쓰는 트레일 머티리얼 (비워두면 기본 머티리얼)")]
+    [SerializeField] private Material _altMaterial;
+
+    [Header("대체 모양 : 조각 색과 불씨 색")]
+    [SerializeField] private Color _altSplatterColor = new Color(0f, 0.008f, 0.1f, 1f);
+
+    [SerializeField] private Color _altEmberColor = new Color(0.15f, 0.35f, 1f, 1f);
+
     private readonly List<TrailSample> _samples = new List<TrailSample>();
     private readonly List<Vector3> _vertices = new List<Vector3>();
     private readonly List<Vector2> _uvs = new List<Vector2>();
@@ -199,6 +210,9 @@ public class BossSwordTrail : MonoBehaviour
     // 방금 검을 그은 방향(보스 기준)과 기록한 시각
     private Vector3 _swingDirectionLocal;
     private float _swingDirectionTime = float.NegativeInfinity;
+
+    // 지금 그리는 궤적이 대체 모양인지 (휘두르기를 시작할 때 정한다)
+    private bool _isAltLook;
 
     private float _lastFastTime = float.NegativeInfinity;
     private bool _isEmitting;
@@ -302,9 +316,10 @@ public class BossSwordTrail : MonoBehaviour
     {
         Vector3 basePosition = _bossRoot.InverseTransformPoint(transform.TransformPoint(_bladeBaseLocal));
         Vector3 tipPosition = _bossRoot.InverseTransformPoint(transform.TransformPoint(_bladeTipLocal));
-        bool isInWindow = IsInAttackWindow();
+        bool isInWindow = IsInAttackWindow(out bool useAltLook);
 
         CheckPlayerHit();
+        UpdateLook(isInWindow, useAltLook);
         UpdateEmitting(tipPosition, isInWindow);
         UpdateFade(isInWindow);
 
@@ -428,28 +443,54 @@ public class BossSwordTrail : MonoBehaviour
 
     // 지금 애니메이션이 베는 구간 안인지 확인한다. 같은 공격 애니메이션 안이라도 준비·회수 동작에는 트레일을 남기지 않는다.
     // 첫 공격처럼 베는 구간이 앞쪽에 있으면 전환 중에 이미 베기 시작하므로, 전환 중에는 넘어가는 상태도 함께 본다
-    private bool IsInAttackWindow()
+    private bool IsInAttackWindow(out bool useAltLook)
     {
+        useAltLook = false;
+
         if (_animator == null) return false;
 
-        if (IsInWindow(_animator.GetCurrentAnimatorStateInfo(0))) return true;
+        if (IsInWindow(_animator.GetCurrentAnimatorStateInfo(0), out useAltLook)) return true;
 
-        return _animator.IsInTransition(0) && IsInWindow(_animator.GetNextAnimatorStateInfo(0));
+        return _animator.IsInTransition(0) && IsInWindow(_animator.GetNextAnimatorStateInfo(0), out useAltLook);
     }
 
-    private bool IsInWindow(in AnimatorStateInfo stateInfo)
+    private bool IsInWindow(in AnimatorStateInfo stateInfo, out bool useAltLook)
     {
+        useAltLook = false;
+
         for (int i = 0; i < _attackWindows.Length; i++)
         {
             if (_windowStateHashes[i] != stateInfo.shortNameHash) continue;
 
             float time = stateInfo.normalizedTime;
 
-            if (time >= _attackWindows[i].Start && time <= _attackWindows[i].End) return true;
+            if (time < _attackWindows[i].Start || time > _attackWindows[i].End) continue;
+
+            useAltLook = _attackWindows[i].UseAltLook;
+            return true;
         }
 
         return false;
     }
+
+    // 베는 구간에 들어설 때 그 구간의 모양(기본 / 대체)으로 머티리얼을 바꾼다.
+    // 남아서 흐려지는 이전 궤적은 UpdateFade 가 새 구간 시작 때 지우므로 색이 섞이지 않는다
+    private void UpdateLook(bool isInWindow, bool useAltLook)
+    {
+        if (!isInWindow) return;
+
+        bool isAlt = useAltLook && _altMaterial != null;
+
+        if (isAlt == _isAltLook) return;
+
+        _isAltLook = isAlt;
+        _trailRenderer.sharedMaterial = isAlt ? _altMaterial : _material;
+    }
+
+    // 지금 모양의 조각 색과 불씨 색
+    private Color CurrentSplatterColor => _isAltLook ? _altSplatterColor : _splatterColor;
+
+    private Color CurrentEmberColor => _isAltLook ? _altEmberColor : _emberColor;
 
     // 피격 조각은 베는 구간이 조금 지나 판정이 들어와도 나오도록, 공격 상태 전체를 기준으로 본다
     private bool IsInAttackState()
@@ -513,7 +554,7 @@ public class BossSwordTrail : MonoBehaviour
             {
                 position = _bossRoot.TransformPoint(Vector3.Lerp(from, to, frameLerp)),
                 velocity = swingVelocity * bladeLerp + Random.insideUnitSphere * _splatterSpread,
-                startColor = (Random.value < _emberRatio) ? _emberColor : _splatterColor,
+                startColor = (Random.value < _emberRatio) ? CurrentEmberColor : CurrentSplatterColor,
                 startSize = Random.Range(_swingParticleSize.x, _swingParticleSize.y),
                 applyShapeToPosition = false
             };
@@ -560,7 +601,7 @@ public class BossSwordTrail : MonoBehaviour
                 position = damageInfo.HitPoint,
                 velocity = direction * (_hitBurstSpeed * Random.Range(MinHitBurstSpeedRatio, 1f))
                     + Random.insideUnitSphere * _hitBurstSpread,
-                startColor = (Random.value < _emberRatio) ? _emberColor : _splatterColor,
+                startColor = (Random.value < _emberRatio) ? CurrentEmberColor : CurrentSplatterColor,
                 startSize = Random.Range(_hitParticleSize.x, _hitParticleSize.y),
                 applyShapeToPosition = false
             };
