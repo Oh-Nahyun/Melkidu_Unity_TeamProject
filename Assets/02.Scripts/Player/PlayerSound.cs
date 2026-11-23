@@ -14,6 +14,9 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("한손검 강공격의 베기 소리. 칼 궤적이 시작될 때(OnSlash) 재생한다")]
     [SerializeField] private SoundCue _oneHandedChargeSlashCue;
 
+    [Tooltip("쌍검 연격 단계별 베기 소리 (0: 1타 ~ 3: 4타). 두 칼의 베기가 한 소리에 들어 있어 단계의 첫 OnSlash에서만 재생한다")]
+    [SerializeField] private SoundCue[] _dualBladeComboSlashCues;
+
     [Header("패링·가드")]
     [SerializeField] private SoundCue _parrySuccessCue;
     [SerializeField] private SoundCue _parryGroggyCue;
@@ -98,6 +101,7 @@ public class PlayerSound : MonoBehaviour
     [SerializeField] private float _skillBlendTime = 0.3f;      // 그 뒤 이전 소리는 0, 다음 소리는 100%가 되기까지의 시간
     [SerializeField] private float _skillStopFadeTime = 0.1f;   // 내려찍기 전에 스킬이 끊겼을 때 사라지는 시간
 
+    private const int DualBladeSlashesPerCombo = 2; // 쌍검 연격 한 단계의 OnSlash 수 (단계 n은 slashIndex 2n, 2n+1)
     private const int SkillSlashLayer = 0;
     private const int SkillUpperLayer = 1;
     private const int SkillFinalLayer = 2;
@@ -184,6 +188,17 @@ public class PlayerSound : MonoBehaviour
     public void PlayOneHandedChargeSlash()
     {
         Play(_oneHandedChargeSlashCue);
+    }
+
+    // slashIndex: 쌍검 연격 OnSlash 이벤트가 넘기는 번호 (0~7). 단계의 두 번째 베기와 범위를 벗어난 번호는 재생하지 않는다
+    public void PlayDualBladeComboSlash(int slashIndex)
+    {
+        if (slashIndex % DualBladeSlashesPerCombo != 0) return;
+
+        int comboIndex = slashIndex / DualBladeSlashesPerCombo;
+        if (_dualBladeComboSlashCues == null || comboIndex < 0 || comboIndex >= _dualBladeComboSlashCues.Length) return;
+
+        Play(_dualBladeComboSlashCues[comboIndex]);
     }
 
     public void PlayParry(ParryResult result)
