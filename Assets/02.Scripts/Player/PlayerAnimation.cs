@@ -41,6 +41,10 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int HitYHash = Animator.StringToHash("HitY");
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DeadHash = Animator.StringToHash("Dead");
+    private static readonly int ReviveHash = Animator.StringToHash("Revive");
+    private static readonly int SkillHash = Animator.StringToHash("Skill");
+    private static readonly int DualSkillHash = Animator.StringToHash("DualSkill");
+    private static readonly int DualSkillSpeedHash = Animator.StringToHash("DualSkillSpeed");
     private static readonly int ComboAttackSpeedHash = Animator.StringToHash("ComboAttackSpeed");
 
     // 컴포넌트
@@ -181,6 +185,38 @@ public class PlayerAnimation : MonoBehaviour
     public void PlayDeadAnimation()
     {
         _animator.SetTrigger(DeadHash);
+    }
+
+    public void PlayReviveAnimation()
+    {
+        _animator.SetTrigger(ReviveHash);
+    }
+
+    public void PlaySkillAnimation()
+    {
+        _animator.SetTrigger(SkillHash);
+    }
+
+    public void PlayDualBladeSkillAnimation()
+    {
+        _animator.SetTrigger(DualSkillHash);
+    }
+
+    // 쌍검 스킬 재생 속도. 분신 소환 동안 0으로 멈춰 두었다가 1로 돌린다
+    public void SetDualBladeSkillSpeed(float speed)
+    {
+        _animator.SetFloat(DualSkillSpeedHash, speed);
+    }
+
+    // 현재(전환 중이면 다음) 스테이트가 해당 태그일 때 정규화 시간을 돌려준다
+    public bool TryGetTagNormalizedTime(int tagHash, out float normalizedTime)
+    {
+        AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
+            ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
+            : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
+
+        normalizedTime = stateInfo.normalizedTime;
+        return stateInfo.tagHash == tagHash;
     }
 
     public void ReturnModelRotation()

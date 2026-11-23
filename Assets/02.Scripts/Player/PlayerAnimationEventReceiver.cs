@@ -9,6 +9,10 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public event Action ParrySuccessEndEvent;
     public event Action<int> SlashEvent;
     public event Action WeaponRevealEvent;
+    public event Action<int> SkillSlashEvent;
+    public event Action<int> SkillHitEvent;
+    public event Action SkillImpactEvent;
+    public event Action SkillCameraWideEvent;
 
     public void OnAttackEnd()
     {
@@ -33,5 +37,25 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnWeaponReveal()
     {
         WeaponRevealEvent?.Invoke();
+    }
+
+    public void OnSkillSlash(int slashIndex)
+    {
+        SkillSlashEvent?.Invoke(slashIndex);
+    }
+
+    public void OnSkillHit(int hitIndex)
+    {
+        SkillHitEvent?.Invoke(hitIndex);
+    }
+
+    public void OnSkillImpact()
+    {
+        SkillImpactEvent?.Invoke();
+    }
+
+    public void OnSkillCameraWide()
+    {
+        SkillCameraWideEvent?.Invoke();
     }
 }
