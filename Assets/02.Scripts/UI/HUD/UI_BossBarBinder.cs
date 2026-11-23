@@ -2,6 +2,8 @@ using UnityEngine;
 
 // 보스를 화면 위 보스 바에 연결한다.
 // Bind로 대상을 정하면 바가 나타나고, 체력 · 패링 누적 · 그로기를 따라가다가 처치되면 바가 불타서 사라진다.
+// 1페이즈 체력이 다하면(가짜 사망) 진짜 처치와 똑같이 바가 불타서 사라진다.
+// 보스가 일어나 2페이즈가 시작되면 바가 다시 나타나 차오르고, 칭호와 체력 색이 2페이즈 것으로 바뀐다.
 // _battleZones(잡몹 담당 BattleZone)가 보스를 만들면 그 보스에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
 // 씬에 미리 놓은 보스는 _startTarget에 넣으면 시작할 때 연결한다.
 public class UI_BossBarBinder : MonoBehaviour
@@ -23,8 +25,26 @@ public class UI_BossBarBinder : MonoBehaviour
     [SerializeField]
     private string _title = "추락한 수호자";
 
+    [Header("2페이즈")]
+    [Tooltip("2페이즈에 바가 다시 나타날 때의 칭호. 비우면 1페이즈 칭호를 그대로 쓴다")]
+    [SerializeField]
+    private string _phase2Title = "심연에서 돌아온 자";
+
+    [Tooltip("2페이즈 체력 채움 색")]
+    [SerializeField]
+    private Color _phase2HpColor = new Color(0.78f, 0.12f, 0.16f);
+
     private BossHealth _target;
     private ParryStack _parryStack;
+
+    // 가짜 사망 ~ 2페이즈 시작 사이. 이때 들어오는 체력 변화는 바에 반영하지 않는다
+    private bool _isFakeDead;
+
+    // 처음 연결할 때의 체력 채움 색. 2페이즈 색에서 되돌릴 때 쓴다
+    private Color _phase1HpColor;
+    private bool _hasPhase1HpColor;
+
+    private float _lastHpRatio = 1f;
 
     private void Start()
     {
@@ -60,8 +80,12 @@ public class UI_BossBarBinder : MonoBehaviour
 
         _target = target;
         _parryStack = target.GetComponent<ParryStack>();
+        _isFakeDead = false;
+        RestorePhase1Color();
 
         _target.HealthChanged += HandleHealthChanged;
+        _target.Phase1Defeated += HandlePhase1Defeated;
+        _target.Phase2Started += HandlePhase2Started;
         _target.Died += HandleDied;
         if (_parryStack != null)
         {
@@ -69,9 +93,9 @@ public class UI_BossBarBinder : MonoBehaviour
             _parryStack.GroggyChanged += HandleGroggyChanged;
         }
 
-        int threshold = _parryStack != null ? _parryStack.Threshold : 0;
-        _bar.Show(_displayName, threshold, _title);
-        _bar.SetHp(GetRatio(_target.CurrentHealth, _target.MaxHealth), false);
+        _bar.Show(_displayName, GetThreshold(), _title);
+        _lastHpRatio = GetRatio(_target.CurrentHealth, _target.MaxHealth);
+        _bar.SetHp(_lastHpRatio, false);
     }
 
     public void Unbind()
@@ -80,6 +104,8 @@ public class UI_BossBarBinder : MonoBehaviour
             return;
 
         _target.HealthChanged -= HandleHealthChanged;
+        _target.Phase1Defeated -= HandlePhase1Defeated;
+        _target.Phase2Started -= HandlePhase2Started;
         _target.Died -= HandleDied;
         if (_parryStack != null)
         {
@@ -89,6 +115,7 @@ public class UI_BossBarBinder : MonoBehaviour
 
         _target = null;
         _parryStack = null;
+        _isFakeDead = false;
     }
 
     private void HandleBossAppeared(GameObject boss)
@@ -105,9 +132,15 @@ public class UI_BossBarBinder : MonoBehaviour
         Unbind();
     }
 
+    // 줄어들 때만 바를 흔든다 (2페이즈에 다시 가득 찰 때는 흔들지 않는다)
     private void HandleHealthChanged(float current, float max)
     {
-        _bar.SetHp(GetRatio(current, max), true);
+        if (_isFakeDead)
+            return;
+
+        float ratio = GetRatio(current, max);
+        _bar.SetHp(ratio, ratio < _lastHpRatio);
+        _lastHpRatio = ratio;
     }
 
     private void HandleStackChanged(int current, int threshold)
@@ -120,10 +153,52 @@ public class UI_BossBarBinder : MonoBehaviour
         _bar.SetGroggy(isGroggy);
     }
 
+    // 가짜 사망: 플레이어가 이겼다고 믿도록 진짜 처치와 똑같이 바를 태운다. 연결은 끊지 않는다
+    private void HandlePhase1Defeated()
+    {
+        _isFakeDead = true;
+        _bar.Hide();
+    }
+
+    // 반전: 바가 다시 타오르며 나타나고, 칭호와 체력 색이 2페이즈 것으로 바뀐다
+    private void HandlePhase2Started()
+    {
+        _isFakeDead = false;
+
+        string title = string.IsNullOrEmpty(_phase2Title) ? _title : _phase2Title;
+        _bar.Show(_displayName, GetThreshold(), title);
+
+        SavePhase1Color();
+        _bar.HpColor = _phase2HpColor;
+
+        _lastHpRatio = GetRatio(_target.CurrentHealth, _target.MaxHealth);
+        _bar.SetHp(_lastHpRatio, false);
+    }
+
     private void HandleDied()
     {
         _bar.Hide();
         Unbind();
+    }
+
+    private int GetThreshold()
+    {
+        return _parryStack != null ? _parryStack.Threshold : 0;
+    }
+
+    private void SavePhase1Color()
+    {
+        if (_hasPhase1HpColor)
+            return;
+
+        _phase1HpColor = _bar.HpColor;
+        _hasPhase1HpColor = true;
+    }
+
+    private void RestorePhase1Color()
+    {
+        if (_hasPhase1HpColor)
+            _bar.HpColor = _phase1HpColor;
     }
 
     private static float GetRatio(float current, float max)

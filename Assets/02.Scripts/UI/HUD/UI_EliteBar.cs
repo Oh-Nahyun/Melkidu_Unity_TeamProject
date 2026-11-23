@@ -30,6 +30,17 @@ public class UI_EliteBar : MonoBehaviour
 
     public bool IsShown => _isShown;
 
+    // 체력 채움 색. 보스 2페이즈처럼 바 색을 바꿀 때 쓴다
+    public Color HpColor
+    {
+        get => _hpBar != null ? _hpBar.FillColor : Color.white;
+        set
+        {
+            if (_hpBar != null)
+                _hpBar.FillColor = value;
+        }
+    }
+
     // 나타날 때. 체력을 가득 채우고 포인트를 비운 뒤 등장 클립을 재생한다. title은 칭호 칸이 있는 바(보스)만 쓴다.
     public void Show(string displayName, int groggyThreshold, string title = null)
     {
