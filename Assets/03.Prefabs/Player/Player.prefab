@@ -37,6 +37,7 @@ GameObject:
   - component: {fileID: 6949998952375784136}
   - component: {fileID: 7469406125980391558}
   - component: {fileID: 6018269988149250080}
+  - component: {fileID: 2593079860558345985}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -327,6 +328,7 @@ MonoBehaviour:
   _weaponSwitchInvincibleDuration: 0.6
   _dashInvincibleDuration: 0.3
   _reviveInvincibleDuration: 1
+  _skillEndInvincibleDuration: 0.2
 --- !u!114 &6549557571322280222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,6 +977,19 @@ MonoBehaviour:
   _maxSpinSpeed: 30
   _minRecedeSpeed: 0.05
   _maxRecedeSpeed: 0.3
+--- !u!114 &2593079860558345985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8221e949ac9be8f47a4eccf789319b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSound
+  _oneHandedComboSlashCue: {fileID: 11400000, guid: 2eee2f306c407ad47a12f6d255e6d980, type: 2}
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0

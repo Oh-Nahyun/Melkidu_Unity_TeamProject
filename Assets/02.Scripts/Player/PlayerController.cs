@@ -18,6 +18,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerGameFeel))]
 [RequireComponent(typeof(PlayerSkill))]
 [RequireComponent(typeof(PlayerDualBladeSkill))]
+[RequireComponent(typeof(PlayerSound))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -37,6 +38,7 @@ public class PlayerController : MonoBehaviour
     private PlayerGameFeel _playerGameFeel;
     private PlayerSkill _playerSkill;
     private PlayerDualBladeSkill _playerDualBladeSkill;
+    private PlayerSound _playerSound;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
     // 상태머신
@@ -64,6 +66,7 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel = GetComponent<PlayerGameFeel>();
         _playerSkill = GetComponent<PlayerSkill>();
         _playerDualBladeSkill = GetComponent<PlayerDualBladeSkill>();
+        _playerSound = GetComponent<PlayerSound>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -256,6 +259,12 @@ public class PlayerController : MonoBehaviour
         if (!IsAttackingState()) return;
 
         _playerGameFeel.PlaySlash(slashIndex, _playerDualBlade.IsDualBladeMode);
+
+        // 베기 소리는 한손검 연격에만 낸다. 소리가 들리기 시작하는 지점(약 0.1초)이 타격 판정(OnSlash 0.08초 뒤)과 맞는다
+        if (_playerStateMachine.CurrentState == PlayerState.ComboAttack && !_playerDualBlade.IsDualBladeMode)
+        {
+            _playerSound.PlayOneHandedComboSlash();
+        }
     }
 
     private void OnWeaponReveal()
