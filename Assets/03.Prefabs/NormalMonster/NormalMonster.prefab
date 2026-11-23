@@ -604,6 +604,7 @@ GameObject:
   - component: {fileID: 5636170515112446550}
   - component: {fileID: 2473438652252618588}
   - component: {fileID: 4998443982919306795}
+  - component: {fileID: 8876996152729506501}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -967,6 +968,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBodyFlash
   _bodyRenderer: {fileID: 8233965789050915322}
   _flashMaterial: {fileID: 2100000, guid: da9aeb7facc1e894cb645d3581b241c8, type: 2}
+--- !u!114 &8876996152729506501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92ee5424cc118d74bbff1a20ccaff10a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterSpawnPillar
+  _pillarPrefab: {fileID: 6305471072182457912, guid: 2092b5e74a9737c44852dae24d3fdf7b, type: 3}
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0

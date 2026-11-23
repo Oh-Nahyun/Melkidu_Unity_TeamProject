@@ -46,6 +46,9 @@ public class NormalMonsterAI : MonoBehaviour
     // 넉백 연출(몸 섬광·흙먼지)을 내는 컴포넌트. 없으면 연출 없이 밀려난다.
     private NormalMonsterKnockbackEffect _knockbackEffect;
 
+    // 소환 지점에서 청록 빛기둥을 솟게 하는 컴포넌트. 없으면 기둥 없이 등장한다.
+    private NormalMonsterSpawnPillar _spawnPillar;
+
     // 밀쳐내기 파형이 이 몬스터에 닿을 때까지 기다리는 밀쳐내기. NotifyPushed가 넣고 Update가 시각이 되면 넉백한다.
     private bool _hasPendingPush;
     private Vector3 _pendingPushDirection;
@@ -230,6 +233,15 @@ public class NormalMonsterAI : MonoBehaviour
         }
     }
 
+    // 소환 지점에서 빛기둥을 솟게 한다. Spawn 상태가 들어갈 때 호출한다.
+    public void PlaySpawnPillar()
+    {
+        if (_spawnPillar != null)
+        {
+            _spawnPillar.Play();
+        }
+    }
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -242,6 +254,7 @@ public class NormalMonsterAI : MonoBehaviour
         _deathSound = GetComponent<NormalMonsterDeathSound>();
         _knockbackSound = GetComponent<NormalMonsterKnockbackSound>();
         _knockbackEffect = GetComponent<NormalMonsterKnockbackEffect>();
+        _spawnPillar = GetComponent<NormalMonsterSpawnPillar>();
 
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
         _stateMachine = new NormalMonsterStateMachine();
