@@ -14,6 +14,16 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("한손검 강공격의 베기 소리. 칼 궤적이 시작될 때(OnSlash) 재생한다")]
     [SerializeField] private SoundCue _oneHandedChargeSlashCue;
 
+    [Header("패링·가드")]
+    [SerializeField] private SoundCue _parrySuccessCue;
+    [SerializeField] private SoundCue _parryGroggyCue;
+
+    [Tooltip("가드로 막았을 때. 패링 타이밍이었지만 적이 버틴 경우(Blocked)에도 재생한다")]
+    [SerializeField] private SoundCue _guardCue;
+
+    [Tooltip("마지막 가드로 스태미나가 0이 되었을 때. 이때는 가드음 대신 이 소리만 낸다")]
+    [SerializeField] private SoundCue _guardBreakCue;
+
     [Header("피격·사망")]
     [Tooltip("가드하지 못하고 피해를 받았을 때의 타격음")]
     [SerializeField] private SoundCue _hitCue;
@@ -154,6 +164,32 @@ public class PlayerSound : MonoBehaviour
     public void PlayOneHandedChargeSlash()
     {
         Play(_oneHandedChargeSlashCue);
+    }
+
+    public void PlayParry(ParryResult result)
+    {
+        switch (result)
+        {
+            case ParryResult.Groggy:
+                Play(_parryGroggyCue);
+                break;
+            case ParryResult.Staggered:
+                Play(_parrySuccessCue);
+                break;
+            default:
+                Play(_guardCue);
+                break;
+        }
+    }
+
+    public void PlayGuard()
+    {
+        Play(_guardCue);
+    }
+
+    public void PlayGuardBreak()
+    {
+        Play(_guardBreakCue);
     }
 
     public void PlayHit()

@@ -370,6 +370,7 @@ public class PlayerController : MonoBehaviour
     private void OnParried(ParryResult result, Vector3 hitPoint)
     {
         _playerGameFeel.PlayParry(result, hitPoint);
+        _playerSound.PlayParry(result);
     }
 
     private void OnGuardHit(Vector3 toAttacker)
@@ -390,6 +391,13 @@ public class PlayerController : MonoBehaviour
         {
             _playerHealth.ApplyGuardedDamage(damageInfo);
             _playerStamina.ConsumeGuard(damageInfo);
+
+            // 이 피해로 죽었으면 사망음(OnDied)만 낸다
+            if (!_playerHealth.IsDead)
+            {
+                if (_playerStamina.IsEmpty) _playerSound.PlayGuardBreak();
+                else _playerSound.PlayGuard();
+            }
 
             if (!_playerStamina.IsEmpty) return;
 
