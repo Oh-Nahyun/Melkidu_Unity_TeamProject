@@ -94,6 +94,8 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
         _playerAnimationEventReceiver.WeaponDrawEvent += OnWeaponDraw;
+        _playerAnimationEventReceiver.DeathKneeImpactEvent += OnDeathKneeImpact;
+        _playerAnimationEventReceiver.DeathFullImpactEvent += OnDeathFullImpact;
         _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
@@ -128,6 +130,8 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
         _playerAnimationEventReceiver.WeaponDrawEvent -= OnWeaponDraw;
+        _playerAnimationEventReceiver.DeathKneeImpactEvent -= OnDeathKneeImpact;
+        _playerAnimationEventReceiver.DeathFullImpactEvent -= OnDeathFullImpact;
         _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
@@ -279,6 +283,20 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlayWeaponSwitchRelease();
     }
 
+    private void OnDeathKneeImpact()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Dead) return;
+
+        _playerSound.PlayDeathKneeImpact();
+    }
+
+    private void OnDeathFullImpact()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Dead) return;
+
+        _playerSound.PlayDeathFullImpact();
+    }
+
     // 각성(쌍검으로 전환)은 칼 뽑는 소리, 해제(한손검으로 전환)는 약한 칼 소리를 낸다
     private void OnWeaponDraw(int drawIndex)
     {
@@ -381,6 +399,9 @@ public class PlayerController : MonoBehaviour
         }
 
         _playerHealth.ApplyDamage(damageInfo);
+
+        // 이 피해로 죽었으면 사망음(OnDied)만 낸다
+        if (!_playerHealth.IsDead) _playerSound.PlayHit();
         _playerDualBlade.ApplyHitPenalty();
         _lastHitDirection = damageInfo.HitDirection;
 
@@ -413,6 +434,7 @@ public class PlayerController : MonoBehaviour
         _playerTargeting.ReleaseLockOn();
         _playerGameFeel.ResetWeaponSwitch();
         _playerSound.StopWeaponSwitchSound();
+        _playerSound.PlayDeath();
     }
 
     private bool IsAttackingState()

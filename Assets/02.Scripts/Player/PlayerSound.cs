@@ -14,6 +14,22 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("한손검 강공격의 베기 소리. 칼 궤적이 시작될 때(OnSlash) 재생한다")]
     [SerializeField] private SoundCue _oneHandedChargeSlashCue;
 
+    [Header("피격·사망")]
+    [Tooltip("가드하지 못하고 피해를 받았을 때의 타격음")]
+    [SerializeField] private SoundCue _hitCue;
+
+    [SerializeField] private SoundCue _deathCue;
+
+    [Header("사망 쓰러짐 (애니메이션 이벤트)")]
+    [SerializeField] private SoundCue _deathKneeImpactCue; // 무릎이 바닥에 닿는 순간
+    [SerializeField] private SoundCue _deathFullImpactCue; // 몸이 바닥에 엎드려지는 순간
+
+    [Tooltip("무릎 충돌음을 클립의 몇 초 지점부터 재생할지. 앞부분 무음을 건너뛰어 이벤트 순간에 바로 들리게 한다")]
+    [SerializeField] private float _deathKneeImpactStartTime = 0.18f;
+
+    [Tooltip("몸 충돌음을 클립의 몇 초 지점부터 재생할지. 앞부분 무음을 건너뛰어 이벤트 순간에 바로 들리게 한다")]
+    [SerializeField] private float _deathFullImpactStartTime = 0.11f;
+
     [Header("무기 전환")]
     [Tooltip("한손검 → 쌍검 각성 때 바닥에 까는 기운 소리. 전환 시작에 재생한다")]
     [SerializeField] private SoundCue _weaponSwitchEnergyCue;
@@ -76,6 +92,7 @@ public class PlayerSound : MonoBehaviour
     }
 
     private readonly SkillLayer[] _skillLayers = new SkillLayer[SkillLayerCount];
+    private AudioSource _timedSource; // 재생 시작 위치를 지정해야 하는 한 번짜리 소리 (사망 쓰러짐)
     private bool _hasSkillFinalStarted;
     private SoundHandle _weaponSwitchEnergyHandle; // 무기 전환이 초기화될 때 기운 소리를 바로 멈추기 위한 핸들
 
@@ -91,6 +108,12 @@ public class PlayerSound : MonoBehaviour
             source.outputAudioMixerGroup = _skillOutputGroup;
             _skillLayers[i] = new SkillLayer { Source = source };
         }
+
+        var timedAudio = new GameObject("TimedAudio");
+        timedAudio.transform.SetParent(transform, false);
+        _timedSource = timedAudio.AddComponent<AudioSource>();
+        _timedSource.playOnAwake = false;
+        _timedSource.outputAudioMixerGroup = _skillOutputGroup;
     }
 
     private void OnDisable()
@@ -100,6 +123,7 @@ public class PlayerSound : MonoBehaviour
             if (layer != null) layer.Source.Stop();
         }
 
+        if (_timedSource != null) _timedSource.Stop();
         _weaponSwitchEnergyHandle.Stop();
     }
 
@@ -130,6 +154,26 @@ public class PlayerSound : MonoBehaviour
     public void PlayOneHandedChargeSlash()
     {
         Play(_oneHandedChargeSlashCue);
+    }
+
+    public void PlayHit()
+    {
+        Play(_hitCue);
+    }
+
+    public void PlayDeath()
+    {
+        Play(_deathCue);
+    }
+
+    public void PlayDeathKneeImpact()
+    {
+        PlayFromTime(_deathKneeImpactCue, _deathKneeImpactStartTime);
+    }
+
+    public void PlayDeathFullImpact()
+    {
+        PlayFromTime(_deathFullImpactCue, _deathFullImpactStartTime);
     }
 
     // 쌍검 각성 시작: 기운 소리를 바닥에 깐다
@@ -217,16 +261,33 @@ public class PlayerSound : MonoBehaviour
     private void PlaySkillLayer(int index, SoundCue cue, float startTime, float gain)
     {
         SkillLayer layer = _skillLayers[index];
-        AudioClip clip = cue != null ? cue.PickClip() : null;
-        if (clip == null)
-        {
-            layer.Source.Stop();
-            return;
-        }
+        if (!PrepareSource(layer.Source, cue, startTime)) return;
 
-        // 재생 중인 소스에 Play()를 다시 부르면 지정한 시작 위치가 무시되고 처음부터 재생되므로 먼저 멈춘다
-        AudioSource source = layer.Source;
+        layer.BaseVolume = cue.Volume;
+        layer.Gain = gain;
+        SetRamp(layer, gain, 0f, Time.unscaledTime);
+        layer.Source.volume = layer.BaseVolume * gain;
+        layer.Source.Play();
+    }
+
+    // 큐 설정 그대로, 클립의 startTime 지점부터 한 번 재생한다
+    private void PlayFromTime(SoundCue cue, float startTime)
+    {
+        if (!PrepareSource(_timedSource, cue, startTime)) return;
+
+        _timedSource.volume = cue.Volume;
+        _timedSource.Play();
+    }
+
+    // 큐 설정을 AudioSource에 옮기고 startTime부터 재생할 준비를 한다. 재생할 클립이 없으면 false.
+    // 재생 중인 소스에 Play()를 다시 부르면 지정한 시작 위치가 무시되고 처음부터 재생되므로 먼저 멈춘다
+    private static bool PrepareSource(AudioSource source, SoundCue cue, float startTime)
+    {
         source.Stop();
+
+        AudioClip clip = cue != null ? cue.PickClip() : null;
+        if (clip == null) return false;
+
         source.clip = clip;
         source.pitch = cue.PickPitch();
         source.spatialBlend = cue.SpatialBlend;
@@ -235,12 +296,7 @@ public class PlayerSound : MonoBehaviour
         source.priority = cue.Priority;
         source.loop = false;
         source.time = Mathf.Clamp(startTime, 0f, clip.length - ClipEndMargin);
-
-        layer.BaseVolume = cue.Volume;
-        layer.Gain = gain;
-        SetRamp(layer, gain, 0f, Time.unscaledTime);
-        source.volume = layer.BaseVolume * gain;
-        source.Play();
+        return true;
     }
 
     // 지금 Gain에서 target까지 duration 동안 바꾼다. 이어지는 두 번째 단계는 지운다
