@@ -223,7 +223,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.38, g: 0.02, b: 0.02, a: 0.5}
+      maxColor: {r: 0.26, g: 0.012, b: 0.012, a: 0.5}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -4899,8 +4899,8 @@ MonoBehaviour:
   _glowDropCount: 26
   _deathGush: {fileID: 6917724098489219736}
   _deathSpatter: {fileID: 7938040873202334974}
-  _deathGushCount: 220
-  _deathSpatterCount: 20
+  _deathGushCount: 160
+  _deathSpatterCount: 14
 --- !u!1 &2273835991357355111
 GameObject:
   m_ObjectHideFlags: 0
@@ -9906,8 +9906,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 8
-      minScalar: 3
+      scalar: 6
+      minScalar: 2.5
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10024,8 +10024,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.12
-      minScalar: 0.05
+      scalar: 0.07
+      minScalar: 0.03
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -24423,8 +24423,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 5
-      minScalar: 2
+      scalar: 3.5
+      minScalar: 1.5
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -24541,8 +24541,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 2
-      minScalar: 1.1
+      scalar: 1.1
+      minScalar: 0.6
       maxCurve:
         serializedVersion: 2
         m_Curve:

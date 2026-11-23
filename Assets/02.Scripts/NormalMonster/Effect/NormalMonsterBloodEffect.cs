@@ -35,7 +35,7 @@ public class NormalMonsterBloodEffect : MonoBehaviour
 
     [Tooltip("죽는 일격일 때 피 양 배율")]
     [SerializeField, Min(0f)]
-    private float _killMultiplier = 2.5f;
+    private float _killMultiplier = 1.8f;
 
     private NormalMonsterBloodSpray _spray;
 

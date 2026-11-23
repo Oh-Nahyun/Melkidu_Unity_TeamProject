@@ -56,11 +56,11 @@ public class NormalMonsterBloodSpray : MonoBehaviour
 
     [Tooltip("죽을 때 한 번에 뿜는 핏줄기 수")]
     [SerializeField, Min(0)]
-    private int _deathGushCount = 220;
+    private int _deathGushCount = 160;
 
     [Tooltip("죽을 때 한 번에 퍼지는 피 구름 수")]
     [SerializeField, Min(0)]
-    private int _deathSpatterCount = 20;
+    private int _deathSpatterCount = 14;
 
     // position에서 direction 쪽으로 뿜는다. amount는 양의 배율이다(1 = 일반 공격).
     public void Spray(Vector3 position, Vector3 direction, float amount)
