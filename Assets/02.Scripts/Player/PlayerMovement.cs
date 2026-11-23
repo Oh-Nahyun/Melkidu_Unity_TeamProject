@@ -78,7 +78,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // 3. 속도 설정
-        _isRunning = isRunning;
+        _isRunning = isRunning && _isMoving;
         _moveSpeed = isRunning ? _runSpeed : _walkSpeed;
 
         // 4. 이동
