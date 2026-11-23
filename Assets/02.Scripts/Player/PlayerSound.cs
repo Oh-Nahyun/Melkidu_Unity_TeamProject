@@ -14,6 +14,16 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("한손검 강공격의 베기 소리. 칼 궤적이 시작될 때(OnSlash) 재생한다")]
     [SerializeField] private SoundCue _oneHandedChargeSlashCue;
 
+    [Header("무기 전환")]
+    [Tooltip("한손검 → 쌍검 각성 때 바닥에 까는 기운 소리. 전환 시작에 재생한다")]
+    [SerializeField] private SoundCue _weaponSwitchEnergyCue;
+
+    [Tooltip("쌍검 각성 애니메이션의 칼 소리 (0: 칼자루를 잡을 때, 1·2: 칼을 하나씩 뽑을 때). OnWeaponDraw 이벤트로 재생한다")]
+    [SerializeField] private SoundCue[] _weaponDrawCues;
+
+    [Tooltip("쌍검 → 한손검 해제 애니메이션의 약한 칼 소리. OnWeaponDraw 이벤트로 재생한다")]
+    [SerializeField] private SoundCue _weaponSheatheCue;
+
     [Header("한손검 스킬")]
     [SerializeField] private SoundCue _skillSlashCue; // 스킬 시작: 전방 베기
     [SerializeField] private SoundCue _skillUpperCue; // 스킬 시작부터 재생해 도약 때 이어받는다: 뛰어올라 내려찍기 직전까지
@@ -63,6 +73,7 @@ public class PlayerSound : MonoBehaviour
 
     private readonly SkillLayer[] _skillLayers = new SkillLayer[SkillLayerCount];
     private bool _hasSkillFinalStarted;
+    private SoundHandle _weaponSwitchEnergyHandle; // 무기 전환이 초기화될 때 기운 소리를 바로 멈추기 위한 핸들
 
     private void Awake()
     {
@@ -84,6 +95,8 @@ public class PlayerSound : MonoBehaviour
         {
             if (layer != null) layer.Source.Stop();
         }
+
+        _weaponSwitchEnergyHandle.Stop();
     }
 
     // 히트스톱 중에도 블렌딩이 멈추지 않도록 실제 시간으로 볼륨을 바꾼다
@@ -113,6 +126,31 @@ public class PlayerSound : MonoBehaviour
     public void PlayOneHandedChargeSlash()
     {
         Play(_oneHandedChargeSlashCue);
+    }
+
+    // 쌍검 각성 시작: 기운 소리를 바닥에 깐다
+    public void PlayWeaponSwitchEnergy()
+    {
+        _weaponSwitchEnergyHandle.Stop();
+        _weaponSwitchEnergyHandle = Play(_weaponSwitchEnergyCue);
+    }
+
+    public void StopWeaponSwitchSound()
+    {
+        _weaponSwitchEnergyHandle.Stop();
+    }
+
+    // drawIndex: OnWeaponDraw 이벤트가 넘기는 칼 소리 순서 (0~2). 범위를 벗어나면 재생하지 않는다
+    public void PlayWeaponDraw(int drawIndex)
+    {
+        if (_weaponDrawCues == null || drawIndex < 0 || drawIndex >= _weaponDrawCues.Length) return;
+
+        Play(_weaponDrawCues[drawIndex]);
+    }
+
+    public void PlayWeaponSheathe()
+    {
+        Play(_weaponSheatheCue);
     }
 
     // 스킬 시작: Slash를 크게, Upper를 (1 - 비율)로 함께 시작한다. Upper는 앞부분이 조용히 차오르므로 Slash를 가리지 않는다
@@ -217,10 +255,10 @@ public class PlayerSound : MonoBehaviour
     }
 
     // 비어 있는 큐는 조용히 건너뛴다. 플레이어를 따라다니며 재생해 돌진·회전 중에도 소리가 몸에서 난다
-    private void Play(SoundCue cue)
+    private SoundHandle Play(SoundCue cue)
     {
-        if (cue == null || SoundManager.Instance == null) return;
+        if (cue == null || SoundManager.Instance == null) return SoundHandle.None;
 
-        SoundManager.Instance.Play(cue, transform);
+        return SoundManager.Instance.Play(cue, transform);
     }
 }

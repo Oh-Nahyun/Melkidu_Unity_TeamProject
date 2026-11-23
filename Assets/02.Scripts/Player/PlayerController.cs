@@ -90,6 +90,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
+        _playerAnimationEventReceiver.WeaponDrawEvent += OnWeaponDraw;
         _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
@@ -123,6 +124,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
+        _playerAnimationEventReceiver.WeaponDrawEvent -= OnWeaponDraw;
         _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
@@ -274,6 +276,15 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlayWeaponSwitchRelease();
     }
 
+    // 각성(쌍검으로 전환)은 칼 뽑는 소리, 해제(한손검으로 전환)는 약한 칼 소리를 낸다
+    private void OnWeaponDraw(int drawIndex)
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.WeaponSwitch) return;
+
+        if (_playerDualBlade.IsDualBladeMode) _playerSound.PlayWeaponDraw(drawIndex);
+        else _playerSound.PlayWeaponSheathe();
+    }
+
     // 스킬 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
     private void OnSkillSlash(int slashIndex)
     {
@@ -380,6 +391,7 @@ public class PlayerController : MonoBehaviour
         _playerDualBlade.ResetDualBlade();
         _playerDualBladeSkill.ResetCharge();
         _playerGameFeel.ResetWeaponSwitch();
+        _playerSound.StopWeaponSwitchSound();
         _playerAnimation.ResetToIdle();
         // ResetToIdle의 Rebind가 트리거를 지우므로 일어나기 애니메이션은 그 뒤에 재생한다
         _playerHit.StartRevive();
@@ -395,6 +407,7 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Dead);
         _playerTargeting.ReleaseLockOn();
         _playerGameFeel.ResetWeaponSwitch();
+        _playerSound.StopWeaponSwitchSound();
     }
 
     private bool IsAttackingState()
@@ -471,6 +484,7 @@ public class PlayerController : MonoBehaviour
                 _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
                 _playerGameFeel.StartWeaponSwitch(_playerDualBlade.IsDualBladeMode);
+                if (_playerDualBlade.IsDualBladeMode) _playerSound.PlayWeaponSwitchEnergy();
                 // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
                 _playerHealth.ApplyWeaponSwitchInvincible();
                 break;

@@ -9,6 +9,7 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public event Action ParrySuccessEndEvent;
     public event Action<int> SlashEvent;
     public event Action WeaponRevealEvent;
+    public event Action<int> WeaponDrawEvent;
     public event Action<int> SkillSlashEvent;
     public event Action<int> SkillHitEvent;
     public event Action SkillImpactEvent;
@@ -37,6 +38,12 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnWeaponReveal()
     {
         WeaponRevealEvent?.Invoke();
+    }
+
+    // 쌍검 각성 애니메이션에서 칼을 하나씩 뽑을 때 (0: 첫 번째, 1: 두 번째)
+    public void OnWeaponDraw(int drawIndex)
+    {
+        WeaponDrawEvent?.Invoke(drawIndex);
     }
 
     public void OnSkillSlash(int slashIndex)
