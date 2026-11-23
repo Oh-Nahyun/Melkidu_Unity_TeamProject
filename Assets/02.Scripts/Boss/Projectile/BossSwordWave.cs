@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public readonly struct BossSwordWaveSettings
@@ -18,6 +17,9 @@ public readonly struct BossSwordWaveSettings
     public readonly bool IsGroundSlash;
     public readonly float GroundY;
 
+    // 플레이어가 패링할 수 있는 검기인지. 패링하면 보스 쪽으로 튕겨 나간다
+    public readonly bool IsParryable;
+
     public BossSwordWaveSettings(
         float damage,
         float speed,
@@ -30,11 +32,13 @@ public readonly struct BossSwordWaveSettings
         float fadeOutDuration,
         bool ignoresDashInvincibility,
         bool isGroundSlash,
-        float groundY
+        float groundY,
+        bool isParryable = true
     )
     {
         IsGroundSlash = isGroundSlash;
         GroundY = groundY;
+        IsParryable = isParryable;
         Damage = damage;
         Speed = speed;
         Range = range;
@@ -52,12 +56,29 @@ public readonly struct BossSwordWaveSettings
 // 진행 방향으로 볼록한 납작한 호 메시를 만들어 앞으로 날리고, 호의 앞쪽 가장자리를 따라 플레이어를 맞힌다.
 // 땅을 긋는 검기는 호를 세워 아래 끝을 바닥에 붙인 채 날아가며, 닿은 자리에서 흙먼지를 일으킨다.
 // 장애물에 닿거나 사거리 끝에 닿으면 짧게 흐려지며 사라진다.
-public class BossSwordWave : MonoBehaviour
+// 패링할 수 있는 검기는 플레이어에게 닿은 순간 패링하면 보스 쪽으로 튕겨 나가며, 그 뒤로는 아무도 맞히지 않는다 (BossProjectileHits).
+[DefaultExecutionOrder(BossProjectileExecutionOrder)]
+public class BossSwordWave : MonoBehaviour, IParryable
 {
     /// <summary>
-    /// 피격 판정 대상 레이어
+    /// 플레이어의 패링 판정보다 늦게 돌도록 미룬 실행 순서
     /// </summary>
-    private static readonly int TargetLayerMask = 1 << Layers.Player;
+    private const int BossProjectileExecutionOrder = 100;
+
+    /// <summary>
+    /// 플레이어 패링 판정 콜라이더 반지름 (m). 검기 폭 전체로 잡으면 너무 먼 곳에서도 패링되어 작게 둔다
+    /// </summary>
+    private const float ParryTargetRadius = 0.3f;
+
+    /// <summary>
+    /// 튕겨 나간 검기가 날아온 거리의 몇 배까지 되돌아갈지 (지금까지 날아간 거리 기준)
+    /// </summary>
+    private const float DeflectTravelMultiplier = 2f;
+
+    /// <summary>
+    /// 튕겨 낼 때 진행 방향을 뒤집는 회전 각도
+    /// </summary>
+    private const float DeflectTurnAngle = 180f;
 
     /// <summary>
     /// 닿으면 사라지는 장애물 레이어
@@ -111,11 +132,20 @@ public class BossSwordWave : MonoBehaviour
     private const string ObjectName = "BossSwordWave (Runtime)";
 
     private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
-    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
+    private readonly BossProjectileHits _hits = new BossProjectileHits();
 
     private BossSwordWaveSettings _settings;
     private Vector3 _direction;
     private float _traveledDistance;
+
+    // 이 거리까지 날아가면 사라진다. 처음엔 사거리, 튕겨 나가면 되돌아갈 거리까지 늘어난다
+    private float _maxTravelDistance;
+
+    // 패링으로 튕겨 나갔는지. 튕겨 나간 검기는 아무도 맞히지 않는다
+    private bool _isDeflected;
+
+    // 플레이어에게 닿은 순간에만 패링할 수 있다
+    public bool IsParryableAttackActive => _settings.IsParryable && !_isDeflected && _hits.HasPending;
 
     private Mesh _mesh;
     private MeshRenderer _renderer;
@@ -162,9 +192,13 @@ public class BossSwordWave : MonoBehaviour
     {
         _settings = settings;
         _direction = direction.normalized;
+        _maxTravelDistance = settings.Range;
 
         if (settings.IsGroundSlash)
             SnapToGround();
+
+        if (settings.IsParryable)
+            BossProjectileHits.AttachParryTarget(transform, ParryTargetRadius);
 
         // 호를 따라 검은 연기 꼬리를 남긴다. 검기와 같이 기울고 커지도록 자식으로 붙인다
         if (smokeTrailPrefab != null)
@@ -261,6 +295,10 @@ public class BossSwordWave : MonoBehaviour
 
     private void Update()
     {
+        // 지난 프레임에 닿은 플레이어 피해. 그 사이 패링되지 않았으면 그대로 들어간다
+        if (_hits.HasPending)
+            _hits.ApplyPending();
+
         if (_isFadingOut)
         {
             UpdateFadeOut();
@@ -290,10 +328,31 @@ public class BossSwordWave : MonoBehaviour
         _dissolve = progress * FlightDissolve;
         ApplyFade(1f);
 
-        TryDamage();
+        if (!_isDeflected)
+            TryDamage();
 
-        if (_traveledDistance >= _settings.Range)
+        if (_traveledDistance >= _maxTravelDistance)
             StartFadeOut();
+    }
+
+    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽으로 튕겨 낸다. 원거리 공격이라 패링 누적은 오르지 않는다
+    public ParryResult OnParried(in ParryContext context)
+    {
+        if (!IsParryableAttackActive) return ParryResult.Blocked;
+
+        _hits.ClearPending();
+        Deflect();
+
+        return ParryResult.Staggered;
+    }
+
+    // 왔던 길을 따라 되돌아가며, 날아온 만큼 더 날아간 뒤 사라진다
+    private void Deflect()
+    {
+        _isDeflected = true;
+        _direction = -_direction;
+        transform.rotation = Quaternion.AngleAxis(DeflectTurnAngle, Vector3.up) * transform.rotation;
+        _maxTravelDistance = _traveledDistance * DeflectTravelMultiplier;
     }
 
     private void StartFadeOut()
@@ -377,24 +436,21 @@ public class BossSwordWave : MonoBehaviour
             probe,
             _settings.HitRadius,
             _hitColliders,
-            TargetLayerMask,
+            BossProjectileHits.TargetLayerMask,
             QueryTriggerInteraction.Ignore
         );
 
         for (int i = 0; i < hitCount; i++)
         {
             Collider hit = _hitColliders[i];
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
 
-            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
-
-            _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(
+            _hits.Hit(hit, new DamageInfo(
                 _settings.Damage,
                 hit.bounds.center,
                 _direction,
                 false,
-                _settings.IgnoresDashInvincibility
+                _settings.IgnoresDashInvincibility,
+                isParryable: _settings.IsParryable
             ));
         }
     }

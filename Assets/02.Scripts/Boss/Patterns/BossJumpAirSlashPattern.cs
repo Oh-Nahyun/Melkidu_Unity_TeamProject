@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BossJumpAirSlashPattern : BossPatternBase
@@ -30,8 +29,14 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
-    [Header("대시 무적 중인 플레이어도 맞힐지 여부")]
-    [SerializeField] private bool _ignoresDashInvincibility;
+    [Header("1타 강 공격 여부 : 대시 무적으로 피할 수 없다")]
+    [SerializeField] private bool _isHeavyAttack = true;
+
+    [Header("2타 X자 검기를 패링할 수 있는지 (끄면 보라 예고, 패링 불가)")]
+    [SerializeField] private bool _isSwordWaveParryable;
+
+    [Header("2타 X자 검기가 대시 무적을 무시하는지 여부")]
+    [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
     [Header("공중 가르기 검기 머티리얼")]
     [SerializeField] private Material _swordWaveMaterial;
@@ -58,12 +63,12 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("착지할 때 터지는 먼지 VFX")]
     [SerializeField] private GameObject _landingEffectPrefab;
 
-    /// <summary>
-    /// 피격 판정 대상 레이어와 결과 버퍼
-    /// </summary>
-    private static readonly int TargetLayerMask = 1 << Layers.Player;
+    [Header("효과음 : 도약하며 그어 올리기, X자 검기, 날아가는 검기(반복), 착지")]
+    [SerializeField] private SoundCue _jumpTakeoffCue;
 
-    private const int HitBufferSize = 8;
+    [SerializeField] private SoundCue _xSlashCue;
+    [SerializeField] private SoundCue _swordWaveFlyCue;
+    [SerializeField] private SoundCue _heavyLandingCue;
 
     /// <summary>
     /// 검기 피격 반경과 날아가며 커지는 배율, 사라지는 시간
@@ -81,9 +86,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
     private static readonly int JumpAirSlashStateHash = Animator.StringToHash("JumpAirSlash");
     private static readonly int JumpOutStateHash = Animator.StringToHash("JumpOut");
 
-    private readonly Collider[] _hitColliders = new Collider[HitBufferSize];
-    private readonly List<IDamageable> _damagedTargets = new List<IDamageable>();
-
     /// <summary>
     /// 검기를 칼을 그은 방향으로 눕히고, 정점 높이를 재기 위한 보스 검 트레일·골반 뼈
     /// </summary>
@@ -91,16 +93,15 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private Transform _hips;
 
-    // 떨어지는 중 땅으로 되돌릴 원래 높이와 패턴 도중 끊겼을 때 되돌리기 위한 여부
+    // 떨어지는 중이나 패턴 도중 끊겼을 때 땅으로 되돌릴 원래 높이
     private float _groundY;
-    private bool _isAirborne;
 
     protected override void Awake()
     {
         base.Awake();
 
         if (BossMove != null)
-            _swordTrail = BossMove.GetComponentInChildren<BossSwordTrail>(true);
+            _swordTrail = BossSwordTrail.FindRightHand(BossMove.transform);
 
         if (Animator != null && Animator.isHuman)
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
@@ -111,17 +112,26 @@ public class BossJumpAirSlashPattern : BossPatternBase
         BossMove.Stop();
         _groundY = BossMove.transform.position.y;
 
+        // 1타는 빨강 예고 : 몸을 돌리는 동안 칼날에 검붉은 섬광을 흘리고, 그어 올리기 직전에 패링 창을 연다
+        BeginParryableStrike(_isHeavyAttack);
+
         yield return TurnToPlayer();
 
         Animator.SetTrigger(UseJumpAirSlashHash);
 
-        yield return WaitForProgress(_upSlashTiming);
-        DealUpSlashDamage();
+        yield return WaitForProgress(_upSlashTiming, true);
 
-        yield return WaitForProgress(_airSlashTiming);
+        PlaySound(_jumpTakeoffCue, BossMove.transform.position);
+        bool wasParried = EndParryableStrike();
+        DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _isHeavyAttack, wasParried);
+
+        // 2타 X자 검기 : 패링할 수 없으면 보라 예고(검보라 연기), 패링할 수 있으면 빨강 예고(칼날 섬광)
+        FlashWeapon(_isSwordWaveParryable ? BossTelegraphType.Parryable : BossTelegraphType.Unparryable);
+
+        yield return WaitForProgress(_airSlashTiming, false);
         LaunchSwordWave();
 
-        yield return WaitForProgress(_fallStartTiming);
+        yield return WaitForProgress(_fallStartTiming, false);
         yield return FallToGround();
         yield return WaitWhileLanding();
     }
@@ -148,7 +158,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         Animator.ResetTrigger(UseJumpAirSlashHash);
 
         SetHeight(_groundY);
-        _isAirborne = false;
 
         Animator.speed = 1f;
         BossMove.Stop();
@@ -165,12 +174,16 @@ public class BossJumpAirSlashPattern : BossPatternBase
         }
     }
 
-    private IEnumerator WaitForProgress(float timing)
+    // timing 까지 기다린다. isParryableStrike 면 그동안 타격까지 남은 시간에 맞춰 패링 창을 연다
+    private IEnumerator WaitForProgress(float timing, bool isParryableStrike)
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (Time.time < timeoutTime)
         {
+            if (isParryableStrike && TryGetSecondsToTiming(JumpAirSlashStateHash, timing, out float secondsToImpact))
+                TickParryableStrike(secondsToImpact);
+
             AnimatorStateInfo stateInfo = Animator.GetCurrentAnimatorStateInfo(0);
 
             if (stateInfo.shortNameHash == JumpAirSlashStateHash && stateInfo.normalizedTime >= timing) yield break;
@@ -190,7 +203,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         float landingHipsOffset = (_hips != null) ? _hips.position.y - bossTransform.position.y : 0f;
         float startY = _groundY + Mathf.Max(0f, apexHipsOffset - landingHipsOffset);
 
-        _isAirborne = true;
         Animator.speed = 0f;
         SetHeight(startY);
 
@@ -206,7 +218,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         }
 
         SetHeight(_groundY);
-        _isAirborne = false;
         Animator.speed = 1f;
 
         PlayLandingEffect();
@@ -220,27 +231,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
         bossTransform.position = position;
     }
 
-    private void DealUpSlashDamage()
+    // 1타 그어 올리기 피격 판정 중심
+    private Vector3 GetUpSlashCenter(Transform bossTransform)
     {
-        Transform bossTransform = BossMove.transform;
-        Vector3 center = bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward;
-
-        int hitCount = Physics.OverlapSphereNonAlloc(center, _upSlashRadius, _hitColliders, TargetLayerMask,
-            QueryTriggerInteraction.Ignore);
-
-        _damagedTargets.Clear();
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            Collider hit = _hitColliders[i];
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-
-            if (damageable == null || _damagedTargets.Contains(damageable)) continue;
-
-            _damagedTargets.Add(damageable);
-            damageable.TakeDamage(new DamageInfo(GetDamage(), hit.bounds.center, bossTransform.forward, false,
-                _ignoresDashInvincibility));
-        }
+        return bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward;
     }
 
     private void LaunchSwordWave()
@@ -267,25 +261,31 @@ public class BossJumpAirSlashPattern : BossPatternBase
             SwordWaveHitRadius,
             SwordWaveGrowScale,
             SwordWaveFadeOutDuration,
-            _ignoresDashInvincibility,
+            _swordWaveIgnoresDashInvincibility,
             false,
-            _groundY
+            _groundY,
+            _isSwordWaveParryable
         );
+
+        PlaySound(_xSlashCue, origin);
 
         if (_crossAngle <= 0f)
         {
-            BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
-                GetSwordWaveRotation(direction), settings);
+            var singleWave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin,
+                direction, GetSwordWaveRotation(direction), settings);
+            PlaySoundFollow(_swordWaveFlyCue, singleWave.transform);
             return;
         }
 
         var upright = Quaternion.LookRotation(direction, Vector3.Cross(direction, Vector3.up));
         float half = _crossAngle * 0.5f;
 
-        BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
+        // 두 날은 함께 날아가므로 날아가는 소리는 한 번만 붙인다
+        var wave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
             Quaternion.AngleAxis(half, direction) * upright, settings);
         BossSwordWave.Spawn(_swordWaveMaterial, null, null, origin, direction,
             Quaternion.AngleAxis(-half, direction) * upright, settings);
+        PlaySoundFollow(_swordWaveFlyCue, wave.transform);
     }
 
     private Quaternion GetSwordWaveRotation(Vector3 direction)
@@ -303,9 +303,11 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private void PlayLandingEffect()
     {
+        Transform bossTransform = BossMove.transform;
+        PlaySound(_heavyLandingCue, bossTransform.position);
+
         if (_landingEffectPrefab == null) return;
 
-        Transform bossTransform = BossMove.transform;
         Instantiate(_landingEffectPrefab, bossTransform.position, bossTransform.rotation);
     }
 
@@ -319,8 +321,6 @@ public class BossJumpAirSlashPattern : BossPatternBase
         Transform bossTransform = (BossMove != null) ? BossMove.transform : transform;
 
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(
-            bossTransform.position + Vector3.up * _upSlashHeight + bossTransform.forward * _upSlashForward,
-            _upSlashRadius);
+        Gizmos.DrawWireSphere(GetUpSlashCenter(bossTransform), _upSlashRadius);
     }
 }

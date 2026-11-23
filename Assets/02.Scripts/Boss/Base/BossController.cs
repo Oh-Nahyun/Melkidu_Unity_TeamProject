@@ -8,8 +8,23 @@ public class BossController : MonoBehaviour
     [Header("스폰 후 대기 시간")]
     [SerializeField] private float _afterSpawnWaitTime = 5f;
 
-    [Header("페이즈 전환 연출 시간")]
+    [Header("페이즈 전환: 일어나기·각성 동작 하나를 기다리는 최대 시간 (초)")]
     [SerializeField] private float _phaseTransitionDuration = 3f;
+
+    [Header("페이즈 전환: 1페이즈 체력이 0 이 된 뒤 죽은 척 쓰러져 있는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _fakeDeathDuration = 4f;
+
+    [Header("페이즈 전환: 각성 동작 중 왼손에 검이 나타나는 시점 (Phase2PowerUp 정규화 시간)")]
+    [SerializeField, Range(0f, 1f)] private float _dualSwordAppearTiming = 0.4f;
+
+    [Header("2페이즈에서 왼손에 드는 검 (1페이즈에는 꺼 둔다)")]
+    [SerializeField] private GameObject _leftHandSword;
+
+    [Header("왼손 검이 나타날 때 재생할 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
+    [SerializeField] private GameObject _dualSwordAppearEffectPrefab;
+
+    [Header("각성할 때 보스 주위에 터뜨릴 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
+    [SerializeField] private GameObject _powerUpEffectPrefab;
 
     [Header("1페이즈 패턴 목록")]
     [SerializeField] private BossPatternDataSO[] _phase1Patterns;
@@ -37,12 +52,6 @@ public class BossController : MonoBehaviour
 
     [Header("몸통 피격 판정 콜라이더")]
     [SerializeField] private Collider _bodyCollider;
-
-    [Header("피격 효과음")]
-    [SerializeField] private SoundCue _hitSound;
-
-    [Header("사망 효과음")]
-    [SerializeField] private SoundCue _deathSound;
 
     [Header("Grogging2 상태의 애니메이션 클립")]
     [SerializeField] private AnimationClip _grogging2Clip;
@@ -81,6 +90,11 @@ public class BossController : MonoBehaviour
     private BossParryable _bossParryable;
 
     /// <summary>
+    /// 등장·페이즈 전환 효과음을 내는 보스 공통 효과음 (없으면 null). 피격·사망음은 BossSound 가 스스로 낸다
+    /// </summary>
+    private BossSound _bossSound;
+
+    /// <summary>
     /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
     /// </summary>
     private BossPatternDataSO[] _phase1ConditionalPatterns;
@@ -96,6 +110,12 @@ public class BossController : MonoBehaviour
     private BossPhase _currentPhase = BossPhase.Phase1;
 
     public BossPhase CurrentPhase => _currentPhase;
+
+    /// <summary>
+    /// 페이즈 전환 연출(가짜 사망 → 일어나기 → 양손 검 각성)이 모두 끝나고 2페이즈 전투에 들어갈 때 발생할 액션.
+    /// 2페이즈 체력·패링 누적이 새로 채워진 뒤에 발생하므로, 보스 UI 를 다시 띄울 때 쓴다
+    /// </summary>
+    public event System.Action Phase2CombatStarted;
 
     /// <summary>
     /// 보스 스폰 시 실행되는 코루틴
@@ -154,6 +174,25 @@ public class BossController : MonoBehaviour
     private static readonly int Grogging1StateHash = Animator.StringToHash("Grogging1");
     private static readonly int Grogging2StateHash = Animator.StringToHash("Grogging2");
     private static readonly int GroggyEndStateHash = Animator.StringToHash("GroggyEnd");
+    private static readonly int Phase2GetUpStateHash = Animator.StringToHash("Phase2GetUp");
+    private static readonly int Phase2PowerUpStateHash = Animator.StringToHash("Phase2PowerUp");
+
+    /// <summary>
+    /// 일어나기 동작 첫 자세의 엉덩이 위치 (보스 기준, 엎드려 머리가 앞쪽 +Z). 쓰러진 몸에 이어 붙일 때 쓴다
+    /// </summary>
+    private static readonly Vector3 GetUpStartHipsLocal = new Vector3(0.01f, 0f, -0.06f);
+
+    /// <summary>
+    /// 페이즈 전환 동작이 끝났다고 보는 정규화 시간
+    /// </summary>
+    private const float TransitionClipEndTiming = 0.95f;
+
+    /// <summary>
+    /// 일어나기에서 각성으로 넘어가는 시점과 섞는 시간 (초). 일어나기 클립이 반복되기 전에 섞기가 끝나게 한다
+    /// </summary>
+    private const float GetUpEndTiming = 0.85f;
+
+    private const float GetUpToPowerUpBlend = 0.15f;
 
     private void Awake()
     {
@@ -161,10 +200,17 @@ public class BossController : MonoBehaviour
         _bossHealth = GetComponent<BossHealth>();
         _parryStack = GetComponent<ParryStack>();
         _bossParryable = GetComponent<BossParryable>();
+        _bossSound = GetComponent<BossSound>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
 
         CollectPatterns();
+
+        // 1페이즈는 한손검으로 싸운다
+        if (_leftHandSword != null)
+        {
+            _leftHandSword.SetActive(false);
+        }
 
         _phase1ConditionalPatterns = FilterPatterns(_phase1Patterns, true);
         _phase2ConditionalPatterns = FilterPatterns(_phase2Patterns, true);
@@ -209,9 +255,8 @@ public class BossController : MonoBehaviour
     private void OnEnable()
     {
         _stateMachine.StateChanged += HandleStateChanged;
-        _bossHealth.PhaseThresholdReached += HandlePhaseThresholdReached;
+        _bossHealth.Phase1Defeated += HandlePhase1Defeated;
         _bossHealth.Died += HandleDied;
-        _bossHealth.Damaged += HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -222,14 +267,19 @@ public class BossController : MonoBehaviour
         {
             Spawn();
         }
+
+        // 컨트롤러가 꺼져 있던 동안(패턴 테스터 등) 1페이즈 체력이 다 닳았다면 다시 켜질 때 전환을 시작한다
+        if (_bossHealth.IsPhase1Defeated && _stateMachine.CurrentState != BossState.PhaseTransition)
+        {
+            HandlePhase1Defeated();
+        }
     }
 
     private void OnDisable()
     {
         _stateMachine.StateChanged -= HandleStateChanged;
-        _bossHealth.PhaseThresholdReached -= HandlePhaseThresholdReached;
+        _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
         _bossHealth.Died -= HandleDied;
-        _bossHealth.Damaged -= HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -312,14 +362,7 @@ public class BossController : MonoBehaviour
 
         if (next == BossState.PhaseTransition)
         {
-            _currentPhase = BossPhase.Phase2;
-            _patternSelector.ResetPatternData();
             StartPhaseTransition();
-
-            if (_parryStack != null)
-            {
-                _parryStack.ResetStack();
-            }
         }
 
         if (next == BossState.Dead)
@@ -327,12 +370,6 @@ public class BossController : MonoBehaviour
             PlayDeath();
         }
     }
-
-    private void HandleDamaged(DamageInfo damageInfo)
-    {
-        PlaySound(_hitSound, damageInfo.HitPoint);
-    }
-
 
     private void PlayDeath()
     {
@@ -345,22 +382,18 @@ public class BossController : MonoBehaviour
         }
 
         gameObject.layer = Layers.Corpse;
-
-        PlaySound(_deathSound, transform.position);
     }
 
-    private void PlaySound(SoundCue cue, Vector3 position)
-    {
-        if (cue == null || SoundManager.Instance == null) return;
-
-        SoundManager.Instance.Play(cue, position);
-    }
-
-    private void HandlePhaseThresholdReached()
+    private void HandlePhase1Defeated()
     {
         if (_currentPhase != BossPhase.Phase1) return;
 
-        _stateMachine.ChangeState(BossState.PhaseTransition);
+        // 그로기 등 다른 상태에서 맞아 쓰러져도 전환할 수 있도록 먼저 전투 상태로 돌린다
+        if (!_stateMachine.ChangeState(BossState.PhaseTransition))
+        {
+            _stateMachine.ChangeState(BossState.Combat);
+            _stateMachine.ChangeState(BossState.PhaseTransition);
+        }
     }
 
     private void HandleDied()
@@ -478,6 +511,11 @@ public class BossController : MonoBehaviour
     {
         // TODO : 등장 연출
 
+        if (_bossSound != null)
+        {
+            _bossSound.PlayRoar();
+        }
+
         _bossHealth.SetInvulnerable(true);
 
         StopSpawn();
@@ -502,20 +540,116 @@ public class BossController : MonoBehaviour
 
     private void StartPhaseTransition()
     {
-        // TODO : 무기 교체 등 페이즈 전환 연출
-
         _bossMove.Stop();
 
         StopPhaseTransition();
         _phaseTransitionCoroutine = StartCoroutine(PhaseTransitionCoroutine());
     }
 
+    // 1페이즈 체력이 0 이 되면: 진짜처럼 쓰러져 죽은 척 → 일어나기 → 각성하며 왼손에 검 복제 → 2페이즈 체력으로 전투 재개
     private IEnumerator PhaseTransitionCoroutine()
     {
-        yield return new WaitForSeconds(_phaseTransitionDuration);
+        // 1. 가짜 사망: 진짜 사망과 같은 동작으로 플레이어가 클리어했다고 착각하게 한다 (쓰러지는 소리는 BossSound 가 낸다)
+        _animator.SetTrigger(DieHash);
+        yield return new WaitForSeconds(_fakeDeathDuration);
+
+        // 2. 일어나기: 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작으로 잇는다
+        AlignRootToFallenBody();
+        _animator.ResetTrigger(DieHash);
+        _animator.CrossFade(Phase2GetUpStateHash, 0f, 0, 0f);
+        _animator.Update(0f);
+        yield return WaitForTransitionClip(Phase2GetUpStateHash, GetUpEndTiming, false);
+
+        // 3. 각성: 플레이어를 바라보며 힘을 모으고, 도중에 왼손에 검이 나타난다.
+        // 일어나기 클립은 반복 재생이라, 끝나서 처음 자세로 돌아가기 전에 넘어간다
+        _animator.CrossFade(Phase2PowerUpStateHash, GetUpToPowerUpBlend, 0, 0f);
+        PlayEffect(_powerUpEffectPrefab, transform.position);
+
+        if (_bossSound != null)
+        {
+            _bossSound.PlayPhase2Awaken();
+        }
+
+        yield return WaitForTransitionClip(Phase2PowerUpStateHash, _dualSwordAppearTiming, true);
+        ShowLeftHandSword();
+        yield return WaitForTransitionClip(Phase2PowerUpStateHash, TransitionClipEndTiming, true);
+
+        // 4. 2페이즈 시작
+        _currentPhase = BossPhase.Phase2;
+        _bossHealth.StartPhase2();
+        _patternSelector.ResetPatternData();
+
+        if (_parryStack != null)
+        {
+            _parryStack.ResetStack();
+        }
 
         _phaseTransitionCoroutine = null;
         _stateMachine.ChangeState(BossState.Combat);
+
+        Phase2CombatStarted?.Invoke();
+    }
+
+    // 사망 동작은 쓰러진 자리·방향이 일어나기 동작의 첫 자세와 달라서, 엉덩이 위치와 머리 방향이 맞도록 보스를 옮긴다
+    private void AlignRootToFallenBody()
+    {
+        if (!_animator.isHuman) return;
+
+        Transform hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+        Transform head = _animator.GetBoneTransform(HumanBodyBones.Head);
+
+        if (hips == null || head == null) return;
+
+        Vector3 headDirection = head.position - hips.position;
+        headDirection.y = 0f;
+
+        if (headDirection.sqrMagnitude < Mathf.Epsilon) return;
+
+        var rotation = Quaternion.LookRotation(headDirection.normalized, Vector3.up);
+        Vector3 position = hips.position - rotation * GetUpStartHipsLocal;
+        position.y = transform.position.y;
+
+        transform.SetPositionAndRotation(position, rotation);
+    }
+
+    // 전환 동작이 정해진 시점까지 재생되기를 기다린다. 너무 오래 걸리면 넘어간다
+    private IEnumerator WaitForTransitionClip(int stateHash, float timing, bool lookAtPlayer)
+    {
+        float timeoutTime = Time.time + _phaseTransitionDuration;
+
+        while (Time.time < timeoutTime)
+        {
+            if (lookAtPlayer)
+            {
+                _bossMove.LookAtPlayer();
+            }
+
+            AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
+
+            if (stateInfo.shortNameHash == stateHash && stateInfo.normalizedTime >= timing) yield break;
+
+            yield return null;
+        }
+    }
+
+    private void ShowLeftHandSword()
+    {
+        if (_leftHandSword == null || _leftHandSword.activeSelf) return;
+
+        _leftHandSword.SetActive(true);
+        PlayEffect(_dualSwordAppearEffectPrefab, _leftHandSword.transform.position);
+
+        if (_bossSound != null)
+        {
+            _bossSound.PlayDualSwordSummon(_leftHandSword.transform.position);
+        }
+    }
+
+    private void PlayEffect(GameObject effectPrefab, Vector3 position)
+    {
+        if (effectPrefab == null) return;
+
+        Instantiate(effectPrefab, position, transform.rotation);
     }
 
     private void StopPhaseTransition()

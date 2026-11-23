@@ -14,6 +14,11 @@ public class BossMove : MonoBehaviour
     /// </summary>
     public event Action<Vector3> StealthExited;
 
+    /// <summary>
+    /// 회피로 뛰어오르기 시작할 때 알린다 (회피 효과음 등)
+    /// </summary>
+    public event Action Dodged;
+
     [Header("추적 대상")]
     [SerializeField] private Transform _player;
 
@@ -40,6 +45,11 @@ public class BossMove : MonoBehaviour
     [SerializeField] private float _dodgeDistance = 4f;
 
     public float DodgeDistance => _dodgeDistance;
+
+    /// <summary>
+    /// 돌진 속도 (m/s). 돌진 공격이 닿기까지 남은 시간을 셀 때 쓴다
+    /// </summary>
+    public float DashSpeed => _dashSpeed;
 
     [Header("회피 시간")]
     [SerializeField] private float _dodgeDuration = 0.5f;
@@ -137,7 +147,7 @@ public class BossMove : MonoBehaviour
     private Renderer[] _renderers;
 
     /// <summary>
-    /// 은신 후 나타날 위치를 고르는 방향의 범위
+    /// 은신 후 나타날 위치를 고르는 방향의 최대 범위 (플레이어 둘레 전체)
     /// </summary>
     private const float FullCircleDegrees = 360f;
 
@@ -400,6 +410,8 @@ public class BossMove : MonoBehaviour
         _animator.applyRootMotion = false;
         _animator.SetTrigger(UseDodgeHash);
         _animator.SetBool(IsDodgingHash, true);
+
+        Dodged?.Invoke();
     }
 
     private Vector3 FindOpenDodgeDirection(Vector3 awayDirection, int obstacleMask)
@@ -428,13 +440,24 @@ public class BossMove : MonoBehaviour
 
     public void EnterStealth(float distanceFromPlayer, int obstacleMask, float extraClearance)
     {
+        EnterStealth(distanceFromPlayer, FullCircleDegrees, obstacleMask, extraClearance);
+    }
+
+    // appearArcAngle : 다시 나타날 방향의 범위(도). 플레이어가 바라보는 방향을 가운데로 둔다
+    public void EnterStealth(float distanceFromPlayer, float appearArcAngle)
+    {
+        EnterStealth(distanceFromPlayer, appearArcAngle, 0, 0f);
+    }
+
+    public void EnterStealth(float distanceFromPlayer, float appearArcAngle, int obstacleMask, float extraClearance)
+    {
         _isStealthed = true;
         SetVisible(false);
         StealthEntered?.Invoke(transform.position);
 
         if (_player == null) return;
 
-        Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, obstacleMask);
+        Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, appearArcAngle, obstacleMask);
         Vector3 position = _player.position + direction * distanceFromPlayer;
         position.y = transform.position.y;
         transform.position = position;
@@ -442,15 +465,24 @@ public class BossMove : MonoBehaviour
         FacePlayer();
     }
 
-    private Vector3 FindOpenDirection(float checkDistance, int obstacleMask)
+    // 플레이어가 바라보는 방향을 가운데로 arcAngle 범위 안에서 나타날 방향을 고른다
+    private Vector3 FindOpenDirection(float checkDistance, float arcAngle, int obstacleMask)
     {
-        Vector3 direction = Vector3.forward;
+        var centerDirection = Vector3.ProjectOnPlane(_player.forward, Vector3.up);
+
+        if (centerDirection.sqrMagnitude < Mathf.Epsilon)
+            centerDirection = Vector3.forward;
+
+        centerDirection.Normalize();
+
+        float halfArc = Mathf.Clamp(arcAngle, 0f, FullCircleDegrees) * 0.5f;
+        Vector3 direction = centerDirection;
         int attemptCount = (obstacleMask == 0) ? 1 : OpenDirectionAttemptCount;
 
         for (int i = 0; i < attemptCount; i++)
         {
-            float angle = Random.Range(0f, FullCircleDegrees);
-            direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+            float angle = Random.Range(-halfArc, halfArc);
+            direction = Quaternion.Euler(0f, angle, 0f) * centerDirection;
 
             if (obstacleMask == 0) break;
 

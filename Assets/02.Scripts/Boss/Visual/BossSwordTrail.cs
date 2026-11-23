@@ -338,6 +338,28 @@ public class BossSwordTrail : MonoBehaviour
     }
 
     /// <summary>
+    /// 보스 오른손 검의 트레일을 찾는다. 2페이즈 왼손 검에도 트레일이 있어, 패턴은 이 검(주무기)을 기준으로 삼는다
+    /// </summary>
+    public static BossSwordTrail FindRightHand(Transform bossRoot)
+    {
+        if (bossRoot == null) return null;
+
+        Animator animator = bossRoot.GetComponentInChildren<Animator>();
+        Transform rightHand = (animator != null && animator.isHuman)
+            ? animator.GetBoneTransform(HumanBodyBones.RightHand)
+            : null;
+
+        BossSwordTrail[] trails = bossRoot.GetComponentsInChildren<BossSwordTrail>(true);
+
+        foreach (BossSwordTrail trail in trails)
+        {
+            if (rightHand == null || trail.transform.IsChildOf(rightHand)) return trail;
+        }
+
+        return (trails.Length > 0) ? trails[0] : null;
+    }
+
+    /// <summary>
     /// 지금 칼끝 위치(월드). 칼이 바닥에 닿는 자리에 VFX 를 낼 때 쓴다
     /// </summary>
     public Vector3 TipPosition => transform.TransformPoint(_bladeTipLocal);

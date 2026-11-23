@@ -42,6 +42,16 @@ public class PlayerCamera : MonoBehaviour
     [Header("무기 전환 구도 설정값")]
     [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
 
+    [Header("줌 펀치 설정값")]
+    [SerializeField] private float _zoomPunchInDuration = 0.08f;
+    [SerializeField] private float _zoomPunchOutDuration = 0.25f;
+
+    // 스킬 도약~내려찍기를 한 화면에 담도록 카메라를 잠깐 뒤로 뺐다가, 착지 순간 빠르게 되돌린다
+    [Header("스킬 와이드샷 설정값")]
+    [SerializeField] private float _skillWideDistanceOffset = 2.5f; // 뒤로 빼는 거리
+    [SerializeField] private float _skillWideOutTime = 0.35f;       // 뒤로 빠지는 시간
+    [SerializeField] private float _skillWideInTime = 0.8f;         // 착지 후 천천히 되돌아오는 시간
+
     private PlayerTargeting _playerTargeting;
     private InputAction _lookAction;
     private float _yaw;
@@ -49,6 +59,13 @@ public class PlayerCamera : MonoBehaviour
     private float _yawVelocity;
     private float _distanceVelocity;
     private float _distanceOffset;
+    private float _smoothedDistance;
+    private float _zoomPunchAmount;
+    private float _zoomPunchStartTime = float.NegativeInfinity;
+    private float _skillWideTarget;
+    private float _skillWideOffset;
+    private float _skillWideVelocity;
+    private float _skillWideSmoothTime;
 
     private Camera _mainCamera;
     private Transform _cameraTransform;
@@ -72,6 +89,7 @@ public class PlayerCamera : MonoBehaviour
         _mainCamera = Camera.main;
         _cameraTransform = _mainCamera.transform;
         _playerTargeting = GetComponent<PlayerTargeting>();
+        _smoothedDistance = _thirdPersonFollow.CameraDistance;
     }
 
     private void OnEnable()
@@ -202,12 +220,68 @@ public class PlayerCamera : MonoBehaviour
     // 전투 거리 단계에 맞춰 카메라 거리를 부드럽게 바꾼다
     private void UpdateCameraDistance()
     {
-        _thirdPersonFollow.CameraDistance = Mathf.SmoothDamp(
-            _thirdPersonFollow.CameraDistance,
+        _smoothedDistance = Mathf.SmoothDamp(
+            _smoothedDistance,
             GetTargetDistance(),
             ref _distanceVelocity,
             _distanceSmoothTime
         );
+
+        _skillWideOffset = Mathf.SmoothDamp(
+            _skillWideOffset,
+            _skillWideTarget,
+            ref _skillWideVelocity,
+            _skillWideSmoothTime
+        );
+
+        _thirdPersonFollow.CameraDistance = _smoothedDistance + _skillWideOffset - GetZoomPunchOffset();
+    }
+
+    public void BeginSkillWideShot()
+    {
+        BeginSkillWideShot(_skillWideDistanceOffset, _skillWideOutTime);
+    }
+
+    // 스킬마다 다른 거리·시간으로 카메라를 뒤로 뺀다 (쌍검 스킬처럼 범위가 넓으면 더 멀리)
+    public void BeginSkillWideShot(float distanceOffset, float outTime)
+    {
+        _skillWideTarget = distanceOffset;
+        _skillWideSmoothTime = outTime;
+    }
+
+    public void EndSkillWideShot()
+    {
+        EndSkillWideShot(_skillWideInTime);
+    }
+
+    public void EndSkillWideShot(float inTime)
+    {
+        _skillWideTarget = 0f;
+        _skillWideSmoothTime = inTime;
+    }
+
+    public void PlayZoomPunch(float amount)
+    {
+        _zoomPunchAmount = amount;
+        _zoomPunchStartTime = Time.time;
+    }
+
+    private float GetZoomPunchOffset()
+    {
+        float elapsed = Time.time - _zoomPunchStartTime;
+
+        if (elapsed < _zoomPunchInDuration)
+        {
+            return _zoomPunchAmount * Mathf.SmoothStep(0f, 1f, elapsed / _zoomPunchInDuration);
+        }
+
+        float outElapsed = elapsed - _zoomPunchInDuration;
+        if (outElapsed < _zoomPunchOutDuration)
+        {
+            return _zoomPunchAmount * Mathf.SmoothStep(1f, 0f, outElapsed / _zoomPunchOutDuration);
+        }
+
+        return 0f;
     }
 
     private float GetTargetDistance()

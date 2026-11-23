@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
     private Vector3 _finalPosition;
+    private float _verticalMotion; // 이번 프레임에 중력과 별도로 더할 세로 이동 (지형을 따라가는 돌진용)
 
     // 공격 순간 회전 값
     private Quaternion _attackTargetRotation;   // 공격 시작 순간에 저장한 목표 방향
@@ -55,9 +56,10 @@ public class PlayerMovement : MonoBehaviour
     private void LateUpdate()
     {
         ApplyGravity();
-        _finalPosition.y = _yVelocity * Time.deltaTime;
+        _finalPosition.y = (_yVelocity * Time.deltaTime) + _verticalMotion;
         _characterController.Move(_finalPosition);
         _finalPosition = Vector3.zero;
+        _verticalMotion = 0f;
     }
 
 
@@ -101,6 +103,17 @@ public class PlayerMovement : MonoBehaviour
     {
         deltaPosition.y = 0f;
         _finalPosition += deltaPosition;
+    }
+
+    // 정해진 경로를 지형 높이까지 맞춰 따라가는 이동 (쌍검 스킬 돌진).
+    // 세로 이동도 그대로 쓰고, 경사를 내려갈 때 중력 속도가 쌓이지 않게 바닥 속력으로 되돌린다.
+    // CharacterController.Move로 움직이므로 지형·벽을 뚫지 않는다
+    public void ApplyGroundFollowMotion(Vector3 deltaPosition)
+    {
+        _verticalMotion += deltaPosition.y;
+        deltaPosition.y = 0f;
+        _finalPosition += deltaPosition;
+        _yVelocity = _groundedVelocity;
     }
 
     public void ApplyKnockback(Vector3 displacement)
@@ -169,6 +182,7 @@ public class PlayerMovement : MonoBehaviour
         _characterController.enabled = true;
 
         _finalPosition = Vector3.zero;
+        _verticalMotion = 0f;
         _yVelocity = 0f;
         _attackRotationRemaining = 0f;
         _isMoving = false;

@@ -11,6 +11,7 @@ public class BossPatternTester : MonoBehaviour
     private const string IntervalMethodName = "PatternIntervalCoroutine";
     private const string StateMachineFieldName = "_stateMachine";
     private const string CurrentPhaseFieldName = "_currentPhase";
+    private const string LeftHandSwordFieldName = "_leftHandSword";
 
     private const float GuiMargin = 10f;
     private const float GuiWidth = 360f;
@@ -34,6 +35,7 @@ public class BossPatternTester : MonoBehaviour
 
     private const Key AutoModeKey = Key.F10;
     private const Key GroggyKey = Key.G;
+    private const Key PhaseTransitionKey = Key.P;
 
     [Header("테스트할 보스")]
     [SerializeField] private BossController _bossController;
@@ -49,6 +51,15 @@ public class BossPatternTester : MonoBehaviour
 
     // 그로기를 일으키기 위한 패링 누적 컴포넌트
     private ParryStack _parryStack;
+
+    // P 키로 1페이즈 체력을 없애 페이즈 전환을 일으키기 위한 보스 체력
+    private BossHealth _bossHealth;
+
+    // P 키로 페이즈 전환을 요청했지만 아직 전투 상태가 아니라 기다리는 중인지 확인용 변수
+    private bool _isPhaseTransitionRequested;
+
+    // 검 던지기를 2페이즈로 미리 볼 때 켜고, 끝나면 원래 페이즈에 맞게 되돌릴 왼손 검
+    private GameObject _leftHandSword;
 
     // G 키로 그로기를 요청했지만 아직 들어가지 못한 상태인지 확인용 변수
     private bool _isGroggyRequested;
@@ -98,6 +109,15 @@ public class BossPatternTester : MonoBehaviour
 
         _bossMove = _bossController.GetComponent<BossMove>();
         _parryStack = _bossController.GetComponent<ParryStack>();
+        _bossHealth = _bossController.GetComponent<BossHealth>();
+
+        FieldInfo leftHandSwordField = typeof(BossController).GetField(
+            LeftHandSwordFieldName,
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
+
+        _leftHandSword = (leftHandSwordField != null) ? leftHandSwordField.GetValue(_bossController) as GameObject : null;
+
         _intervalMethod = typeof(BossController).GetMethod(
             IntervalMethodName,
             BindingFlags.Instance | BindingFlags.NonPublic
@@ -145,9 +165,20 @@ public class BossPatternTester : MonoBehaviour
             return;
         }
 
+        if (keyboard[PhaseTransitionKey].wasPressedThisFrame)
+        {
+            RequestPhaseTransition();
+            return;
+        }
+
         if (_isGroggyRequested)
         {
             TryTriggerRequestedGroggy();
+        }
+
+        if (_isPhaseTransitionRequested)
+        {
+            TryTriggerRequestedPhaseTransition();
         }
 
         for (int i = 0; i < PatternKeys.Length; i++)
@@ -199,8 +230,9 @@ public class BossPatternTester : MonoBehaviour
 
         StopTestPattern();
 
-        // 패턴을 실행하면 예약해 둔 그로기는 취소한다
+        // 패턴을 실행하면 예약해 둔 그로기·페이즈 전환은 취소한다
         _isGroggyRequested = false;
+        _isPhaseTransitionRequested = false;
         _bossController.enabled = false;
 
         string phaseLabel = ApplySwordThrowPhase(patternType);
@@ -223,6 +255,7 @@ public class BossPatternTester : MonoBehaviour
         }
 
         _currentPhaseField.SetValue(_bossController, phase);
+        SetLeftHandSwordVisible(phase == BossPhase.Phase2);
 
         return (phase == BossPhase.Phase2) ? " (2페이즈: 오른손 → 왼손)" : " (1페이즈: 오른손)";
     }
@@ -234,6 +267,56 @@ public class BossPatternTester : MonoBehaviour
 
         _hasPhaseOverride = false;
         _currentPhaseField.SetValue(_bossController, _originalPhase);
+
+        // 2페이즈로 미리 본 검 던지기가 왼손 검을 켜 두므로, 원래 페이즈에 맞게 되돌린다
+        SetLeftHandSwordVisible(_originalPhase == BossPhase.Phase2);
+    }
+
+    private void SetLeftHandSwordVisible(bool isVisible)
+    {
+        if (_leftHandSword == null) return;
+
+        _leftHandSword.SetActive(isVisible);
+    }
+
+    // P 키 요청. 1페이즈 체력을 모두 깎아 실제 전환 연출(가짜 사망 → 일어나기 → 각성)을 일으킨다.
+    // 스폰 대기·그로기처럼 전투 상태가 아니면 예약해 두고, 전투 상태가 되는 순간 실행한다
+    private void RequestPhaseTransition()
+    {
+        if (_bossHealth == null) return;
+
+        if (_bossController.CurrentPhase == BossPhase.Phase2 || _bossHealth.IsPhase1Defeated)
+        {
+            SetStatus("이미 2페이즈이거나 전환 중입니다");
+            return;
+        }
+
+        // 전환은 컨트롤러가 켜져 있어야 진행되므로 자동 전투로 되돌린다
+        ReturnToAutoMode();
+
+        _isPhaseTransitionRequested = true;
+        TryTriggerRequestedPhaseTransition();
+    }
+
+    private void TryTriggerRequestedPhaseTransition()
+    {
+        if (!IsBossInCombat())
+        {
+            SetStatus("페이즈 전환 예약됨 (전투 상태가 되면 실행)");
+            return;
+        }
+
+        _isPhaseTransitionRequested = false;
+
+        Transform bossTransform = _bossController.transform;
+        _bossHealth.TakeDamage(new DamageInfo(
+            _bossHealth.CurrentHealth,
+            bossTransform.position + Vector3.up,
+            -bossTransform.forward,
+            false
+        ));
+
+        SetStatus("페이즈 전환 중 → 끝나면 2페이즈 자동 전투");
     }
 
     private IEnumerator RunPatternCoroutine(BossPatternType patternType, BossPatternBase pattern, string phaseLabel)
@@ -356,8 +439,9 @@ public class BossPatternTester : MonoBehaviour
         }
 
         builder.AppendLine("F10: 자동 전투");
-        builder.Append("G: 그로기");
-        _guideLineCount += 2;
+        builder.AppendLine("G: 그로기");
+        builder.Append("P: 페이즈 전환 (1페이즈 체력을 없애 2페이즈로)");
+        _guideLineCount += 3;
 
         _guideText = builder.ToString();
     }

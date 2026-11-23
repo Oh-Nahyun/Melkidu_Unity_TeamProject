@@ -28,7 +28,7 @@ public class PlayerTargeting : MonoBehaviour
     [SerializeField] private float _relockDelayAfterStealth = 1.5f;
 
     // 적 종류. 보스는 전투 구도를 먼 단계까지만 쓰고, 일반 몬스터는 고정 대상이 아니다
-    private enum EnemyRank
+    public enum EnemyRank
     {
         Normal,
         Elite,
@@ -299,8 +299,8 @@ public class PlayerTargeting : MonoBehaviour
         return bossMove != null && bossMove.IsStealthed;
     }
 
-    // 콜라이더가 살아 있는 적의 것인지 확인하고, 적의 기준 Transform과 종류를 돌려준다
-    private static bool TryGetLivingEnemy(Collider enemyCollider, out Transform enemy, out EnemyRank rank)
+    // 콜라이더가 살아 있는 적의 것인지 확인하고, 적의 기준 Transform과 종류를 돌려준다. 쌍검 스킬의 대상 찾기도 같은 기준을 쓴다
+    public static bool TryGetLivingEnemy(Collider enemyCollider, out Transform enemy, out EnemyRank rank)
     {
         EliteDamageable elite = enemyCollider.GetComponentInParent<EliteDamageable>();
         if (elite != null)
