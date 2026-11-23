@@ -14423,6 +14423,7 @@ GameObject:
   - component: {fileID: 8583435310614563524}
   - component: {fileID: 5072778874011617888}
   - component: {fileID: 605462669224352806}
+  - component: {fileID: 2598027295789579641}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14680,6 +14681,9 @@ MonoBehaviour:
   _dodgeJumpHeight: 1
   _dodgeLandingEndTiming: 0.7
   _maxDodgeLandingWaitTime: 2
+  _groundCheckHeight: 1
+  _groundCheckDistance: 3
+  _groundFollowSpeed: 12
 --- !u!114 &687259637072432484
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15046,6 +15050,28 @@ MonoBehaviour:
   _phase2AwakenCue: {fileID: 11400000, guid: 98f579027dad6284a818653b856b0001, type: 2}
   _dualSwordSummonCue: {fileID: 11400000, guid: 409938eb2168eb74991dbdd79689c20c, type: 2}
   _deathCue: {fileID: 11400000, guid: ac9084ba4b77f9d4a9358648b7cdcc5a, type: 2}
+--- !u!114 &2598027295789579641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03559729daebb644e982bd068de2830c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossFootGrounding
+  _footLength: 0.22
+  _toeClearance: 0
+  _plantedHeight: 0.12
+  _groundCheckUp: 0.6
+  _groundCheckDown: 1
+  _airborneHeight: 0.25
+  _maxPelvisDrop: 0.4
+  _pelvisSpeed: 2
+  _blendInSpeed: 25
+  _blendOutSpeed: 6
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
