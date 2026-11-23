@@ -12,8 +12,9 @@ public class EliteIntroVictim
     private static readonly int DeathTriggerHash = Animator.StringToHash("Death");
     private const int BaseLayerIndex = 0;
 
-    // 사망 모션(4.84초)에서 완전히 쓰러져 누운 시점(초). 밟히면 넘어지는 과정을 건너뛰고 이 자세에서 시작한다.
-    // 원래 디졸브 이벤트(2.56초)보다 앞이라 이벤트가 한 번 더 와도 디졸브는 한 번만 돈다.
+    // 사망 모션(NormalMonster_Death 상태 = NormalMonster_Death3 클립, 4.58초)에서 완전히 쓰러져 누운 시점(초). 약 2.1초부터 누워 있다.
+    // 밟히면 넘어지는 과정을 건너뛰고 이 자세에서 시작한다. 사망 클립을 바꾸면 이 값도 다시 맞춘다.
+    // 클립의 디졸브 이벤트(2.9초)보다 앞이라 이벤트가 한 번 더 와도 디졸브는 한 번만 돈다.
     private const float CrushedPoseTime = 2.3f;
 
     // 붙잡을 때 하던 동작(공격·피격 등)에서 이동 상태로 넘어가는 시간(초)
