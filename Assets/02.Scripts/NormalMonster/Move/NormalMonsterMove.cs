@@ -98,6 +98,9 @@ public class NormalMonsterMove : MonoBehaviour
     // stoppingDistance는 그 거리에서 감속을 시작할 뿐이라 더 파고들고, 장애물 회피를 켠 에이전트는 목적지까지 그대로 갔다.
     private void OnEnable()
     {
+        // 이전 생애에 죽어서 꺼 둔 에이전트를 다시 켠다. MonsterPool이 위치를 먼저 정한 뒤 켜므로 그 자리에서 시작한다.
+        _agent.enabled = true;
+
         _walkSpeed = _monster.WalkSpeed;
         _runSpeed = _monster.MoveSpeed;
         _stopDistance = _monster.AttackRange;
@@ -120,6 +123,10 @@ public class NormalMonsterMove : MonoBehaviour
 
     private void Update()
     {
+        // 죽어서 에이전트를 끈 뒤에는 움직이지 않는다.
+        if (!_agent.enabled)
+            return;
+
         UpdateMaxSpeed();
         UpdateKnockback();
 
@@ -217,6 +224,14 @@ public class NormalMonsterMove : MonoBehaviour
     private void ApplyAvoidancePriority()
     {
         _agent.avoidancePriority = _isAnchored ? AnchoredAvoidancePriority : _avoidancePriority;
+    }
+
+    // 죽었을 때 Dead 상태가 호출한다. 그 자리에 멈춘 뒤 NavMeshAgent를 꺼서, 다른 잡몹이 시체를 피하지 않고 지나가게 한다.
+    // 꺼진 에이전트는 다른 에이전트의 회피 대상이 아니다. 풀에서 다시 꺼내면 OnEnable에서 다시 켠다.
+    public void DisableForDeath()
+    {
+        Stop();
+        _agent.enabled = false;
     }
 
     // 추적·맴돌기·넉백을 끝내고 그 자리에서 멈춘다. 움직이는 중이 아니어도 호출할 수 있다.

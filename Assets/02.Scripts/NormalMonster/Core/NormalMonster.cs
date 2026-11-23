@@ -25,6 +25,9 @@ public class NormalMonster : MonoBehaviour
     // 기준 스케일 대비 이번 크기의 비율. 공격 거리에 곱한다.
     private float _sizeRatio = 1f;
 
+    // 살아 있을 때의 레이어(프리팹 값, Enemy). 죽으면 Corpse로 바꿨다가 풀에서 다시 꺼낼 때 되돌린다.
+    private int _aliveLayer;
+
     // 같은 몬스터의 이동·AI 컴포넌트가 기획 수치를 읽는 데 쓴다.
     // 크기에 따라 달라지는 값(체력·공격력·속도·공격 거리)은 Stat 대신 아래 프로퍼티로 읽는다.
     public NormalMonsterStat Stat => _stat;
@@ -49,20 +52,32 @@ public class NormalMonster : MonoBehaviour
     private void Awake()
     {
         _baseScale = transform.localScale;
+        _aliveLayer = gameObject.layer;
     }
 
     // 풀에서 다시 꺼낼 때마다 켜지므로, 처음 생성할 때뿐 아니라 재사용할 때도 크기를 다시 뽑고 체력을 채운다.
     // MonsterPool은 위치·회전과 활성화만 하고 몬스터 내부 상태는 건드리지 않는다.
+    // 이전 생애에 죽어 Corpse 레이어가 된 채 돌아왔어도 다시 맞고 부딪히도록 원래 레이어로 되돌린다.
     private void OnEnable()
     {
         ApplyRandomSize();
         _health = MaxHealth;
+        gameObject.layer = _aliveLayer;
     }
 
     // 피해량만큼 체력을 줄인다. 체력은 0 아래로 내려가지 않는다.
+    // 체력이 0이 되는 순간 Corpse 레이어로 바꿔, 사망 모션·디졸브 동안 플레이어·다른 몬스터·공격 판정과 부딪히지 않게 한다.
+    // Corpse 레이어는 바닥·지형하고만 부딪힌다(보스·엘리트와 같은 방식).
     public void DecreaseHealth(float amount)
     {
+        if (IsDead)
+            return;
+
         _health = Mathf.Max(0f, _health - amount);
+        if (IsDead)
+        {
+            gameObject.layer = Layers.Corpse;
+        }
     }
 
     // 크기 종류 표에서 하나를 골라 스케일과 배율을 정한다. 표가 비어 있으면 프리팹 스케일과 기본 능력치로 되돌린다.

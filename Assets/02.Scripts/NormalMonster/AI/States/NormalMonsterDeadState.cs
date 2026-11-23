@@ -19,6 +19,10 @@ public class NormalMonsterDeadState : INormalMonsterState
         // 웨이브는 사망한 순간 필드 수에서 뺀다. 풀 반납(디졸브 끝)까지 기다리지 않는다.
         _ai.ReportDeathToWave();
 
+        // 다른 잡몹이 사망 모션·디졸브 중인 시체를 비켜 가지 않고 지나가도록 NavMeshAgent를 끈다.
+        // 물리 충돌은 NormalMonster가 체력 0이 되는 순간 Corpse 레이어로 바꿔 이미 끊었다.
+        _ai.Move.DisableForDeath();
+
         // TODO: 공격 상태를 구현하면 진행 중인 공격 판정도 여기서 끊는다.
     }
 
