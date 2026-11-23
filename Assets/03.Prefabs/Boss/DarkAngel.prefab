@@ -14834,6 +14834,7 @@ MonoBehaviour:
   _vanishDelay: 1
   _hiddenDuration: 1
   _appearDistance: 6
+  _appearArcAngle: 180
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
   _maxStepWaitTime: 5
@@ -14883,6 +14884,7 @@ MonoBehaviour:
   _leftReleaseTiming: 0.1
   _swordSpeed: 18
   _swordRange: 25
+  _swordMissOvershoot: 3
   _swordHitRadius: 0.5
   _swordSpinSpeed: 1350
   _swordFlatRotationEuler: {x: 0, y: 0, z: 90}
@@ -14893,9 +14895,10 @@ MonoBehaviour:
   _swordTipTrailTime: 0.18
   _swordTipTrailWidth: 0.18
   _swordSmokeTrailPrefab: {fileID: 1234774189491327835, guid: 979315f7c2819084da51180a6145635b, type: 3}
-  _thrownSwordVanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
-  _swordReturnEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _swordDissolveMaterial: {fileID: 2100000, guid: eb2de40c1d78a834db2743736b323f29, type: 2}
+  _swordVanishDuration: 0.35
   _swordReturnDelay: 0.2
+  _swordAppearDuration: 0.35
   _swordThrowCue: {fileID: 11400000, guid: 200c6a29bc884d14c88a9720f8a7d7ca, type: 2}
   _thrownSwordSpinCue: {fileID: 11400000, guid: 710fcbb81b79c7247a5ce1e416b99799, type: 2}
 --- !u!114 &8602343757701234122
