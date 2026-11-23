@@ -47,9 +47,8 @@ public class EliteIntroDirector : MonoBehaviour
     // 무대 원점 뒤로 몇 m부터 볼지. 잡몹이 도망치기 시작하는 구간이다.
     private const float DetailSampleBehind = 2f;
 
-    // 무대를 놓아 볼 방향 후보(도). 0 = 게임 카메라가 보는 방향.
-    // 연출이 끝나고 돌아온 카메라가 엘리트를 바로 보도록 앞쪽 후보를 먼저 쓰고, 덤불이 같으면 앞쪽을 고른다.
-    private static readonly float[] StageDirectionCandidates = { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 135f, -135f, 180f };
+    // 무대 방향 후보(도, 0 = 게임 카메라 정면). 복귀할 때 카메라가 크게 돌지 않도록 정면 ±60° 안에서만 고른다.
+    private static readonly float[] StageDirectionCandidates = { 0f, 20f, -20f, 40f, -40f, 60f, -60f };
 
     [SerializeField]
     private EliteIntroRig _rigPrefab;
@@ -188,9 +187,7 @@ public class EliteIntroDirector : MonoBehaviour
         _currentRig.Play(timeline, elite, _victims, FindBrain());
     }
 
-    // 연출 첫 컷에서 플레이어 몸과 게임 카메라 시점을 무대(엘리트가 떨어질 곳) 쪽으로 돌려 두고, 연출 동안 제자리 회전을 막는다.
-    // 첫 컷이 바뀌는 순간이라 도는 모습은 보이지 않는다. 발치 샷에서 엘리트와 마주 선 플레이어가 보이고,
-    // 연출이 끝나 게임 카메라로 돌아올 때도 카메라가 엘리트 쪽을 보고 있어 크게 돌며 꼬이지 않는다.
+    // 첫 컷에서 플레이어 몸을 무대 쪽으로 돌리고, 연출 동안 제자리 회전을 막는다.
     private void HoldPlayerFacing(Transform player, Vector3 stageOrigin)
     {
         _playerTurn = player.GetComponentInChildren<PlayerTurn>();
@@ -203,12 +200,6 @@ public class EliteIntroDirector : MonoBehaviour
         toStage.y = 0f;
         if (toStage.sqrMagnitude < MinDirectionSqrMagnitude)
             return;
-
-        PlayerCamera playerCamera = player.GetComponentInChildren<PlayerCamera>();
-        if (playerCamera != null)
-        {
-            playerCamera.LookToward(toStage);
-        }
 
         PlayerMovement movement = player.GetComponentInChildren<PlayerMovement>();
         if (movement != null)
