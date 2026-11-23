@@ -297,6 +297,7 @@ public class PlayerController : MonoBehaviour
         int hitEnemyCount = _playerSkill.PerformSlamHit(out Vector3 impactPoint);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
         _playerGameFeel.PlaySkillImpact(impactPoint);
+        _playerSound.PlaySkillFinal();
     }
 
     private void OnSkillCameraWide()
@@ -304,6 +305,7 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
         _playerGameFeel.PlaySkillWideShot();
+        _playerSound.BlendSkillToUpper();
     }
 
     private void OnDualBladeSkillClonesSummoned(IReadOnlyList<Pose> clonePoses)
@@ -458,6 +460,7 @@ public class PlayerController : MonoBehaviour
                 _playerSkill.StartSkill();
                 _playerGameFeel.StartSkill();
                 _playerHealth.BeginSkillInvincible();
+                _playerSound.StartSkillSound();
                 break;
             case PlayerState.DualBladeSkill:
                 _playerCombat.EndAttackPress();
@@ -511,6 +514,7 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Skill:
                 _playerGameFeel.EndSkill();
                 _playerHealth.EndSkillInvincible();
+                _playerSound.EndSkillSound();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
