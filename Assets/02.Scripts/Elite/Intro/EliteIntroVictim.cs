@@ -118,6 +118,17 @@ public class EliteIntroVictim
         }
     }
 
+    // 밟혀 쓰러진 몸을 연출 구도에 맞는 자리로 옮긴다. 컷이 바뀌는 순간에만 부른다.
+    // 놓아준 뒤에는 NavMeshAgent가 위치를 정하므로 Transform이 아니라 Warp로 옮긴다. 죽은 잡몹은 바라보기 회전을 하지 않는다.
+    public void PlaceCrushed(Vector3 position, Quaternion rotation)
+    {
+        if (_isCaptured || _monster == null || !_monster.gameObject.activeInHierarchy || !_monster.IsDead)
+            return;
+
+        _agent.Warp(EliteIntroRig.GetNearestNavMeshPoint(position));
+        Body.rotation = rotation;
+    }
+
     private void Release()
     {
         _isCaptured = false;

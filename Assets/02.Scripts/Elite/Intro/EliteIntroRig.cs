@@ -111,6 +111,22 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
     [SerializeField]
     private bool _canHideGrass = true;
 
+    [Tooltip("발치 샷에서 주 잡몹이 쓰러져 있을 자리(리그 로컬, m). 사망 자세는 뒤로 넘어지므로 몸통 가운데가 엘리트 오른발 아래 오게 발 쪽으로 비켜 둔다")]
+    [SerializeField]
+    private Vector3 _crushedLeadPosition = new Vector3(-0.7f, 0f, 3.66f);
+
+    [Tooltip("발치 샷에서 주 잡몹이 바라보는 방향(리그 로컬 Y 회전, 도). -90이면 왼쪽을 보고 오른쪽으로 넘어져 화면을 가로지른다")]
+    [SerializeField]
+    private float _crushedLeadYaw = -90f;
+
+    [Tooltip("발치 샷에서 나머지 잡몹이 쓰러져 있을 자리(리그 로컬, m). 엘리트 뒤 왼쪽에 두고, 세 번째부터는 좌우를 번갈아 둔다")]
+    [SerializeField]
+    private Vector3 _crushedSidePosition = new Vector3(-1.5f, 0f, 5f);
+
+    [Tooltip("나머지 잡몹이 바라보는 방향(리그 로컬 Y 회전, 도). 왼쪽 자리에서는 바깥(왼쪽)으로 넘어지게 오른쪽을 본다")]
+    [SerializeField]
+    private float _crushedSideYaw = 90f;
+
     [Tooltip("밟는 순간 화면 전체가 멈추는 시간(실제 시간, 초)")]
     [SerializeField, Min(0f)]
     private float _stompHitStop = 0.08f;
@@ -292,6 +308,9 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
                 break;
             case EliteIntroCueType.ShowGrass:
                 ShowGrass();
+                break;
+            case EliteIntroCueType.PlaceCrushedVictims:
+                PlaceCrushedVictims();
                 break;
         }
     }
@@ -609,6 +628,39 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
         _hiddenGrassTerrains.Clear();
         _detailDistances.Clear();
         _treeDistances.Clear();
+    }
+
+    // 밟힌 잡몹은 사망 자세대로 뒤로(도망치던 반대쪽, 발치 카메라 쪽) 넘어져 카메라 바로 옆에 눕는다.
+    // 발치 샷으로 바뀌는 순간 쓰러진 몸을 엘리트 오른발 아래 화면 가로 방향으로 옮겨, 발을 중심으로 화면을 채우게 한다.
+    private void PlaceCrushedVictims()
+    {
+        for (int i = 0; i < _victims.Count; i++)
+        {
+            GetCrushedPlacement(i, out Vector3 localPosition, out float localYaw);
+            Vector3 position = OnGround(transform.TransformPoint(localPosition));
+            Quaternion rotation = transform.rotation * Quaternion.Euler(0f, localYaw, 0f);
+            _victims[i].PlaceCrushed(position, rotation);
+        }
+    }
+
+    // 주 잡몹은 오른발 아래, 나머지는 엘리트 뒤 왼쪽부터 좌우를 번갈아 둔다(오른쪽 자리는 X와 방향을 뒤집는다).
+    private void GetCrushedPlacement(int index, out Vector3 localPosition, out float localYaw)
+    {
+        if (index == 0)
+        {
+            localPosition = _crushedLeadPosition;
+            localYaw = _crushedLeadYaw;
+            return;
+        }
+
+        bool isLeft = index % 2 == 1;
+        localPosition = _crushedSidePosition;
+        localYaw = _crushedSideYaw;
+        if (!isLeft)
+        {
+            localPosition.x = -localPosition.x;
+            localYaw = -localYaw;
+        }
     }
 
     private void CrushVictims()

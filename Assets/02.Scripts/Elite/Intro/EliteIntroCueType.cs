@@ -20,5 +20,8 @@ public enum EliteIntroCueType
     HideGrass,
 
     // 숨긴 지형 풀을 되돌린다. 컷이 바뀌는 순간에 건다.
-    ShowGrass
+    ShowGrass,
+
+    // 밟혀 쓰러진 잡몹을 발치 샷 구도에 맞는 자리(엘리트 오른발 아래, 화면 가로)로 옮긴다. 컷이 바뀌는 순간에 건다.
+    PlaceCrushedVictims
 }

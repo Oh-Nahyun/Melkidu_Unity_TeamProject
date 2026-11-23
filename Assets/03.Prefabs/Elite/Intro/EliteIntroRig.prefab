@@ -262,8 +262,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1976205985379913497}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.05292092, y: -0.04350368, z: -0.0023076823, w: 0.997648}
-  m_LocalPosition: {x: 0.9, y: 0.3, z: 2.7}
+  m_LocalRotation: {x: 0.08260736, y: -0.17147045, z: 0.014430033, w: 0.9816138}
+  m_LocalPosition: {x: 0.6, y: 0.35, z: 2.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -434,6 +434,8 @@ MonoBehaviour:
   - {fileID: 7223205182553115534}
   - {fileID: 1296238980845882944}
   - {fileID: 1122534951567248933}
+  _followGround: 1
+  _cameraGroundClearance: 0.4
   _letterboxTop: {fileID: 5604377088480635846}
   _letterboxBottom: {fileID: 4978115358390633132}
   _letterbox: 0
@@ -445,6 +447,10 @@ MonoBehaviour:
   _stompVfxLifetime: 3
   _crushFlattenScale: 0.5
   _canHideGrass: 1
+  _crushedLeadPosition: {x: -0.7, y: 0, z: 3.66}
+  _crushedLeadYaw: -90
+  _crushedSidePosition: {x: -1.5, y: 0, z: 5}
+  _crushedSideYaw: 90
   _stompHitStop: 0.08
   _roarShake: {fileID: 11400000, guid: 3ec3030dc9dfc8b47b78f6d0dfd56510, type: 2}
   _roarSound: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}

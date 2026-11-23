@@ -120,13 +120,13 @@ public static class EliteIntroBuilder
 
     private static readonly Vector3 CamLowPosition = new Vector3(0.8f, 0.6f, 8.5f);
 
-    // 발치 샷: 착지한 엘리트의 오른쪽 뒤, 바닥 가까이에서 플레이어 쪽을 본다.
-    // 화면 왼쪽에 엘리트 다리와 밟힌 잡몹이 크게, 가운데 멀리 플레이어가 작게 들어온다.
-    // 바라보는 점의 Z는 EliteIntroDirector._stageDistance(플레이어까지 거리) 기본값과 같다. 고정 방향이라 따라가지 않는다.
-    // 샷이 길어 정지 화면처럼 보이지 않도록 디졸브 동안 엘리트 발 쪽으로 아주 조금 다가간다.
-    private static readonly Vector3 CamFeetPosition = new Vector3(0.9f, 0.3f, 2.7f);
-    private static readonly Vector3 CamFeetEnd = new Vector3(0.8f, 0.28f, 3.0f);
-    private static readonly Vector3 FeetLookPoint = new Vector3(0f, 1.4f, 13f);
+    // 발치 샷: 엘리트 오른발(리그 로컬 약 (0.2, 0, 3.66)) 1.1m 뒤, 바닥 가까이에서 오른발을 겨눈다.
+    // 밟힌 잡몹은 EliteIntroRig가 오른발 아래 화면 가로 방향으로 눕혀 두므로, 발을 중심으로 잡몹이 화면을 가로로 채운다.
+    // 카메라를 발보다 조금 오른쪽(X 0.6)에 두어 멀리 선 플레이어(리그 +Z)가 엘리트 몸에 가리지 않고 화면 오른쪽 위에 작게 남는다.
+    // 샷이 길어 정지 화면처럼 보이지 않도록 디졸브 동안 발 쪽으로 아주 조금 다가간다. 고정 방향이라 따라가지 않는다.
+    private static readonly Vector3 CamFeetPosition = new Vector3(0.6f, 0.35f, 2.55f);
+    private static readonly Vector3 CamFeetEnd = new Vector3(0.55f, 0.33f, 2.7f);
+    private static readonly Vector3 FeetLookPoint = new Vector3(0.2f, 0.15f, 3.66f);
 
     // 포효 샷: 플레이어 쪽(앞 왼쪽) 바닥 가까이에서 올려다보며 천천히 다가간다. 게임 카메라와 같은 방향이라 복귀가 짧다.
     private static readonly Vector3 CamRoarStart = new Vector3(-1.4f, 0.4f, 8.8f);
@@ -675,6 +675,7 @@ public static class EliteIntroBuilder
                 AddSlowCue(track, StompTime - LeapSlowLead, LeapSlowScale, LeapSlowDuration);
                 AddCue(track, StompTime, EliteIntroCueType.Stomp);
                 AddCue(track, FeetShotTime, EliteIntroCueType.HideGrass);
+                AddCue(track, FeetShotTime, EliteIntroCueType.PlaceCrushedVictims);
                 AddCue(track, LeapRoarShotTime, EliteIntroCueType.ShowGrass);
                 AddCue(track, LeapRoarTime, EliteIntroCueType.Roar);
                 break;
