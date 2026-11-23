@@ -36,6 +36,7 @@ GameObject:
   - component: {fileID: 908149346230320800}
   - component: {fileID: 6949998952375784136}
   - component: {fileID: 7469406125980391558}
+  - component: {fileID: 6018269988149250080}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -626,7 +627,7 @@ MonoBehaviour:
   _dualSkillHitStopDuration: 0.03
   _dualSkillHitStopTimeScale: 0.1
   _dualSkillFinishShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
-  _dualSkillFinishHitStopDuration: 0.07
+  _dualSkillFinishHitStopDuration: 0.25
   _dualSkillFinishHitStopTimeScale: 0.05
   _dualSkillFinishZoomPunch: 0.5
 --- !u!114 &2624494136285280001
@@ -930,9 +931,20 @@ MonoBehaviour:
   _darkenStrength: 0.55
   _darkenFadeTime: 0.2
   _lineRevealTime: 0.08
-  _releaseTime: 0.35
-  _releaseFlash: 0.25
+  _releaseTime: 0.45
+  _releaseFlash: 0.05
   _fadeOutTime: 0.3
+  _swellTime: 0.05
+  _exposureTime: 0.06
+  _bleachTime: 0.05
+  _tearTime: 0.11
+  _seamCoolTime: 0.3
+  _sparkPrefab: {fileID: 6281731500362468018, guid: 2056eb856f0c62c4b8c6d463c13d3cb0, type: 3}
+  _sparksPerLine: 40
+  _sparkDistance: 1.5
+  _minSparkSpeed: 1.5
+  _maxSparkSpeed: 5
+  _sparkScatter: 0.35
   _minCutAngle: 15
   _maxCutAngle: 70
   _minCornerLineLength: 0.6
@@ -941,6 +953,28 @@ MonoBehaviour:
   _minLineWidthRatio: 0.8
   _minSweepWidthRatio: 1.2
   _maxSweepWidthRatio: 2
+--- !u!114 &6018269988149250080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57a404f63509c42489b38af598fec0f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScreenShatter
+  _material: {fileID: 2100000, guid: 0c4241d6242843e469dc25a6971ce033, type: 2}
+  _pieceDistance: 1
+  _crackSeparation: 0.004
+  _minSpreadSpeed: 0.15
+  _maxSpreadSpeed: 0.45
+  _gravity: 1.5
+  _maxTiltSpeed: 70
+  _maxSpinSpeed: 30
+  _minRecedeSpeed: 0.05
+  _maxRecedeSpeed: 0.3
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0

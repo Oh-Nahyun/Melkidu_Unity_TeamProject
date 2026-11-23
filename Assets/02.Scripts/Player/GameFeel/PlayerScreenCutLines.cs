@@ -2,17 +2,36 @@ using UnityEngine;
 
 // 쌍검 스킬 화면 절단선.
 // 스킬이 시작되면 화면 가장자리를 어둡게 하고, 돌진 구간(5번)마다 화면을 가로지르는 진홍 대각선(그림자 포함)을 쌓는다.
-// 일괄 절단 순간 모든 선을 경계로 화면이 어긋나며 섬광이 터진 뒤 사라진다.
+// 일괄 절단은 선이 부풀고 → 노출 과다 → 고대비 탈색 → 절단 순간 찍어 둔 화면 스냅샷이 모든 선을 경계로 조각나
+// 틈이 벌어졌다가 떨어져 나가며(PlayerScreenShatter) 실제 화면이 드러난다. 틈은 검붉게 식고 불꽃이 튄다.
 // 메인 카메라 앞에 쿼드 한 장을 붙여 PlayerScreenCut 셰이더로 화면 전체에 그린다. 시간은 히트스톱과 무관하게 실제 시간으로 흐른다
+[RequireComponent(typeof(PlayerScreenShatter))]
 public class PlayerScreenCutLines : MonoBehaviour
 {
     [SerializeField] private Material _material;            // PlayerScreenCut 셰이더 머티리얼 (실행 중에는 사본을 쓴다)
     [SerializeField] private float _darkenStrength = 0.55f; // 스킬 동안 가장자리 어둠의 세기
     [SerializeField] private float _darkenFadeTime = 0.2f;
     [SerializeField] private float _lineRevealTime = 0.08f;  // 선이 가운데부터 화면 끝까지 그어지는 시간
-    [SerializeField] private float _releaseTime = 0.35f;     // 일괄 절단 때 화면이 어긋났다가 돌아오는 시간
+    [SerializeField] private float _releaseTime = 0.35f;     // 일괄 절단 때 화면 조각이 떨어져 나가 원래 화면이 돌아오는 시간
     [SerializeField] private float _releaseFlash = 0.45f;    // 일괄 절단 섬광의 가장 진한 불투명도
     [SerializeField] private float _fadeOutTime = 0.3f;      // 끝난 뒤 선이 사라지는 시간
+
+    // 일괄 절단 순서: 선이 부풂 → 노출 과다 → 고대비 탈색 → 화면 조각의 틈이 벌어진 채 멈춤 → 조각이 떨어짐(_releaseTime) → 틈이 식으며 잔광
+    [Header("일괄 절단 타이밍")]
+    [SerializeField] private float _swellTime = 0.05f;    // 절단 직전 선이 굵고 밝아지는 시간
+    [SerializeField] private float _exposureTime = 0.06f; // 화면이 하얗게 날아가는 시간
+    [SerializeField] private float _bleachTime = 0.05f;   // 채도가 빠지고 명암이 강해지는 시간
+    [SerializeField] private float _tearTime = 0.11f;     // 화면 조각 사이 틈이 벌어진 채 멈춰 있는 시간
+    [SerializeField] private float _seamCoolTime = 0.4f;  // 조각이 떨어지기 시작한 뒤 틈의 빛이 진홍에서 검붉게 식어 꺼지는 시간
+
+    // 화면이 조각나는 순간 절단선을 따라 튀는 불꽃. 카메라 앞 일정 거리의 월드 공간에 뿌린다
+    [Header("절단면 불꽃")]
+    [SerializeField] private ParticleSystem _sparkPrefab;
+    [SerializeField] private int _sparksPerLine = 40;
+    [SerializeField] private float _sparkDistance = 1.5f; // 카메라에서 불꽃을 뿌릴 거리
+    [SerializeField] private float _minSparkSpeed = 1.5f;
+    [SerializeField] private float _maxSparkSpeed = 5f;
+    [SerializeField] private float _sparkScatter = 0.35f; // 선 방향 속도에 섞는 무작위 방향 비율
 
     [Header("선 배치")]
     [SerializeField] private float _minCutAngle = 15f;         // 수평 기준 선 기울기 범위(도). 이 범위 안에서 무작위로 고른다
@@ -61,11 +80,14 @@ public class PlayerScreenCutLines : MonoBehaviour
     private static readonly int LineCountId = Shader.PropertyToID("_LineCount");
     private static readonly int LineAlphaId = Shader.PropertyToID("_LineAlpha");
     private static readonly int DarkenId = Shader.PropertyToID("_Darken");
-    private static readonly int ReleaseId = Shader.PropertyToID("_Release");
     private static readonly int FlashId = Shader.PropertyToID("_Flash");
     private static readonly int CutTimeId = Shader.PropertyToID("_CutTime");
     private static readonly int LineWidthsId = Shader.PropertyToID("_LineWidths");
     private static readonly int LineSweepsId = Shader.PropertyToID("_LineSweeps");
+    private static readonly int SwellId = Shader.PropertyToID("_Swell");
+    private static readonly int ExposureId = Shader.PropertyToID("_Exposure");
+    private static readonly int BleachId = Shader.PropertyToID("_Bleach");
+    private static readonly int SeamHeatId = Shader.PropertyToID("_SeamHeat");
 
     private readonly Vector4[] _lines = new Vector4[MaxLines];
     private readonly float[] _lineWidths = new float[MaxLines]; // 선마다 굵기 배율 (최소 비율~1)
@@ -74,11 +96,15 @@ public class PlayerScreenCutLines : MonoBehaviour
     private readonly Vector4[] _lineSweeps = new Vector4[MaxLines];
     private readonly float[] _lineStartTimes = new float[MaxLines];
     private readonly Vector2[] _lineMiddles = new Vector2[MaxLines]; // 화면 안에 그어진 선의 가운데 (화면 비율 공간)
+    private readonly Vector2[] _lineStarts = new Vector2[MaxLines];  // 화면 안에 그어진 선의 양 끝 (화면 비율 공간, 불꽃 위치용)
+    private readonly Vector2[] _lineEnds = new Vector2[MaxLines];
     private readonly CutEdgeType[] _edgeTypes = new CutEdgeType[MaxLines];
 
+    private PlayerScreenShatter _playerScreenShatter;
     private Camera _camera;
     private GameObject _quad;
     private Material _materialInstance;
+    private ParticleSystem _sparks;
     private int _lineCount;
     private float _firstSlopeSign; // 스킬마다 바뀌는 첫 선 방향 (1: '/', -1: '\')
     private float _darken;
@@ -87,11 +113,18 @@ public class PlayerScreenCutLines : MonoBehaviour
     private float _releaseStartTime = float.NegativeInfinity;
     private bool _isActive;
     private bool _isFadingOut;
+    private bool _hasShattered; // 이번 일괄 절단에서 화면 조각 분리를 이미 시작했는지
+
+    private void Awake()
+    {
+        _playerScreenShatter = GetComponent<PlayerScreenShatter>();
+    }
 
     private void OnDestroy()
     {
         if (_materialInstance != null) Destroy(_materialInstance);
         if (_quad != null) Destroy(_quad);
+        if (_sparks != null) Destroy(_sparks.gameObject);
     }
 
     // 스킬 시작: 선을 비우고 화면을 어둡게 한다
@@ -168,6 +201,8 @@ public class PlayerScreenCutLines : MonoBehaviour
 
         _lines[_lineCount] = new Vector4(origin.x / aspect, origin.y, bestAngle, 0f);
         _lineMiddles[_lineCount] = bestMiddle;
+        _lineStarts[_lineCount] = bestStart;
+        _lineEnds[_lineCount] = bestEnd;
         _lineWidths[_lineCount] = Random.Range(_minLineWidthRatio, 1f);
         float sweepWidthRatio = Random.Range(_minSweepWidthRatio, _maxSweepWidthRatio);
         _lineSweeps[_lineCount] = new Vector4(startAlong, endAlong, Time.unscaledTime, sweepWidthRatio);
@@ -210,6 +245,12 @@ public class PlayerScreenCutLines : MonoBehaviour
         float toHigh = (size - position) / direction;
         tMin = Mathf.Max(tMin, Mathf.Min(toLow, toHigh));
         tMax = Mathf.Min(tMax, Mathf.Max(toLow, toHigh));
+    }
+
+    // value가 [start, start + duration) 구간 안에 있는지
+    private static bool IsBetween(float value, float start, float duration)
+    {
+        return value >= start && value < start + duration;
     }
 
     // 반대편 테두리끼리 잇거나, 이웃한 테두리를 잇더라도 충분히 길어야 한다 (모서리만 자르는 짧은 선 제외).
@@ -270,12 +311,14 @@ public class PlayerScreenCutLines : MonoBehaviour
         return nearest;
     }
 
-    // 일괄 절단: 화면이 선을 따라 어긋나며 섬광이 터지고, 이어서 모두 사라진다
+    // 일괄 절단: 지금 화면을 스냅샷으로 찍어 두고, 노출·탈색 뒤 그 스냅샷이 선을 따라 조각나 떨어진다
     public void Release()
     {
         if (!_isActive) return;
 
+        _playerScreenShatter.Capture();
         _releaseStartTime = Time.unscaledTime;
+        _hasShattered = false;
         _isFadingOut = true;
         _darkenTarget = 0f;
     }
@@ -285,6 +328,7 @@ public class PlayerScreenCutLines : MonoBehaviour
     {
         if (!_isActive) return;
 
+        _playerScreenShatter.Stop();
         _isFadingOut = true;
         _darkenTarget = 0f;
     }
@@ -303,9 +347,28 @@ public class PlayerScreenCutLines : MonoBehaviour
             _lines[i].w = Mathf.Clamp01((now - _lineStartTimes[i]) / Mathf.Max(_lineRevealTime, Mathf.Epsilon));
         }
 
-        float releaseProgress = Mathf.Clamp01((now - _releaseStartTime) / Mathf.Max(_releaseTime, Mathf.Epsilon));
-        bool isReleasing = releaseProgress < 1f;
-        float release = isReleasing ? 1f - releaseProgress : 0f;
+        // 일괄 절단 경과 시간. 절단 전·스킬이 끊긴 경우엔 시작 시각이 -∞라 +∞가 되어 모든 단계 값이 0이 된다
+        float elapsed = now - _releaseStartTime;
+        float exposureStart = _swellTime;
+        float bleachStart = exposureStart + _exposureTime;
+        float tearStart = bleachStart + _bleachTime;
+        float fallStart = tearStart + _tearTime;
+        float fallEnd = fallStart + _releaseTime;
+
+        float swell = Mathf.Clamp01(elapsed / Mathf.Max(_swellTime, Mathf.Epsilon)) * (elapsed < tearStart ? 1f : 0f);
+        float exposure = IsBetween(elapsed, exposureStart, _exposureTime) ? 1f : 0f;
+        float bleach = IsBetween(elapsed, bleachStart, _bleachTime) ? 1f : 0f;
+        float heat = elapsed < tearStart ? 0f : 1f - Mathf.Clamp01((elapsed - fallStart) / Mathf.Max(_seamCoolTime, Mathf.Epsilon));
+        bool isReleasing = elapsed < fallEnd;
+
+        // 조각 분리 시작: 선은 스냅샷 조각에 찍혀 함께 떨어지므로 화면 위의 선은 바로 지운다
+        if (!_hasShattered && isReleasing && elapsed >= tearStart)
+        {
+            _hasShattered = true;
+            _lineAlpha = 0f;
+            _playerScreenShatter.Play(_lines, _lineCount, _tearTime, _releaseTime);
+            EmitSparks();
+        }
 
         // 절단 중에는 선을 또렷하게 두고, 그 뒤에 사라지게 한다
         if (_isFadingOut && !isReleasing)
@@ -319,15 +382,51 @@ public class PlayerScreenCutLines : MonoBehaviour
         _materialInstance.SetFloat(LineCountId, _lineCount);
         _materialInstance.SetFloat(LineAlphaId, _lineAlpha);
         _materialInstance.SetFloat(DarkenId, _darken);
-        _materialInstance.SetFloat(ReleaseId, release);
-        _materialInstance.SetFloat(FlashId, release * release * _releaseFlash);
+        _materialInstance.SetFloat(FlashId, heat * heat * _releaseFlash); // 달아오른 틈이 주변을 비추는 빛. 틈과 함께 식는다
+        _materialInstance.SetFloat(SwellId, swell);
+        _materialInstance.SetFloat(ExposureId, exposure);
+        _materialInstance.SetFloat(BleachId, bleach);
+        _materialInstance.SetFloat(SeamHeatId, heat);
         _materialInstance.SetFloat(CutTimeId, now); // 선 밝기 흐름도 히트스톱과 무관하게 움직인다
 
-        if (_isFadingOut && !isReleasing && _lineAlpha <= 0f && _darken <= 0f)
+        if (_isFadingOut && !isReleasing && _lineAlpha <= 0f && _darken <= 0f && heat <= 0f)
         {
             _isActive = false;
             _quad.SetActive(false);
         }
+    }
+
+    // 화면에 그어진 선마다 선을 카메라 앞 월드 위치로 옮기고, 그 위에서 선 방향 양쪽으로 불꽃을 튀긴다
+    private void EmitSparks()
+    {
+        if (_sparkPrefab == null || _sparksPerLine <= 0) return;
+
+        if (_sparks == null) _sparks = Instantiate(_sparkPrefab);
+
+        float aspect = _camera.aspect;
+        var emitParams = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+
+        for (int i = 0; i < _lineCount; i++)
+        {
+            Vector3 start = ToSparkWorldPoint(_lineStarts[i], aspect);
+            Vector3 end = ToSparkWorldPoint(_lineEnds[i], aspect);
+            Vector3 along = (end - start).normalized;
+
+            for (int j = 0; j < _sparksPerLine; j++)
+            {
+                float side = Random.value < 0.5f ? 1f : -1f;
+                Vector3 direction = ((along * side) + (Random.insideUnitSphere * _sparkScatter)).normalized;
+                emitParams.position = Vector3.Lerp(start, end, Random.value);
+                emitParams.velocity = direction * Random.Range(_minSparkSpeed, _maxSparkSpeed);
+                _sparks.Emit(emitParams, 1);
+            }
+        }
+    }
+
+    // 화면 비율 공간의 점을 카메라에서 _sparkDistance 떨어진 월드 위치로 바꾼다
+    private Vector3 ToSparkWorldPoint(Vector2 screenPoint, float aspect)
+    {
+        return _camera.ViewportToWorldPoint(new Vector3(screenPoint.x / aspect, screenPoint.y, _sparkDistance));
     }
 
     // 메인 카메라 바로 앞에 화면을 덮는 쿼드를 처음 한 번 만든다
