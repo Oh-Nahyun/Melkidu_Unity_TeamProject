@@ -112,6 +112,12 @@ public class BossController : MonoBehaviour
     public BossPhase CurrentPhase => _currentPhase;
 
     /// <summary>
+    /// 페이즈 전환 연출(가짜 사망 → 일어나기 → 양손 검 각성)이 모두 끝나고 2페이즈 전투에 들어갈 때 발생할 액션.
+    /// 2페이즈 체력·패링 누적이 새로 채워진 뒤에 발생하므로, 보스 UI 를 다시 띄울 때 쓴다
+    /// </summary>
+    public event System.Action Phase2CombatStarted;
+
+    /// <summary>
     /// 보스 스폰 시 실행되는 코루틴
     /// </summary>
     private Coroutine _spawnCoroutine;
@@ -580,6 +586,8 @@ public class BossController : MonoBehaviour
 
         _phaseTransitionCoroutine = null;
         _stateMachine.ChangeState(BossState.Combat);
+
+        Phase2CombatStarted?.Invoke();
     }
 
     // 사망 동작은 쓰러진 자리·방향이 일어나기 동작의 첫 자세와 달라서, 엉덩이 위치와 머리 방향이 맞도록 보스를 옮긴다
