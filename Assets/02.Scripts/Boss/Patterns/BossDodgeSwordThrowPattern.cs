@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BossDodgeSwordThrowPattern : BossPatternBase
@@ -18,8 +19,11 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("검 속도")]
     [SerializeField, Min(0f)] private float _swordSpeed = 18f;
 
-    [Header("검 사거리")]
+    [Header("검 최대 사거리")]
     [SerializeField, Min(0f)] private float _swordRange = 25f;
+
+    [Header("빗나간 검이 플레이어를 지나 더 날아가는 거리 (m). 이만큼 지나면 그 자리에서 사라진다 (사거리보다 멀리는 안 간다)")]
+    [SerializeField, Min(0f)] private float _swordMissOvershoot = 3f;
 
     [Header("검 피격 판정 반지름")]
     [SerializeField, Min(0f)] private float _swordHitRadius = 0.5f;
@@ -51,6 +55,23 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("날아가는 검 뒤에 남는 검은 연기 꼬리 (비워두면 없음. 반복, World 시뮬레이션, Stop Action = Destroy)")]
     [SerializeField] private ParticleSystem _swordSmokeTrailPrefab;
 
+    [Header("검이 사라지고 다시 생겨날 때 쓰는 디졸브 머티리얼 (Elite/DissolveLit 셰이더, 예: M_BossSwordDissolve). 비워두면 바로 사라지고 나타난다")]
+    [SerializeField] private Material _swordDissolveMaterial;
+
+    [Header("던진 검이 가장자리부터 타들어 가며 사라지는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _swordVanishDuration = 0.35f;
+
+    [Header("던진 검이 사라지기 시작한 뒤 손에 검이 생겨나기 시작할 때까지의 시간 (초)")]
+    [SerializeField, Min(0f)] private float _swordReturnDelay = 0.2f;
+
+    [Header("손에 검이 생겨나는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _swordAppearDuration = 0.35f;
+
+    [Header("효과음 : 검 던지기, 회전하며 날아가는 검(반복). 회피음은 BossSound 가 낸다")]
+    [SerializeField] private SoundCue _swordThrowCue;
+
+    [SerializeField] private SoundCue _thrownSwordSpinCue;
+
     /// <summary>
     /// 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
@@ -70,10 +91,49 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     /// </summary>
     private BossController _bossController;
 
+    /// <summary>
+    /// 던져서 아직 날아가는 중인 검 (손에 든 검 → 던진 검). 던진 검이 사라져야 손에 다시 나타난다
+    /// </summary>
+    private readonly Dictionary<GameObject, BossThrownSword> _flyingSwords = new Dictionary<GameObject, BossThrownSword>();
+
+    /// <summary>
+    /// 손에 든 검마다 다시 생겨나기를 기다리거나 생겨나는 중인 코루틴
+    /// </summary>
+    private readonly Dictionary<GameObject, Coroutine> _returnRoutines = new Dictionary<GameObject, Coroutine>();
+
+    /// <summary>
+    /// 손에 든 검마다 생겨나는 동안 바꿔 둔 디졸브 외형. 끝나거나 끊기면 원래 머티리얼로 되돌린다
+    /// </summary>
+    private readonly Dictionary<GameObject, BossSwordDissolver> _appearingSwords =
+        new Dictionary<GameObject, BossSwordDissolver>();
+
     protected override void Awake()
     {
         base.Awake();
         _bossController = GetComponentInParent<BossController>();
+    }
+
+    // 꺼질 때는 기다리던 연출을 멈추고 손에 검을 바로 되돌린다
+    private void OnDisable()
+    {
+        foreach (Coroutine routine in _returnRoutines.Values)
+        {
+            if (routine != null)
+                StopCoroutine(routine);
+        }
+
+        _returnRoutines.Clear();
+        _flyingSwords.Clear();
+
+        foreach (BossSwordDissolver dissolver in _appearingSwords.Values)
+        {
+            dissolver.Restore();
+        }
+
+        _appearingSwords.Clear();
+
+        SetHeldSwordVisible(_rightHandSword, true);
+        SetHeldSwordVisible(_leftHandSword, IsPhase2());
     }
 
     protected override IEnumerator RunPattern()
@@ -105,8 +165,82 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         Animator.SetBool(IsDualSwordThrowHash, false);
         BossMove.Stop();
 
-        SetHeldSwordVisible(_rightHandSword, true);
-        SetHeldSwordVisible(_leftHandSword, true);
+        // 아직 날아가는 검은 사라질 때 손에 돌아온다. 던지지 못하고 끝난 검만 지금 되돌린다
+        ReturnIfNotFlying(_rightHandSword);
+        ReturnIfNotFlying(_leftHandSword);
+
+        // 왼손 검은 2페이즈에 각성하면서 나타나므로, 1페이즈에는 다시 보이지 않게 둔다
+        if (!IsPhase2())
+            SetHeldSwordVisible(_leftHandSword, false);
+    }
+
+    private void ReturnIfNotFlying(GameObject heldSword)
+    {
+        if (heldSword == null || _flyingSwords.ContainsKey(heldSword)) return;
+
+        StartReturn(heldSword, 0f);
+    }
+
+    // 던진 검이 사라지기 시작하면(던진 검 쪽에서 디졸브로 사라진다), 잠시 뒤 손에 검을 생겨나게 한다
+    private void HandleThrownSwordVanished(GameObject heldSword, Vector3 position)
+    {
+        _flyingSwords.Remove(heldSword);
+        StartReturn(heldSword, _swordReturnDelay);
+    }
+
+    private void StartReturn(GameObject heldSword, float delay)
+    {
+        if (!CanReturn(heldSword)) return;
+
+        // 꺼져 있어 코루틴을 돌릴 수 없으면 연출 없이 바로 되돌린다
+        if (!isActiveAndEnabled)
+        {
+            heldSword.SetActive(true);
+            return;
+        }
+
+        if (_returnRoutines.TryGetValue(heldSword, out Coroutine previous) && previous != null)
+            StopCoroutine(previous);
+
+        _returnRoutines[heldSword] = StartCoroutine(AppearSword(heldSword, delay));
+    }
+
+    // 이미 보이는 검이나 1페이즈의 왼손 검은 되돌리지 않는다
+    private bool CanReturn(GameObject heldSword)
+    {
+        if (heldSword == null || heldSword.activeSelf) return false;
+
+        return heldSword != _leftHandSword || IsPhase2();
+    }
+
+    // 잠시 기다린 뒤, 손에 검을 가장자리부터 타오르듯 생겨나게 한다. 디졸브 머티리얼이 없으면 바로 나타난다
+    private IEnumerator AppearSword(GameObject heldSword, float delay)
+    {
+        if (delay > 0f)
+            yield return new WaitForSeconds(delay);
+
+        heldSword.SetActive(true);
+
+        if (_swordDissolveMaterial != null && _swordAppearDuration > 0f)
+        {
+            var dissolver = new BossSwordDissolver(heldSword, _swordDissolveMaterial);
+            _appearingSwords[heldSword] = dissolver;
+
+            float elapsed = 0f;
+            dissolver.SetVisibility(0f);
+
+            while (elapsed < _swordAppearDuration)
+            {
+                elapsed += Time.deltaTime;
+                dissolver.SetVisibility(elapsed / _swordAppearDuration);
+                yield return null;
+            }
+
+            dissolver.Restore();
+            _appearingSwords.Remove(heldSword);
+        }
+
+        _returnRoutines.Remove(heldSword);
     }
 
     private bool IsPhase2()
@@ -124,8 +258,11 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         }
     }
 
+    // 던지기 동작을 시작하며 던질 검에 빨강 예고를 띄운다. 던진 검은 닿는 순간 패링하면 보스 쪽으로 튕겨 나간다
     private IEnumerator ThrowAt(int stateHash, float releaseTiming, GameObject heldSword, HumanBodyBones hand)
     {
+        FlashWeapon(BossTelegraphType.Parryable, hand == HumanBodyBones.LeftHand);
+
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (!HasReachedProgress(stateHash, releaseTiming) && Time.time < timeoutTime)
@@ -157,6 +294,7 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     {
         Vector3 origin = GetThrowOrigin(heldSword, hand);
         Vector3 direction = BossMove.transform.forward;
+        float range = _swordRange;
 
         if (BossMove.TryGetPlayerPosition(out Vector3 playerPosition))
         {
@@ -166,12 +304,15 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             {
                 direction = toTarget.normalized;
             }
+
+            // 빗나가도 화면 안(플레이어 조금 뒤)에서 사라지는 연출이 보이도록 사거리를 줄인다
+            range = Mathf.Min(_swordRange, toTarget.magnitude + _swordMissOvershoot);
         }
 
         var settings = new BossThrownSwordSettings(
             GetDamage(),
             _swordSpeed,
-            _swordRange,
+            range,
             _swordHitRadius,
             _swordSpinSpeed,
             _swordFlatRotationEuler,
@@ -182,12 +323,24 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             _swordTipTrailMaterial,
             _swordTipTrailTime,
             _swordTipTrailWidth,
-            _swordSmokeTrailPrefab
+            _swordSmokeTrailPrefab,
+            _swordDissolveMaterial,
+            _swordVanishDuration
         );
 
-        BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
+        var thrownSword = BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
+
+        PlaySound(_swordThrowCue, origin);
+        PlaySoundFollow(_thrownSwordSpinCue, thrownSword.transform);
 
         SetHeldSwordVisible(heldSword, false);
+
+        // 던진 검이 사라지면 손에 다시 나타난다
+        if (heldSword != null)
+        {
+            _flyingSwords[heldSword] = thrownSword;
+            thrownSword.Vanished += position => HandleThrownSwordVanished(heldSword, position);
+        }
     }
 
     private Vector3 GetThrowOrigin(GameObject heldSword, HumanBodyBones hand)

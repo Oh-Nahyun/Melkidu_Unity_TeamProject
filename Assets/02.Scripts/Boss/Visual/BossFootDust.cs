@@ -1,6 +1,8 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
-// 보스가 걷거나 달릴 때 발이 땅에 닿는 순간 발 뒤쪽으로 흙먼지를 일으킨다.
+// 보스가 걷거나 달릴 때 발이 땅에 닿는 순간 발 뒤쪽으로 흙먼지를 일으키고, 걸음을 Stepped 로 알린다 (발소리 등).
 // 보스 루트(Animator 가 있는 오브젝트)에 붙인다. 발 뼈는 휴머노이드 아바타에서 찾는다.
 // 내딛던 발이 땅 높이에서 멈추는 순간을 한 걸음으로 보고, 보스가 움직이는 중일 때만 먼지를 낸다.
 // 애니메이션에 따라 발이 바닥보다 조금 낮게 내려가거나 딛은 발이 미끄러지기도 해서,
@@ -57,6 +59,11 @@ public class BossFootDust : MonoBehaviour
     /// </summary>
     private const float GroundCheckStartHeight = 0.3f;
 
+    /// <summary>
+    /// 발이 땅에 닿은 순간 발 위치를 알린다 (먼지 프리팹이 비어 있어도 알린다)
+    /// </summary>
+    public event Action<Vector3> Stepped;
+
     private Animator _animator;
     private Transform _leftFoot;
     private Transform _rightFoot;
@@ -100,7 +107,8 @@ public class BossFootDust : MonoBehaviour
     // 애니메이션이 뼈를 움직인 뒤의 발 위치를 쓴다
     private void LateUpdate()
     {
-        if (_dust == null || _leftFoot == null || _rightFoot == null) return;
+        if (_leftFoot == null || _rightFoot == null) return;
+        if (_dust == null && Stepped == null) return;
 
         bool hadPrevious = _hasPreviousPosition;
         Vector3 velocity = GetVelocity();
@@ -168,13 +176,17 @@ public class BossFootDust : MonoBehaviour
 
         float height = foot.position.y - transform.position.y;
 
-        if (height <= _maxPlantHeight)
-            EmitDust(foot.position, velocity);
+        if (height > _maxPlantHeight) return;
+
+        Stepped?.Invoke(foot.position);
+        EmitDust(foot.position, velocity);
     }
 
     // 이동 반대 방향(발 뒤쪽)으로 낮게 퍼지는 흙먼지를 낸다
     private void EmitDust(Vector3 footPosition, Vector3 velocity)
     {
+        if (_dust == null) return;
+
         float speed = velocity.magnitude;
         Vector3 backward = -velocity / speed;
         int count = Mathf.RoundToInt(_dustPerStep * (1f + speed / _doubleDustSpeed));
