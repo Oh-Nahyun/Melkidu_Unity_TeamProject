@@ -14736,7 +14736,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 61c78bbeda112d841bf71d369039edc0, type: 2}
   - {fileID: 11400000, guid: aaeab1a2be10a90479520af89204407e, type: 2}
   - {fileID: 11400000, guid: dc206477e0131734aac39c8e9b63607a, type: 2}
-  _approachTriggerDistance: 6
+  _approachTriggerDistance: 10
   _approachPatterns:
   - {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   - {fileID: 11400000, guid: 698df010299a3a745ac23cc8b8c15b97, type: 2}
@@ -14868,7 +14868,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossDashComboPattern
   _patternData: {fileID: 11400000, guid: fdfd38a9e1c36174ba9a1dc09557829e, type: 2}
   _parryWindowLeadTime: 0.3
-  _dashStopDistance: 3
+  _dashStopDistance: 8
   _lookAtPlayerWhileAttacking: 0
   _maxStepWaitTime: 5
   _swordWaveMaterial: {fileID: 2100000, guid: edcc3eaa3bef86944a2fbd320bc60740, type: 2}
@@ -15345,6 +15345,21 @@ MonoBehaviour:
   _maxClones: 5
   _appearEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _vanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+--- !u!114 &6412758390124587731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42cfbf0a73fcaa4f9307e7dc0d91aab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GroggyBroadcaster
+  _parryStack: {fileID: 687259637072432484}
+  _displayName: "\uAC80\uC740 \uB0A0\uAC1C\uC758 \uC5D0\uB808\uBCF4\uC2A4"
+  _type: 1
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
@@ -18816,18 +18831,3 @@ ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 779016548556002190, guid: ccc4f53ea56f13849a2a2820d2505ea3, type: 3}
   m_PrefabInstance: {fileID: 8366470836524697745}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6412758390124587731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7501496545614125209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d42cfbf0a73fcaa4f9307e7dc0d91aab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GroggyBroadcaster
-  _parryStack: {fileID: 687259637072432484}
-  _displayName: "\uAC80\uC740 \uB0A0\uAC1C\uC758 \uC5D0\uB808\uBCF4\uC2A4"
-  _type: 1
