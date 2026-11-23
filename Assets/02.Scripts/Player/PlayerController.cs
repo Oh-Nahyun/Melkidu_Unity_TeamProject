@@ -448,10 +448,12 @@ public class PlayerController : MonoBehaviour
                 _playerMovement.BeginAttackRotation();
                 _playerSkill.StartSkill();
                 _playerGameFeel.StartSkill();
+                _playerHealth.BeginSkillInvincible();
                 break;
             case PlayerState.DualBladeSkill:
                 _playerCombat.EndAttackPress();
                 _playerDualBladeSkill.StartSkill(_playerCamera.Forward);
+                _playerHealth.BeginSkillInvincible();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerCombat.EndAttackPress();
@@ -499,6 +501,7 @@ public class PlayerController : MonoBehaviour
                 break;
             case PlayerState.Skill:
                 _playerGameFeel.EndSkill();
+                _playerHealth.EndSkillInvincible();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
@@ -511,6 +514,7 @@ public class PlayerController : MonoBehaviour
             case PlayerState.DualBladeSkill:
                 _playerDualBladeSkill.EndSkill();
                 _playerGameFeel.EndDualBladeSkill();
+                _playerHealth.EndSkillInvincible();
                 break;
         }
     }

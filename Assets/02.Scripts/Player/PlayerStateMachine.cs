@@ -76,10 +76,7 @@ public class PlayerStateMachine
             case PlayerState.GuardBreak:
                 return currentState is PlayerState.Parry or PlayerState.Guard;
 
-            // 스킬 중에는 피격 모션으로 끊기지 않는다(슈퍼아머). 피해는 그대로 받는다
             case PlayerState.Hit:
-                return currentState is not (PlayerState.Skill or PlayerState.DualBladeSkill);
-
             case PlayerState.Dead:
                 return true;
 
