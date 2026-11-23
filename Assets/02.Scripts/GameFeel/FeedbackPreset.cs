@@ -25,14 +25,17 @@ public class FeedbackPreset : ScriptableObject
     [SerializeField, Min(0f)] private float _holdPriorityDuration;
 
     [Header("멈춤 · 느린 연출 (실제 시간)")]
-    [Tooltip("멈추는 시간 (초). 0이면 멈추지 않는다. 기획: 3단계 그로기 진입 0.3~0.5초, 화면 전체 정지")]
+    [Tooltip("완전히 멈추는 시간 (초). 0이면 멈추지 않는다. 느린 연출과 함께 쓰면 멈춤이 끝날 때까지는 멈춤이 이긴다 (겹치면 더 느린 쪽을 쓴다)")]
     [SerializeField, Min(0f)] private float _freezeDuration;
 
-    [Tooltip("느린 연출 속도 (0~1). 1이면 쓰지 않는다")]
+    [Tooltip("느린 연출 속도 (0~1). 1이면 쓰지 않는다. 0.05면 아주 느리게 계속 흐른다")]
     [SerializeField, Range(0f, 1f)] private float _slowScale = 1f;
 
-    [Tooltip("느린 연출 시간 (초)")]
+    [Tooltip("느린 연출 시간 (초, 실제 시간)")]
     [SerializeField, Min(0f)] private float _slowDuration;
+
+    [Tooltip("멈춤 · 느린 연출 동안 카메라 회전 배율 (0~1). 1이면 그대로 돈다. 시점이 마우스대로 휙휙 돌면 느려진 느낌이 깨지므로 낮춘다")]
+    [SerializeField, Range(0f, 1f)] private float _cameraLookScale = 1f;
 
     [Header("화면 효과 (실제 시간)")]
     [SerializeField] private ScreenEffect _screenEffect = ScreenEffect.None;
@@ -65,6 +68,7 @@ public class FeedbackPreset : ScriptableObject
     public float FreezeDuration => _freezeDuration;
     public float SlowScale => _slowScale;
     public float SlowDuration => _slowDuration;
+    public float CameraLookScale => _cameraLookScale;
     public ScreenEffect ScreenEffectType => _screenEffect;
     public float ScreenStrength => _screenStrength;
     public float ScreenFadeIn => _screenFadeIn;

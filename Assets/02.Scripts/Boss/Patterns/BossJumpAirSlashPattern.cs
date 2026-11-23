@@ -112,6 +112,9 @@ public class BossJumpAirSlashPattern : BossPatternBase
         BossMove.Stop();
         _groundY = BossMove.transform.position.y;
 
+        // 점프·낙하 높이는 이 패턴이 직접 맞추므로, 그동안 BossMove 의 바닥 따라가기를 멈춘다
+        BossMove.SetGroundFollowSuspended(true);
+
         // 1타는 빨강 예고 : 몸을 돌리는 동안 칼날에 검붉은 섬광을 흘리고, 그어 올리기 직전에 패링 창을 연다
         BeginParryableStrike(_isHeavyAttack);
 
@@ -161,6 +164,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         Animator.speed = 1f;
         BossMove.Stop();
+        BossMove.SetGroundFollowSuspended(false);
     }
 
     private IEnumerator TurnToPlayer()
@@ -202,6 +206,13 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         float landingHipsOffset = (_hips != null) ? _hips.position.y - bossTransform.position.y : 0f;
         float startY = _groundY + Mathf.Max(0f, apexHipsOffset - landingHipsOffset);
+
+        // 공중에서 앞으로 나아갔을 수 있으므로, 뛰어오른 자리가 아닌 지금 자리 아래 바닥으로 내려앉는다
+        Vector3 landingPosition = bossTransform.position;
+        landingPosition.y = _groundY;
+
+        if (BossMove.TryGetGroundHeight(landingPosition, out float landingGroundY))
+            _groundY = landingGroundY;
 
         Animator.speed = 0f;
         SetHeight(startY);

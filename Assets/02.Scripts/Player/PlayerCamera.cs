@@ -182,10 +182,12 @@ public class PlayerCamera : MonoBehaviour
     // 마우스 입력으로 시점을 돌린다 (고정 중에도 동일)
     private void UpdateLookRotation()
     {
+        // 게임필 멈춤(그로기 진입 등) 동안에는 회전을 늦춘다 (GameTimeController.SlowCameraLook)
+        float sensitivity = _sensitivity * (GameTimeController.Instance != null ? GameTimeController.Instance.CameraLookScale : 1f);
         Vector2 look = _lookAction.ReadValue<Vector2>();
 
-        _yaw += look.x * _sensitivity;
-        _pitch = Mathf.Clamp(_pitch - look.y * _sensitivity, _minPitch, _maxPitch);
+        _yaw += look.x * sensitivity;
+        _pitch = Mathf.Clamp(_pitch - look.y * sensitivity, _minPitch, _maxPitch);
     }
 
     // 고정 대상이 화면 중앙 영역 안에 있으면 그대로 두고, 벗어나면 벗어난 만큼만 좌우를 부드럽게 보정한다

@@ -80,6 +80,10 @@ public class BossPatternTester : MonoBehaviour
     private bool _hasPhaseOverride;
     private BossPhase _originalPhase;
 
+    // 패턴 9(스킬 모방)와, 다음에 모방할 스킬. F9 를 누를 때마다 한손검 → 쌍검 → 한손검 순서로 번갈아 바뀐다
+    private BossSkillCopyPattern _skillCopyPattern;
+    private PlayerSkillSlot _nextSkillCopySlot = PlayerSkillSlot.OneHand;
+
     // 패턴 종류별로 실제 실행할 패턴 컴포넌트
     private readonly Dictionary<BossPatternType, BossPatternBase> _patterns =
         new Dictionary<BossPatternType, BossPatternBase>();
@@ -139,6 +143,7 @@ public class BossPatternTester : MonoBehaviour
         }
 
         CollectPatterns();
+        _skillCopyPattern = _bossController.GetComponentInChildren<BossSkillCopyPattern>(true);
         BuildGuideText();
     }
 
@@ -235,9 +240,38 @@ public class BossPatternTester : MonoBehaviour
         _isPhaseTransitionRequested = false;
         _bossController.enabled = false;
 
-        string phaseLabel = ApplySwordThrowPhase(patternType);
+        string phaseLabel = ApplySwordThrowPhase(patternType) + ApplySkillCopyTest(patternType);
 
         _patternCoroutine = StartCoroutine(RunPatternCoroutine(patternType, pattern, phaseLabel));
+    }
+
+    // 스킬 모방은 2페이즈(쌍검) 패턴이라 2페이즈로 보여 주고, 누를 때마다 한손검 스킬과 쌍검 스킬을 번갈아 모방하게 한다
+    private string ApplySkillCopyTest(BossPatternType patternType)
+    {
+        if (patternType != BossPatternType.SkillCopy || _skillCopyPattern == null) return string.Empty;
+
+        OverridePhase(BossPhase.Phase2);
+
+        PlayerSkillSlot slot = _nextSkillCopySlot;
+        _skillCopyPattern.ForceNextSkill(slot);
+        _nextSkillCopySlot = (slot == PlayerSkillSlot.OneHand) ? PlayerSkillSlot.DualBlade : PlayerSkillSlot.OneHand;
+
+        return (slot == PlayerSkillSlot.OneHand) ? " (한손검 스킬)" : " (쌍검 스킬)";
+    }
+
+    // 잠금·해제 검증용 : 스킬마다 잠겨 있으면 풀리기까지 남은 시간을 보여 준다
+    private string GetSkillLockText()
+    {
+        if (_skillCopyPattern == null) return "스킬 잠금: 패턴 9 없음";
+
+        return $"스킬 잠금: 한손검 {GetLockLabel(PlayerSkillSlot.OneHand)} / 쌍검 {GetLockLabel(PlayerSkillSlot.DualBlade)}";
+    }
+
+    private string GetLockLabel(PlayerSkillSlot slot)
+    {
+        if (!_skillCopyPattern.IsSkillLocked(slot)) return "풀림";
+
+        return $"잠김 {_skillCopyPattern.GetLockRemainingTime(slot):F1}초";
     }
 
     // 검 던지기는 누를 때마다 1페이즈(오른손만)와 2페이즈(오른손 → 왼손)를 번갈아 실행한다
@@ -248,6 +282,16 @@ public class BossPatternTester : MonoBehaviour
         BossPhase phase = _isNextSwordThrowPhase2 ? BossPhase.Phase2 : BossPhase.Phase1;
         _isNextSwordThrowPhase2 = !_isNextSwordThrowPhase2;
 
+        OverridePhase(phase);
+
+        return (phase == BossPhase.Phase2) ? " (2페이즈: 오른손 → 왼손)" : " (1페이즈: 오른손)";
+    }
+
+    // 테스트하는 동안만 페이즈를 바꾸고 그 페이즈에 맞게 왼손 검을 보이거나 숨긴다. 패턴이 끝나면 RestorePhase 가 되돌린다
+    private void OverridePhase(BossPhase phase)
+    {
+        if (_currentPhaseField == null) return;
+
         if (!_hasPhaseOverride)
         {
             _originalPhase = _bossController.CurrentPhase;
@@ -256,8 +300,6 @@ public class BossPatternTester : MonoBehaviour
 
         _currentPhaseField.SetValue(_bossController, phase);
         SetLeftHandSwordVisible(phase == BossPhase.Phase2);
-
-        return (phase == BossPhase.Phase2) ? " (2페이즈: 오른손 → 왼손)" : " (1페이즈: 오른손)";
     }
 
     // 테스트로 바꾼 페이즈를 원래대로 되돌린다
@@ -433,8 +475,7 @@ public class BossPatternTester : MonoBehaviour
             if (!Enum.IsDefined(typeof(BossPatternType), patternType)) break;
 
             string state = _patterns.ContainsKey(patternType) ? string.Empty : " (없음)";
-            string note = (patternType == BossPatternType.DodgeSwordThrow) ? " (누를 때마다 1·2페이즈 번갈아)" : string.Empty;
-            builder.AppendLine($"F{i + 1}: {patternType}{state}{note}");
+            builder.AppendLine($"F{i + 1}: {patternType}{state}{GetPatternNote(patternType)}");
             _guideLineCount++;
         }
 
@@ -446,16 +487,25 @@ public class BossPatternTester : MonoBehaviour
         _guideText = builder.ToString();
     }
 
+    private static string GetPatternNote(BossPatternType patternType)
+    {
+        if (patternType == BossPatternType.DodgeSwordThrow) return " (누를 때마다 1·2페이즈 번갈아)";
+        if (patternType == BossPatternType.SkillCopy) return " (누를 때마다 한손검·쌍검 스킬 번갈아)";
+
+        return string.Empty;
+    }
+
     private void OnGUI()
     {
         if (!_showGuide || _guideText == null) return;
 
-        float height = GuiLineHeight * (_guideLineCount + 2);
+        // 안내 문구 아래에 스킬 잠금 상태 한 줄을 더 보여 준다
+        float height = GuiLineHeight * (_guideLineCount + 3);
 
         GUI.Box(new Rect(GuiMargin, GuiMargin, GuiWidth, height), $"보스 패턴 테스트 - {_statusText}");
         GUI.Label(
             new Rect(GuiMargin * 2f, GuiMargin + GuiLineHeight, GuiWidth - GuiMargin * 2f, height - GuiLineHeight),
-            _guideText
+            _guideText + "\n" + GetSkillLockText()
         );
     }
 }

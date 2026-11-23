@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246d75ab6530865428162309d872aef0, type: 3}
+  m_Name: BossPattern_SkillCopy
+  m_EditorClassIdentifier: Assembly-CSharp::BossPatternDataSO
+  PatternName: SkillCopy
+  Damage: 20
+  Cooldown: 18
+  MinDistance: 0
+  MaxDistance: 12
+  Weight: 1
+  Animation: {fileID: 7400000, guid: 2cdc635e8902d9d4e9883c7b8608b257, type: 2}
