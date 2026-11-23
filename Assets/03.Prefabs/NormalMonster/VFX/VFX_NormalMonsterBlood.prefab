@@ -223,7 +223,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.16, g: 0.008, b: 0.01, a: 0.45}
+      maxColor: {r: 0.5, g: 0.025, b: 0.025, a: 0.5}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -4896,7 +4896,7 @@ MonoBehaviour:
   _dropCount: 70
   _mistCount: 1
   _glowFlashCount: 1
-  _glowDropCount: 26
+  _glowDropCount: 34
   _deathGush: {fileID: 6917724098489219736}
   _deathSpatter: {fileID: 7938040873202334974}
   _deathGushCount: 220
@@ -9959,8 +9959,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.65, g: 0.04, b: 0.03, a: 1}
-      maxColor: {r: 0.42, g: 0.02, b: 0.02, a: 1}
+      minColor: {r: 1, g: 0.6, b: 0.6, a: 1}
+      maxColor: {r: 0.75, g: 0.45, b: 0.45, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}

@@ -43,7 +43,7 @@ public class NormalMonsterBloodSpray : MonoBehaviour
 
     [Tooltip("일반 공격 한 번에 튀는 빛나는 핏방울 수")]
     [SerializeField, Min(0)]
-    private int _glowDropCount = 18;
+    private int _glowDropCount = 34;
 
     [Header("죽을 때")]
     [Tooltip("죽을 때 몸에서 사방으로 굵게 뿜어져 나가는 핏줄기")]
