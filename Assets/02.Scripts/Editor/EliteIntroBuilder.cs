@@ -42,7 +42,30 @@ public static class EliteIntroBuilder
     private const string HeavyShakePath = "Assets/11.ScriptableObjects/CameraShake/CS_Heavy.asset";
     private const string StompSoundPath = "Assets/06.Sounds/Elite/Cues/Cue_Elite_SlamGround.asset";
     private const string RoarSoundPath = "Assets/06.Sounds/Elite/Cues/Cue_Elite_RageRoar.asset";
-    private const string StompVfxPath = "Assets/03.Prefabs/Boss/VFX/VFX_BossLandingDust.prefab";
+    private const string StompVfxPath = "Assets/03.Prefabs/Elite/VFX/VFX_EliteLandingDust.prefab";
+    private const string LandingDustMaterialPath = "Assets/09.Materials/Elite/M_EliteSlashDust.mat";
+
+    // 착지 먼지: 바닥을 따라 퍼지는 고리 + 위로 피어오르는 뭉게 연기
+    private const int LandingRingCount = 40;
+    private const float LandingRingRadius = 0.6f;
+    private const int LandingPuffCount = 12;
+    private const float LandingDustDuration = 1f;
+    private const float LandingDustDampen = 0.2f;
+    private const float LandingDustGravity = -0.04f;
+    private static readonly Vector2 LandingRingLifetime = new Vector2(0.7f, 1.2f);
+    private static readonly Vector2 LandingRingSpeed = new Vector2(4f, 7f);
+    private static readonly Vector2 LandingRingSize = new Vector2(0.8f, 1.6f);
+    private static readonly Vector2 LandingPuffLifetime = new Vector2(1f, 1.5f);
+    private static readonly Vector2 LandingPuffSpeed = new Vector2(1f, 2.5f);
+    private static readonly Vector2 LandingPuffSize = new Vector2(0.8f, 1.4f);
+    private static readonly Color LandingDustColor = new Color(0.55f, 0.45f, 0.38f, 0.45f);
+    private const float LandingDustStartScale = 0.6f;
+    private const float LandingDustEndScale = 1.4f;
+    private const float LandingDustFadeInEnd = 0.1f;
+
+    // 파티클 모양 회전: 고리는 바닥에 눕히고, 뭉게 연기는 위를 향하게 한다
+    private static readonly Vector3 FlatShapeRotation = new Vector3(90f, 0f, 0f);
+    private static readonly Vector3 UpShapeRotation = new Vector3(-90f, 0f, 0f);
 
     private const string RealMapSourcePath = "Assets/01.Scenes/Test/SJY/Real_Test_Map.unity";
     private const string RealMapScenePath = "Assets/01.Scenes/Test/HYC/EliteIntroTest_RealMap.unity";
@@ -184,10 +207,15 @@ public static class EliteIntroBuilder
         EnsureFolder(AnimationDir);
         EnsureFolder(MaterialDir);
 
-        // 리그가 파동 프리팹을 참조하므로 파동을 먼저 만든다.
+        // 리그가 파동·착지 먼지 프리팹을 참조하므로 먼저 만든다.
         if (overwritePrefab || !File.Exists(ShockwavePrefabPath))
         {
             BuildShockwavePrefab();
+        }
+
+        if (overwritePrefab || !File.Exists(StompVfxPath))
+        {
+            BuildLandingDustPrefab();
         }
 
         if (overwritePrefab || !File.Exists(RigPrefabPath))
@@ -438,6 +466,85 @@ public static class EliteIntroBuilder
 
         PrefabUtility.SaveAsPrefabAsset(root, ShockwavePrefabPath);
         UnityEngine.Object.DestroyImmediate(root);
+    }
+
+    // 엘리트 머티리얼(M_EliteSlashDust)만 쓰는 착지 먼지 프리팹
+    private static void BuildLandingDustPrefab()
+    {
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(LandingDustMaterialPath);
+        var root = new GameObject("VFX_EliteLandingDust");
+
+        ParticleSystem ring = root.AddComponent<ParticleSystem>();
+        ConfigureDust(ring, material, LandingRingCount, LandingRingLifetime, LandingRingSpeed, LandingRingSize);
+        ParticleSystem.ShapeModule ringShape = ring.shape;
+        ringShape.shapeType = ParticleSystemShapeType.Circle;
+        ringShape.radius = LandingRingRadius;
+        ringShape.radiusThickness = 0f;
+        ringShape.rotation = FlatShapeRotation;
+
+        var puffObject = new GameObject("Puff");
+        puffObject.transform.SetParent(root.transform, false);
+        ParticleSystem puff = puffObject.AddComponent<ParticleSystem>();
+        ConfigureDust(puff, material, LandingPuffCount, LandingPuffLifetime, LandingPuffSpeed, LandingPuffSize);
+        ParticleSystem.ShapeModule puffShape = puff.shape;
+        puffShape.shapeType = ParticleSystemShapeType.Hemisphere;
+        puffShape.radius = LandingRingRadius;
+        puffShape.rotation = UpShapeRotation;
+
+        PrefabUtility.SaveAsPrefabAsset(root, StompVfxPath);
+        UnityEngine.Object.DestroyImmediate(root);
+    }
+
+    // 한 번 터지고 끝나는 먼지. 점점 느려지고 커지며 옅어진다.
+    private static void ConfigureDust(
+        ParticleSystem particles,
+        Material material,
+        int count,
+        Vector2 lifetime,
+        Vector2 speed,
+        Vector2 size
+    )
+    {
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ParticleSystem.MainModule main = particles.main;
+        main.duration = LandingDustDuration;
+        main.loop = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime.x, lifetime.y);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
+        main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.startColor = LandingDustColor;
+        main.gravityModifier = LandingDustGravity;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.playOnAwake = true;
+
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+
+        ParticleSystem.LimitVelocityOverLifetimeModule limit = particles.limitVelocityOverLifetime;
+        limit.enabled = true;
+        limit.limit = 0f;
+        limit.dampen = LandingDustDampen;
+
+        ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = particles.sizeOverLifetime;
+        sizeOverLifetime.enabled = true;
+        sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, LandingDustStartScale, 1f, LandingDustEndScale));
+
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, LandingDustFadeInEnd), new GradientAlphaKey(0f, 1f) });
+        ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particles.colorOverLifetime;
+        colorOverLifetime.enabled = true;
+        colorOverLifetime.color = gradient;
+
+        ParticleSystemRenderer particleRenderer = particles.GetComponent<ParticleSystemRenderer>();
+        particleRenderer.sharedMaterial = material;
+        particleRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+        particleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        particleRenderer.receiveShadows = false;
     }
 
     private static Transform CreateChild(Transform parent, string childName, Vector3 localPosition)
