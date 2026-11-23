@@ -19,11 +19,11 @@ public class NormalMonsterBloodSpray : MonoBehaviour
 
     [Tooltip("일반 공격 한 번에 터지는 비산 자국 수")]
     [SerializeField, Min(0)]
-    private int _spatterCount = 3;
+    private int _spatterCount = 7;
 
     [Tooltip("일반 공격 한 번에 뿜는 핏방울 수")]
     [SerializeField, Min(0)]
-    private int _dropCount = 45;
+    private int _dropCount = 70;
 
     [Tooltip("일반 공격 한 번에 뿜는 안개 수")]
     [SerializeField, Min(0)]
