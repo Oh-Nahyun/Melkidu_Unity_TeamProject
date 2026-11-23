@@ -1,7 +1,6 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// 타이틀 메뉴에서 고른 일을 실행한다. START는 화면을 불태운 뒤(UI_ScreenBurn) 게임 씬을 불러오고, QUIT는 게임을 끈다.
+// 타이틀 메뉴에서 고른 일을 실행한다. START는 화면을 불태운 뒤(UI_ScreenBurn) 로딩 씬을 거쳐(SceneLoader) 게임 씬을 불러오고, QUIT는 게임을 끈다.
 // SETTINGS는 설정 화면이 생기기 전까지 로그만 남긴다.
 // 게임 씬은 빌드 설정(File > Build Profiles)의 씬 목록에 들어 있어야 불러올 수 있다.
 public class TitleFlow : MonoBehaviour
@@ -62,7 +61,7 @@ public class TitleFlow : MonoBehaviour
 
     private void LoadGameScene()
     {
-        SceneManager.LoadScene(_gameSceneName);
+        SceneLoader.Load(_gameSceneName);
     }
 
     private static void QuitGame()

@@ -1,10 +1,9 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // 게임 클리어 흐름. 마지막 보스 구역의 보스를 처치하면, 클리어 연출(StageClearSequence)을 보여 줄 시간만큼 기다렸다가 엔딩 화면을 띄운다.
 // 보스를 처치한 순간 플레이 기록(PlayRecord)을 멈추고, 엔딩 화면에 그 기록을 넘긴다.
-// 엔딩 화면에서 아무 키를 누르면 타이틀 씬을 불러온다.
+// 엔딩 화면에서 아무 키를 누르면 로딩 씬을 거쳐(SceneLoader) 타이틀 씬을 불러온다.
 // 보스 처치는 BattleZone.OnBossDefeated를 구독만 해서 받는다(BattleZone 코드는 수정하지 않는다).
 // 씬에 하나만 둔다.
 public class EndingFlow : MonoBehaviour
@@ -21,7 +20,8 @@ public class EndingFlow : MonoBehaviour
     // 보스를 처치하고 엔딩 화면을 띄울 때까지 기다리는 시간 (초, 실제 시간). 보스 쓰러짐과 클리어 연출을 보여 주는 시간이다
     [SerializeField] private float _showDelay = 5f;
 
-    // 돌아갈 타이틀 씬 이름. Build Profiles의 씬 목록에 들어 있어야 불러올 수 있다
+    // 돌아갈 타이틀 씬 이름. Build Profiles의 씬 목록에 들어 있어야 불러올 수 있다.
+    // 지금은 테스트용으로 Test_Title을 넣어 두었다. 정식 타이틀 씬이 정해지면 그 씬 이름으로 바꾼다(HUD_EndingScreen 프리팹의 인스펙터 값도 함께)
     [SerializeField] private string _titleSceneName = "Test_Title";
 
     private BattleZone[] _watchedZones;
@@ -104,6 +104,6 @@ public class EndingFlow : MonoBehaviour
 
         // 클리어 연출이 바꾼 게임 속도를 되돌리고 불러온다
         Time.timeScale = 1f;
-        SceneManager.LoadScene(_titleSceneName);
+        SceneLoader.Load(_titleSceneName);
     }
 }
