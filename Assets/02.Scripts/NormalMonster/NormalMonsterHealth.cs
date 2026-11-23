@@ -13,10 +13,14 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
     private NormalMonster _normalMonster;
     private NormalMonsterAI _ai;
 
+    // 맞은 자리에서 피를 뿜는 컴포넌트. 없으면 피 없이 맞는다.
+    private NormalMonsterBloodEffect _bloodEffect;
+
     private void Awake()
     {
         _normalMonster = GetComponent<NormalMonster>();
         _ai = GetComponent<NormalMonsterAI>();
+        _bloodEffect = GetComponent<NormalMonsterBloodEffect>();
     }
 
     public void TakeDamage(DamageInfo damageInfo)
@@ -32,6 +36,12 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
 
         // 3. 맞은 위치에서 피격음을 낸다. 죽는 일격에도 소리가 나야 하므로 사망 판단보다 먼저 재생한다.
         PlayHitSound(damageInfo.HitPoint);
+
+        // 맞은 자리에서 피를 뿜는다. 죽는 일격이면 더 많이 뿜는다.
+        if (_bloodEffect != null)
+        {
+            _bloodEffect.Spray(damageInfo, _normalMonster.IsDead);
+        }
 
         // 4. 피해를 받았다고 AI에 알린다. 죽었으면 Dead, 아니면 Hit 상태로 갈지는 AI가 정한다.
         _ai.NotifyDamaged(damageInfo);

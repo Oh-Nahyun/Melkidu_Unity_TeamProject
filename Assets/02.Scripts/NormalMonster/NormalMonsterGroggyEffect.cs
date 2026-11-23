@@ -20,6 +20,16 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
     [SerializeField]
     private float _heightOffset = 0.55f;
 
+    [Header("사운드")]
+
+    [Tooltip("그로기 이펙트가 보이는 동안 재생하는 소리. 비워 두면 소리 없이 보여 준다")]
+    [SerializeField]
+    private SoundCue _groggySoundCue;
+
+    [Tooltip("그로기가 풀릴 때 소리를 줄이며 멈추는 시간(초). 룬이 사라지는 시간과 맞춘다")]
+    [SerializeField, Min(0f)]
+    private float _soundFadeOutTime = 0.35f;
+
     private NormalMonster _monster;
     private ParryStack _parryStack;
 
@@ -31,6 +41,9 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
 
     // 그로기라서 보여 주는 중이면 true. 사라지는 연출 중에는 false지만 이펙트는 아직 켜져 있다.
     private bool _isShown;
+
+    // 그로기가 풀리거나 풀로 돌아갈 때 소리를 멈추기 위한 핸들.
+    private SoundHandle _groggySoundHandle;
 
     private void Awake()
     {
@@ -53,6 +66,9 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
         {
             _effect.SetActive(false);
         }
+
+        _groggySoundHandle.Stop();
+        _groggySoundHandle = SoundHandle.None;
     }
 
     // 애니메이션이 머리 본을 옮긴 뒤에 맞춰야 하므로 LateUpdate에서 따라간다.
@@ -110,9 +126,11 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
         {
             _orbit.Appear();
         }
+
+        PlayGroggySound();
     }
 
-    // 사라지기 시작한다. 이펙트는 연출이 끝난 뒤 LateUpdate에서 끈다.
+    // 사라지기 시작한다. 이펙트는 연출이 끝난 뒤 LateUpdate에서 끈다. 소리는 룬이 사라지는 동안 줄이며 멈춘다.
     private void Hide()
     {
         if (!_isShown)
@@ -123,6 +141,18 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
         {
             _orbit.Disappear();
         }
+
+        _groggySoundHandle.Stop(_soundFadeOutTime);
+        _groggySoundHandle = SoundHandle.None;
+    }
+
+    // 사라지는 중에 다시 그로기가 되면 이전 소리는 마저 줄어들게 두고 새로 재생한다.
+    private void PlayGroggySound()
+    {
+        if (_groggySoundCue == null || SoundManager.Instance == null)
+            return;
+
+        _groggySoundHandle = SoundManager.Instance.Play(_groggySoundCue, transform.position);
     }
 
     // 머리 위치에서 몬스터의 위쪽으로 띄운다. 회전은 몬스터 루트를 따른다.
