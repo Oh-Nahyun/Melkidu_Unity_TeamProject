@@ -63,6 +63,14 @@ public class BossMove : MonoBehaviour
     [Header("회피 착지 동작을 기다리는 최대 시간")]
     [SerializeField, Min(0f)] private float _maxDodgeLandingWaitTime = 2f;
 
+    [Header("바닥 따라가기: 바닥을 찾기 시작하는 보스 발밑 위 높이와, 발밑 아래로 찾는 거리 (m)")]
+    [SerializeField, Min(0f)] private float _groundCheckHeight = 1f;
+
+    [SerializeField, Min(0f)] private float _groundCheckDistance = 3f;
+
+    [Header("바닥 따라가기: 바닥 높이를 따라 오르내리는 최대 속도 (m/s)")]
+    [SerializeField, Min(0f)] private float _groundFollowSpeed = 12f;
+
     /// <summary>
     /// 보스로부터 플레이어까지의 수평 거리
     /// </summary>
@@ -135,6 +143,16 @@ public class BossMove : MonoBehaviour
     private float _currentOrbitRadius;
 
     /// <summary>
+    /// 패턴이 높이를 직접 다루는 동안(점프 공격 등) 바닥 따라가기를 멈춰 두는지 확인용 변수
+    /// </summary>
+    private bool _isGroundFollowSuspended;
+
+    /// <summary>
+    /// 바닥으로 보는 레이어. 테스트 씬 바닥처럼 Default 레이어인 바닥도 포함한다
+    /// </summary>
+    private static readonly int GroundLayerMask = (1 << Layers.Ground) | (1 << Layers.Environment) | 1;
+
+    /// <summary>
     /// 은신 중인지 확인용 변수
     /// </summary>
     private bool _isStealthed;
@@ -191,9 +209,11 @@ public class BossMove : MonoBehaviour
         _defaultApplyRootMotion = _animator.applyRootMotion;
     }
 
+    // 걷기·돌진·루트 모션 이동이 모두 끝난 뒤 바닥 높이를 맞춘다
     private void LateUpdate()
     {
         RestoreRootMotionAfterDash();
+        FollowGround();
     }
 
     public bool TryGetPlayerPosition(out Vector3 position)
@@ -201,6 +221,46 @@ public class BossMove : MonoBehaviour
         position = (_player != null) ? _player.position : Vector3.zero;
 
         return _player != null;
+    }
+
+    // 패턴이 높이를 직접 다루는 동안(점프 공격 등) 바닥 따라가기를 멈추고, 끝나면 다시 켠다
+    public void SetGroundFollowSuspended(bool isSuspended)
+    {
+        _isGroundFollowSuspended = isSuspended;
+    }
+
+    // position 바로 아래(발밑 위 _groundCheckHeight 부터 아래로) 바닥 높이를 찾는다. 바닥이 없으면 false
+    public bool TryGetGroundHeight(Vector3 position, out float groundY)
+    {
+        Vector3 origin = position + Vector3.up * _groundCheckHeight;
+        float distance = _groundCheckHeight + _groundCheckDistance;
+
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, distance, GroundLayerMask,
+                QueryTriggerInteraction.Ignore))
+        {
+            groundY = hit.point.y;
+            return true;
+        }
+
+        groundY = position.y;
+        return false;
+    }
+
+    // 걷기·돌진처럼 땅 위에서 움직일 때 바닥 높이를 따라 오르내린다. 회피 점프 중이나 패턴이 멈춰 둔 동안은 빼둔다
+    private void FollowGround()
+    {
+        if (_isDodging || _isGroundFollowSuspended) return;
+        if (!TryGetGroundHeight(transform.position, out float groundY)) return;
+
+        Vector3 position = transform.position;
+        position.y = Mathf.MoveTowards(position.y, groundY, _groundFollowSpeed * Time.deltaTime);
+        transform.position = position;
+    }
+
+    // 바닥을 찾으면 그 높이, 못 찾으면 fallbackY
+    private float GetGroundHeightOr(Vector3 position, float fallbackY)
+    {
+        return TryGetGroundHeight(position, out float groundY) ? groundY : fallbackY;
     }
 
     private void RestoreRootMotionAfterDash()
@@ -218,10 +278,11 @@ public class BossMove : MonoBehaviour
     {
         ExitStealth();
 
+        // 회피 점프 도중에 멈추면 공중에 뜨지 않게 지금 자리의 바닥으로 내린다
         if (_isDodging)
         {
             Vector3 position = transform.position;
-            position.y = _dodgeStartPosition.y;
+            position.y = GetGroundHeightOr(position, _dodgeStartPosition.y);
             transform.position = position;
         }
 
@@ -404,6 +465,9 @@ public class BossMove : MonoBehaviour
 
         _dodgeStartPosition = transform.position;
         _dodgeEndPosition = transform.position + awayDirection * _dodgeDistance;
+
+        // 착지 지점의 바닥 높이로 내려앉게 한다 (경사에서도 포물선이 땅에 박히거나 뜨지 않게)
+        _dodgeEndPosition.y = GetGroundHeightOr(_dodgeEndPosition, _dodgeStartPosition.y);
         _dodgeElapsedTime = 0f;
         _isDodging = true;
         _isWalking = false;
@@ -458,8 +522,9 @@ public class BossMove : MonoBehaviour
         if (_player == null) return;
 
         Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, appearArcAngle, obstacleMask);
+        // 나타날 자리의 바닥 높이에 세운다. 플레이어 높이에서 찾기 시작해, 높이가 다른 곳에서도 땅을 찾게 한다
         Vector3 position = _player.position + direction * distanceFromPlayer;
-        position.y = transform.position.y;
+        position.y = GetGroundHeightOr(position, transform.position.y);
         transform.position = position;
 
         FacePlayer();
