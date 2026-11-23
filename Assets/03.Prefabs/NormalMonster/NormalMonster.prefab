@@ -600,6 +600,7 @@ GameObject:
   - component: {fileID: 483817656383261684}
   - component: {fileID: 3409542931132911704}
   - component: {fileID: 6501354286762775907}
+  - component: {fileID: 171647834933610296}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -903,6 +904,19 @@ MonoBehaviour:
   _upwardBias: 0.9
   _strongHitMultiplier: 1.6
   _killMultiplier: 2.5
+--- !u!114 &171647834933610296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b12c2cdf9a45542ac3e87eeae5347a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterKnockbackSound
+  _knockbackCue: {fileID: 11400000, guid: b61a36002e0fc124b81c4a3452622a9d, type: 2}
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
