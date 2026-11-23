@@ -223,7 +223,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.12, g: 0.08, b: 0.08, a: 1}
+      maxColor: {r: 0.26, g: 0.16, b: 0.13, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -287,8 +287,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.1
-      minScalar: 0.04
+      scalar: 0.12
+      minScalar: 0.05
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -4886,10 +4886,10 @@ MonoBehaviour:
   _puff: {fileID: 5719609751702034352}
   _pebbles: {fileID: 5364774052823402752}
   _scrape: {fileID: 4630073305842539943}
-  _burstPuffCount: 8
-  _burstPebbleCount: 10
-  _trailPuffCount: 3
-  _trailPebbleCount: 3
+  _burstPuffCount: 14
+  _burstPebbleCount: 14
+  _trailPuffCount: 5
+  _trailPebbleCount: 4
 --- !u!1 &5928650808401969854
 GameObject:
   m_ObjectHideFlags: 0
@@ -5113,7 +5113,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.05, g: 0.015, b: 0.015, a: 0.85}
+      maxColor: {r: 0.04, g: 0.01, b: 0.01, a: 0.95}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -9895,8 +9895,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 2.2
-      minScalar: 0.8
+      scalar: 2.6
+      minScalar: 1
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -9947,9 +9947,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startColor:
       serializedVersion: 2
-      minMaxState: 0
-      minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.24, g: 0.11, b: 0.09, a: 0.65}
+      minMaxState: 2
+      minColor: {r: 0.5, g: 0.28, b: 0.21, a: 0.8}
+      maxColor: {r: 0.36, g: 0.18, b: 0.14, a: 0.8}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -10013,8 +10013,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 1.1
-      minScalar: 0.6
+      scalar: 1.4
+      minScalar: 0.8
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10330,7 +10330,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 80
+    maxNumParticles: 160
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -10713,7 +10713,16 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.5
+          value: 0.45
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 0.3
+          value: 1.1
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -10722,7 +10731,7 @@ ParticleSystem:
           outWeight: 0
         - serializedVersion: 3
           time: 1
-          value: 1.6
+          value: 1.8
           inSlope: 0
           outSlope: 0
           tangentMode: 0
