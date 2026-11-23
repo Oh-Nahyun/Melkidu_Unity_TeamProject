@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Slash_BlueWhite_BossNavy
+  m_Shader: {fileID: 4800000, guid: 1850047417d49ec419dd8fe56e6b84ba, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BandWobble: 0.5
+    - _BandWobbleScale: 2.5
+    - _BodyOpacity: 0.67499995
+    - _BodyPower: 0.8
+    - _CloudOpacity: 0.3
+    - _CloudScale: 2.2
+    - _CloudSoftness: 0.25
+    - _CloudSpeed: 0.8
+    - _CloudThreshold: 0.55
+    - _ColorBias: 1.3
+    - _ColorPower: 1.2
+    - _EdgeAdditive: 1
+    - _EdgeBreakup: 0.35
+    - _EdgeOpacity: 0.67499995
+    - _EdgeRampStart: 0.95
+    - _EdgeWidth: 0.18
+    - _Erosion: 0
+    - _ErosionSoftness: 0.3
+    - _Glow: 0.05
+    - _GradientPower: 1.4
+    - _HeadGlow: 0.6
+    - _HeadSoftness: 0.05
+    - _HeadTaper: 0.12
+    - _InnerFade: 0.06
+    - _MistScale: 5
+    - _MistStrength: 0.6
+    - _OpacityPower: 2
+    - _RimOpacity: 0.45000002
+    - _RimSharpness: 2.2
+    - _RimWidth: 0.06
+    - _SmokeAmount: 0.9
+    - _SmokeContrast: 1.2
+    - _SmokeFadeOut: 0.75
+    - _SmokeInner: 0
+    - _SmokeOpacity: 0.2625
+    - _SmokeOuter: 0.5
+    - _SmokeScale: 2.2
+    - _SmokeSoftness: 0.25
+    - _SmokeSpeed: 0.9
+    - _SmokeStretch: 2.5
+    - _SmokeSwirl: 0.35
+    - _SmokeThreshold: 0.47
+    - _SmokeTint: 0.5
+    - _SmokeWarp: 1.5
+    - _StreakDensity: 18
+    - _StreakOpacity: 0.95
+    - _StreakScale: 60
+    - _StreakSharpness: 3
+    - _StreakSpeed: 2
+    - _StreakStart: 0.25
+    - _StreakStrength: 0.6
+    - _StreakStretch: 1.2
+    - _StrokeEdgeThicken: 1.3
+    - _StrokeInnerChance: 0.5
+    - _StrokeLanes: 7
+    - _StrokeMaxLength: 0.2
+    - _StrokeMaxWidth: 1
+    - _StrokeMinLength: 0.06
+    - _StrokeMinWidth: 0.6
+    - _StrokeOpacity: 0.6
+    - _StrokeOuterBias: 1.5
+    - _StrokeOuterChance: 0.8
+    - _StrokeRegionStart: 0.05
+    - _StrokeSoftness: 0.12
+    - _StrokeStartSpread: 0.3
+    - _StrokeTaper: 1.6
+    - _StrokeWobble: 0.5
+    - _TailPower: 1.1
+    - _TipVariation: 0.6
+    - _TipVariationScale: 3
+    - _TipWidth: 0.035
+    m_Colors:
+    - _CenterColor: {r: 0.0050400007, g: 0.017289607, b: 0.081599995, a: 1}
+    - _CloudColor: {r: 0.6, g: 0.65, b: 0.72, a: 1}
+    - _EdgeColor: {r: 0.004199997, g: 0.02848801, b: 0.15599999, a: 1}
+    - _InnerColor: {r: 0.18, g: 0.28, b: 0.42, a: 1}
+    - _InnerStrokeColor: {r: 0.0072000017, g: 0.02428801, b: 0.11399999, a: 1}
+    - _OuterColor: {r: 0.45, g: 0.6, b: 0.85, a: 1}
+    - _RimColor: {r: 0.9, g: 1.2, b: 1.8, a: 1}
+    - _SmokeColor: {r: 0, g: 0, b: 0, a: 1}
+    - _StreakColor: {r: 1.1, g: 1.4, b: 2, a: 1}
+    - _TipColor: {r: 0.025199996, g: 0.049968008, b: 0.17999999, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

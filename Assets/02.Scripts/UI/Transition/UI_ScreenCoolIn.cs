@@ -1,0 +1,86 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 씬이 열릴 때의 화면 전환. 까맣게 그을린 화면(타이틀·엔딩에서 불타 넘어온 마지막 모습)으로 시작해,
+// 잠시 뒤 아래부터 식으며 재가 떨어지고 게임 화면이 드러난다. 다 드러나면 캔버스를 끈다.
+// 그림은 HUD/Screen Cool 셰이더가 그리고, 여기서는 진행 값(_Cool)만 움직인다.
+// 실행 중 머티리얼을 복제해 쓰므로 원본 머티리얼 에셋은 바뀌지 않는다. 시간이 느려져 있어도 같은 빠르기로 흐르도록 실제 시간을 쓴다.
+// 씬을 불러온 직후에는 한 프레임이 몇 초씩 걸리기도 해서, 한 프레임에 흐르는 시간을 MaxFrameStep으로 묶어 연출이 건너뛰어지지 않게 한다.
+// 게임 씬에 하나만 둔다.
+[RequireComponent(typeof(Canvas))]
+public class UI_ScreenCoolIn : MonoBehaviour
+{
+    private static readonly int CoolId = Shader.PropertyToID("_Cool");
+
+    // 한 프레임에 흐르는 시간의 상한 (초). 30fps 한 프레임
+    private const float MaxFrameStep = 1f / 30f;
+
+    // 그을린 화면을 덮는 전체 화면 그림
+    [SerializeField]
+    private Graphic _overlay;
+
+    // 시작할 때 그을린 화면을 그대로 보여 주는 시간 (초)
+    [SerializeField]
+    private float _holdDuration = 0.8f;
+
+    // 다 식어 게임 화면이 드러나는 시간 (초)
+    [SerializeField]
+    private float _coolDuration = 3.5f;
+
+    private Canvas _canvas;
+    private Material _material;
+
+    private void Awake()
+    {
+        _canvas = GetComponent<Canvas>();
+        if (_overlay == null || _overlay.material == null || !_overlay.material.HasProperty(CoolId))
+            return;
+
+        Material source = _overlay.material;
+        _material = new Material(source) { name = $"{source.name} (Instance)" };
+        _overlay.material = _material;
+        SetCool(0f);
+    }
+
+    private IEnumerator Start()
+    {
+        _canvas.enabled = true;
+        SetCool(0f);
+
+        float held = 0f;
+        while (held < _holdDuration)
+        {
+            held += FrameStep();
+            yield return null;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < _coolDuration)
+        {
+            elapsed += FrameStep();
+            SetCool(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / _coolDuration)));
+            yield return null;
+        }
+
+        SetCool(1f);
+        _canvas.enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (_material != null)
+            Destroy(_material);
+    }
+
+    private static float FrameStep()
+    {
+        return Mathf.Min(Time.unscaledDeltaTime, MaxFrameStep);
+    }
+
+    private void SetCool(float value)
+    {
+        if (_material != null)
+            _material.SetFloat(CoolId, value);
+    }
+}

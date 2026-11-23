@@ -117,11 +117,18 @@ public class GameFeelDirector : MonoBehaviour
         if (_timeController == null)
             return;
 
+        bool hasSlow = preset.SlowScale < 1f && preset.SlowDuration > 0f;
+
         if (preset.FreezeDuration > 0f)
             _timeController.Freeze(preset.FreezeDuration);
 
-        if (preset.SlowScale < 1f && preset.SlowDuration > 0f)
+        if (hasSlow)
             _timeController.SlowMotion(preset.SlowScale, preset.SlowDuration);
+
+        // 카메라 회전은 멈춤 · 느린 연출 중 더 긴 쪽 동안 늦춘다
+        float lookDuration = Mathf.Max(preset.FreezeDuration, hasSlow ? preset.SlowDuration : 0f);
+        if (preset.CameraLookScale < 1f && lookDuration > 0f)
+            _timeController.SlowCameraLook(preset.CameraLookScale, lookDuration);
     }
 
     private void PlayScreen(FeedbackPreset preset)

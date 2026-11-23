@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 // - 이름으로 자동 분류한다 (단어 목록은 창에서 고칠 수 있다). 부서짐 단어를 먼저 보고, 그다음 날아감 단어를 본다
 // - 선택한 오브젝트만, 또는 열린 씬 전체에 적용한다
 // - 날아감: ScatterProp + 충돌체, 부서짐: BreakableProp + 충돌체 + 조각 모음(프리팹마다 한 번 자동 생성)
+// - 부서짐 중 속이 찬 소품(건초더미·장작더미 등)은 잘린 면을 단면으로 막아 껍데기처럼 비어 보이지 않게 한다 (오크통·상자는 제외)
 // - 두 경우 모두 레이어를 Destructible로 바꾸고 Static을 끈다 (움직여야 하므로)
 // - 부서진 조각이 지형 위에 떨어지도록 지형을 Ground 레이어로 바꾼다
 // - 날아감 소품은 길찾기(NavMesh) 굽기에서 뺀다. 적은 소품을 피해 돌아가지 않고 그냥 지나가며 밀어낸다
@@ -22,6 +23,16 @@ public class PropDestructionSetup : EditorWindow
     private const string ChunkFolder = "Assets/05.Models/BreakChunks";
     private const string DefaultBreakNames = "Bench_a, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, Barrel_b, Handwheel, WoodenBox, Shelf, Trough, CutLog";
     private const string DefaultScatterNames = "Cup, Plate, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Bench_b";
+
+    // 부서짐 소품 중 속이 꽉 찬 것 (잘린 면을 단면으로 막는다). 오크통·상자처럼 원래 속이 빈 소품은 넣지 않는다
+    private const string DefaultSolidNames = "HayBayle, WoodPile, WoodenPile, TimberPile, CutLog, Stakes";
+
+    // 속이 찬 것 중 막대처럼 서로 떨어진 것 (장작 한 개씩 따로 단면을 만든다). 나머지는 단면 전체를 한 번에 채운다
+    private const string DefaultSeparateNames = "Stakes";
+
+    // 단면을 붙인 조각 모음 파일 이름 뒤에 붙인다
+    private const string SolidSuffix = "_Solid";
+    private const string SeparateSuffix = "_SolidParts";
 
     // 소품 하나를 자를 조각 수 (대략)
     private const int DefaultChunkCount = 8;
@@ -49,6 +60,19 @@ public class PropDestructionSetup : EditorWindow
         WholeScene
     }
 
+    // 조각의 잘린 면을 어떻게 막을지
+    private enum ChunkFill
+    {
+        // 막지 않는다 (오크통·상자처럼 원래 속이 빈 소품)
+        Hollow,
+
+        // 잘린 단면 전체를 채운다 (건초더미·장작더미)
+        Whole,
+
+        // 서로 떨어진 덩어리마다 따로 채운다 (막대 묶음)
+        Separate
+    }
+
     private enum PropKind
     {
         None,
@@ -58,6 +82,8 @@ public class PropDestructionSetup : EditorWindow
 
     private string _breakNames = DefaultBreakNames;
     private string _scatterNames = DefaultScatterNames;
+    private string _solidNames = DefaultSolidNames;
+    private string _separateNames = DefaultSeparateNames;
     private int _chunkCount = DefaultChunkCount;
     private ApplyScope _scope = ApplyScope.Zones;
     private float _edgeKeepDistance = DefaultEdgeKeepDistance;
@@ -84,6 +110,10 @@ public class PropDestructionSetup : EditorWindow
         _breakNames = EditorGUILayout.TextArea(_breakNames);
         EditorGUILayout.LabelField("날아감 (물리로 날아가고 구르다 멈춤)", EditorStyles.boldLabel);
         _scatterNames = EditorGUILayout.TextArea(_scatterNames);
+        EditorGUILayout.LabelField("부서짐 중 속이 찬 것 (잘린 면을 단면으로 막음)", EditorStyles.boldLabel);
+        _solidNames = EditorGUILayout.TextArea(_solidNames);
+        EditorGUILayout.LabelField("그중 막대처럼 떨어진 것 (덩어리마다 따로 막음)", EditorStyles.boldLabel);
+        _separateNames = EditorGUILayout.TextArea(_separateNames);
         _chunkCount = EditorGUILayout.IntSlider("부서질 때 조각 수", _chunkCount, MinChunkCount, MaxChunkCount);
 
         EditorGUILayout.Space();
@@ -102,6 +132,9 @@ public class PropDestructionSetup : EditorWindow
 
         if (GUILayout.Button("자동 분류대로 적용"))
             ApplyAuto();
+
+        if (GUILayout.Button("열린 씬의 부서짐 소품 조각만 다시 연결"))
+            RelinkChunks();
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("선택한 것을 직접 지정", EditorStyles.boldLabel);
@@ -422,8 +455,45 @@ public class PropDestructionSetup : EditorWindow
 
         BreakableProp breakable = Undo.AddComponent<BreakableProp>(go);
         var serialized = new SerializedObject(breakable);
-        serialized.FindProperty("_chunkSet").objectReferenceValue = GetOrCreateChunks(go, _chunkCount);
+        serialized.FindProperty("_chunkSet").objectReferenceValue = GetOrCreateChunks(go, _chunkCount, GetFill(go));
         serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private ChunkFill GetFill(GameObject go)
+    {
+        if (!HasAnyToken(go.name, ParseTokens(_solidNames)))
+            return ChunkFill.Hollow;
+
+        return HasAnyToken(go.name, ParseTokens(_separateNames)) ? ChunkFill.Separate : ChunkFill.Whole;
+    }
+
+    // 다른 설정은 그대로 두고, 열린 씬의 부서짐 소품마다 조각 모음만 (속이 찬 것은 채운 조각으로) 다시 고른다
+    private void RelinkChunks()
+    {
+        BreakableProp[] props = FindObjectsByType<BreakableProp>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        int solidCount = 0;
+        try
+        {
+            for (int i = 0; i < props.Length; i++)
+            {
+                GameObject go = props[i].gameObject;
+                EditorUtility.DisplayProgressBar("조각 다시 연결", go.name, (float)i / props.Length);
+                ChunkFill fill = GetFill(go);
+                var serialized = new SerializedObject(props[i]);
+                serialized.FindProperty("_chunkSet").objectReferenceValue = GetOrCreateChunks(go, _chunkCount, fill);
+                serialized.ApplyModifiedProperties();
+                if (fill != ChunkFill.Hollow)
+                    solidCount++;
+            }
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+        }
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        _message = $"부서짐 소품 {props.Length}개의 조각을 다시 연결했습니다 (속을 채운 것 {solidCount}개). 씬을 저장하세요.";
     }
 
     private static void SetLayerRecursively(GameObject go, int layer)
@@ -539,10 +609,12 @@ public class PropDestructionSetup : EditorWindow
     // ── 조각 만들기 ──────────────────────────────────────────────
 
     // 소품의 원본 프리팹마다 조각 모음을 한 번 만들어 저장하고, 있으면 다시 쓴다
-    private static BreakChunkSet GetOrCreateChunks(GameObject go, int chunkCount)
+    // fill: 잘린 면을 막는 방식. 방식마다 따로 저장한다
+    private static BreakChunkSet GetOrCreateChunks(GameObject go, int chunkCount, ChunkFill fill)
     {
         string key = GetSourceName(go);
-        string path = $"{ChunkFolder}/{key}_{chunkCount}.asset";
+        string suffix = fill == ChunkFill.Whole ? SolidSuffix : fill == ChunkFill.Separate ? SeparateSuffix : "";
+        string path = $"{ChunkFolder}/{key}_{chunkCount}{suffix}.asset";
         BreakChunkSet existing = AssetDatabase.LoadAssetAtPath<BreakChunkSet>(path);
         if (existing != null)
             return existing;
@@ -555,7 +627,7 @@ public class PropDestructionSetup : EditorWindow
 
         BreakChunkSet set = CreateInstance<BreakChunkSet>();
         AssetDatabase.CreateAsset(set, path);
-        List<BreakChunkSet.Chunk> chunks = BuildChunks(probe, chunkCount);
+        List<BreakChunkSet.Chunk> chunks = BuildChunks(probe, chunkCount, fill);
         foreach (BreakChunkSet.Chunk chunk in chunks)
             AssetDatabase.AddObjectToAsset(chunk.Mesh, set);
 
@@ -599,7 +671,8 @@ public class PropDestructionSetup : EditorWindow
     }
 
     // 소품 메시를 격자로 나눠, 삼각형 가운데가 속한 칸끼리 한 조각으로 묶는다
-    private static List<BreakChunkSet.Chunk> BuildChunks(GameObject root, int chunkCount)
+    // fill이 Hollow가 아니면 칸 경계마다 잘린 면을 단면으로 막아 속이 찬 덩어리처럼 보이게 한다
+    private static List<BreakChunkSet.Chunk> BuildChunks(GameObject root, int chunkCount, ChunkFill fill)
     {
         List<MeshFilter> filters = GetLod0Filters(root);
         if (!TryGetLocalBounds(root, out Bounds bounds))
@@ -607,6 +680,7 @@ public class PropDestructionSetup : EditorWindow
 
         Vector3Int cells = GetGridDivisions(bounds.size, chunkCount);
         var builders = new Dictionary<int, ChunkBuilder>();
+        var sourceTriangles = new List<SolidChunkFiller.SourceTriangle>();
         Matrix4x4 rootFromWorld = root.transform.worldToLocalMatrix;
 
         for (int filterIndex = 0; filterIndex < filters.Count; filterIndex++)
@@ -634,6 +708,8 @@ public class PropDestructionSetup : EditorWindow
                     Vector3 b = toRoot.MultiplyPoint3x4(vertices[triangles[t + 1]]);
                     Vector3 c = toRoot.MultiplyPoint3x4(vertices[triangles[t + 2]]);
                     int cell = GetCellIndex((a + b + c) / 3f, bounds, cells);
+                    if (fill != ChunkFill.Hollow)
+                        sourceTriangles.Add(CreateSourceTriangle(a, b, c, uvs, triangles, t, material));
 
                     if (!builders.TryGetValue(cell, out ChunkBuilder builder))
                     {
@@ -665,6 +741,9 @@ public class PropDestructionSetup : EditorWindow
             }
         }
 
+        if (fill != ChunkFill.Hollow)
+            AddCaps(builders, sourceTriangles, bounds, cells, fill == ChunkFill.Separate);
+
         var chunks = new List<BreakChunkSet.Chunk>();
         foreach (KeyValuePair<int, ChunkBuilder> pair in builders)
             chunks.Add(CreateChunk(pair.Value, $"{root.name}_Chunk{chunks.Count}"));
@@ -692,6 +771,71 @@ public class PropDestructionSetup : EditorWindow
         return cells;
     }
 
+    private static SolidChunkFiller.SourceTriangle CreateSourceTriangle(
+        Vector3 a,
+        Vector3 b,
+        Vector3 c,
+        Vector2[] uvs,
+        int[] triangles,
+        int start,
+        Material material
+    )
+    {
+        Vector2 uvA = uvs.Length > 0 ? uvs[triangles[start]] : Vector2.zero;
+        Vector2 uvB = uvs.Length > 0 ? uvs[triangles[start + 1]] : Vector2.zero;
+        Vector2 uvC = uvs.Length > 0 ? uvs[triangles[start + 2]] : Vector2.zero;
+        return new SolidChunkFiller.SourceTriangle(a, b, c, uvA, uvB, uvC, material);
+    }
+
+    // 칸 경계에서 잘린 면을 막는 단면을 양쪽 조각에 더한다
+    // separateLumps: 서로 떨어진 덩어리마다 따로 단면을 만든다
+    private static void AddCaps(
+        Dictionary<int, ChunkBuilder> builders,
+        List<SolidChunkFiller.SourceTriangle> sourceTriangles,
+        Bounds bounds,
+        Vector3Int cells,
+        bool separateLumps
+    )
+    {
+        var filledCells = new HashSet<Vector3Int>();
+        for (int z = 0; z < cells.z; z++)
+        {
+            for (int y = 0; y < cells.y; y++)
+            {
+                for (int x = 0; x < cells.x; x++)
+                {
+                    var cell = new Vector3Int(x, y, z);
+                    if (builders.ContainsKey(ToCellIndex(cell, cells)))
+                        filledCells.Add(cell);
+                }
+            }
+        }
+
+        foreach (SolidChunkFiller.Cap cap in SolidChunkFiller.Build(sourceTriangles, bounds, cells, filledCells, separateLumps))
+        {
+            ChunkBuilder builder = builders[ToCellIndex(cap.Cell, cells)];
+            int offset = builder.Vertices.Count;
+            Vector3 side = Vector3.Cross(cap.Normal, Mathf.Abs(cap.Normal.y) < 1f ? Vector3.up : Vector3.forward).normalized;
+            var tangent = new Vector4(side.x, side.y, side.z, 1f);
+            for (int i = 0; i < cap.Vertices.Count; i++)
+            {
+                builder.Vertices.Add(cap.Vertices[i]);
+                builder.Normals.Add(cap.Normal);
+                builder.Tangents.Add(tangent);
+                builder.Uvs.Add(cap.Uvs[i]);
+            }
+
+            List<int> target = builder.GetTriangles(cap.Material);
+            foreach (int index in cap.Triangles)
+                target.Add(offset + index);
+        }
+    }
+
+    private static int ToCellIndex(Vector3Int cell, Vector3Int cells)
+    {
+        return (cell.z * cells.y + cell.y) * cells.x + cell.x;
+    }
+
     private static int GetCellIndex(Vector3 point, Bounds bounds, Vector3Int cells)
     {
         var normalized = new Vector3(
@@ -701,7 +845,7 @@ public class PropDestructionSetup : EditorWindow
         int x = Mathf.Clamp((int)(normalized.x * cells.x), 0, cells.x - 1);
         int y = Mathf.Clamp((int)(normalized.y * cells.y), 0, cells.y - 1);
         int z = Mathf.Clamp((int)(normalized.z * cells.z), 0, cells.z - 1);
-        return (z * cells.y + y) * cells.x + x;
+        return ToCellIndex(new Vector3Int(x, y, z), cells);
     }
 
     // 조각의 가운데를 원점으로 옮긴 메시를 만들고, 원래 위치는 LocalPosition에 담는다
