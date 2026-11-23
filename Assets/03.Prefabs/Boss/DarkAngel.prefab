@@ -15089,13 +15089,13 @@ MonoBehaviour:
   _fallDuration: 0.35
   _maxStepWaitTime: 5
   _isHeavyAttack: 1
-  _isSwordWaveParryable: 0
-  _swordWaveIgnoresDashInvincibility: 0
-  _swordWaveMaterial: {fileID: 2100000, guid: bd62c775a9b46f24cbdfb5072230e28e, type: 2}
+  _isSwordWaveParryable: 1
+  _swordWaveIgnoresDashInvincibility: 1
+  _swordWaveMaterial: {fileID: 2100000, guid: edcc3eaa3bef86944a2fbd320bc60740, type: 2}
   _swordWaveSmokePrefab: {fileID: 7546825840660366917, guid: 3e45d8e73fd1473438968523de09122b, type: 3}
   _swordWaveSpeed: 18
-  _swordWaveRadius: 1.4
-  _swordWaveThickness: 0.7
+  _swordWaveRadius: 2
+  _swordWaveThickness: 1
   _swordWaveArcAngle: 200
   _crossAngle: 90
   _swordWaveExtraRange: 6
@@ -15125,6 +15125,7 @@ MonoBehaviour:
   _tipFlareSize: 1.5
   _unparryableSmokePrefab: {fileID: 4926388897238512892, guid: a124e3dde89669d40b6829cbdb8c80fe, type: 3}
   _smokeDuration: 0.6
+  _parryableSmokePrefab: {fileID: 4926388897238512892, guid: f778b30708ff217478eb9bfe34ec34f4, type: 3}
 --- !u!114 &605462669224352806
 MonoBehaviour:
   m_ObjectHideFlags: 0

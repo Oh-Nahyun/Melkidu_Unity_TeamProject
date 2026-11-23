@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 보스 공격 예고 표시. 보스 루트에 붙인다.
-// 빨강(패링 가능) : 손잡이에서 칼끝으로 칼날을 타고 번지는 짧고 날카로운 검붉은 섬광, 끝에 칼끝 십자 섬광
+// 빨강(패링 가능) : 손잡이에서 칼끝으로 칼날을 타고 번지는 짧고 날카로운 검붉은 섬광, 끝에 칼끝 십자 섬광 (요청하면 빨간 연기도 함께)
 // 보라(패링 불가) : 칼에 감기며 피어오르는 검보라 연기
 // 패링 창은 여기서 다루지 않고, 각 패턴이 BossPatternBase 를 통해 BossParryable 에 연다
 public class BossTelegraph : MonoBehaviour
@@ -29,6 +29,9 @@ public class BossTelegraph : MonoBehaviour
 
     [Header("보라 예고 연기를 뿜는 시간 (초)")]
     [SerializeField, Min(0.05f)] private float _smokeDuration = 0.6f;
+
+    [Header("빨강 예고에 함께 뿜는 빨간 연기 (비워두면 없음). 연기도 함께 요청한 빨강 예고(예: X자 검기)에만 쓴다")]
+    [SerializeField] private ParticleSystem _parryableSmokePrefab;
 
     /// <summary>
     /// 섬광 셰이더 프로퍼티 ID
@@ -84,8 +87,10 @@ public class BossTelegraph : MonoBehaviour
         }
 
         FindSwordTrails(out BossSwordTrail rightTrail, out BossSwordTrail leftTrail);
-        _rightSword = new SwordTelegraph(rightTrail, _flashMaterial, _unparryableSmokePrefab, transform);
-        _leftSword = new SwordTelegraph(leftTrail, _flashMaterial, _unparryableSmokePrefab, transform);
+        _rightSword = new SwordTelegraph(rightTrail, _flashMaterial, _unparryableSmokePrefab, _parryableSmokePrefab,
+            transform);
+        _leftSword = new SwordTelegraph(leftTrail, _flashMaterial, _unparryableSmokePrefab, _parryableSmokePrefab,
+            transform);
     }
 
     private void OnDisable()
@@ -113,14 +118,19 @@ public class BossTelegraph : MonoBehaviour
         _leftSword.Tick(deltaTime, cameraPosition, this);
     }
 
-    // 무기 예고를 보여 준다. 빨강은 칼날 섬광, 보라는 검보라 연기
-    public void FlashWeapon(BossTelegraphType type, bool isLeftHand = false)
+    // 무기 예고를 보여 준다. 빨강은 칼날 섬광, 보라는 검보라 연기.
+    // withSmoke 면 빨강 예고에도 칼에서 빨간 연기를 함께 뿜는다
+    public void FlashWeapon(BossTelegraphType type, bool isLeftHand = false, bool withSmoke = false)
     {
         SwordTelegraph sword = isLeftHand ? _leftSword : _rightSword;
 
         if (type == BossTelegraphType.Parryable)
         {
             sword.PlayFlash();
+
+            if (withSmoke)
+                sword.PlayParryableSmoke(_smokeDuration);
+
             return;
         }
 
@@ -156,15 +166,17 @@ public class BossTelegraph : MonoBehaviour
         private readonly MeshRenderer _bladeRenderer;
         private readonly MeshRenderer _tipRenderer;
         private readonly ParticleSystem _smoke;
+        private readonly ParticleSystem _parryableSmoke;
         private readonly MaterialPropertyBlock _propertyBlock = new MaterialPropertyBlock();
 
         private float _flashElapsed;
         private bool _isFlashing;
         private float _smokeRemaining;
+        private float _parryableSmokeRemaining;
 
         // 연기는 검의 자식으로 두지 않는다. 검 던지기가 손에 든 검을 통째로 복제하므로, 자식으로 두면 던진 검에 섞여 들어간다
         public SwordTelegraph(BossSwordTrail swordTrail, Material flashMaterial, ParticleSystem smokePrefab,
-            Transform smokeParent)
+            ParticleSystem parryableSmokePrefab, Transform smokeParent)
         {
             _swordTrail = swordTrail;
 
@@ -178,6 +190,9 @@ public class BossTelegraph : MonoBehaviour
 
             if (smokePrefab != null)
                 _smoke = CreateSmoke(smokePrefab, smokeParent);
+
+            if (parryableSmokePrefab != null)
+                _parryableSmoke = CreateSmoke(parryableSmokePrefab, smokeParent);
         }
 
         public void PlayFlash()
@@ -197,10 +212,19 @@ public class BossTelegraph : MonoBehaviour
             _smokeRemaining = duration;
         }
 
+        public void PlayParryableSmoke(float duration)
+        {
+            if (_parryableSmoke == null) return;
+
+            _parryableSmoke.Play(true);
+            _parryableSmokeRemaining = duration;
+        }
+
         public void Stop()
         {
             StopFlash();
-            StopSmoke();
+            StopSmoke(_smoke, ref _smokeRemaining);
+            StopSmoke(_parryableSmoke, ref _parryableSmokeRemaining);
         }
 
         public void Destroy()
@@ -208,11 +232,13 @@ public class BossTelegraph : MonoBehaviour
             if (_bladeRenderer != null) Object.Destroy(_bladeRenderer.gameObject);
             if (_tipRenderer != null) Object.Destroy(_tipRenderer.gameObject);
             if (_smoke != null) Object.Destroy(_smoke.gameObject);
+            if (_parryableSmoke != null) Object.Destroy(_parryableSmoke.gameObject);
         }
 
         public void Tick(float deltaTime, Vector3 cameraPosition, BossTelegraph owner)
         {
-            TickSmoke(deltaTime);
+            TickSmoke(_smoke, ref _smokeRemaining, deltaTime);
+            TickSmoke(_parryableSmoke, ref _parryableSmokeRemaining, deltaTime);
 
             if (!_isFlashing) return;
 
@@ -239,18 +265,18 @@ public class BossTelegraph : MonoBehaviour
             UpdateTip(tip, rotation, owner);
         }
 
-        private void TickSmoke(float deltaTime)
+        private void TickSmoke(ParticleSystem smoke, ref float remaining, float deltaTime)
         {
             // 로컬 시뮬레이션이라 연기가 남아 있는 동안 칼을 따라 옮겨야 칼에 감긴 채로 흩어진다
-            if (_smoke != null && _smoke.IsAlive(true))
-                FollowBlade(_smoke.transform);
+            if (smoke != null && smoke.IsAlive(true))
+                FollowBlade(smoke.transform);
 
-            if (_smokeRemaining <= 0f) return;
+            if (remaining <= 0f) return;
 
-            _smokeRemaining -= deltaTime;
+            remaining -= deltaTime;
 
-            if (_smokeRemaining <= 0f)
-                StopSmoke();
+            if (remaining <= 0f)
+                StopSmoke(smoke, ref remaining);
         }
 
         // 칼날 섬광 : 손잡이에서 칼끝으로 빛이 지나가고, 지나간 자리에 옅은 잔광이 남았다가 사라진다
@@ -329,12 +355,12 @@ public class BossTelegraph : MonoBehaviour
             if (_tipRenderer != null) _tipRenderer.gameObject.SetActive(false);
         }
 
-        private void StopSmoke()
+        private static void StopSmoke(ParticleSystem smoke, ref float remaining)
         {
-            _smokeRemaining = 0f;
+            remaining = 0f;
 
-            if (_smoke != null)
-                _smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (smoke != null)
+                smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         // 칼 연기. 칼 방향(손잡이 → 칼끝)이 +Z 가 되게 칼 가운데에 놓고, 칼날 길이만큼 퍼뜨려 뿜는다
