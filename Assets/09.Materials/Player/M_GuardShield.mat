@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_GuardShield
+  m_Shader: {fileID: 4800000, guid: dcdb590d30b61bc46b9406c28b8a7a62, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2990
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Brighten: 0.06
+    - _CoreDuration: 0.3
+    - _CoreFlash: 0.05
+    - _CoreSize: 0.35
+    - _DepthSoftness: 0.15
+    - _DiscBrighten: 0.35
+    - _DiscDuration: 0.4
+    - _DiscGrow: 1.1
+    - _DiscRadius: 0.5555556
+    - _DiscTintAmount: 0.04
+    - _InnerTint: 0
+    - _MaxRadius: 0.92
+    - _Refraction: 0.018
+    - _RefractionPower: 1.6
+    - _RimBrighten: 0.8
+    - _RimSharpness: 6
+    - _RingCount: 1
+    - _RingDelay: 0
+    - _RingWhite: 0.06
+    - _RippleAmount: 0
+    - _RippleFrequency: 18
+    - _RippleSpeed: 14
+    - _Shimmer: 0.35
+    - _Strength: 0.03
+    - _WaveFrequency: 3.5
+    - _WidthEnd: 0.3
+    - _WidthStart: 0.12
+    - _Wobble: 0.03
+    - _WobbleAmount: 0.25
+    - _WobbleScale: 6
+    - _WobbleSpeed: 3
+    m_Colors:
+    - _DiscTint: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 1, g: 1, b: 1.1, a: 1}
+    - _WhiteColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
