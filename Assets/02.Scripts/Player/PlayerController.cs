@@ -96,6 +96,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.WeaponDrawEvent += OnWeaponDraw;
         _playerAnimationEventReceiver.DeathKneeImpactEvent += OnDeathKneeImpact;
         _playerAnimationEventReceiver.DeathFullImpactEvent += OnDeathFullImpact;
+        _playerAnimationEventReceiver.FootstepEvent += OnFootstep;
         _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
@@ -132,6 +133,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.WeaponDrawEvent -= OnWeaponDraw;
         _playerAnimationEventReceiver.DeathKneeImpactEvent -= OnDeathKneeImpact;
         _playerAnimationEventReceiver.DeathFullImpactEvent -= OnDeathFullImpact;
+        _playerAnimationEventReceiver.FootstepEvent -= OnFootstep;
         _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
@@ -295,6 +297,11 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.Dead) return;
 
         _playerSound.PlayDeathFullImpact();
+    }
+
+    private void OnFootstep(float clipWeight)
+    {
+        _playerSound.PlayFootstep(_playerMovement.IsRunning, clipWeight);
     }
 
     // 각성(쌍검으로 전환)은 칼 뽑는 소리, 해제(한손검으로 전환)는 약한 칼 소리를 낸다

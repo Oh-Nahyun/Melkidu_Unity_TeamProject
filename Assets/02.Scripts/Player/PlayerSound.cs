@@ -25,6 +25,19 @@ public class PlayerSound : MonoBehaviour
     [SerializeField] private SoundCue _guardBreakCue;
 
     [Header("이동")]
+    [Tooltip("걸을 때 발이 땅에 닿으면(OnFootstep) 재생한다. 클립이 여러 개면 직전 클립을 빼고 무작위로 고른다")]
+    [SerializeField] private SoundCue _walkFootstepCue;
+
+    [Tooltip("달릴 때 발이 땅에 닿으면(OnFootstep) 재생한다")]
+    [SerializeField] private SoundCue _runFootstepCue;
+
+    [Tooltip("발소리 사이 최소 간격(초). 블렌드 트리에서 함께 섞이는 클립들의 이벤트가 겹쳐 두 번 울리는 것을 막는다")]
+    [SerializeField] private float _footstepMinInterval = 0.15f;
+
+    [Tooltip("이 비율보다 적게 섞인 클립의 발 이벤트는 무시한다. 블렌드 트리에서 살짝만 섞인 클립이 엇박자로 발소리를 내는 것을 막는다")]
+    [Range(0f, 1f)]
+    [SerializeField] private float _footstepMinClipWeight = 0.5f;
+
     [SerializeField] private SoundCue _dashCue;
 
     [Tooltip("대시음을 클립의 몇 초 지점부터 재생할지. 앞부분 무음을 건너뛰어 대시 순간에 바로 들리게 한다")]
@@ -110,6 +123,7 @@ public class PlayerSound : MonoBehaviour
     private readonly SkillLayer[] _skillLayers = new SkillLayer[SkillLayerCount];
     private AudioSource _timedSource; // 재생 시작 위치를 지정해야 하는 한 번짜리 소리 (사망 쓰러짐)
     private bool _hasSkillFinalStarted;
+    private float _lastFootstepTime = float.NegativeInfinity;
     private SoundHandle _weaponSwitchEnergyHandle; // 무기 전환이 초기화될 때 기운 소리를 바로 멈추기 위한 핸들
 
     private void Awake()
@@ -196,6 +210,15 @@ public class PlayerSound : MonoBehaviour
     public void PlayGuardBreak()
     {
         Play(_guardBreakCue);
+    }
+
+    public void PlayFootstep(bool isRunning, float clipWeight)
+    {
+        if (clipWeight < _footstepMinClipWeight) return;
+        if (Time.time - _lastFootstepTime < _footstepMinInterval) return;
+
+        _lastFootstepTime = Time.time;
+        Play(isRunning ? _runFootstepCue : _walkFootstepCue);
     }
 
     public void PlayDash()

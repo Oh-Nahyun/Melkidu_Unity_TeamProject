@@ -999,7 +999,12 @@ MonoBehaviour:
   _parryGroggyCue: {fileID: 11400000, guid: ad7974f9bf60c2347b1eac49cb236aba, type: 2}
   _guardCue: {fileID: 11400000, guid: 38fc413c26d4b5e478fe17bd1ada8724, type: 2}
   _guardBreakCue: {fileID: 11400000, guid: 23c17f616422bd44fb6bd4a39e183627, type: 2}
+  _walkFootstepCue: {fileID: 11400000, guid: 14a2442699651a14ca2f986153e49886, type: 2}
+  _runFootstepCue: {fileID: 11400000, guid: c3c918d6d619fc442a1ae8289754475b, type: 2}
+  _footstepMinInterval: 0.15
+  _footstepMinClipWeight: 0.05
   _dashCue: {fileID: 11400000, guid: 3b2981531fbde4f49829f62cc5c70c1d, type: 2}
+  _dashStartTime: 0.1
   _hitCue: {fileID: 11400000, guid: 7d8907a871c84b6409853e12ad0bcb26, type: 2}
   _deathCue: {fileID: 11400000, guid: f87c5ad639597ba4f810460cd2c7e12f, type: 2}
   _deathKneeImpactCue: {fileID: 11400000, guid: 1ce55d49fd5bcf44193de05ead61e52b, type: 2}

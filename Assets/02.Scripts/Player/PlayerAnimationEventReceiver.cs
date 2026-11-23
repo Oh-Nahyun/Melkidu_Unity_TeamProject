@@ -16,6 +16,7 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public event Action<int> SkillHitEvent;
     public event Action SkillImpactEvent;
     public event Action SkillCameraWideEvent;
+    public event Action<float> FootstepEvent;
 
     public void OnAttackEnd()
     {
@@ -58,6 +59,12 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnDeathFullImpact()
     {
         DeathFullImpactEvent?.Invoke();
+    }
+
+    // 걷기·달리기 애니메이션: 발이 땅에 닿는 프레임. 블렌드 트리에서 이 클립이 섞인 비율(weight)을 함께 넘긴다
+    public void OnFootstep(AnimationEvent animationEvent)
+    {
+        FootstepEvent?.Invoke(animationEvent.animatorClipInfo.weight);
     }
 
     public void OnSkillSlash(int slashIndex)
