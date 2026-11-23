@@ -599,6 +599,7 @@ GameObject:
   - component: {fileID: 9202672907294065522}
   - component: {fileID: 483817656383261684}
   - component: {fileID: 3409542931132911704}
+  - component: {fileID: 6501354286762775907}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -868,6 +869,8 @@ MonoBehaviour:
   _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
   _headAnchor: {fileID: 5154298041144033021}
   _heightOffset: 0.55
+  _groggySoundCue: {fileID: 11400000, guid: 85cb60ed80ef5d94e9fb098972456dc3, type: 2}
+  _soundFadeOutTime: 0.35
 --- !u!114 &3409542931132911704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -881,6 +884,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterDeathSound
   _deathCue: {fileID: 11400000, guid: b2ad70113d76ae34d8ac5840056b5acd, type: 2}
+--- !u!114 &6501354286762775907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11883b692c9917646bb28a80e9b6b24f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBloodEffect
+  _sprayPrefab: {fileID: 2698306779264371116, guid: dd14df209289ca94cabc12e2572cb997, type: 3}
+  _bodyCollider: {fileID: 1641319600148885275}
+  _surfaceInset: 0.1
+  _minSprayHeight: 1.8
+  _upwardBias: 0.9
+  _strongHitMultiplier: 1.6
+  _killMultiplier: 2.5
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -2371,6 +2393,7 @@ MonoBehaviour:
   _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
   _dissolveSoundCue: {fileID: 11400000, guid: 1e0108a0f22300a4ebb2db4bddf351df, type: 2}
+  _dissolveSoundDelay: 0.1
 --- !u!114 &4515013826210470252
 MonoBehaviour:
   m_ObjectHideFlags: 0
