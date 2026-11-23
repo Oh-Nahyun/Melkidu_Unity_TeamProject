@@ -491,6 +491,7 @@ public class PlayerController : MonoBehaviour
                 _playerDash.StartDash(_playerInputReader.MoveInput);
                 _playerHealth.ApplyDashInvincible();
                 _playerStamina.ConsumeDash();
+                _playerSound.PlayDash();
                 break;
             case PlayerState.Parry:
                 _playerCombat.EndAttackPress();

@@ -24,6 +24,12 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("마지막 가드로 스태미나가 0이 되었을 때. 이때는 가드음 대신 이 소리만 낸다")]
     [SerializeField] private SoundCue _guardBreakCue;
 
+    [Header("이동")]
+    [SerializeField] private SoundCue _dashCue;
+
+    [Tooltip("대시음을 클립의 몇 초 지점부터 재생할지. 앞부분 무음을 건너뛰어 대시 순간에 바로 들리게 한다")]
+    [SerializeField] private float _dashStartTime = 0.1f;
+
     [Header("피격·사망")]
     [Tooltip("가드하지 못하고 피해를 받았을 때의 타격음")]
     [SerializeField] private SoundCue _hitCue;
@@ -190,6 +196,11 @@ public class PlayerSound : MonoBehaviour
     public void PlayGuardBreak()
     {
         Play(_guardBreakCue);
+    }
+
+    public void PlayDash()
+    {
+        PlayFromTime(_dashCue, _dashStartTime);
     }
 
     public void PlayHit()
