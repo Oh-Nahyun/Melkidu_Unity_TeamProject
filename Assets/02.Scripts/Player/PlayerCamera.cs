@@ -146,6 +146,24 @@ public class PlayerCamera : MonoBehaviour
         _yawVelocity = 0f;
     }
 
+    // 시점(좌우)을 direction 쪽으로 바로 돌린다. 위아래 각도는 그대로 둔다.
+    // 엘리트 등장 연출이 시작할 때 불러, 연출이 끝나고 돌아온 시점이 엘리트를 보게 한다(반대쪽을 보고 있으면 복귀할 때 카메라가 크게 돈다).
+    // 비추는 중이면 비추기가 끝난 뒤 돌아갈 시점도 이 방향으로 바꾼다
+    public void LookToward(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= Mathf.Epsilon)
+            return;
+
+        _yaw = Quaternion.LookRotation(direction).eulerAngles.y;
+        _yawVelocity = 0f;
+
+        if (_focusTarget != null)
+        {
+            _focusReturnYaw = _yaw;
+        }
+    }
+
     // 대상 쪽으로 돌고(_focusBlendInTime) → 비추고 → 원래 시점으로 돌아온다(_focusBlendOutTime)
     private void UpdateFocus()
     {

@@ -13,8 +13,13 @@ using UnityEngine.Timeline;
 // 무대의 +Z는 항상 플레이어를 향한다(발치 샷에 플레이어가 들어와야 한다). 그래서 무대를 돌리지 않고, 플레이어 주변 여러 방향 중
 // 벽에 가리지 않고 지형 덤불(충돌체가 없어 Raycast로 잡히지 않는다)이 가장 적은 방향에 무대를 놓는다.
 // 첫 등장은 도약 풀버전, 두 번째부터는 짧은 버전을 쓴다.
+// 실행 순서: PlayerController(0)가 제자리 회전을 정한 뒤에 Update가 돌아 연출 동안 그 회전을 취소해야 한다.
+[DefaultExecutionOrder(ExecutionOrder)]
 public class EliteIntroDirector : MonoBehaviour
 {
+    // 플레이어 스크립트(기본 0)보다 늦고 CinemachineBrain(100)보다 이르게 돈다.
+    private const int ExecutionOrder = 50;
+
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름. 연출 동안 통째로 끈다.
     private const string PlayerActionMapName = "Player";
 
@@ -65,7 +70,7 @@ public class EliteIntroDirector : MonoBehaviour
 
     [Header("무대")]
 
-    [Tooltip("밟힐 잡몹이 도망치기 시작하는 지점(리그 원점)을 플레이어에게서 얼마나 떨어뜨릴지 (m). 연출 카메라가 플레이어 앞에 오도록 Timeline의 카메라 거리보다 커야 한다. 발치 샷(Cam_Feet)은 이 거리(13m)의 플레이어를 바라보게 놓여 있다")]
+    [Tooltip("밟힐 잡몹이 도망치기 시작하는 지점(리그 원점)을 플레이어에게서 얼마나 떨어뜨릴지 (m). 연출 카메라가 플레이어 앞에 오도록 Timeline의 카메라 거리보다 커야 한다. 발치 샷(Cam_Feet)은 이 거리(13m)에 선 플레이어가 화면 오른쪽 위에 들어오게 놓여 있다")]
     [SerializeField, Min(0f)]
     private float _stageDistance = 13f;
 
@@ -95,6 +100,10 @@ public class EliteIntroDirector : MonoBehaviour
     private readonly List<Vector3> _treePoints = new List<Vector3>();
 
     private InputActionMap _playerActions;
+
+    // 연출 동안 제자리 회전을 막을 플레이어 컴포넌트
+    private PlayerTurn _playerTurn;
+
     private EliteIntroRig _currentRig;
     private EliteRig _currentElite;
     private bool _hasPlayedFull;
@@ -110,6 +119,18 @@ public class EliteIntroDirector : MonoBehaviour
     private void Awake()
     {
         _playerActions = InputSystem.actions != null ? InputSystem.actions.FindActionMap(PlayerActionMapName) : null;
+    }
+
+    // PlayerTurn은 플레이어가 서 있을 때 몸을 "지금 화면을 찍는 카메라(Camera.main)" 쪽으로 90·180도 돌린다.
+    // 연출 카메라는 엘리트 쪽에서 플레이어를 보기도 해서, 그대로 두면 플레이어가 엘리트를 등지고 돈다.
+    // PlayerController가 회전을 정한 직후(실행 순서 50) 매 프레임 취소한다.
+    // 프로토타입: 플레이어 코드는 고치지 않는다. 플레이어 담당과 연출 중 잠금 API를 맞추면 그쪽으로 바꾼다.
+    private void Update()
+    {
+        if (_currentRig != null && _playerTurn != null)
+        {
+            _playerTurn.StopTurn();
+        }
     }
 
     private void OnDisable()
@@ -163,7 +184,37 @@ public class EliteIntroDirector : MonoBehaviour
         }
 
         SetPlayerInputEnabled(false);
+        HoldPlayerFacing(player, origin);
         _currentRig.Play(timeline, elite, _victims, FindBrain());
+    }
+
+    // 연출 첫 컷에서 플레이어 몸과 게임 카메라 시점을 무대(엘리트가 떨어질 곳) 쪽으로 돌려 두고, 연출 동안 제자리 회전을 막는다.
+    // 첫 컷이 바뀌는 순간이라 도는 모습은 보이지 않는다. 발치 샷에서 엘리트와 마주 선 플레이어가 보이고,
+    // 연출이 끝나 게임 카메라로 돌아올 때도 카메라가 엘리트 쪽을 보고 있어 크게 돌며 꼬이지 않는다.
+    private void HoldPlayerFacing(Transform player, Vector3 stageOrigin)
+    {
+        _playerTurn = player.GetComponentInChildren<PlayerTurn>();
+        if (_playerTurn != null)
+        {
+            _playerTurn.StopTurn();
+        }
+
+        Vector3 toStage = stageOrigin - player.position;
+        toStage.y = 0f;
+        if (toStage.sqrMagnitude < MinDirectionSqrMagnitude)
+            return;
+
+        PlayerCamera playerCamera = player.GetComponentInChildren<PlayerCamera>();
+        if (playerCamera != null)
+        {
+            playerCamera.LookToward(toStage);
+        }
+
+        PlayerMovement movement = player.GetComponentInChildren<PlayerMovement>();
+        if (movement != null)
+        {
+            movement.Teleport(movement.transform.position, Quaternion.LookRotation(toStage));
+        }
     }
 
     // 플레이어 주변 방향 후보마다 무대를 놓아 보고 고른다.
@@ -500,6 +551,7 @@ public class EliteIntroDirector : MonoBehaviour
         EliteRig elite = _currentElite;
         _currentRig = null;
         _currentElite = null;
+        _playerTurn = null;
         _victims.Clear();
 
         SetPlayerInputEnabled(true);
