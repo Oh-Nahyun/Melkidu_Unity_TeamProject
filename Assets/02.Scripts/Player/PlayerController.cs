@@ -260,11 +260,11 @@ public class PlayerController : MonoBehaviour
 
         _playerGameFeel.PlaySlash(slashIndex, _playerDualBlade.IsDualBladeMode);
 
-        // 베기 소리는 한손검 연격에만 낸다. 소리가 들리기 시작하는 지점(약 0.1초)이 타격 판정(OnSlash 0.08초 뒤)과 맞는다
-        if (_playerStateMachine.CurrentState == PlayerState.ComboAttack && !_playerDualBlade.IsDualBladeMode)
-        {
-            _playerSound.PlayOneHandedComboSlash();
-        }
+        // 베기 소리는 한손검 연격·강공격에만 낸다. 소리가 들리기 시작하는 지점(약 0.1초)이 타격 판정(OnSlash 0.08초 뒤)과 맞는다
+        if (_playerDualBlade.IsDualBladeMode) return;
+
+        if (_playerStateMachine.CurrentState == PlayerState.ComboAttack) _playerSound.PlayOneHandedComboSlash(slashIndex);
+        else if (_playerStateMachine.CurrentState == PlayerState.ChargeAttack) _playerSound.PlayOneHandedChargeSlash();
     }
 
     private void OnWeaponReveal()

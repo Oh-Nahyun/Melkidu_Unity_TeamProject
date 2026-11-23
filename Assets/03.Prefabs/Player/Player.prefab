@@ -989,7 +989,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8221e949ac9be8f47a4eccf789319b6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSound
-  _oneHandedComboSlashCue: {fileID: 11400000, guid: 2eee2f306c407ad47a12f6d255e6d980, type: 2}
+  _oneHandedComboSlashCues:
+  - {fileID: 11400000, guid: 2dccfed4b5130724f9d7de35189000f6, type: 2}
+  - {fileID: 11400000, guid: 523110f88505c0744a4d2e5d67f2c805, type: 2}
+  - {fileID: 11400000, guid: 7701e456972a4d94a99c8605f4941e34, type: 2}
+  - {fileID: 11400000, guid: 3a2c9566c21b50244a0d13f340a2377b, type: 2}
+  _oneHandedChargeSlashCue: {fileID: 11400000, guid: f5ca702ad2791764abbce7bec003c146, type: 2}
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
