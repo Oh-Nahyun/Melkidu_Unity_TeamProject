@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Playables;
@@ -9,7 +8,8 @@ using UnityEngine.Playables;
 // 처치 순간 잠깐 느려지는 연출: Timeline이 _timeScale을 움직이고 이 스크립트가 Time.timeScale에 넣는다.
 // Timeline은 실제 시간(Unscaled)으로 흐르므로 느려지는 동안에도 연출 길이는 그대로다.
 // 보스 1페이즈는 고요한 밤에서 싸운다. 보스가 나타날 때 핏빛 밤이면 연출 없이 바로 고요한 밤으로 맞춘다(SetCalmImmediate).
-// 보스가 가짜 사망(1페이즈 체력 0)했다가 일어날 때 핏빛 밤으로 돌아간다(PlayBossEntry, TL_BossEntry).
+// 보스가 가짜 사망(1페이즈 체력 0)했다가 일어나 2페이즈 전투를 시작할 때 핏빛 밤으로 돌아간다
+// (BossController.Phase2CombatStarted → PlayBossEntry, TL_BossEntry). 쓰러져 있는 동안은 고요한 밤을 유지한다.
 // 클리어·보스 등장 때 HUD의 웨이브 표시를 불태워 없앤다(UI_HudCalm). 되돌리기(X)는 다시 보이게 한다.
 // 테스트 키(테스트 씬 전용): C = 클리어 연출, B = (클리어된 상태에서) 핏빛 밤 연출, X = 전투 상태로 되돌리기
 public class StageClearSequence : MonoBehaviour
@@ -31,11 +31,6 @@ public class StageClearSequence : MonoBehaviour
     [SerializeField]
     private UI_HudCalm _hudCalm;
 
-    [Tooltip("보스가 가짜 사망한 뒤 하늘이 물들기 시작할 때까지 (초). 보스가 쓰러져 있는 시간(BossController 가짜 사망 시간)과 맞추면 일어날 때 물든다")]
-    [Min(0f)]
-    [SerializeField]
-    private float _phase2SkyDelay = 4f;
-
     [SerializeField]
     private bool _useTestKeys = true;
 
@@ -45,8 +40,7 @@ public class StageClearSequence : MonoBehaviour
     private float _timeScale = 1f;
 
     private bool _isDrivingTimeScale;
-    private BossHealth _boss;
-    private Coroutine _phase2SkyRoutine;
+    private BossController _boss;
 
     public bool IsCleared { get; private set; }
 
@@ -165,9 +159,9 @@ public class StageClearSequence : MonoBehaviour
             SetCalmImmediate();
 
         ReleaseBoss();
-        _boss = boss.GetComponentInChildren<BossHealth>();
+        _boss = boss.GetComponentInChildren<BossController>();
         if (_boss != null)
-            _boss.Phase1Defeated += HandlePhase1Defeated;
+            _boss.Phase2CombatStarted += HandlePhase2CombatStarted;
     }
 
     private void HandleBossDefeated(GameObject boss)
@@ -180,39 +174,19 @@ public class StageClearSequence : MonoBehaviour
         ReleaseBoss();
     }
 
-    // 가짜 사망: 쓰러져 있는 동안은 고요한 밤을 유지해 클리어한 것처럼 보이게 하고, 일어날 때 핏빛 밤으로 물든다
-    private void HandlePhase1Defeated()
+    // 가짜 사망: 쓰러져 있는 동안은 고요한 밤을 유지해 클리어한 것처럼 보이게 하고, 일어나 2페이즈 전투를 시작할 때 핏빛 밤으로 물든다
+    private void HandlePhase2CombatStarted()
     {
-        StopPhase2SkyRoutine();
-        _phase2SkyRoutine = StartCoroutine(Phase2SkyRoutine());
-    }
-
-    private IEnumerator Phase2SkyRoutine()
-    {
-        yield return new WaitForSeconds(_phase2SkyDelay);
-
-        _phase2SkyRoutine = null;
         PlayBossEntry();
     }
 
     private void ReleaseBoss()
     {
-        StopPhase2SkyRoutine();
-
         if (_boss == null)
             return;
 
-        _boss.Phase1Defeated -= HandlePhase1Defeated;
+        _boss.Phase2CombatStarted -= HandlePhase2CombatStarted;
         _boss = null;
-    }
-
-    private void StopPhase2SkyRoutine()
-    {
-        if (_phase2SkyRoutine == null)
-            return;
-
-        StopCoroutine(_phase2SkyRoutine);
-        _phase2SkyRoutine = null;
     }
 
     private void HandleTestKeys()
