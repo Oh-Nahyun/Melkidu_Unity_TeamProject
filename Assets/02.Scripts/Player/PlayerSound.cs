@@ -28,12 +28,16 @@ public class PlayerSound : MonoBehaviour
     [SerializeField] private SoundCue _skillSlashCue; // 스킬 시작: 전방 베기
     [SerializeField] private SoundCue _skillUpperCue; // 스킬 시작부터 재생해 도약 때 이어받는다: 뛰어올라 내려찍기 직전까지
     [SerializeField] private SoundCue _skillFinalCue; // 착지 순간: 내려찍기
+    [SerializeField] private SoundCue _skillDownSlashCue; // 회전 베기 뒤 내려찍기 전, 아래로 베는 순간
 
     [Tooltip("SoundManager의 Player 그룹과 같은 Mixer 그룹. 비어 있으면 기본 출력으로 나간다")]
     [SerializeField] private AudioMixerGroup _skillOutputGroup;
 
     [Tooltip("Slash를 클립의 몇 초 지점부터 재생할지. 값을 올리면 소리가 그만큼 빨리 들린다")]
     [SerializeField] private float _skillSlashStartTime = 0.1f;
+
+    [Tooltip("아래 베기를 클립의 몇 초 지점부터 재생할지. 값을 낮추면 소리가 그만큼 늦게 들린다")]
+    [SerializeField] private float _skillDownSlashStartTime = 0.1f;
 
     [Tooltip("Upper를 클립의 몇 초 지점부터 재생할지. 정점이 내려 베기 순간에 오도록 맞춘다 (Upper 0.14, Upper2 0.37)")]
     [SerializeField] private float _skillUpperStartTime = 0.14f;
@@ -169,6 +173,14 @@ public class PlayerSound : MonoBehaviour
         BlendSkillLayers(SkillSlashLayer, SkillUpperLayer);
     }
 
+    // 아래 베기: 전방 베기 겹(이미 거의 사라짐)에서 다시 재생한다. Upper 위에 얹히고, 착지 때 Final로 넘어가며 함께 사라진다
+    public void PlaySkillDownSlash()
+    {
+        if (_hasSkillFinalStarted) return;
+
+        PlaySkillLayer(SkillSlashLayer, _skillDownSlashCue, _skillDownSlashStartTime, FullGain);
+    }
+
     // 착지: Final을 무음 구간을 건너뛰어 바로 터뜨리고, Upper → Final로 넘긴다
     public void PlaySkillFinal()
     {
@@ -212,7 +224,9 @@ public class PlayerSound : MonoBehaviour
             return;
         }
 
+        // 재생 중인 소스에 Play()를 다시 부르면 지정한 시작 위치가 무시되고 처음부터 재생되므로 먼저 멈춘다
         AudioSource source = layer.Source;
+        source.Stop();
         source.clip = clip;
         source.pitch = cue.PickPitch();
         source.spatialBlend = cue.SpatialBlend;

@@ -41,6 +41,9 @@ public class PlayerController : MonoBehaviour
     private PlayerSound _playerSound;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
 
+    // 한손검 스킬 슬래시 순서(PlayerSkillVfx): 0 회전 베기, 1 도약 휘두르기(아래 베기), 2 내려찍기
+    private const int SkillDownSlashIndex = 1;
+
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
 
@@ -291,6 +294,8 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
         _playerGameFeel.PlaySkillSlash(slashIndex);
+
+        if (slashIndex == SkillDownSlashIndex) _playerSound.PlaySkillDownSlash();
     }
 
     private void OnSkillHit(int hitIndex)
