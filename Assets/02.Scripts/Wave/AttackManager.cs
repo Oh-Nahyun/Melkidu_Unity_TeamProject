@@ -300,7 +300,10 @@ public class AttackManager : MonoBehaviour
 
             // 같은 자리에 겹쳐 있으면 방향을 알 수 없으므로 NotifyPushed가 대상의 뒤쪽으로 민다.
             Vector3 direction = offset.sqrMagnitude < MinDirectionSqrMagnitude ? Vector3.zero : offset;
-            mob.NotifyPushed(direction, distance);
+
+            // 파형이 퍼지는 속도에 맞춰, 멀리 있는 잡몹일수록 늦게 밀린다.
+            float delay = Mathf.Sqrt(offset.sqrMagnitude) / radius * stat.ParryPushWaveArrivalTime;
+            mob.NotifyPushed(direction, distance, delay);
         }
     }
 

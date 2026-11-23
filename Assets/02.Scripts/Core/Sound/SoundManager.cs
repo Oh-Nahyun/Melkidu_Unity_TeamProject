@@ -150,6 +150,9 @@ public class SoundManager : MonoBehaviour
                 continue;
             }
 
+            if (slot.IsFadingOut && UpdateFadeOut(slot))
+                continue;
+
             if (slot.IsFollowing)
             {
                 UpdateFollow(slot);
@@ -188,6 +191,24 @@ public class SoundManager : MonoBehaviour
             return;
 
         ReleaseSlot(slot);
+    }
+
+    // 핸들의 소리를 fadeTime초 동안 줄이며 멈춘다. 0 이하면 바로 멈춘다. 줄이는 중에 다시 부르면 지금 볼륨에서 다시 줄인다.
+    public void Stop(SoundHandle handle, float fadeTime)
+    {
+        if (!TryGetSlot(handle, out Slot slot))
+            return;
+
+        if (fadeTime <= 0f)
+        {
+            ReleaseSlot(slot);
+            return;
+        }
+
+        slot.IsFadingOut = true;
+        slot.FadeStartVolume = slot.Source.volume;
+        slot.FadeDuration = fadeTime;
+        slot.FadeElapsed = 0f;
     }
 
     // 핸들의 소리가 아직 재생 중인가.
@@ -384,9 +405,26 @@ public class SoundManager : MonoBehaviour
         slot.Cue = null;
         slot.Follow = null;
         slot.IsFollowing = false;
+        slot.IsFadingOut = false;
 
         // 이전 핸들이 재사용된 슬롯을 멈추지 못하게 세대를 올린다.
         slot.Generation++;
+    }
+
+    // 줄이며 멈추는 중인 소리의 볼륨을 낮춘다. 다 줄었으면 슬롯을 돌려받고 true를 돌려준다.
+    // 재생 시각과 같은 기준(unscaled)으로 세어 일시정지·슬로 모션에도 같은 시간에 끝난다.
+    private bool UpdateFadeOut(Slot slot)
+    {
+        slot.FadeElapsed += Time.unscaledDeltaTime;
+        float t = slot.FadeElapsed / slot.FadeDuration;
+        if (t >= 1f)
+        {
+            ReleaseSlot(slot);
+            return true;
+        }
+
+        slot.Source.volume = Mathf.Lerp(slot.FadeStartVolume, 0f, t);
+        return false;
     }
 
     private bool IsFinished(Slot slot)
@@ -653,6 +691,12 @@ public class SoundManager : MonoBehaviour
         public bool IsActive;
         public bool IsFollowing;
         public float StartTime;
+
+        // Stop(handle, fadeTime)으로 줄이며 멈추는 중이면 true. 슬롯을 돌려받을 때 false가 된다.
+        public bool IsFadingOut;
+        public float FadeStartVolume;
+        public float FadeDuration;
+        public float FadeElapsed;
 
         // 기본 핸들(0)과 겹치지 않도록 1부터 시작한다.
         public int Generation = 1;

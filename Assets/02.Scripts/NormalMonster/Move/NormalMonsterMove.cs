@@ -33,6 +33,10 @@ public class NormalMonsterMove : MonoBehaviour
     // 밀어낼 방향 벡터가 이보다 짧으면 방향을 정할 수 없으므로 밀지 않는다.
     private const float MinDirectionSqrMagnitude = 0.0001f;
 
+    // 제자리에 버틸 때(그로기) 쓰는 회피 우선순위. 가장 작은 값이라 다른 잡몹이 모두 이 몬스터를 비켜 가고, 이 몬스터는 비켜 주지 않는다.
+    // 공격 차례를 가진 잡몹(AttackManager의 토큰 우선순위)보다도 작아야 한다.
+    private const int AnchoredAvoidancePriority = 0;
+
     private NormalMonster _monster;
     private NormalMonsterAnimation _animation;
     private NavMeshAgent _agent;
@@ -68,6 +72,12 @@ public class NormalMonsterMove : MonoBehaviour
     // 프리팹에 설정된 회피 우선순위. 공격 차례를 얻어 우선순위를 올렸다가 되돌릴 때 쓴다.
     private int _defaultAvoidancePriority;
 
+    // 지금 써야 할 회피 우선순위(기본값 또는 공격 차례 값). 버티는 동안 바뀌어도 기억했다가 버티기가 끝나면 이 값으로 돌아간다.
+    private int _avoidancePriority;
+
+    // 제자리에 버티는 중이면 true. 그로기 동안 다른 잡몹이 밀고 지나가도 밀리지 않게 한다.
+    private bool _isAnchored;
+
     // 넉백으로 밀려나는 중이면 true.
     public bool IsKnockedBack => _knockbackRemaining > 0f;
 
@@ -88,6 +98,9 @@ public class NormalMonsterMove : MonoBehaviour
     // stoppingDistance는 그 거리에서 감속을 시작할 뿐이라 더 파고들고, 장애물 회피를 켠 에이전트는 목적지까지 그대로 갔다.
     private void OnEnable()
     {
+        // 이전 생애에 죽어서 꺼 둔 에이전트를 다시 켠다. MonsterPool이 위치를 먼저 정한 뒤 켜므로 그 자리에서 시작한다.
+        _agent.enabled = true;
+
         _walkSpeed = _monster.WalkSpeed;
         _runSpeed = _monster.MoveSpeed;
         _stopDistance = _monster.AttackRange;
@@ -96,8 +109,10 @@ public class NormalMonsterMove : MonoBehaviour
         _isRunning = false;
         _agent.speed = _walkSpeed;
 
-        // 이전 생애에 공격 차례를 가진 채 풀로 돌아갔어도 원래 우선순위로 시작한다.
-        _agent.avoidancePriority = _defaultAvoidancePriority;
+        // 이전 생애에 공격 차례를 가지거나 버티던 채 풀로 돌아갔어도 원래 우선순위로 시작한다.
+        _isAnchored = false;
+        _avoidancePriority = _defaultAvoidancePriority;
+        ApplyAvoidancePriority();
     }
 
     // 추적 도중 풀로 돌아가도 다음에 꺼냈을 때 이전 추적이 남지 않게 한다.
@@ -108,6 +123,10 @@ public class NormalMonsterMove : MonoBehaviour
 
     private void Update()
     {
+        // 죽어서 에이전트를 끈 뒤에는 움직이지 않는다.
+        if (!_agent.enabled)
+            return;
+
         UpdateMaxSpeed();
         UpdateKnockback();
 
@@ -175,16 +194,44 @@ public class NormalMonsterMove : MonoBehaviour
     }
 
     // 회피 우선순위를 바꾼다. 값이 작을수록 다른 에이전트가 이 에이전트를 피한다.
-    // 공격 차례를 얻은 몬스터가 무리를 뚫고 들어가도록 AttackManager가 낮춘다.
+    // 공격 차례를 얻은 몬스터가 무리를 뚫고 들어가도록 AttackManager가 낮춘다. 버티는 중이면 버티기가 끝난 뒤에 적용된다.
     public void SetAvoidancePriority(int priority)
     {
-        _agent.avoidancePriority = priority;
+        _avoidancePriority = priority;
+        ApplyAvoidancePriority();
     }
 
-    // 회피 우선순위를 프리팹 값으로 되돌린다. 공격 차례를 반납할 때 호출된다.
+    // 회피 우선순위를 프리팹 값으로 되돌린다. 공격 차례를 반납할 때 호출된다. 버티는 중이면 버티기가 끝난 뒤에 적용된다.
     public void RestoreAvoidancePriority()
     {
-        _agent.avoidancePriority = _defaultAvoidancePriority;
+        _avoidancePriority = _defaultAvoidancePriority;
+        ApplyAvoidancePriority();
+    }
+
+    // 제자리에 버티기 시작하거나(true) 끝낸다(false). Groggy 상태가 들어가고 나갈 때 호출한다.
+    // 버티는 동안은 그 자리에 멈춰 서고, 회피 우선순위를 가장 높게 고정해 다른 잡몹이 밀고 가지 못하고 비켜 가게 한다.
+    public void SetAnchored(bool isAnchored)
+    {
+        _isAnchored = isAnchored;
+        if (isAnchored)
+        {
+            Stop();
+        }
+
+        ApplyAvoidancePriority();
+    }
+
+    private void ApplyAvoidancePriority()
+    {
+        _agent.avoidancePriority = _isAnchored ? AnchoredAvoidancePriority : _avoidancePriority;
+    }
+
+    // 죽었을 때 Dead 상태가 호출한다. 그 자리에 멈춘 뒤 NavMeshAgent를 꺼서, 다른 잡몹이 시체를 피하지 않고 지나가게 한다.
+    // 꺼진 에이전트는 다른 에이전트의 회피 대상이 아니다. 풀에서 다시 꺼내면 OnEnable에서 다시 켠다.
+    public void DisableForDeath()
+    {
+        Stop();
+        _agent.enabled = false;
     }
 
     // 추적·맴돌기·넉백을 끝내고 그 자리에서 멈춘다. 움직이는 중이 아니어도 호출할 수 있다.

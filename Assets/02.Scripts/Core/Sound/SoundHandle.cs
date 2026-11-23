@@ -28,4 +28,13 @@ public readonly struct SoundHandle
 
         SoundManager.Instance.Stop(this);
     }
+
+    // 이 핸들의 소리를 fadeTime초 동안 줄이며 멈춘다. 이미 끝났으면 아무것도 하지 않는다.
+    public void Stop(float fadeTime)
+    {
+        if (SoundManager.Instance == null)
+            return;
+
+        SoundManager.Instance.Stop(this, fadeTime);
+    }
 }

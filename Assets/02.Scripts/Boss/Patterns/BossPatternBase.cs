@@ -172,10 +172,17 @@ public abstract class BossPatternBase : MonoBehaviour
         return wasParried;
     }
 
-    // center 반경 radius 안의 플레이어와 부서지는 소품에 근접 공격 피해를 준다.
+    // center 반경 radius 안의 플레이어와 부서지는 소품에 근접 공격 피해(패턴 피해량, 빨강 예고 공격)를 준다.
     // wasParried 면 패링당한 공격이라 플레이어는 맞히지 않고, 소품만 부순다.
-    // isHeavy 면 대시 무적으로 피할 수 없다. 근접 공격은 모두 빨강 예고(패링 가능) 공격이다
+    // isHeavy 면 대시 무적으로 피할 수 없다
     protected void DealMeleeDamage(Vector3 center, float radius, bool isHeavy, bool wasParried)
+    {
+        DealMeleeDamage(center, radius, Damage, isHeavy, wasParried, true);
+    }
+
+    // 피해량과 패링 가능 여부를 직접 정하는 근접 공격 (한 패턴 안에서 타격마다 피해가 다를 때)
+    protected void DealMeleeDamage(Vector3 center, float radius, float damage, bool isHeavy, bool wasParried,
+        bool isParryable)
     {
         Transform bossTransform = BossMove.transform;
 
@@ -208,12 +215,12 @@ public abstract class BossPatternBase : MonoBehaviour
             hitDirection = (hitDirection.sqrMagnitude > Mathf.Epsilon) ? hitDirection.normalized : bossTransform.forward;
 
             damageable.TakeDamage(new DamageInfo(
-                Damage,
+                damage,
                 hitPoint,
                 hitDirection,
                 false,
                 isHeavy,
-                isParryable: true
+                isParryable: isParryable
             ));
         }
     }

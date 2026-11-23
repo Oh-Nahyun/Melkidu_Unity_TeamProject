@@ -68,6 +68,17 @@ public class UI_ResourceBar : MonoBehaviour
 
     public float Value => _value;
 
+    // 채움 색. 보스 2페이즈처럼 바 색을 바꿀 때 쓴다
+    public Color FillColor
+    {
+        get => _fill != null ? _fill.color : Color.white;
+        set
+        {
+            if (_fill != null)
+                _fill.color = value;
+        }
+    }
+
     private void Awake()
     {
         SetImmediate(_value);
