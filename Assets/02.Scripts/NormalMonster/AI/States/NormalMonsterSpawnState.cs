@@ -16,6 +16,9 @@ public class NormalMonsterSpawnState : INormalMonsterState
         // 풀에서 다시 나온 몬스터에 이전 타깃이 남아 있으면 소환 중에 그쪽으로 돌기 때문에 비운다.
         _ai.Facing.SetTarget(null);
         _ai.Animation.PlaySpawn();
+
+        // 멀리서도 등장 위치를 알아보도록 소환 지점에서 빛기둥을 솟게 한다.
+        _ai.PlaySpawnPillar();
     }
 
     public void Tick(float deltaTime)

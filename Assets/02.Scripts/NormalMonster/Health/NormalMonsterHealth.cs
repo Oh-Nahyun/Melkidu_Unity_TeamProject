@@ -10,17 +10,34 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
     [SerializeField]
     private SoundCue _hitSoundCue;
 
+    [Header("피격 섬광")]
+    [Tooltip("맞았을 때 몸이 빛나는 색(HDR). 순백보다 살짝 따뜻한 흰색이 덜 튄다")]
+    [SerializeField, ColorUsage(false, true)]
+    private Color _hitFlashColor = new Color(1.1f, 1f, 0.9f);
+
+    [Tooltip("가장자리뿐 아니라 몸 전체가 밝아지는 정도. 0이면 가장자리만 빛난다")]
+    [SerializeField, Range(0f, 1f)]
+    private float _hitFlashFill = 0.1f;
+
+    [Tooltip("피격 섬광이 가장 밝은 상태에서 꺼질 때까지 걸리는 시간(초)")]
+    [SerializeField, Min(0.01f)]
+    private float _hitFlashDuration = 0.18f;
+
     private NormalMonster _normalMonster;
     private NormalMonsterAI _ai;
 
     // 맞은 자리에서 피를 뿜는 컴포넌트. 없으면 피 없이 맞는다.
     private NormalMonsterBloodEffect _bloodEffect;
 
+    // 맞았을 때 몸을 빛나게 하는 컴포넌트. 없으면 빛나지 않고 맞는다.
+    private NormalMonsterBodyFlash _bodyFlash;
+
     private void Awake()
     {
         _normalMonster = GetComponent<NormalMonster>();
         _ai = GetComponent<NormalMonsterAI>();
         _bloodEffect = GetComponent<NormalMonsterBloodEffect>();
+        _bodyFlash = GetComponent<NormalMonsterBodyFlash>();
     }
 
     public void TakeDamage(DamageInfo damageInfo)
@@ -41,6 +58,12 @@ public class NormalMonsterHealth : MonoBehaviour, IDamageable
         if (_bloodEffect != null)
         {
             _bloodEffect.Spray(damageInfo, _normalMonster.IsDead);
+        }
+
+        // 몸이 흰빛으로 번쩍였다 식는다. 넉백 공격이면 아래 AI 알림에서 넉백 붉은빛이 이어서 덮어쓴다.
+        if (_bodyFlash != null)
+        {
+            _bodyFlash.Play(_hitFlashColor, _hitFlashFill, _hitFlashDuration);
         }
 
         // 4. 피해를 받았다고 AI에 알린다. 죽었으면 Dead, 아니면 Hit 상태로 갈지는 AI가 정한다.

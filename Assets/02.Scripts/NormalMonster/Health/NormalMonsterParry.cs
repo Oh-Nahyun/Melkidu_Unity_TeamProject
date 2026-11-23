@@ -17,6 +17,9 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
     private NormalMonsterAnimation _animation;
     private ParryStack _parryStack;
 
+    // 밀쳐낼 때 발밑에서 퍼지는 파형. 없으면 이펙트 없이 밀쳐낸다.
+    private NormalMonsterPushWaveEffect _pushWaveEffect;
+
     // 공격 판정 구간에 맞춰 열리고 닫히는 패링 가능 구간.
     private bool _isParryWindowOpen;
 
@@ -30,6 +33,7 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
         _monster = GetComponent<NormalMonster>();
         _animation = GetComponent<NormalMonsterAnimation>();
         _parryStack = GetComponent<ParryStack>();
+        _pushWaveEffect = GetComponent<NormalMonsterPushWaveEffect>();
 
         // 그로기 시간은 기획 수치(NormalMonsterStat)를 따른다. ParryStack 인스펙터에 남은 값은 덮어쓴다.
         _parryStack.SetGroggyDuration(_monster.Stat.ParryGroggyDuration);
@@ -78,6 +82,12 @@ public class NormalMonsterParry : MonoBehaviour, IParryable
             if (AttackManager.Instance != null)
             {
                 AttackManager.Instance.PushAround(_monster);
+
+                // 밀쳐내기 범위까지 퍼지는 파형을 보여 준다.
+                if (_pushWaveEffect != null)
+                {
+                    _pushWaveEffect.Play();
+                }
             }
         }
 

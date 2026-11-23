@@ -15,6 +15,8 @@ public class NormalMonsterGroggyState : INormalMonsterState
     {
         // 그로기 애니메이션은 NormalMonsterParry가 ParryStack.GroggyChanged로 이미 켠다.
         // 그로기 남은 시간은 ParryStack이 관리한다. 이 상태에 보관하지 않는다.
+        // 그로기 동안 다른 잡몹이 밀고 지나가도 밀리지 않도록 제자리에 버틴다.
+        _ai.Move.SetAnchored(true);
     }
 
     public void Tick(float deltaTime)
@@ -28,6 +30,7 @@ public class NormalMonsterGroggyState : INormalMonsterState
 
     public void Exit()
     {
-        // TODO: 그로기 연출을 정리한다.
+        // 그로기가 끝나거나 사망 등으로 끊기면 버티기를 풀어 평소처럼 비켜 주게 한다.
+        _ai.Move.SetAnchored(false);
     }
 }

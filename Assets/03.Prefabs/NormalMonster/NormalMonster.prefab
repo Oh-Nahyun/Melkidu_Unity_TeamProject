@@ -600,6 +600,11 @@ GameObject:
   - component: {fileID: 483817656383261684}
   - component: {fileID: 3409542931132911704}
   - component: {fileID: 6501354286762775907}
+  - component: {fileID: 171647834933610296}
+  - component: {fileID: 5636170515112446550}
+  - component: {fileID: 2473438652252618588}
+  - component: {fileID: 4998443982919306795}
+  - component: {fileID: 8876996152729506501}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -684,6 +689,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterHealth
   _hitSoundCue: {fileID: 11400000, guid: df416ffd9eb43154a8884dfdf2988db9, type: 2}
+  _hitFlashColor: {r: 1.1, g: 1, b: 0.9, a: 1}
+  _hitFlashFill: 0.1
+  _hitFlashDuration: 0.18
 --- !u!114 &1644131792632142987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -902,7 +910,77 @@ MonoBehaviour:
   _minSprayHeight: 1.8
   _upwardBias: 0.9
   _strongHitMultiplier: 1.6
-  _killMultiplier: 2.5
+  _killMultiplier: 1.8
+--- !u!114 &171647834933610296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7b12c2cdf9a45542ac3e87eeae5347a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterKnockbackSound
+  _knockbackCue: {fileID: 11400000, guid: b61a36002e0fc124b81c4a3452622a9d, type: 2}
+--- !u!114 &5636170515112446550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70145c994bafb514e81efe5579220e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterPushWaveEffect
+  _wavePrefab: {fileID: 263032209350206863, guid: bfc27f276fed20f4e9990c8f636aa6d5, type: 3}
+--- !u!114 &2473438652252618588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeac8c2bdd43c7443b24d0c44bc09698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterKnockbackEffect
+  _flashColor: {r: 2.4, g: 0.08, b: 0.03, a: 1}
+  _flashFill: 0.12
+  _flashDuration: 0.35
+  _dustPrefab: {fileID: 6332150105533619942, guid: 3dd38f349a4587b4a8955f63a7d17bf5, type: 3}
+  _dustSpacing: 0.3
+--- !u!114 &4998443982919306795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85073a6494529f64b9b89443e1965fb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBodyFlash
+  _bodyRenderer: {fileID: 8233965789050915322}
+  _flashMaterial: {fileID: 2100000, guid: da9aeb7facc1e894cb645d3581b241c8, type: 2}
+--- !u!114 &8876996152729506501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92ee5424cc118d74bbff1a20ccaff10a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterSpawnPillar
+  _pillarPrefab: {fileID: 6305471072182457912, guid: 2092b5e74a9737c44852dae24d3fdf7b, type: 3}
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
