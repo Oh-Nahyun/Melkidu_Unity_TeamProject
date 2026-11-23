@@ -126,6 +126,9 @@ public class PlayerCombat : MonoBehaviour
     public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
 
+    // 강공격 준비가 끝나, 지금 손을 떼면 강공격이 나가는 상태인지
+    public bool IsChargeReady => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime + _chargeReadyTime;
+
     private void Awake()
     {
         _playerAnimation = GetComponent<PlayerAnimation>();
@@ -237,8 +240,14 @@ public class PlayerCombat : MonoBehaviour
             return 0;
         }
 
+        return PerformHitAt(transform.position + transform.forward * hit.ForwardOffset, hit, isDualBlade);
+    }
+
+    // 지정한 바닥 지점을 중심으로 판정한다. 스킬 내려찍기처럼 판정 중심이 캐릭터 앞이 아닌 공격도 같은 규칙으로 피해를 준다
+    public int PerformHitAt(Vector3 groundPoint, AttackHitData hit, bool isDualBlade)
+    {
         Vector3 origin = transform.position + Vector3.up * _hitCenterHeight;
-        Vector3 center = origin + transform.forward * hit.ForwardOffset;
+        Vector3 center = groundPoint + Vector3.up * _hitCenterHeight;
         int count = Physics.OverlapSphereNonAlloc(
             center,
             hit.Radius,
@@ -266,6 +275,50 @@ public class PlayerCombat : MonoBehaviour
             Vector3 hitDirection = toTarget.sqrMagnitude > Mathf.Epsilon ? toTarget.normalized : transform.forward;
             target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, hitDirection, isDualBlade, false, hit.Knockback));
             Debug.Log($"[PlayerCombat] - {hitCollider.name} 적중, 피해 {hit.Damage}");
+
+            if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
+        }
+
+        return hitEnemyCount;
+    }
+
+    // 돌진처럼 지나간 바닥 선분을 따라 캡슐 범위로 판정한다.
+    // excluded에 이미 든 대상은 건너뛰고, 새로 맞은 대상은 excluded에 더한다 (한 번의 돌진에서 같은 적을 한 번만 벤다).
+    // hitPoints를 넘기면 새로 맞은 지점을 담아 준다 (타격 연출 위치)
+    public int PerformHitAlong(
+        Vector3 groundFrom,
+        Vector3 groundTo,
+        AttackHitData hit,
+        bool isDualBlade,
+        HashSet<IDamageable> excluded,
+        List<Vector3> hitPoints
+    )
+    {
+        Vector3 up = Vector3.up * _hitCenterHeight;
+        int count = Physics.OverlapCapsuleNonAlloc(
+            groundFrom + up,
+            groundTo + up,
+            hit.Radius,
+            _hitColliders,
+            HitMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        Vector3 direction = groundTo - groundFrom;
+        direction.y = 0f;
+        direction = direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : transform.forward;
+        int hitEnemyCount = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider hitCollider = _hitColliders[i];
+            IDamageable target = hitCollider.GetComponentInParent<IDamageable>();
+            if (target == null || !excluded.Add(target)) continue;
+
+            Vector3 hitPoint = hitCollider.bounds.ClosestPoint(groundTo + up);
+            target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, direction, isDualBlade, false, hit.Knockback));
+            hitPoints?.Add(hitCollider.bounds.center);
+            Debug.Log($"[PlayerCombat] - {hitCollider.name} 돌진 적중, 피해 {hit.Damage}");
 
             if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
         }

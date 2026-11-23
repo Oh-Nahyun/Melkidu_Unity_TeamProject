@@ -14,7 +14,9 @@ public enum PlayerState
     WeaponSwitch, // 무기 전환
     Hit,          // 피격
     GuardBreak,   // 가드 브레이크
-    Dead          // 사망
+    Dead,         // 사망
+    Revive,       // 부활 후 일어나기
+    DualBladeSkill // 쌍검 스킬 (분신 연속 돌진)
 }
 
 public class PlayerStateMachine
@@ -64,6 +66,7 @@ public class PlayerStateMachine
             case PlayerState.ComboAttack:
             case PlayerState.Charge:
             case PlayerState.Skill:
+            case PlayerState.DualBladeSkill:
             case PlayerState.WeaponSwitch:
                 return currentState == PlayerState.Locomotion;
 
@@ -95,7 +98,7 @@ public class PlayerStateMachine
         if (_currentState != PlayerState.Dead) return false;
 
         PlayerState previousState = _currentState;
-        _currentState = PlayerState.Locomotion;
+        _currentState = PlayerState.Revive;
         Debug.Log($"[PlayerStateMachine.cs] - 부활: {previousState} -> {_currentState}");
 
         StateChangeEvent?.Invoke(previousState, _currentState);
