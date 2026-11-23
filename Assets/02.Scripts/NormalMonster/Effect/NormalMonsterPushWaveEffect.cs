@@ -17,9 +17,19 @@ public class NormalMonsterPushWaveEffect : MonoBehaviour
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
+        // 몬스터가 돌아도 바닥에 눕힌 링이 같이 돌지 않도록 부모 없이 만든다.
         if (_wavePrefab != null)
         {
-            _wave = Instantiate(_wavePrefab, transform);
+            _wave = Instantiate(_wavePrefab);
+        }
+    }
+
+    // 부모 없이 만든 파형 이펙트는 몬스터와 함께 지운다.
+    private void OnDestroy()
+    {
+        if (_wave != null)
+        {
+            Destroy(_wave.gameObject);
         }
     }
 

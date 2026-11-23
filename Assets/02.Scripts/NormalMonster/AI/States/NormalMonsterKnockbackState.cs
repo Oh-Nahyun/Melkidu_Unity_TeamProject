@@ -49,5 +49,6 @@ public class NormalMonsterKnockbackState : INormalMonsterState
         _ai.Animation.PlayKnockback();
         _ai.Move.StartKnockback(_direction, _distance);
         _ai.PlayKnockbackSound();
+        _ai.PlayKnockbackEffect(_direction);
     }
 }

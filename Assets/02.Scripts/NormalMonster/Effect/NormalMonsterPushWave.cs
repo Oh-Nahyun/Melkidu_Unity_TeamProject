@@ -5,8 +5,8 @@ using UnityEngine;
 // 링은 밀쳐내기 반경까지 퍼지도록 재생할 때마다 크기를 맞춘다. 파티클은 월드 공간에서 움직인다.
 public class NormalMonsterPushWave : MonoBehaviour
 {
-    // 링 텍스처에서 링 바깥 가장자리가 차지하는 비율. 링이 이 비율만큼 그려지므로 크기를 그만큼 키운다.
-    private const float RingTextureEdgeRatio = 0.9f;
+    // 링 텍스처에서 링 가장자리가 놓인 반지름 비율. 링이 이 비율만큼 그려지므로 크기를 그만큼 키운다.
+    private const float RingTextureEdgeRatio = 0.8f;
 
     // 바닥·낮은 풀과 겹쳐 가려지지 않도록 살짝 띄우는 높이(m).
     private const float GroundOffset = 0.1f;
