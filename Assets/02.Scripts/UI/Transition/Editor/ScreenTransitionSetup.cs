@@ -72,7 +72,7 @@ public static class ScreenTransitionSetup
     // 머티리얼을 만들거나 셰이더 기본값으로 되돌린다(GUID 유지)
     private static Material CreateMaterial(string path, string shaderName)
     {
-        Shader shader = Shader.Find(shaderName);
+        var shader = Shader.Find(shaderName);
         if (shader == null)
         {
             Debug.LogError($"[ScreenTransitionSetup] {shaderName} 셰이더를 찾지 못했습니다.");

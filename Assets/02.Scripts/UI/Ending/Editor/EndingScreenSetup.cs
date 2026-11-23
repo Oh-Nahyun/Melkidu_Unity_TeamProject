@@ -184,7 +184,7 @@ public static class EndingScreenSetup
     // 드러나는 머티리얼. 다시 만들 때마다 셰이더 기본값으로 되돌린다(GUID 유지)
     private static Material CreateRevealMaterial(string path, bool emberFlicker)
     {
-        Shader shader = Shader.Find(RevealShaderName);
+        var shader = Shader.Find(RevealShaderName);
         if (shader == null)
         {
             Debug.LogError($"[EndingScreenSetup] {RevealShaderName} 셰이더를 찾지 못했습니다.");

@@ -83,7 +83,7 @@ public static class DeathScreenSetup
 
     private static Material CreateMaterial(string path, bool isOverlay)
     {
-        Shader shader = Shader.Find(ShaderName);
+        var shader = Shader.Find(ShaderName);
         if (shader == null)
         {
             Debug.LogError($"[DeathScreenSetup] {ShaderName} 셰이더를 찾지 못했습니다.");

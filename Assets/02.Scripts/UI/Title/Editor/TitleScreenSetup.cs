@@ -181,7 +181,7 @@ public static class TitleScreenSetup
 
     private static Material CreateMaterial()
     {
-        Shader shader = Shader.Find(ShaderName);
+        var shader = Shader.Find(ShaderName);
         if (shader == null)
         {
             Debug.LogError($"[TitleScreenSetup] {ShaderName} 셰이더를 찾지 못했습니다.");

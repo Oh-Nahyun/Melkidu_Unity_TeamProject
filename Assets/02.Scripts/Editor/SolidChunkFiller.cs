@@ -190,7 +190,7 @@ public static class SolidChunkFiller
             return;
 
         float t = fromDistance / (fromDistance - toDistance);
-        Vector3 position = Vector3.Lerp(from, to, t);
+        var position = Vector3.Lerp(from, to, t);
         var flat = new Vector2(position[plane.First], position[plane.Second]);
         points.Add(new PlanePoint(flat, Vector2.Lerp(fromUv, toUv, t), material));
     }
@@ -266,7 +266,7 @@ public static class SolidChunkFiller
     // 칸 경계 좌표. 맨 앞과 맨 끝은 끝없이 열어 두어 소품 범위 밖으로 조금 나간 단면도 버리지 않는다
     private static float[] GetCellEdges(Bounds bounds, Vector3Int cells, int axis)
     {
-        var edges = new float[cells[axis] + 1];
+        float[] edges = new float[cells[axis] + 1];
         for (int i = 0; i <= cells[axis]; i++)
             edges[i] = bounds.min[axis] + bounds.size[axis] * i / cells[axis];
 
@@ -359,8 +359,8 @@ public static class SolidChunkFiller
     // 가운데에서 방향을 RingDirections개로 나눠, 방향마다 가장 먼 점을 둘레 순서대로 고른다
     private static List<int> GetStarRing(List<PlanePoint> points, Vector2 center)
     {
-        var farthest = new int[RingDirections];
-        var distances = new float[RingDirections];
+        int[] farthest = new int[RingDirections];
+        float[] distances = new float[RingDirections];
         for (int i = 0; i < RingDirections; i++)
             farthest[i] = -1;
 
@@ -415,7 +415,7 @@ public static class SolidChunkFiller
     {
         var lookup = new Dictionary<Vector3Int, int>();
         var parents = new List<int>();
-        var corners = new int[triangles.Count * CornerCount];
+        int[] corners = new int[triangles.Count * CornerCount];
         for (int i = 0; i < triangles.Count; i++)
         {
             corners[i * CornerCount] = GetWeldId(triangles[i].A, lookup, parents);
@@ -425,7 +425,7 @@ public static class SolidChunkFiller
             Union(parents, corners[i * CornerCount], corners[i * CornerCount + 2]);
         }
 
-        var lumps = new int[triangles.Count];
+        int[] lumps = new int[triangles.Count];
         for (int i = 0; i < triangles.Count; i++)
             lumps[i] = Find(parents, corners[i * CornerCount]);
 
@@ -434,7 +434,7 @@ public static class SolidChunkFiller
 
     private static int GetWeldId(Vector3 position, Dictionary<Vector3Int, int> lookup, List<int> parents)
     {
-        Vector3Int key = Vector3Int.RoundToInt(position / WeldDistance);
+        var key = Vector3Int.RoundToInt(position / WeldDistance);
         if (lookup.TryGetValue(key, out int id))
             return id;
 
