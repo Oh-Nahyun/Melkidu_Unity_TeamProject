@@ -1,7 +1,7 @@
-// 넉백당한 일반 몬스터의 몸을 붉게 번쩍이게 하는 덧그리기 셰이더.
+// 일반 몬스터의 몸을 잠깐 번쩍이게 하는 덧그리기 셰이더. 피격(흰빛)과 넉백(붉은빛)에 같이 쓴다.
 // 몸 렌더러에 두 번째 머티리얼로 잠깐 붙어, 같은 메시를 한 번 더 덧셈으로 그린다. 가장자리(림)일수록 밝다.
-// 세기(_FlashAmount)는 NormalMonsterKnockbackEffect가 MaterialPropertyBlock으로 1 → 0으로 내린다.
-Shader "NormalMonster/KnockbackFlash"
+// 색(_FlashColor)·채움(_Fill)·세기(_FlashAmount)는 NormalMonsterBodyFlash가 MaterialPropertyBlock으로 바꾼다.
+Shader "NormalMonster/BodyFlash"
 {
     Properties
     {
@@ -23,7 +23,7 @@ Shader "NormalMonster/KnockbackFlash"
 
         Pass
         {
-            Name "KnockbackFlash"
+            Name "BodyFlash"
             Tags { "LightMode" = "UniversalForward" }
 
             // 몸이 먼저 그린 깊이와 같은 면에만 덧그린다.

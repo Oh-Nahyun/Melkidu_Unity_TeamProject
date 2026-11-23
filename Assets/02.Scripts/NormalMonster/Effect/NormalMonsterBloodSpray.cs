@@ -45,6 +45,23 @@ public class NormalMonsterBloodSpray : MonoBehaviour
     [SerializeField, Min(0)]
     private int _glowDropCount = 18;
 
+    [Header("죽을 때")]
+    [Tooltip("죽을 때 몸에서 사방으로 굵게 뿜어져 나가는 핏줄기")]
+    [SerializeField]
+    private ParticleSystem _deathGush;
+
+    [Tooltip("죽을 때 사방으로 크게 퍼지는 피 구름")]
+    [SerializeField]
+    private ParticleSystem _deathSpatter;
+
+    [Tooltip("죽을 때 한 번에 뿜는 핏줄기 수")]
+    [SerializeField, Min(0)]
+    private int _deathGushCount = 220;
+
+    [Tooltip("죽을 때 한 번에 퍼지는 피 구름 수")]
+    [SerializeField, Min(0)]
+    private int _deathSpatterCount = 20;
+
     // position에서 direction 쪽으로 뿜는다. amount는 양의 배율이다(1 = 일반 공격).
     public void Spray(Vector3 position, Vector3 direction, float amount)
     {
@@ -54,6 +71,15 @@ public class NormalMonsterBloodSpray : MonoBehaviour
         Emit(_mist, _mistCount, amount);
         Emit(_glowFlash, _glowFlashCount, amount);
         Emit(_glowDrops, _glowDropCount, amount);
+    }
+
+    // 죽을 때 몸 가운데(center)에서 위·옆 사방으로 피를 뿜는다.
+    // 맞은 방향으로 뿜는 Spray와 함께 부른다. 사방으로 뿜으므로 방향은 받지 않는다.
+    public void SprayDeath(Vector3 center)
+    {
+        transform.SetPositionAndRotation(center, Quaternion.identity);
+        Emit(_deathGush, _deathGushCount, 1f);
+        Emit(_deathSpatter, _deathSpatterCount, 1f);
     }
 
     private static void Emit(ParticleSystem particle, int baseCount, float amount)
