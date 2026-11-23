@@ -147,7 +147,7 @@ public class BossMove : MonoBehaviour
     private Renderer[] _renderers;
 
     /// <summary>
-    /// 은신 후 나타날 위치를 고르는 방향의 범위
+    /// 은신 후 나타날 위치를 고르는 방향의 최대 범위 (플레이어 둘레 전체)
     /// </summary>
     private const float FullCircleDegrees = 360f;
 
@@ -440,13 +440,24 @@ public class BossMove : MonoBehaviour
 
     public void EnterStealth(float distanceFromPlayer, int obstacleMask, float extraClearance)
     {
+        EnterStealth(distanceFromPlayer, FullCircleDegrees, obstacleMask, extraClearance);
+    }
+
+    // appearArcAngle : 다시 나타날 방향의 범위(도). 플레이어가 바라보는 방향을 가운데로 둔다
+    public void EnterStealth(float distanceFromPlayer, float appearArcAngle)
+    {
+        EnterStealth(distanceFromPlayer, appearArcAngle, 0, 0f);
+    }
+
+    public void EnterStealth(float distanceFromPlayer, float appearArcAngle, int obstacleMask, float extraClearance)
+    {
         _isStealthed = true;
         SetVisible(false);
         StealthEntered?.Invoke(transform.position);
 
         if (_player == null) return;
 
-        Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, obstacleMask);
+        Vector3 direction = FindOpenDirection(distanceFromPlayer + extraClearance, appearArcAngle, obstacleMask);
         Vector3 position = _player.position + direction * distanceFromPlayer;
         position.y = transform.position.y;
         transform.position = position;
@@ -454,15 +465,24 @@ public class BossMove : MonoBehaviour
         FacePlayer();
     }
 
-    private Vector3 FindOpenDirection(float checkDistance, int obstacleMask)
+    // 플레이어가 바라보는 방향을 가운데로 arcAngle 범위 안에서 나타날 방향을 고른다
+    private Vector3 FindOpenDirection(float checkDistance, float arcAngle, int obstacleMask)
     {
-        Vector3 direction = Vector3.forward;
+        var centerDirection = Vector3.ProjectOnPlane(_player.forward, Vector3.up);
+
+        if (centerDirection.sqrMagnitude < Mathf.Epsilon)
+            centerDirection = Vector3.forward;
+
+        centerDirection.Normalize();
+
+        float halfArc = Mathf.Clamp(arcAngle, 0f, FullCircleDegrees) * 0.5f;
+        Vector3 direction = centerDirection;
         int attemptCount = (obstacleMask == 0) ? 1 : OpenDirectionAttemptCount;
 
         for (int i = 0; i < attemptCount; i++)
         {
-            float angle = Random.Range(0f, FullCircleDegrees);
-            direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+            float angle = Random.Range(-halfArc, halfArc);
+            direction = Quaternion.Euler(0f, angle, 0f) * centerDirection;
 
             if (obstacleMask == 0) break;
 
