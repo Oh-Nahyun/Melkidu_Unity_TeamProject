@@ -12,6 +12,9 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("다시 나타나는 위치와 플레이어 사이의 거리")]
     [SerializeField, Min(0f)] private float _appearDistance = 6f;
 
+    [Header("다시 나타나는 방향의 범위 (도). 플레이어가 바라보는 방향을 가운데로 둔다")]
+    [SerializeField, Range(0f, 360f)] private float _appearArcAngle = 180f;
+
     [Header("내려찍기 준비 동작에서 돌진으로 넘어가는 시점")]
     [SerializeField, Range(0f, 1f)] private float _slamStartEndTiming = 0.9f;
 
@@ -82,7 +85,7 @@ public class BossStealthSlamPattern : BossPatternBase
         // 1. 은신 : 은신 동작을 보여 준 뒤 사라져서, 플레이어와 떨어진 곳으로 이동
         Animator.SetTrigger(UseStealthHash);
         yield return new WaitForSeconds(_vanishDelay);
-        BossMove.EnterStealth(_appearDistance);
+        BossMove.EnterStealth(_appearDistance, _appearArcAngle);
         SetInvulnerable(true);
         yield return new WaitForSeconds(_hiddenDuration);
 
