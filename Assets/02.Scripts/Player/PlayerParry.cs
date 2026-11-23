@@ -31,6 +31,7 @@ public class PlayerParry : MonoBehaviour
     public bool IsParrySucceeded => _isParrySucceeded;
 
     public event Action<ParryResult, Vector3> ParriedEvent;
+    // 가드로 막았을 때. 매개변수는 공격자 쪽 수평 방향이다(피격 지점이 아니다).
     public event Action<Vector3> GuardHitEvent;
 
     private void Awake()
@@ -117,7 +118,7 @@ public class PlayerParry : MonoBehaviour
         if (!IsInGuardAngle(-damageInfo.HitDirection)) return false;
 
         _playerAnimation.PlayGuardHitAnimation();
-        GuardHitEvent?.Invoke(damageInfo.HitPoint);
+        GuardHitEvent?.Invoke(-damageInfo.HitDirection);
         return true;
     }
 

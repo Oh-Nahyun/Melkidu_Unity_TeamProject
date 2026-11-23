@@ -17,17 +17,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private float _weaponSwitchInvincibleDuration = 0.6f;
     [SerializeField] private float _dashInvincibleDuration = 0.3f;
     [SerializeField] private float _reviveInvincibleDuration = 1f;
+    [SerializeField] private float _skillEndInvincibleDuration = 0.2f; // 스킬이 끝난 뒤 이어지는 무적 시간
 
     private float _currentHealth;
     private float _grayHealth;
     private float _invincibleUntil;
     private float _dashInvincibleUntil;
+    private bool _isSkillInvincible; // 한손검·쌍검 스킬 중 무적
 
     public float CurrentHealth => _currentHealth;
     public float GrayHealth => _grayHealth;
     public float MaxHealth => _maxHealth;
     public bool IsDead => _currentHealth <= 0f;
-    public bool IsInvincible => Time.time < _invincibleUntil;
+    public bool IsInvincible => _isSkillInvincible || Time.time < _invincibleUntil;
     private bool IsDashInvincible => Time.time < _dashInvincibleUntil;
 
     public event Action<DamageInfo> DamageReceivedEvent;
@@ -111,12 +113,30 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         _dashInvincibleUntil = Time.time + _dashInvincibleDuration;
     }
 
+    // 스킬 시작: 끝날 때까지 어떤 공격도 받지 않는다
+    public void BeginSkillInvincible()
+    {
+        if (IsDead) return;
+
+        _isSkillInvincible = true;
+    }
+
+    // 스킬 종료(정상 종료·중단 모두): 스킬 무적을 풀고 짧은 무적을 이어 준다
+    public void EndSkillInvincible()
+    {
+        if (!_isSkillInvincible) return;
+
+        _isSkillInvincible = false;
+        SetInvincible(_skillEndInvincibleDuration);
+    }
+
     public void Revive()
     {
         _currentHealth = _maxHealth;
         _grayHealth = 0f;
         _invincibleUntil = 0f;
         _dashInvincibleUntil = 0f;
+        _isSkillInvincible = false;
         SetInvincible(_reviveInvincibleDuration);
 
         HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
