@@ -17,6 +17,9 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("쌍검 연격 단계별 베기 소리 (0: 1타 ~ 3: 4타). 두 칼의 베기가 한 소리에 들어 있어 단계의 첫 OnSlash에서만 재생한다")]
     [SerializeField] private SoundCue[] _dualBladeComboSlashCues;
 
+    [Tooltip("쌍검 강공격의 베기 소리. 칼 궤적이 시작될 때(OnSlash) 재생한다")]
+    [SerializeField] private SoundCue _dualBladeChargeSlashCue;
+
     [Header("패링·가드")]
     [SerializeField] private SoundCue _parrySuccessCue;
     [SerializeField] private SoundCue _parryGroggyCue;
@@ -199,6 +202,11 @@ public class PlayerSound : MonoBehaviour
         if (_dualBladeComboSlashCues == null || comboIndex < 0 || comboIndex >= _dualBladeComboSlashCues.Length) return;
 
         Play(_dualBladeComboSlashCues[comboIndex]);
+    }
+
+    public void PlayDualBladeChargeSlash()
+    {
+        Play(_dualBladeChargeSlashCue);
     }
 
     public void PlayParry(ParryResult result)
