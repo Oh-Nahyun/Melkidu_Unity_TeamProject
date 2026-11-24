@@ -34,13 +34,18 @@ public class PlayerParryState : PlayerStateBase
             }
         }
 
-        if (_context.PlayerParry.IsParrySucceeded) return;
+        // 패링 성공 후에는 무적이 끝나는 순간부터 다음 행동을 할 수 있다
+        if (_context.PlayerParry.IsParrySucceeded)
+        {
+            if (_context.PlayerParry.ParrySuccessElapsed >= _context.PlayerHealth.ParryInvincibleDuration) EndParrySuccess();
+            return;
+        }
 
         if (_context.PlayerParry.IsParryWindowOver) _context.StateMachine.TryChangeState(GetGuardOrLocomotion());
     }
 
-    // 패링 성공 애니메이션이 끝났을 때. 가드 키를 누르고 있으면 가드로, 아니면 이동 상태로 돌아간다
-    public void EndParrySuccess()
+    // 패링 성공 후 무적이 끝났을 때. 가드 키를 누르고 있으면 가드로, 아니면 이동 상태로 돌아간다
+    private void EndParrySuccess()
     {
         PlayerState nextState = _context.PlayerInputReader.IsGuardHeld ? GetGuardOrLocomotion() : PlayerState.Locomotion;
         _context.StateMachine.TryChangeState(nextState);

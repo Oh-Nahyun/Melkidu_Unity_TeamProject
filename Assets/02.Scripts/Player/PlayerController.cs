@@ -46,7 +46,6 @@ public class PlayerController : MonoBehaviour
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
     private PlayerStateContext _playerStateContext;
-    private PlayerParryState _playerParryState;
 
     public event Action RevivedEvent;
 
@@ -90,9 +89,7 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.AddState(PlayerState.ComboAttack, new PlayerComboAttackState(_playerStateContext));
         _playerStateMachine.AddState(PlayerState.Charge, new PlayerChargeState(_playerStateContext));
         _playerStateMachine.AddState(PlayerState.ChargeAttack, new PlayerChargeAttackState(_playerStateContext));
-
-        _playerParryState = new PlayerParryState(_playerStateContext);
-        _playerStateMachine.AddState(PlayerState.Parry, _playerParryState);
+        _playerStateMachine.AddState(PlayerState.Parry, new PlayerParryState(_playerStateContext));
         _playerStateMachine.AddState(PlayerState.Guard, new PlayerGuardState(_playerStateContext));
     }
 
@@ -124,7 +121,6 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SkillCameraWideEvent += OnSkillCameraWide;
         _playerParry.ParriedEvent += OnParried;
         _playerParry.GuardHitEvent += OnGuardHit;
-        _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
         _playerCombat.AttackHeldEvent += OnAttackHeld;
@@ -160,7 +156,6 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.SkillCameraWideEvent -= OnSkillCameraWide;
         _playerParry.ParriedEvent -= OnParried;
         _playerParry.GuardHitEvent -= OnGuardHit;
-        _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
         _playerCombat.AttackHeldEvent -= OnAttackHeld;
@@ -415,13 +410,6 @@ public class PlayerController : MonoBehaviour
     private void OnGuardHit(Vector3 toAttacker)
     {
         _playerGameFeel.PlayGuardHit(toAttacker);
-    }
-
-    private void OnParrySuccessEnded()
-    {
-        if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
-
-        _playerParryState.EndParrySuccess();
     }
 
     private void OnDamageReceived(DamageInfo damageInfo)
