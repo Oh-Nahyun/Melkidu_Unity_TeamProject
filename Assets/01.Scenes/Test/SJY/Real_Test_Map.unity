@@ -778156,6 +778156,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
   m_PrefabInstance: {fileID: 1031006414}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1523353052
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1523353054}
+  - component: {fileID: 1523353053}
+  m_Layer: 0
+  m_Name: NightAmbience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1523353053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523353052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cde0827c482b374c83f6d9c0c29d762, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NightAmbience
+  _forestLoop: {fileID: 11400000, guid: 6cddb35618de9aa4d944ee8cf3903d5c, type: 2}
+  _fadeInTime: 3
+  _stopFadeTime: 2.5
+  _resumeFadeTime: 4
+  _resumeDelayAfterClear: 2
+  _fadeOutTime: 1.5
+  _eliteStartVolume: 0.05
+  _eliteEndVolume: 0.15
+  _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}
+  _owlInterval: {x: 25, y: 50}
+  _owlDistance: {x: 25, y: 40}
+  _owlHeight: 8
+  _player: {fileID: 1598966592}
+--- !u!4 &1523353054
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523353052}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1523358731 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030991600, guid: abc00000000010894748500180466929, type: 3}
@@ -810174,3 +810231,4 @@ SceneRoots:
   - {fileID: 1038558395}
   - {fileID: 1513824800}
   - {fileID: 1973230463}
+  - {fileID: 1523353054}
