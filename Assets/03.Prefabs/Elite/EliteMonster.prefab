@@ -4229,7 +4229,6 @@ GameObject:
   - component: {fileID: 7970878621073773715}
   - component: {fileID: 3509513979191690476}
   - component: {fileID: 5541346345484304249}
-  - component: {fileID: 2731635159728925512}
   - component: {fileID: 6672558607993872714}
   - component: {fileID: 8420517475278064573}
   - component: {fileID: 3322944530454682480}
@@ -4313,7 +4312,7 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 0
   m_AutoBraking: 1
   m_AutoRepath: 1
-  m_Height: 2
+  m_Height: 1.8
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 1
@@ -4337,9 +4336,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 2
+  m_Height: 1.8
   m_Direction: 1
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 0.9, z: 0}
 --- !u!114 &8489608427883785282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4352,11 +4351,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a42938de13505148a2895b1cbd5d917, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteMotor
-  _repathThreshold: 0.3
-  _speedBlendSpeed: 6
-  _navMeshSampleRadius: 3
-  _strafeBlendSpeed: 5
-  _strafeProbeDistance: 0.8
 --- !u!114 &2647227947521639854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4385,7 +4379,6 @@ MonoBehaviour:
   _strafeMinDistance: 1.8
   _rageSpeedMultiplier: 1.25
   _rageDuration: 10
-  _canRageAgain: 1
 --- !u!114 &1913223565635578056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4398,7 +4391,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d25d0802441bb249a314d48a31fba65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttack
-  _attacks: []
+  _attacks:
+  - {fileID: 11400000, guid: 13b1581613bcee44fa3bd24876353dfc, type: 2}
+  - {fileID: 11400000, guid: 81b0de935510b4b46a9dfb855a4281e3, type: 2}
+  - {fileID: 11400000, guid: ba0aee2d4636af14985a66186fc7e0b8, type: 2}
+  - {fileID: 11400000, guid: 4cfa4c6a524ec5b49865ebbab043d8a2, type: 2}
+  - {fileID: 11400000, guid: f3be87968bc605249bb588ec319fa6fe, type: 2}
+  - {fileID: 11400000, guid: 1278ff53bb590ad418b0440da4b2eab1, type: 2}
+  - {fileID: 11400000, guid: a96b7e7edf7519142add39570912f8ea, type: 2}
+  - {fileID: 11400000, guid: 69c9bce3367246a4892827f2e0cc1aa9, type: 2}
+  - {fileID: 11400000, guid: 694e67f2c1697a240917921f05758348, type: 2}
+  - {fileID: 11400000, guid: 2c781d653cf75b74992d764c439c956e, type: 2}
   _targetMask:
     serializedVersion: 2
     m_Bits: 256
@@ -4471,32 +4474,6 @@ MonoBehaviour:
   _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
   _blendMaterial: {fileID: 2100000, guid: e45878d495863b64ea91ab98f3ee7fb5, type: 2}
   _revertDuration: 1.5
---- !u!114 &2731635159728925512
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b25bae877ed0aa745aedf14cf113ea5e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteTelegraph
-  _normalColor: {r: 1, g: 0.78, b: 0.3, a: 1}
-  _dangerColor: {r: 1, g: 0.22, b: 0.18, a: 1}
-  _groundOffset: 0.03
-  _segments: 64
-  _edgeWidth: 0.05
-  _fillAlpha: 0.18
-  _edgeAlpha: 0.95
-  _pulseAlpha: 0.8
-  _pulseSpread: 0.18
-  _pulseDuration: 0.18
-  _lingerAfterHit: 0.35
-  _fadeDuration: 0.2
-  _comboHideDuration: 0.15
-  _shader: {fileID: 0}
 --- !u!114 &6672558607993872714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4614,7 +4591,6 @@ MonoBehaviour:
   _dualBladeHitEffectPrefab: {fileID: 7315754480187597162, guid: 431e7243e1b8f984c9627614db9a6c97, type: 3}
   _flashMaterial: {fileID: 2100000, guid: 1e3375b120634a749b2eb4a2d2ec0de8, type: 2}
   _flashDuration: 0.08
-  _targets: []
 --- !u!114 &5709648157582948494
 MonoBehaviour:
   m_ObjectHideFlags: 0

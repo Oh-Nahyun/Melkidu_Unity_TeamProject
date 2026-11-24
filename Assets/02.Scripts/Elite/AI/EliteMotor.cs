@@ -4,22 +4,11 @@ using UnityEngine.AI;
 [RequireComponent(typeof(EliteRig))]
 public class EliteMotor : MonoBehaviour
 {
-    [Header("이동")]
-    [Tooltip("목적지가 이 거리 이상 움직였을 때만 경로를 다시 계산한다.")]
-    [SerializeField] private float _repathThreshold = 0.3f;
-
-    [Tooltip("Animator 의 Speed 파라미터가 0~2 사이를 이동하는 속도(초당).")]
-    [SerializeField] private float _speedBlendSpeed = 6f;
-
-    [Tooltip("스폰 시 NavMesh 를 찾는 반경.")]
-    [SerializeField] private float _navMeshSampleRadius = 3f;
-
-    [Header("배회")]
-    [Tooltip("Animator 의 Strafe 파라미터가 -1(왼쪽)~1(오른쪽) 사이를 이동하는 속도(초당).")]
-    [SerializeField] private float _strafeBlendSpeed = 5f;
-
-    [Tooltip("배회 방향으로 이 거리(m) 안에 NavMesh 경계가 있으면 막힌 것으로 본다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _strafeProbeDistance = 0.8f;
+    private float _repathThreshold = 0.3f;
+    private float _speedBlendSpeed = 6f;
+    private float _navMeshSampleRadius = 3f;
+    private float _strafeBlendSpeed = 5f;
+    private float _strafeProbeDistance = 0.8f;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int StrafeHash = Animator.StringToHash("Strafe");
@@ -36,9 +25,6 @@ public class EliteMotor : MonoBehaviour
 
     public NavMeshAgent Agent => _agent;
     public Vector3 DesiredVelocity => _agent.desiredVelocity;
-    public bool IsOnNavMesh => _agent.isOnNavMesh;
-
-    public bool IsAtDestination => !_agent.pathPending && _agent.hasPath && _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
 
     private void Awake()
     {

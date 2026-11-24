@@ -8,7 +8,7 @@ using UnityEngine;
 // - 순서는 파일 이름 앞의 Attack01_ 같은 두 자리 번호로 정한다.
 public class EliteAttackDataCollector : AssetPostprocessor
 {
-    public const string AttackFolder = "Assets/11.ScriptableObjects/Elite/Attack";
+    public const string AttackFolder = "Assets/11.ScriptableObjects/Elite";
     private const string PrefabFolder = "Assets/03.Prefabs";
     private const string AttacksProperty = "_attacks";
 
