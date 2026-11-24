@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Environment_Owl
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: 8c3d0d7cc601fd147bc877b90b26e5af, type: 3}
+  - {fileID: 8300000, guid: 0593237a4f300fa4d9d562c93ca7d870, type: 3}
+  - {fileID: 8300000, guid: b78f33f55cbdb9f4ebb2d7009173d55b, type: 3}
+  _category: 5
+  _volume: 0.6
+  _pitchRange: {x: 0.96, y: 1.04}
+  _spatialBlend: 1
+  _minDistance: 15
+  _maxDistance: 80
+  _priority: 200
+  _maxInstances: 1
+  _cooldown: 10
+  _loop: 0

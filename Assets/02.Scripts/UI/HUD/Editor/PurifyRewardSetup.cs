@@ -8,7 +8,9 @@ using UnityEngine.UI;
 // 메뉴: Tools > HUD > 정화 보상 화면 생성 + 씬 연결
 // - 그림: 부드러운 띠 · 금빛 선 (04.Images/UI/HUD/Purify, 코드로 그린다)
 // - 프리팹: 소울류 처치 문구처럼 화면 가운데 띠 + 금빛 선 + "DAWN RETURNS"(잔상) + 구역별 스토리 한 줄(후보 3개 중 무작위).
-//   글꼴: 08.Fonts/LiberationSerif (SIL OFL)
+//   제목은 장식이라 영어로 두고, 읽어야 하는 스토리 한 줄은 한국어로 쓴다
+//   글꼴: 제목 08.Fonts/LiberationSerif, 스토리 08.Fonts/NanumMyeongjo (둘 다 SIL OFL)
+//   글자는 실제 글자 모양 기준으로 가운데에 맞춘다 (UI_LetterSpacing)
 //   다시 실행하면 덮어쓴다(GUID 유지)
 // - 씬: HUD 캔버스(웨이브 표시가 있는 캔버스) 아래에 화면을 놓고, PurifyReward(스테이지 1·2 구역)와
 //   UI_PurifyRewardBinder(HUD 바인더 오브젝트)를 만들어 서로 연결한다. 이미 있으면 새로 만들지 않고 연결만 다시 한다
@@ -21,7 +23,7 @@ public static class PurifyRewardSetup
     private const string LineSpritePath = SpriteFolder + "/HUD_PurifyLine.png";
     private const string UiLayerName = "UI";
     private const string TitleFontPath = "Assets/08.Fonts/LiberationSerif/LiberationSerif-Regular.ttf";
-    private const string StoryFontPath = "Assets/08.Fonts/LiberationSerif/LiberationSerif-Italic.ttf";
+    private const string StoryFontPath = "Assets/08.Fonts/NanumMyeongjo/NanumMyeongjo-Regular.ttf";
     private const string LegacyFontName = "LegacyRuntime.ttf";
     private const string RewardObjectName = "PurifyReward";
     private const string TitleText = "DAWN RETURNS";
@@ -34,7 +36,7 @@ public static class PurifyRewardSetup
 
     // 띠: 양 끝과 위아래가 부드럽게 사라지는 비율
     private const float BandEdgeFade = 0.3f;
-    private const float BandVerticalFade = 0.32f;
+    private const float BandVerticalFade = 0.26f;
 
     // 선: 가운데가 가장 밝고 양 끝으로 갈수록 흐려지는 정도
     private const float LineFalloff = 1.6f;
@@ -42,7 +44,7 @@ public static class PurifyRewardSetup
     // 배치 (1080p 기준, 화면 가운데 기준 y)
     private const float PanelOffsetY = 60f;
     private const float BandWidth = 1920f;
-    private const float BandHeight = 380f;
+    private const float BandHeight = 420f;
     private const float BandAlpha = 0.95f;
     private const float LineWidth = 1460f;
     private const float LineHeight = 7f;
@@ -55,8 +57,11 @@ public static class PurifyRewardSetup
     private const float TitleSpacing = 28f;
     private const float StoryY = -88f;
     private const float StoryHeight = 48f;
-    private const int StoryFontSize = 36;
+    private const int StoryFontSize = 34;
     private const float StorySpacing = 2f;
+
+    // 띠 가운데 높이: 위 금빛 선과 스토리 칸 아래 끝의 가운데
+    private const float BandCenterY = (TopLineY + StoryY - StoryHeight / 2f) / 2f;
 
     // 제목: 바랜 금빛, 잔상: 밝은 금빛, 선: 금빛, 스토리 한 줄, 그림자
     private static readonly Color TitleColor = new Color(0.91f, 0.8f, 0.55f, 1f);
@@ -69,16 +74,16 @@ public static class PurifyRewardSetup
     // 구역별 스토리 문구 후보 (정화할 때마다 하나를 무작위로 고른다)
     private static readonly string[] Stage1Stories =
     {
-        "The first seal shatters. Dawn bleeds through the crimson sky.",
-        "One barrier falls. The red night loosens its grip.",
-        "The fallen retreat. Something deeper still watches."
+        "첫 번째 봉인이 부서졌다. 핏빛 하늘 너머로 새벽이 스민다.",
+        "결계 하나가 무너졌다. 붉은 밤이 손아귀를 늦춘다.",
+        "타락한 자들이 물러난다. 더 깊은 곳에서 무언가가 지켜보고 있다."
     };
 
     private static readonly string[] Stage2Stories =
     {
-        "The last seal breaks. Black wings stir at the heart of the barrier.",
-        "Only the fallen guardian remains.",
-        "The night grows quiet. It is waiting for you."
+        "마지막 봉인이 깨졌다. 결계의 심장부에서 검은 날개가 꿈틀거린다.",
+        "이제 남은 것은 타락한 수호자뿐이다.",
+        "밤이 고요해졌다. 그것이 너를 기다리고 있다."
     };
 
     [MenuItem("Tools/HUD/정화 보상 화면 생성 + 씬 연결")]
@@ -184,8 +189,9 @@ public static class PurifyRewardSetup
         RectTransform content = CreateRect("Content", root);
         PlaceCenter(content, 0f, PanelOffsetY, BandWidth, BandHeight);
 
+        // 띠는 위 금빛 선부터 스토리 한 줄 아래까지의 가운데에 둔다. 진한 부분이 제목과 스토리를 고르게 덮는다
         RectTransform band = CreateRect("Band", content);
-        PlaceCenter(band, 0f, 0f, BandWidth, BandHeight);
+        PlaceCenter(band, 0f, BandCenterY, BandWidth, BandHeight);
         AddImage(band, bandSprite, Color.black, BandAlpha);
 
         RectTransform topLine = CreateRect("TopLine", content);
@@ -262,6 +268,8 @@ public static class PurifyRewardSetup
         UI_LetterSpacing letterSpacing = rect.gameObject.AddComponent<UI_LetterSpacing>();
         var serialized = new SerializedObject(letterSpacing);
         serialized.FindProperty("_spacing").floatValue = spacing;
+        serialized.FindProperty("_centerHorizontally").boolValue = true;
+        serialized.FindProperty("_centerVertically").boolValue = true;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         if (hasShadow)
