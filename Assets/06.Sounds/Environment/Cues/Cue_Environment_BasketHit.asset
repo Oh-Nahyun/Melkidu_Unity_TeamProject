@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Environment_BasketHit
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: 7e9e388573d531b4892b1c358be9ca22, type: 3}
+  - {fileID: 8300000, guid: 1471523ad11fc804cb033b99e069e750, type: 3}
+  - {fileID: 8300000, guid: 2674c16f0c4fe1d4b9f996c57eb6886d, type: 3}
+  _category: 5
+  _volume: 0.7
+  _pitchRange: {x: 0.94, y: 1.06}
+  _spatialBlend: 1
+  _minDistance: 3
+  _maxDistance: 35
+  _priority: 160
+  _maxInstances: 4
+  _cooldown: 0.03
+  _loop: 0

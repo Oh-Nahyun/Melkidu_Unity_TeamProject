@@ -125,22 +125,31 @@ public class LightSwarm : MonoBehaviour
         Hide();
     }
 
-    // route의 첫 경유점에서 피어오른다. player보다 앞서 난다.
-    // startAheadOfPlayer: 첫 경유점 대신 플레이어보다 앞서는 거리만큼 앞선 길 위에서 피어오른다 (플레이어가 이미 길에 들어선 경우)
-    public void Begin(GuideRoute route, Transform player, bool startAheadOfPlayer = false)
+    // route의 첫 경유점에서 피어오른다. player보다 앞서 난다. 피어오르지 않았으면 false
+    // startAheadOfPlayer: 첫 경유점 대신 플레이어보다 앞서는 거리만큼 앞선 길 위에서 피어오른다 (플레이어가 이미 길에 들어선 경우).
+    //   시작 자리에서 기다리지 않고 바로 앞서 날고, 플레이어가 길에서 벗어나 있으면 다가간다.
+    //   플레이어가 이미 끝점 가까이 와 있으면 안내할 필요가 없으므로 피어오르지 않는다
+    public bool Begin(GuideRoute route, Transform player, bool startAheadOfPlayer = false)
     {
         if (route == null || !route.IsValid || player == null)
-            return;
+            return false;
 
         Initialize();
         BuildPath(route);
         _player = player;
         _pathPosition = 0f;
+        _hasPlayerJoined = false;
         if (startAheadOfPlayer)
-            _pathPosition = Mathf.Min(ProjectOnPath(player.position, out _) + _leadDistance, _length);
+        {
+            float playerPosition = ProjectOnPath(player.position, out float offPath);
+            if (playerPosition >= _length - _arriveDistance && offPath <= _offPathDistance)
+                return false;
+
+            _pathPosition = Mathf.Min(playerPosition + _leadDistance, _length);
+            _hasPlayerJoined = true;
+        }
 
         _targetPosition = _pathPosition;
-        _hasPlayerJoined = false;
         _riseEnd = PointAt(_pathPosition);
         _riseStart = _riseEnd + Vector3.up * (_riseStartHeight - _height);
         _basePosition = _riseStart;
@@ -162,6 +171,7 @@ public class LightSwarm : MonoBehaviour
 
         SetIntensity(0f);
         SetMode(Mode.Rising);
+        return true;
     }
 
     // 흩어지며 꺼진다
