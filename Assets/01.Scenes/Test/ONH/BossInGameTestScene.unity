@@ -806303,6 +806303,63 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 600, y: 500, z: 800}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &7477360111922817956
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -100.0055
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 77.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -996.4033
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2811095060300586789, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_Name
+      value: BossIntroRig
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 487167806274768478b8cb4b33fda06c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -806334,3 +806391,4 @@ SceneRoots:
   - {fileID: 1382296309}
   - {fileID: 1038558395}
   - {fileID: 1513824800}
+  - {fileID: 7477360111922817956}

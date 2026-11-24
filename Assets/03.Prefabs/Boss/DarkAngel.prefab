@@ -14719,6 +14719,7 @@ MonoBehaviour:
   _dualSwordAppearTiming: 0.4
   _leftHandSword: {fileID: 6797936330695212701}
   _dualSwordAppearEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _faceEffect: {fileID: 9215142330629222164}
   _powerUpEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
@@ -18715,6 +18716,11 @@ PrefabInstance:
 --- !u!4 &5201395041199021380 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 301377177098129605, guid: a74b00882f636da4d854462a7a216f49, type: 3}
+  m_PrefabInstance: {fileID: 5476840906570943873}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &9215142330629222164 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3738945267713221269, guid: a74b00882f636da4d854462a7a216f49, type: 3}
   m_PrefabInstance: {fileID: 5476840906570943873}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6803178200992731814

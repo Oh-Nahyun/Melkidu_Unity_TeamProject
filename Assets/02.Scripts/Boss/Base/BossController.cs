@@ -23,6 +23,9 @@ public class BossController : MonoBehaviour
     [Header("왼손 검이 나타날 때 재생할 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
     [SerializeField] private GameObject _dualSwordAppearEffectPrefab;
 
+    [Header("얼굴 VFX (1페이즈에는 꺼 두고, 2페이즈 각성으로 왼손 검이 나타날 때 켠다)")]
+    [SerializeField] private GameObject _faceEffect;
+
     [Header("각성할 때 보스 주위에 터뜨릴 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
     [SerializeField] private GameObject _powerUpEffectPrefab;
 
@@ -123,6 +126,11 @@ public class BossController : MonoBehaviour
     private Coroutine _spawnCoroutine;
 
     /// <summary>
+    /// Start 를 거쳤는지. 생성된 순간의 OnEnable 에서는 BossHealth 가 아직 체력을 채우기 전이라 1페이즈 패배로 잘못 보인다
+    /// </summary>
+    private bool _hasStarted;
+
+    /// <summary>
     /// 페이즈 전환 연출 중 실행되는 코루틴
     /// </summary>
     private Coroutine _phaseTransitionCoroutine;
@@ -206,10 +214,15 @@ public class BossController : MonoBehaviour
 
         CollectPatterns();
 
-        // 1페이즈는 한손검으로 싸운다
+        // 1페이즈는 한손검으로 싸우고, 얼굴 VFX 는 꺼 둔다
         if (_leftHandSword != null)
         {
             _leftHandSword.SetActive(false);
+        }
+
+        if (_faceEffect != null)
+        {
+            _faceEffect.SetActive(false);
         }
 
         _phase1ConditionalPatterns = FilterPatterns(_phase1Patterns, true);
@@ -269,7 +282,7 @@ public class BossController : MonoBehaviour
         }
 
         // 컨트롤러가 꺼져 있던 동안(패턴 테스터 등) 1페이즈 체력이 다 닳았다면 다시 켜질 때 전환을 시작한다
-        if (_bossHealth.IsPhase1Defeated && _stateMachine.CurrentState != BossState.PhaseTransition)
+        if (_hasStarted && _bossHealth.IsPhase1Defeated && _stateMachine.CurrentState != BossState.PhaseTransition)
         {
             HandlePhase1Defeated();
         }
@@ -291,6 +304,11 @@ public class BossController : MonoBehaviour
         StopPattern();
         StopGroggyLoop();
         StopGroggyRecovery();
+    }
+
+    private void Start()
+    {
+        _hasStarted = true;
     }
 
     private void Update()
@@ -509,17 +527,25 @@ public class BossController : MonoBehaviour
 
     private void Spawn()
     {
-        // TODO : 등장 연출
+        _bossHealth.SetInvulnerable(true);
+        StopSpawn();
+
+        // 씬에 등장 연출이 있으면 처음 한 번은 연출을 보여 주고, 연출이 끝나면 바로 전투를 시작한다
+        if (BossIntroCinematic.TryPlay(this, HandleIntroFinished)) return;
 
         if (_bossSound != null)
         {
             _bossSound.PlayRoar();
         }
 
-        _bossHealth.SetInvulnerable(true);
-
-        StopSpawn();
         _spawnCoroutine = StartCoroutine(WaitSecondsCoroutine());
+    }
+
+    private void HandleIntroFinished()
+    {
+        if (_stateMachine.CurrentState != BossState.Spawn) return;
+
+        _stateMachine.ChangeState(BossState.Combat);
     }
 
     private IEnumerator WaitSecondsCoroutine()
@@ -638,6 +664,11 @@ public class BossController : MonoBehaviour
 
         _leftHandSword.SetActive(true);
         PlayEffect(_dualSwordAppearEffectPrefab, _leftHandSword.transform.position);
+
+        if (_faceEffect != null)
+        {
+            _faceEffect.SetActive(true);
+        }
 
         if (_bossSound != null)
         {
