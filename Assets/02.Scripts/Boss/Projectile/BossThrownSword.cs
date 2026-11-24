@@ -104,14 +104,24 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private const string ObjectName = "BossThrownSword (Runtime)";
 
     /// <summary>
-    /// 칼끝 빛 꼬리 오브젝트 이름
+    /// 칼끝 위치 표시 오브젝트 이름
     /// </summary>
-    private const string TipTrailObjectName = "TipTrail";
+    private const string TipObjectName = "TipPoint";
 
     /// <summary>
-    /// 칼끝 빛 꼬리의 점을 새로 찍는 최소 거리 (m). 빠르게 돌아도 곡선이 매끄럽도록 작게 둔다
+    /// 칼끝 빛 원호 오브젝트 이름
     /// </summary>
-    private const float TipTrailMinVertexDistance = 0.03f;
+    private const string TipArcObjectName = "TipArc";
+
+    /// <summary>
+    /// 칼끝 빛 원호를 이루는 점 사이 각도 (도). 작을수록 원이 매끄럽다
+    /// </summary>
+    private const float TipArcStepAngle = 4f;
+
+    /// <summary>
+    /// 칼끝 빛 원호의 최대 각도 (도). 한 바퀴를 다 채우면 꼬리 끝이 머리와 겹쳐 보여 조금 남긴다
+    /// </summary>
+    private const float TipArcMaxAngle = 330f;
 
     /// <summary>
     /// 피격 판정 결과 콜라이더
@@ -175,6 +185,17 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private bool _isVanishing;
     private BossSwordDissolver _dissolver;
 
+    // 사라지는 동안에도 계속 도는지. 플레이어를 맞힌 검은 그 자리에 멈춰 사라진다 (돌면서 한 번 더 베는 것처럼 보이지 않게)
+    private bool _spinsWhileVanishing;
+
+    // 칼끝을 따라 검 중심 둘레에 그리는 빛 원호. 날아가는 투사체 기준으로 그려서 앞으로 이동해도 원 모양을 유지한다
+    private LineRenderer _tipArc;
+    private Transform _tip;
+    private Vector3[] _tipArcPoints;
+    private float _tipArcAngle;
+    private float _tipArcFadeDuration;
+    private float _tipArcAlpha = 1f;
+
     public static BossThrownSword Spawn(GameObject visualSource, Vector3 position, Vector3 direction,
         in BossThrownSwordSettings settings)
     {
@@ -195,11 +216,11 @@ public class BossThrownSword : MonoBehaviour, IParryable
         return sword;
     }
 
-    // 회전하는 칼끝에 빛 꼬리를 달고, 검 뒤로 검은 연기 꼬리를 남긴다
+    // 회전하는 칼끝 뒤로 빛 원호를 그리고, 검 뒤로 검은 연기 꼬리를 남긴다
     private void AttachVfx(in BossThrownSwordVfx vfx)
     {
         if (vfx.TipTrailMaterial != null && _visual != null)
-            CreateTipTrail(vfx);
+            CreateTipArc(vfx);
 
         if (vfx.SmokeTrailPrefab != null)
             _smokeTrail = Instantiate(vfx.SmokeTrailPrefab, transform.position, transform.rotation, transform);
@@ -208,8 +229,9 @@ public class BossThrownSword : MonoBehaviour, IParryable
         _dissolveDuration = vfx.DissolveDuration;
     }
 
-    // 검 메시의 가장 긴 축 끝(칼끝)에 TrailRenderer 를 붙인다. 검이 돌기 때문에 꼬리가 나선 고리처럼 남는다
-    private void CreateTipTrail(in BossThrownSwordVfx vfx)
+    // 검 메시의 가장 긴 축 끝(칼끝)을 표시하고, 투사체(돌지 않는 부모) 아래에 LineRenderer 원호를 만든다.
+    // 월드 공간 꼬리는 검이 앞으로 날아가며 늘어난 나선이 되므로, 투사체 기준 좌표로 검 중심 둘레의 원호를 그린다
+    private void CreateTipArc(in BossThrownSwordVfx vfx)
     {
         MeshFilter meshFilter = _visual.GetComponentInChildren<MeshFilter>();
 
@@ -222,19 +244,68 @@ public class BossThrownSword : MonoBehaviour, IParryable
         if (extents.x >= extents.y && extents.x >= extents.z) axis = Vector3.right * extents.x;
         else if (extents.y >= extents.z) axis = Vector3.up * extents.y;
 
-        var tipObject = new GameObject(TipTrailObjectName);
+        var tipObject = new GameObject(TipObjectName);
         tipObject.transform.SetParent(meshFilter.transform, false);
         tipObject.transform.localPosition = bounds.center + axis;
+        _tip = tipObject.transform;
 
-        TrailRenderer trail = tipObject.AddComponent<TrailRenderer>();
-        trail.sharedMaterial = vfx.TipTrailMaterial;
-        trail.time = vfx.TipTrailTime;
-        trail.widthMultiplier = vfx.TipTrailWidth;
-        trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-        trail.minVertexDistance = TipTrailMinVertexDistance;
-        trail.textureMode = LineTextureMode.Stretch;
-        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        trail.receiveShadows = false;
+        var arcObject = new GameObject(TipArcObjectName);
+        arcObject.transform.SetParent(transform, false);
+
+        _tipArc = arcObject.AddComponent<LineRenderer>();
+        _tipArc.useWorldSpace = false;
+        _tipArc.sharedMaterial = vfx.TipTrailMaterial;
+        _tipArc.widthMultiplier = vfx.TipTrailWidth;
+        _tipArc.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        _tipArc.textureMode = LineTextureMode.Stretch;
+        _tipArc.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _tipArc.receiveShadows = false;
+
+        // 꼬리가 남는 시간 동안 칼끝이 도는 각도만큼 원호를 그린다
+        _tipArcAngle = Mathf.Min(Mathf.Abs(_settings.SpinSpeed) * vfx.TipTrailTime, TipArcMaxAngle);
+        _tipArcFadeDuration = vfx.TipTrailTime;
+
+        int pointCount = Mathf.Max(2, Mathf.CeilToInt(_tipArcAngle / TipArcStepAngle) + 1);
+        _tipArcPoints = new Vector3[pointCount];
+        _tipArc.positionCount = pointCount;
+
+        UpdateTipArc();
+    }
+
+    // 지금 칼끝 위치에서 도는 반대 방향으로 원호 점을 놓는다. 회전축은 월드 위쪽, 중심은 투사체 위치(검 가운데)다
+    private void UpdateTipArc()
+    {
+        if (_tipArc == null || _tip == null) return;
+
+        Vector3 spinAxis = transform.InverseTransformDirection(Vector3.up);
+        Vector3 tipPosition = transform.InverseTransformPoint(_tip.position);
+        float trailingSign = -Mathf.Sign(_settings.SpinSpeed);
+        float stepAngle = _tipArcAngle / (_tipArcPoints.Length - 1);
+
+        for (int i = 0; i < _tipArcPoints.Length; i++)
+        {
+            _tipArcPoints[i] = Quaternion.AngleAxis(trailingSign * stepAngle * i, spinAxis) * tipPosition;
+        }
+
+        _tipArc.SetPositions(_tipArcPoints);
+    }
+
+    // 사라지는 동안 원호를 꼬리가 남는 시간에 걸쳐 흐리게 지운다
+    private void FadeTipArc()
+    {
+        if (_tipArc == null || !_tipArc.enabled) return;
+
+        _tipArcAlpha = (_tipArcFadeDuration > 0f) ? _tipArcAlpha - Time.deltaTime / _tipArcFadeDuration : 0f;
+
+        if (_tipArcAlpha <= 0f)
+        {
+            _tipArc.enabled = false;
+            return;
+        }
+
+        var color = new Color(1f, 1f, 1f, _tipArcAlpha);
+        _tipArc.startColor = color;
+        _tipArc.endColor = color;
     }
 
     // 연기 꼬리를 검에서 떼어 내고 새 연기만 멈춘다. 프리팹의 Stop Action(Destroy)으로 다 흩어지면 지워진다
@@ -268,6 +339,7 @@ public class BossThrownSword : MonoBehaviour, IParryable
         GameObject visual = Instantiate(visualSource, transform.position, GetFlatRotation(direction), transform);
         visual.transform.localScale = sourceTransform.lossyScale;
         visual.SetActive(true);
+        RemoveEffects(visual);
         CenterVisual(visual);
 
         _visual = visual.transform;
@@ -285,36 +357,62 @@ public class BossThrownSword : MonoBehaviour, IParryable
         return Quaternion.LookRotation(flatDirection, Vector3.up) * Quaternion.Euler(_settings.FlatRotationEuler);
     }
 
+    // 손에 든 검 밑에 붙은 연출(다른 패턴의 파티클 등)은 복제본에서 끈다. 함께 날아가거나 디졸브되지 않게 한다
+    private static void RemoveEffects(GameObject visual)
+    {
+        foreach (ParticleSystem effect in visual.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            if (effect.gameObject == visual) continue;
+
+            effect.gameObject.SetActive(false);
+            Destroy(effect.gameObject);
+        }
+    }
+
+    // 검 메시의 중심을 투사체 위치에 맞춰, 검 가운데를 축으로 돌게 한다.
+    // 파티클·트레일은 범위가 원점에 잡히기도 해서 중심 계산에서 뺀다
     private void CenterVisual(GameObject visual)
     {
-        Renderer[] renderers = visual.GetComponentsInChildren<Renderer>();
+        bool hasBounds = false;
+        Bounds bounds = default;
 
-        if (renderers.Length == 0) return;
-
-        Bounds bounds = renderers[0].bounds;
-
-        for (int i = 1; i < renderers.Length; i++)
+        foreach (Renderer meshRenderer in visual.GetComponentsInChildren<Renderer>())
         {
-            bounds.Encapsulate(renderers[i].bounds);
+            if (!(meshRenderer is MeshRenderer) && !(meshRenderer is SkinnedMeshRenderer)) continue;
+
+            if (hasBounds)
+            {
+                bounds.Encapsulate(meshRenderer.bounds);
+            }
+            else
+            {
+                bounds = meshRenderer.bounds;
+                hasBounds = true;
+            }
         }
+
+        if (!hasBounds) return;
 
         visual.transform.position += transform.position - bounds.center;
     }
 
     private void Update()
     {
-        // 사라지는 중에는 그 자리에서 돌기만 하고 아무도 맞히지 않는다
+        // 사라지는 중에는 아무도 맞히지 않는다. 장애물·사거리 끝에서 사라질 때만 그 자리에서 계속 돈다
         if (_isVanishing)
         {
-            Spin();
+            if (_spinsWhileVanishing)
+                Spin();
+
+            FadeTipArc();
             return;
         }
 
-        // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고 사라진다
+        // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고 그 자리에 멈춰 사라진다
         if (_hits.HasPending)
         {
             _hits.ApplyPending();
-            Vanish();
+            Vanish(false);
             return;
         }
 
@@ -343,11 +441,12 @@ public class BossThrownSword : MonoBehaviour, IParryable
     }
 
     // 사라진 자리를 알리고 검을 없앤다. 디졸브 머티리얼이 있으면 그 자리에서 가장자리부터 타들어 가며 사라진 뒤 없앤다
-    private void Vanish()
+    private void Vanish(bool spinsWhileVanishing = true)
     {
         if (_isVanishing) return;
 
         _isVanishing = true;
+        _spinsWhileVanishing = spinsWhileVanishing;
         Vanished?.Invoke(transform.position);
         Vanished = null;
 
@@ -399,6 +498,7 @@ public class BossThrownSword : MonoBehaviour, IParryable
         if (_visual == null) return;
 
         _visual.RotateAround(transform.position, Vector3.up, _settings.SpinSpeed * Time.deltaTime);
+        UpdateTipArc();
     }
 
     // 닿은 대상에 피해를 준다. 플레이어를 맞혔으면 true (피해는 한 프레임 보류한다)

@@ -32,7 +32,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("1타 강 공격 여부 : 대시 무적으로 피할 수 없다")]
     [SerializeField] private bool _isHeavyAttack = true;
 
-    [Header("2타 X자 검기를 패링할 수 있는지 (끄면 보라 예고, 패링 불가)")]
+    [Header("2타 X자 검기를 패링할 수 있는지 (켜면 빨강 예고 + 빨간 연기, 끄면 보라 예고·패링 불가). 가드는 둘 다 된다")]
     [SerializeField] private bool _isSwordWaveParryable;
 
     [Header("2타 X자 검기가 대시 무적을 무시하는지 여부")]
@@ -57,6 +57,9 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("검기가 플레이어를 지나 더 날아가는 거리")]
     [SerializeField, Min(0f)] private float _swordWaveExtraRange = 6f;
 
+    [Header("받아쳐진 X자 검기가 부서지며 사라지기 시작할 때까지의 시간 (초, 게임 시간). 느린 연출 중이라 실제로는 더 길게 보인다")]
+    [SerializeField, Min(0.01f)] private float _deflectedSwordWaveLifetime = 0.15f;
+
     [Header("검기를 겨누는 플레이어 몸 높이")]
     [SerializeField, Min(0f)] private float _aimHeight = 1f;
 
@@ -69,6 +72,9 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [SerializeField] private SoundCue _xSlashCue;
     [SerializeField] private SoundCue _swordWaveFlyCue;
     [SerializeField] private SoundCue _heavyLandingCue;
+
+    [Header("X자 검기를 패링해 받아쳤을 때의 연출 : 멈춤 → 느린 연출·카메라 다가감 → 뒤로 빼기 → 검기가 사라지면 원래대로")]
+    [SerializeField] private BossDeflectSlowMotion _deflectSlowMotion = new BossDeflectSlowMotion();
 
     /// <summary>
     /// 검기 피격 반경과 날아가며 커지는 배율, 사라지는 시간
@@ -107,6 +113,17 @@ public class BossJumpAirSlashPattern : BossPatternBase
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
     }
 
+    // 받아친 검기는 패턴이 끝난 뒤에도 날아갈 수 있으므로, 연출은 패턴 실행과 따로 매 프레임 진행한다
+    private void Update()
+    {
+        _deflectSlowMotion.Tick();
+    }
+
+    private void OnDisable()
+    {
+        _deflectSlowMotion.Stop();
+    }
+
     protected override IEnumerator RunPattern()
     {
         BossMove.Stop();
@@ -128,8 +145,9 @@ public class BossJumpAirSlashPattern : BossPatternBase
         bool wasParried = EndParryableStrike();
         DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _isHeavyAttack, wasParried);
 
-        // 2타 X자 검기 : 패링할 수 없으면 보라 예고(검보라 연기), 패링할 수 있으면 빨강 예고(칼날 섬광)
-        FlashWeapon(_isSwordWaveParryable ? BossTelegraphType.Parryable : BossTelegraphType.Unparryable);
+        // 2타 X자 검기 : 패링할 수 없으면 보라 예고(검보라 연기), 패링할 수 있으면 빨강 예고(칼날 섬광 + 빨간 연기)
+        FlashWeapon(_isSwordWaveParryable ? BossTelegraphType.Parryable : BossTelegraphType.Unparryable,
+            withSmoke: true);
 
         yield return WaitForProgress(_airSlashTiming, false);
         LaunchSwordWave();
@@ -275,7 +293,8 @@ public class BossJumpAirSlashPattern : BossPatternBase
             _swordWaveIgnoresDashInvincibility,
             false,
             _groundY,
-            _isSwordWaveParryable
+            _isSwordWaveParryable,
+            _deflectedSwordWaveLifetime
         );
 
         PlaySound(_xSlashCue, origin);
@@ -284,6 +303,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
         {
             var singleWave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin,
                 direction, GetSwordWaveRotation(direction), settings);
+            _deflectSlowMotion.Track(singleWave);
             PlaySoundFollow(_swordWaveFlyCue, singleWave.transform);
             return;
         }
@@ -294,8 +314,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
         // 두 날은 함께 날아가므로 날아가는 소리는 한 번만 붙인다
         var wave = BossSwordWave.Spawn(_swordWaveMaterial, _swordWaveSmokePrefab, null, origin, direction,
             Quaternion.AngleAxis(half, direction) * upright, settings);
-        BossSwordWave.Spawn(_swordWaveMaterial, null, null, origin, direction,
+        var crossWave = BossSwordWave.Spawn(_swordWaveMaterial, null, null, origin, direction,
             Quaternion.AngleAxis(-half, direction) * upright, settings);
+        _deflectSlowMotion.Track(wave);
+        _deflectSlowMotion.Track(crossWave);
         PlaySoundFollow(_swordWaveFlyCue, wave.transform);
     }
 
