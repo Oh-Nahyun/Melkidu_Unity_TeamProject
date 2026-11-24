@@ -60,7 +60,7 @@ public class PlayerHit : MonoBehaviour
         hitDirection.y = 0f;
         _guardBreakDirection = hitDirection.normalized;
         _guardBreakStartTime = Time.time;
-        _playerAnimation.PlayHitAnimation(GetLocalHitDirection(hitDirection));
+        _playerAnimation.PlayGuardBreakAnimation();
     }
 
     public Vector3 GetGuardBreakKnockback()
