@@ -51,9 +51,13 @@ public class PlayerParryState : PlayerStateBase
         _context.StateMachine.TryChangeState(nextState);
     }
 
-    // 패링이 끝난 뒤 가드 키를 누르고 있을 때 갈 상태. 스태미나가 0이면 가드로 버틸 수 없어 이동 상태로 돌아간다
+    // 패링이 끝난 뒤 가드 키를 누르고 있을 때 갈 상태. 스태미나가 0이면 가드로 버틸 수 없어 이동 상태로 돌아간다.
+    // 이때는 키를 다시 눌러야 패링·가드에 들어가게 해, 회복되자마자 다시 들어가는 것을 막는다
     private PlayerState GetGuardOrLocomotion()
     {
-        return _context.PlayerStamina.IsEmpty ? PlayerState.Locomotion : PlayerState.Guard;
+        if (!_context.PlayerStamina.IsEmpty) return PlayerState.Guard;
+
+        _context.IsGuardHoldBlocked = true;
+        return PlayerState.Locomotion;
     }
 }

@@ -8,6 +8,7 @@ public class PlayerGuardBreakState : PlayerStateBase
     public override void Enter()
     {
         _context.PlayerHit.StartGuardBreak(_context.LastHitDirection);
+        _context.IsGuardHoldBlocked = true;
     }
 
     public override void Tick()

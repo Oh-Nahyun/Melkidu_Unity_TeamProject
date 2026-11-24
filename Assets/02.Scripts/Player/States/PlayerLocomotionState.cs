@@ -26,7 +26,7 @@ public class PlayerLocomotionState : PlayerStateBase
         if (_context.PlayerDualBlade.IsDualBladeTimeOver) _context.StateMachine.TryChangeState(PlayerState.WeaponSwitch);
 
         // 가드 키를 누른 채 다른 행동에서 돌아왔으면 새로 누른 것처럼 패링(재패링 잠금 중이면 가드)으로 들어간다
-        if (_context.PlayerInputReader.IsGuardHeld && !_context.PlayerStamina.IsEmpty)
+        if (_context.PlayerInputReader.IsGuardHeld && !_context.PlayerStamina.IsEmpty && !_context.IsGuardHoldBlocked)
         {
             PlayerState guardState = _context.PlayerParry.IsReparryLocked ? PlayerState.Guard : PlayerState.Parry;
             _context.StateMachine.TryChangeState(guardState);

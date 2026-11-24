@@ -218,6 +218,9 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardUp()
     {
+        // 키를 뗐으므로 스태미나 소진으로 막아 둔 자동 진입을 다시 허용한다
+        _playerStateContext.IsGuardHoldBlocked = false;
+
         if (!IsGuardingState()) return;
 
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);

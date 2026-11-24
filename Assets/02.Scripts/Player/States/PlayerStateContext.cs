@@ -25,6 +25,9 @@ public class PlayerStateContext
     // 피격·가드 브레이크 상태가 반응 방향을 정할 때 쓰는 마지막 피격 방향
     public Vector3 LastHitDirection { get; set; }
 
+    // 스태미나가 바닥나 패링·가드가 끝났을 때 켠다. 켜져 있으면 가드 키를 누르고 있어도 다시 들어가지 않고, 키를 떼면 꺼진다
+    public bool IsGuardHoldBlocked { get; set; }
+
     public PlayerStateContext(GameObject player, PlayerStateMachine stateMachine)
     {
         StateMachine = stateMachine;
