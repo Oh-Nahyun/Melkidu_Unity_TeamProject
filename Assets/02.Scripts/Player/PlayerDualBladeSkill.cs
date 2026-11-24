@@ -122,6 +122,9 @@ public class PlayerDualBladeSkill : MonoBehaviour
 
     public bool CanUse => _isCharged;
 
+    // 돌진 4번을 마치고 제자리로 돌아가는 마지막 돌진에 들어갔는지. DashStartedEvent를 보내기 전에 정해진다
+    public bool IsReturning => _hasStartedReturn;
+
     // 이벤트: 분신 자리가 정해지고 스킬 자세에 들어갔을 때 / 플레이어가 분신 자리에 도착했을 때(분신 번호)
     public event Action<IReadOnlyList<Pose>> ClonesSummonedEvent;
     public event Action<int> CloneReachedEvent;

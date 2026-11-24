@@ -75,6 +75,22 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("쌍검 → 한손검 해제 애니메이션의 약한 칼 소리. OnWeaponDraw 이벤트로 재생한다")]
     [SerializeField] private SoundCue _weaponSheatheCue;
 
+    [Header("쌍검 스킬")]
+    [Tooltip("분신이 소환되는 순간 함께 겹쳐 재생하는 소리들")]
+    [SerializeField] private SoundCue[] _dualSkillSummonCues;
+
+    [Tooltip("분신 자리로 돌진하며 벨 때 (돌진 1~4번)")]
+    [SerializeField] private SoundCue _dualSkillDashCue;
+
+    [Tooltip("제자리로 돌아오는 마지막(5번째) 돌진")]
+    [SerializeField] private SoundCue _dualSkillLastDashCue;
+
+    [Tooltip("마지막 돌진과 겹쳐 재생하는 복귀 소리")]
+    [SerializeField] private SoundCue _dualSkillReturnCue;
+
+    [Tooltip("돌진을 모두 마치고 화면이 절단되는 순간(일괄 절단)")]
+    [SerializeField] private SoundCue _dualSkillFinishCue;
+
     [Header("한손검 스킬")]
     [SerializeField] private SoundCue _skillSlashCue; // 스킬 시작: 전방 베기
     [SerializeField] private SoundCue _skillUpperCue; // 스킬 시작부터 재생해 도약 때 이어받는다: 뛰어올라 내려찍기 직전까지
@@ -207,6 +223,33 @@ public class PlayerSound : MonoBehaviour
     public void PlayDualBladeChargeSlash()
     {
         Play(_dualBladeChargeSlashCue);
+    }
+
+    public void PlayDualBladeSkillSummon()
+    {
+        if (_dualSkillSummonCues == null) return;
+
+        foreach (SoundCue cue in _dualSkillSummonCues)
+        {
+            Play(cue);
+        }
+    }
+
+    public void PlayDualBladeSkillDash(bool isLastDash)
+    {
+        if (!isLastDash)
+        {
+            Play(_dualSkillDashCue);
+            return;
+        }
+
+        Play(_dualSkillLastDashCue);
+        Play(_dualSkillReturnCue);
+    }
+
+    public void PlayDualBladeSkillFinish()
+    {
+        Play(_dualSkillFinishCue);
     }
 
     public void PlayParry(ParryResult result)

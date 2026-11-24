@@ -360,6 +360,7 @@ public class PlayerController : MonoBehaviour
     private void OnDualBladeSkillClonesSummoned(IReadOnlyList<Pose> clonePoses)
     {
         _playerGameFeel.PlayDualBladeSkillClones(clonePoses);
+        _playerSound.PlayDualBladeSkillSummon();
     }
 
     private void OnDualBladeSkillCloneReached(int cloneIndex)
@@ -370,6 +371,9 @@ public class PlayerController : MonoBehaviour
     private void OnDualBladeSkillDashStarted(Vector3 from, Vector3 to, bool isNewDash)
     {
         _playerGameFeel.PlayDualBladeSkillDash(from, to, isNewDash);
+
+        // 복귀 길이 꺾이는 지점은 새 돌진이 아니므로 소리를 내지 않는다
+        if (isNewDash) _playerSound.PlayDualBladeSkillDash(_playerDualBladeSkill.IsReturning);
     }
 
     private void OnDualBladeSkillDashHit(Vector3 hitPoint, Vector3 dashDirection)
@@ -380,6 +384,7 @@ public class PlayerController : MonoBehaviour
     private void OnDualBladeSkillFinished(IReadOnlyList<Vector3> finishPoints)
     {
         _playerGameFeel.PlayDualBladeSkillFinish(finishPoints);
+        _playerSound.PlayDualBladeSkillFinish();
     }
 
     private void OnParried(ParryResult result, Vector3 hitPoint)
