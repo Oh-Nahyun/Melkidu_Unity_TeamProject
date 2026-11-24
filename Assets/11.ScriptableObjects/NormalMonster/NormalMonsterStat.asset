@@ -26,6 +26,7 @@ MonoBehaviour:
   _parryGroggyDuration: 3
   _parryPushRadius: 3
   _parryPushDistance: 1.5
+  _parryPushWaveArrivalTime: 0.2
   _parryAffectsNearbyEnemies: 1
   _hitStaggerDuration: 0.3
   _maxContinuousStaggerDuration: 1
@@ -33,6 +34,7 @@ MonoBehaviour:
   _staggerChainGracePeriod: 0.1
   _chargeKnockbackDistance: 0.5
   _spinKnockbackDistance: 0.5
+  _knockbackAttackRecoveryTime: 1
   _interruptTelegraphByOneHandSword: 0
   _interruptTelegraphByDualBlade: 1
   _surroundMinDistance: 2

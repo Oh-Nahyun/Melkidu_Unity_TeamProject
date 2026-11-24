@@ -18,6 +18,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerGameFeel))]
 [RequireComponent(typeof(PlayerSkill))]
 [RequireComponent(typeof(PlayerDualBladeSkill))]
+[RequireComponent(typeof(PlayerSound))]
 public class PlayerController : MonoBehaviour
 {
     // 컴포넌트
@@ -37,7 +38,11 @@ public class PlayerController : MonoBehaviour
     private PlayerGameFeel _playerGameFeel;
     private PlayerSkill _playerSkill;
     private PlayerDualBladeSkill _playerDualBladeSkill;
+    private PlayerSound _playerSound;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
+
+    // 한손검 스킬 슬래시 순서(PlayerSkillVfx): 0 회전 베기, 1 도약 휘두르기(아래 베기), 2 내려찍기
+    private const int SkillDownSlashIndex = 1;
 
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
@@ -64,6 +69,7 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel = GetComponent<PlayerGameFeel>();
         _playerSkill = GetComponent<PlayerSkill>();
         _playerDualBladeSkill = GetComponent<PlayerDualBladeSkill>();
+        _playerSound = GetComponent<PlayerSound>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
@@ -87,6 +93,10 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent += OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent += OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent += OnWeaponReveal;
+        _playerAnimationEventReceiver.WeaponDrawEvent += OnWeaponDraw;
+        _playerAnimationEventReceiver.DeathKneeImpactEvent += OnDeathKneeImpact;
+        _playerAnimationEventReceiver.DeathFullImpactEvent += OnDeathFullImpact;
+        _playerAnimationEventReceiver.FootstepEvent += OnFootstep;
         _playerAnimationEventReceiver.SkillSlashEvent += OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent += OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent += OnSkillImpact;
@@ -120,6 +130,10 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.AttackHitEvent -= OnAttackHit;
         _playerAnimationEventReceiver.SlashEvent -= OnSlash;
         _playerAnimationEventReceiver.WeaponRevealEvent -= OnWeaponReveal;
+        _playerAnimationEventReceiver.WeaponDrawEvent -= OnWeaponDraw;
+        _playerAnimationEventReceiver.DeathKneeImpactEvent -= OnDeathKneeImpact;
+        _playerAnimationEventReceiver.DeathFullImpactEvent -= OnDeathFullImpact;
+        _playerAnimationEventReceiver.FootstepEvent -= OnFootstep;
         _playerAnimationEventReceiver.SkillSlashEvent -= OnSkillSlash;
         _playerAnimationEventReceiver.SkillHitEvent -= OnSkillHit;
         _playerAnimationEventReceiver.SkillImpactEvent -= OnSkillImpact;
@@ -256,6 +270,20 @@ public class PlayerController : MonoBehaviour
         if (!IsAttackingState()) return;
 
         _playerGameFeel.PlaySlash(slashIndex, _playerDualBlade.IsDualBladeMode);
+
+        // 베기 소리는 연격·강공격마다 무기에 맞는 소리를 낸다. 한손검은 소리가 들리기 시작하는 지점(약 0.1초)이 타격 판정(OnSlash 0.08초 뒤)과 맞는다
+        bool isDualBlade = _playerDualBlade.IsDualBladeMode;
+
+        if (_playerStateMachine.CurrentState == PlayerState.ComboAttack)
+        {
+            if (isDualBlade) _playerSound.PlayDualBladeComboSlash(slashIndex);
+            else _playerSound.PlayOneHandedComboSlash(slashIndex);
+        }
+        else if (_playerStateMachine.CurrentState == PlayerState.ChargeAttack)
+        {
+            if (isDualBlade) _playerSound.PlayDualBladeChargeSlash();
+            else _playerSound.PlayOneHandedChargeSlash();
+        }
     }
 
     private void OnWeaponReveal()
@@ -265,12 +293,42 @@ public class PlayerController : MonoBehaviour
         _playerGameFeel.PlayWeaponSwitchRelease();
     }
 
+    private void OnDeathKneeImpact()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Dead) return;
+
+        _playerSound.PlayDeathKneeImpact();
+    }
+
+    private void OnDeathFullImpact()
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.Dead) return;
+
+        _playerSound.PlayDeathFullImpact();
+    }
+
+    private void OnFootstep(float clipWeight)
+    {
+        _playerSound.PlayFootstep(_playerMovement.IsRunning, clipWeight);
+    }
+
+    // 각성(쌍검으로 전환)은 칼 뽑는 소리, 해제(한손검으로 전환)는 약한 칼 소리를 낸다
+    private void OnWeaponDraw(int drawIndex)
+    {
+        if (_playerStateMachine.CurrentState != PlayerState.WeaponSwitch) return;
+
+        if (_playerDualBlade.IsDualBladeMode) _playerSound.PlayWeaponDraw(drawIndex);
+        else _playerSound.PlayWeaponSheathe();
+    }
+
     // 스킬 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
     private void OnSkillSlash(int slashIndex)
     {
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
         _playerGameFeel.PlaySkillSlash(slashIndex);
+
+        if (slashIndex == SkillDownSlashIndex) _playerSound.PlaySkillDownSlash();
     }
 
     private void OnSkillHit(int hitIndex)
@@ -288,6 +346,7 @@ public class PlayerController : MonoBehaviour
         int hitEnemyCount = _playerSkill.PerformSlamHit(out Vector3 impactPoint);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
         _playerGameFeel.PlaySkillImpact(impactPoint);
+        _playerSound.PlaySkillFinal();
     }
 
     private void OnSkillCameraWide()
@@ -295,11 +354,13 @@ public class PlayerController : MonoBehaviour
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
         _playerGameFeel.PlaySkillWideShot();
+        _playerSound.BlendSkillToUpper();
     }
 
     private void OnDualBladeSkillClonesSummoned(IReadOnlyList<Pose> clonePoses)
     {
         _playerGameFeel.PlayDualBladeSkillClones(clonePoses);
+        _playerSound.PlayDualBladeSkillSummon();
     }
 
     private void OnDualBladeSkillCloneReached(int cloneIndex)
@@ -310,6 +371,9 @@ public class PlayerController : MonoBehaviour
     private void OnDualBladeSkillDashStarted(Vector3 from, Vector3 to, bool isNewDash)
     {
         _playerGameFeel.PlayDualBladeSkillDash(from, to, isNewDash);
+
+        // 복귀 길이 꺾이는 지점은 새 돌진이 아니므로 소리를 내지 않는다
+        if (isNewDash) _playerSound.PlayDualBladeSkillDash(_playerDualBladeSkill.IsReturning);
     }
 
     private void OnDualBladeSkillDashHit(Vector3 hitPoint, Vector3 dashDirection)
@@ -320,11 +384,13 @@ public class PlayerController : MonoBehaviour
     private void OnDualBladeSkillFinished(IReadOnlyList<Vector3> finishPoints)
     {
         _playerGameFeel.PlayDualBladeSkillFinish(finishPoints);
+        _playerSound.PlayDualBladeSkillFinish();
     }
 
     private void OnParried(ParryResult result, Vector3 hitPoint)
     {
         _playerGameFeel.PlayParry(result, hitPoint);
+        _playerSound.PlayParry(result);
     }
 
     private void OnGuardHit(Vector3 toAttacker)
@@ -346,6 +412,13 @@ public class PlayerController : MonoBehaviour
             _playerHealth.ApplyGuardedDamage(damageInfo);
             _playerStamina.ConsumeGuard(damageInfo);
 
+            // 이 피해로 죽었으면 사망음(OnDied)만 낸다
+            if (!_playerHealth.IsDead)
+            {
+                if (_playerStamina.IsEmpty) _playerSound.PlayGuardBreak();
+                else _playerSound.PlayGuard();
+            }
+
             if (!_playerStamina.IsEmpty) return;
 
             _lastHitDirection = damageInfo.HitDirection;
@@ -354,6 +427,9 @@ public class PlayerController : MonoBehaviour
         }
 
         _playerHealth.ApplyDamage(damageInfo);
+
+        // 이 피해로 죽었으면 사망음(OnDied)만 낸다
+        if (!_playerHealth.IsDead) _playerSound.PlayHit();
         _playerDualBlade.ApplyHitPenalty();
         _lastHitDirection = damageInfo.HitDirection;
 
@@ -369,6 +445,7 @@ public class PlayerController : MonoBehaviour
         _playerDualBlade.ResetDualBlade();
         _playerDualBladeSkill.ResetCharge();
         _playerGameFeel.ResetWeaponSwitch();
+        _playerSound.StopWeaponSwitchSound();
         _playerAnimation.ResetToIdle();
         // ResetToIdle의 Rebind가 트리거를 지우므로 일어나기 애니메이션은 그 뒤에 재생한다
         _playerHit.StartRevive();
@@ -384,6 +461,8 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Dead);
         _playerTargeting.ReleaseLockOn();
         _playerGameFeel.ResetWeaponSwitch();
+        _playerSound.StopWeaponSwitchSound();
+        _playerSound.PlayDeath();
     }
 
     private bool IsAttackingState()
@@ -432,6 +511,7 @@ public class PlayerController : MonoBehaviour
                 _playerDash.StartDash(_playerInputReader.MoveInput);
                 _playerHealth.ApplyDashInvincible();
                 _playerStamina.ConsumeDash();
+                _playerSound.PlayDash();
                 break;
             case PlayerState.Parry:
                 _playerCombat.EndAttackPress();
@@ -449,6 +529,7 @@ public class PlayerController : MonoBehaviour
                 _playerSkill.StartSkill();
                 _playerGameFeel.StartSkill();
                 _playerHealth.BeginSkillInvincible();
+                _playerSound.StartSkillSound();
                 break;
             case PlayerState.DualBladeSkill:
                 _playerCombat.EndAttackPress();
@@ -459,6 +540,7 @@ public class PlayerController : MonoBehaviour
                 _playerCombat.EndAttackPress();
                 _playerDualBlade.StartWeaponSwitch();
                 _playerGameFeel.StartWeaponSwitch(_playerDualBlade.IsDualBladeMode);
+                if (_playerDualBlade.IsDualBladeMode) _playerSound.PlayWeaponSwitchEnergy();
                 // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
                 _playerHealth.ApplyWeaponSwitchInvincible();
                 break;
@@ -502,6 +584,7 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Skill:
                 _playerGameFeel.EndSkill();
                 _playerHealth.EndSkillInvincible();
+                _playerSound.EndSkillSound();
                 break;
             case PlayerState.WeaponSwitch:
                 _playerDualBlade.EndWeaponSwitch();
