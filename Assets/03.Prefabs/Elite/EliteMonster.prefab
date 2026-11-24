@@ -4242,6 +4242,7 @@ GameObject:
   - component: {fileID: 3081197050739799075}
   - component: {fileID: 293794596588771216}
   - component: {fileID: 871461504919040788}
+  - component: {fileID: 7784343938957149069}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4697,6 +4698,23 @@ MonoBehaviour:
   _residualDustVfx: {fileID: 2658073267649415340, guid: 14eccd1f0643404499ae508d8463a370, type: 3}
   _recoilDistance: 0.4
   _recoilDuration: 0.25
+--- !u!114 &7784343938957149069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06278f63ee8a3a04fb6303a8df4c32c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteRoarPulse
+  _shockwavePrefab: {fileID: 4222334453022288, guid: fe9b2fbc84e864d44b500c3f7d6cf52e, type: 3}
+  _startDelay: 0
+  _pulseCount: 3
+  _pulseInterval: 0.35
+  _focusHeight: 1.5
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0

@@ -32,6 +32,7 @@ public class EliteRig : MonoBehaviour
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
+    public EliteRoarPulse RoarPulse { get; private set; }
     public EliteParryFeedback ParryFeedback { get; private set; }
 
     public float SizeScale => transform.lossyScale.y;
@@ -59,6 +60,7 @@ public class EliteRig : MonoBehaviour
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();
+        RoarPulse = GetComponent<EliteRoarPulse>();
         ParryFeedback = GetComponent<EliteParryFeedback>();
     }
 
