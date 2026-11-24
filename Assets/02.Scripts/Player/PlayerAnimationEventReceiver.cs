@@ -6,7 +6,6 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
 {
     public event Action AttackEndEvent;
     public event Action AttackHitEvent;
-    public event Action ParrySuccessEndEvent;
     public event Action<int> SlashEvent;
     public event Action WeaponRevealEvent;
     public event Action<int> WeaponDrawEvent;
@@ -21,11 +20,6 @@ public class PlayerAnimationEventReceiver : MonoBehaviour
     public void OnAttackEnd()
     {
         AttackEndEvent?.Invoke();
-    }
-
-    public void OnParrySuccessEnd()
-    {
-        ParrySuccessEndEvent?.Invoke();
     }
 
     public void OnAttackHit()

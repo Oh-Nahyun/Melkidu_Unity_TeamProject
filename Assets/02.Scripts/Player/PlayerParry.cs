@@ -25,10 +25,14 @@ public class PlayerParry : MonoBehaviour
     private float _guardReleaseTime = float.NegativeInfinity;
     private bool _isParryWindowOpen;
     private bool _isParrySucceeded;
+    private float _parrySuccessTime;
 
     public bool IsParryWindowOver => !_isParryWindowOpen || Time.time - _parryStartTime >= _parryWaitDuration;
     public bool IsReparryLocked => Time.time - _guardReleaseTime < _reparryLockDuration;
     public bool IsParrySucceeded => _isParrySucceeded;
+
+    // 마지막 패링 성공 후 지난 시간
+    public float ParrySuccessElapsed => Time.time - _parrySuccessTime;
 
     public event Action<ParryResult, Vector3> ParriedEvent;
     // 가드로 막았을 때. 매개변수는 공격자 쪽 수평 방향이다(피격 지점이 아니다).
@@ -71,6 +75,7 @@ public class PlayerParry : MonoBehaviour
     public void PlayParrySuccess()
     {
         _isParrySucceeded = true;
+        _parrySuccessTime = Time.time;
         _playerAnimation.PlayGuardAnimation(false);
         _playerAnimation.SetParryWindow(false);
         _playerAnimation.PlayParrySuccessAnimation();
