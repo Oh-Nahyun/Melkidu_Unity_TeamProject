@@ -668,6 +668,8 @@ public class PlayerController : MonoBehaviour
         _playerTurn.UpdateTurn(_playerMovement.IsMoving);
 
         if (_playerDualBlade.IsDualBladeTimeOver) _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
+
+        if (_playerInputReader.IsGuardHeld && !_playerStamina.IsEmpty) OnGuardDown();
     }
 
     private void PerformDash()
