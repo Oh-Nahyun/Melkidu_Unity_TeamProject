@@ -10,6 +10,11 @@ public class PlayerGuardBreakState : PlayerStateBase
         _context.PlayerHit.StartGuardBreak(_context.LastHitDirection);
     }
 
+    public override void Exit()
+    {
+        _context.PlayerHit.EndGuardBreak();
+    }
+
     public override void Tick()
     {
         _context.PlayerMovement.HoldPosition();
