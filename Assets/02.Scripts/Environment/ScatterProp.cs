@@ -28,6 +28,9 @@ public class ScatterProp : MonoBehaviour, IDamageable
 
     [SerializeField] private float _mass = 1f;
 
+    // 공격에 맞을 때 소리 (클립 여러 개면 무작위). 몸으로 밀리거나 떨어질 때는 내지 않는다. 비워 두면 내지 않는다
+    [SerializeField] private SoundCue _hitSound;
+
     [Header("몸으로 밀기")]
     // 이 레이어의 오브젝트가 닿으면 밀려난다
     [SerializeField] private LayerMask _pushLayers = 1 << Layers.Enemy;
@@ -61,6 +64,9 @@ public class ScatterProp : MonoBehaviour, IDamageable
 
         float multiplier = damageInfo.IsDualBlade ? _dualBladeMultiplier : 1f;
         Launch(direction, _hitForce * multiplier, _upwardForce * multiplier, _spinForce * multiplier);
+
+        if (_hitSound != null && SoundManager.Instance != null)
+            SoundManager.Instance.Play(_hitSound, transform.position);
     }
 
     // 받침이 사라졌을 때 힘을 주지 않고 물리만 켠다. 그대로 아래로 떨어진다

@@ -39208,6 +39208,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: da18b540006104948a8b940576857097, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -59083,6 +59084,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030975230
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59453,6 +59460,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030975298
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59807,6 +59820,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030975360
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61355,6 +61374,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030975756
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61530,6 +61555,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030975772
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63350,6 +63381,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976197
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63525,6 +63562,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976213
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63815,6 +63858,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976245
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63990,6 +64039,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976261
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64850,6 +64905,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976398
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -65073,6 +65134,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976435
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -65280,6 +65347,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976466
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -66519,6 +66592,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976750
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -66905,6 +66984,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030976840
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -68887,6 +68972,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977335
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69062,6 +69153,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69352,6 +69449,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977383
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69527,6 +69630,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977431
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69721,6 +69830,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977457
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70658,6 +70773,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977813
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -71012,6 +71133,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030977875
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72303,6 +72430,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030978151
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72593,6 +72726,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030978191
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72768,6 +72907,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030978231
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -72878,10 +73023,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1159631095}
+      addedObject: {fileID: 1159631098}
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1159631094}
+      addedObject: {fileID: 1159631097}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000011914593659643502974, type: 3}
 --- !u!1 &1030978232 stripped
 GameObject:
@@ -72998,17 +73143,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1030978236}
+      addedObject: {fileID: 1030978239}
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1030978235}
+      addedObject: {fileID: 1030978238}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000011914593659643502974, type: 3}
 --- !u!1 &1030978234 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
   m_PrefabInstance: {fileID: 1030978233}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1030978235
+--- !u!114 &1030978238
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -73028,7 +73173,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1030978236
+--- !u!114 &1030978239
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -73037,21 +73182,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1030978234}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 01d62abcb3da3a44f871c6f4481d0a9e, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1030978253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -73162,10 +73313,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1624822318}
+      addedObject: {fileID: 1624822321}
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1624822317}
+      addedObject: {fileID: 1624822320}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000011914593659643502974, type: 3}
 --- !u!1 &1030978254 stripped
 GameObject:
@@ -73447,6 +73598,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -73611,6 +73763,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -73775,6 +73928,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: da18b540006104948a8b940576857097, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -78900,6 +79054,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030979648
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79256,6 +79416,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1030979717
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -436392,6 +436558,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031059695
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -436797,6 +436969,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031059761
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -445421,6 +445599,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031063024
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -445578,6 +445762,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -449294,6 +449479,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -459452,6 +459638,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031066682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -459952,17 +460144,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031066802}
+      addedObject: {fileID: 1031066805}
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031066801}
+      addedObject: {fileID: 1031066804}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000008516530043194260101, type: 3}
 --- !u!1 &1031066797 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
   m_PrefabInstance: {fileID: 1031066796}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1031066801
+--- !u!114 &1031066804
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -459982,7 +460174,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1031066802
+--- !u!114 &1031066805
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -459991,21 +460183,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031066797}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 864ee024eca898148a2811ee74ccd239, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1031066816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -460116,17 +460314,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031066822}
+      addedObject: {fileID: 1031066825}
     - targetCorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031066821}
+      addedObject: {fileID: 1031066824}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000002242791020744581436, type: 3}
 --- !u!1 &1031066817 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
   m_PrefabInstance: {fileID: 1031066816}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1031066821
+--- !u!114 &1031066824
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -460146,7 +460344,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1031066822
+--- !u!114 &1031066825
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -460155,21 +460353,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031066817}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 8efa0893a59bab940a872888cc69ace5, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1031066856
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -588381,6 +588585,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031100959
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -588511,17 +588721,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031100976}
+      addedObject: {fileID: 1031100979}
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031100975}
+      addedObject: {fileID: 1031100978}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000011914593659643502974, type: 3}
 --- !u!1 &1031100971 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
   m_PrefabInstance: {fileID: 1031100970}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1031100975
+--- !u!114 &1031100978
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -588541,7 +588751,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1031100976
+--- !u!114 &1031100979
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -588550,21 +588760,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031100971}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 01d62abcb3da3a44f871c6f4481d0a9e, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1031100990
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -588722,6 +588938,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -588973,17 +589190,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031101042}
+      addedObject: {fileID: 1031101045}
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031101041}
+      addedObject: {fileID: 1031101044}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000008516530043194260101, type: 3}
 --- !u!1 &1031101037 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
   m_PrefabInstance: {fileID: 1031101036}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1031101041
+--- !u!114 &1031101044
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -589003,7 +589220,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1031101042
+--- !u!114 &1031101045
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -589012,21 +589229,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031101037}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 864ee024eca898148a2811ee74ccd239, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1031101056
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -589184,6 +589407,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -589349,6 +589573,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031101086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -596026,6 +596256,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031103051
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -596201,6 +596437,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031103067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -596360,6 +596602,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103081
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -598913,6 +599161,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031103881
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -599091,6 +599345,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031103900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -599452,6 +599712,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031103989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -604406,6 +604672,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -613727,6 +613994,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108543
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -613902,6 +614175,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108559
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -614138,6 +614417,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108591
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -621034,6 +621319,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -630091,6 +630377,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -633903,6 +634190,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: da18b540006104948a8b940576857097, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -639079,6 +639367,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031116340
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -639230,6 +639524,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031116347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -639472,6 +639772,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031116361
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -639623,6 +639929,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031116368
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -639774,6 +640086,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031116375
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -643195,6 +643513,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -647441,6 +647760,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031118597
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -647866,6 +648191,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: da18b540006104948a8b940576857097, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -647975,10 +648301,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1128886434}
+      addedObject: {fileID: 1128886438}
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1128886433}
+      addedObject: {fileID: 1128886437}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000016963407616900722575, type: 3}
 --- !u!1 &1031118670 stripped
 GameObject:
@@ -648087,10 +648413,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1733901156}
+      addedObject: {fileID: 1733901160}
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1733901155}
+      addedObject: {fileID: 1733901159}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000016963407616900722575, type: 3}
 --- !u!1 &1031118690 stripped
 GameObject:
@@ -648207,17 +648533,17 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031118712}
+      addedObject: {fileID: 1031118715}
     - targetCorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1031118711}
+      addedObject: {fileID: 1031118714}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000002242791020744581436, type: 3}
 --- !u!1 &1031118710 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1031063628, guid: abc00000000002242791020744581436, type: 3}
   m_PrefabInstance: {fileID: 1031118709}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1031118711
+--- !u!114 &1031118714
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -648237,7 +648563,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1031118712
+--- !u!114 &1031118715
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -648246,21 +648572,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118710}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 8efa0893a59bab940a872888cc69ace5, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1001 &1031118729
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -648371,10 +648703,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1428128740}
+      addedObject: {fileID: 1428128743}
     - targetCorrespondingSourceObject: {fileID: 1031063670, guid: abc00000000008516530043194260101, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1428128739}
+      addedObject: {fileID: 1428128742}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000008516530043194260101, type: 3}
 --- !u!1 &1031118730 stripped
 GameObject:
@@ -648483,10 +648815,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1047732731}
+      addedObject: {fileID: 1047732735}
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1047732730}
+      addedObject: {fileID: 1047732734}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000016963407616900722575, type: 3}
 --- !u!1 &1031118750 stripped
 GameObject:
@@ -648595,10 +648927,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1127976004}
+      addedObject: {fileID: 1127976008}
     - targetCorrespondingSourceObject: {fileID: 1031118297, guid: abc00000000016963407616900722575, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1127976003}
+      addedObject: {fileID: 1127976007}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000016963407616900722575, type: 3}
 --- !u!1 &1031118770 stripped
 GameObject:
@@ -648908,6 +649240,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031118829
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -649083,6 +649421,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031118849
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -650091,6 +650435,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031119054
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -650274,6 +650624,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031119075
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -650785,6 +651141,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031119143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -650895,10 +651257,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1895000583}
+      addedObject: {fileID: 1895000586}
     - targetCorrespondingSourceObject: {fileID: 1030978211, guid: abc00000000011914593659643502974, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1895000582}
+      addedObject: {fileID: 1895000585}
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000011914593659643502974, type: 3}
 --- !u!1 &1031119144 stripped
 GameObject:
@@ -671384,6 +671746,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1031124594
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -682893,6 +683261,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -683273,6 +683642,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -753191,7 +753561,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031118298, guid: abc00000000016963407616900722575, type: 3}
   m_PrefabInstance: {fileID: 1031118749}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1047732730
+--- !u!114 &1047732734
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -753211,7 +753581,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1047732731
+--- !u!114 &1047732735
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -753220,21 +753590,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118750}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 6cb3bed87744d264cae1de58b32b7b75, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1047774379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -753285,6 +753661,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1048371625
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -753673,6 +754055,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -754473,6 +754856,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1077939214 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030975077, guid: abc00000000006917079648842113089, type: 3}
@@ -754739,6 +755128,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1083078854 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -755199,6 +755594,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -756697,6 +757093,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -757448,7 +757845,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031118298, guid: abc00000000016963407616900722575, type: 3}
   m_PrefabInstance: {fileID: 1031118769}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1127976003
+--- !u!114 &1127976007
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -757468,7 +757865,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1127976004
+--- !u!114 &1127976008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -757477,21 +757874,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118770}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 6cb3bed87744d264cae1de58b32b7b75, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1128610963 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030971925, guid: abc00000000011697853940912642466, type: 3}
@@ -757615,7 +758018,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031118298, guid: abc00000000016963407616900722575, type: 3}
   m_PrefabInstance: {fileID: 1031118669}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1128886433
+--- !u!114 &1128886437
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -757635,7 +758038,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1128886434
+--- !u!114 &1128886438
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -757644,21 +758047,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118670}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 6cb3bed87744d264cae1de58b32b7b75, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1129173056 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -758230,6 +758639,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1139822107 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -758389,6 +758804,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1142305120 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030976903, guid: abc00000000011774059004930654530, type: 3}
@@ -758751,6 +759172,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1149879828 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -759190,7 +759617,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030978212, guid: abc00000000011914593659643502974, type: 3}
   m_PrefabInstance: {fileID: 1030978231}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1159631094
+--- !u!114 &1159631097
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -759210,7 +759637,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1159631095
+--- !u!114 &1159631098
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -759219,21 +759646,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1030978232}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 01d62abcb3da3a44f871c6f4481d0a9e, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!1 &1159648607
 GameObject:
   m_ObjectHideFlags: 0
@@ -760577,6 +761010,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1190817700
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -760702,6 +761141,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1192655149 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979720, guid: abc00000000014547951861858111491, type: 3}
@@ -761379,6 +761824,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1204986671 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -762523,6 +762974,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -762836,6 +763288,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1234212775 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030985448, guid: abc00000000009644103944610579816, type: 3}
@@ -763066,6 +763524,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1239789276 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -763401,6 +763865,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1245156270 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031016221, guid: abc00000000012652900954946756219, type: 3}
@@ -767934,6 +768404,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1334843459 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -768004,6 +768480,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1335352760 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -768278,6 +768760,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1339516163 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030991674, guid: abc00000000002819314159690258672, type: 3}
@@ -768358,6 +768846,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1340263784 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -768586,6 +769080,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1345174014
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -768837,6 +769337,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1353384761
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -770500,6 +771006,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1385898956 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986675, guid: abc00000000006297823817223678274, type: 3}
@@ -770667,6 +771179,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1388551645 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030977247, guid: abc00000000012288887555172714261, type: 3}
@@ -771098,6 +771616,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1 &1391377623
 GameObject:
   m_ObjectHideFlags: 0
@@ -771934,6 +772458,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -772016,6 +772541,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1404825620 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -772248,6 +772779,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: c4fa0cb7b69a6244391e7db96de8e49e, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -772469,6 +773001,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1414866090 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030974369, guid: abc00000000002488180748450230933, type: 3}
@@ -772715,6 +773253,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1417350049 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -773085,7 +773629,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031063671, guid: abc00000000008516530043194260101, type: 3}
   m_PrefabInstance: {fileID: 1031118729}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1428128739
+--- !u!114 &1428128742
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -773105,7 +773649,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1428128740
+--- !u!114 &1428128743
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -773114,21 +773658,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118730}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 864ee024eca898148a2811ee74ccd239, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1428374959 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031050881, guid: abc00000000017392837577526687264, type: 3}
@@ -773431,6 +773981,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1433232543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -773667,6 +774223,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -773829,6 +774386,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -774248,6 +774806,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -775460,6 +776019,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: c4fa0cb7b69a6244391e7db96de8e49e, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -775703,6 +776263,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1483886830
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -776132,6 +776698,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -776489,6 +777056,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1499113083 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031015919, guid: abc00000000008863288853272365948, type: 3}
@@ -777884,6 +778457,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -778131,6 +778705,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1522817294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -778300,6 +778880,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -779430,6 +780011,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -780998,6 +781580,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1567733923 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030976865, guid: abc00000000005553842895799748731, type: 3}
@@ -781440,6 +782028,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: eab71d054cd550a4a9a22b469040486d, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -782638,6 +783227,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -783385,6 +783975,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1624374077 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986653, guid: abc00000000013608919776585294832, type: 3}
@@ -783410,7 +784006,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030978212, guid: abc00000000011914593659643502974, type: 3}
   m_PrefabInstance: {fileID: 1030978253}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1624822317
+--- !u!114 &1624822320
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -783430,7 +784026,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1624822318
+--- !u!114 &1624822321
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -783439,21 +784035,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1030978254}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 01d62abcb3da3a44f871c6f4481d0a9e, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1624902238 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031023221, guid: abc00000000007536084919961344421, type: 3}
@@ -783758,6 +784360,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1630395325 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -784403,6 +785011,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1640957236
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -784676,6 +785290,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1647227918 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031043511, guid: abc00000000014258936089687118400, type: 3}
@@ -785766,6 +786386,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1671258309 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -786612,6 +787238,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1695334304 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031063671, guid: abc00000000008516530043194260101, type: 3}
@@ -786932,6 +787564,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1703230974 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030973455, guid: abc00000000011232181463692573070, type: 3}
@@ -787387,6 +788025,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1712446432 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030977959, guid: abc00000000006604591344747485110, type: 3}
@@ -788479,7 +789123,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031118298, guid: abc00000000016963407616900722575, type: 3}
   m_PrefabInstance: {fileID: 1031118689}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1733901155
+--- !u!114 &1733901159
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -788499,7 +789143,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1733901156
+--- !u!114 &1733901160
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -788508,21 +789152,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031118690}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 6cb3bed87744d264cae1de58b32b7b75, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1734092654 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -788712,6 +789362,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1736832507 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -789200,6 +789856,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: c4fa0cb7b69a6244391e7db96de8e49e, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -789421,6 +790078,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1751092336 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030986675, guid: abc00000000006297823817223678274, type: 3}
@@ -790124,6 +790787,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1769031486 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -790206,6 +790875,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -790496,6 +791166,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -791461,6 +792132,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1798568192
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -792031,6 +792708,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1809673153 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -792487,6 +793170,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1820360302
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -793048,6 +793737,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1828906247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -793434,6 +794129,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1835121027 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030975077, guid: abc00000000006917079648842113089, type: 3}
@@ -793870,6 +794571,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1841206801 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030998463, guid: abc00000000014417211663712670679, type: 3}
@@ -794215,6 +794922,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1848303560
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -795672,6 +796385,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1873694698 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979937, guid: abc00000000012199388554531832686, type: 3}
@@ -795816,6 +796535,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1875369120 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031032325, guid: abc00000000008831228716787032544, type: 3}
@@ -796028,6 +796753,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1880145714 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979711, guid: abc00000000017176432912884314645, type: 3}
@@ -796935,7 +797666,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030978212, guid: abc00000000011914593659643502974, type: 3}
   m_PrefabInstance: {fileID: 1031119143}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1895000582
+--- !u!114 &1895000585
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -796955,7 +797686,7 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
---- !u!114 &1895000583
+--- !u!114 &1895000586
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -796964,21 +797695,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 1031119144}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc063bc2052085c4cac7f5fa770e2914, type: 3}
+  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScatterProp
-  _hitForce: 4
-  _upwardForce: 2
-  _spinForce: 1
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
+  _maxHp: 1
+  _chunkSet: {fileID: 11400000, guid: 01d62abcb3da3a44f871c6f4481d0a9e, type: 2}
+  _breakForce: 3
+  _spreadForce: 1.5
+  _upwardForce: 1.5
+  _spinForce: 0.5
   _dualBladeMultiplier: 1.5
-  _mass: 1
-  _pushLayers:
+  _chunkMass: 1
+  _sinkDelay: 2
+  _sinkDuration: 1
+  _extraSinkDepth: 0.5
+  _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: f125be41c33b3c4499028305bc612827, type: 2}
+  _breakOnEnemyContact: 1
+  _contactLayers:
     serializedVersion: 2
     m_Bits: 512
-  _pushForce: 2
-  _pushUpwardForce: 0.5
-  _sensorPadding: 0.2
-  _pushCooldown: 0.3
+  _contactPadding: 0.1
 --- !u!4 &1895369418 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
@@ -797766,6 +798503,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!1001 &1907889140
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -798089,6 +798832,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1916561110
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -798254,6 +799003,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: df0585ae860e6364fadaaf8f1470fc08, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -799826,6 +800576,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -800084,6 +800835,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -801120,6 +801872,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1982786559 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -802050,6 +802808,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -802409,6 +803168,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &1998717832 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030987612, guid: abc00000000017586776021471481572, type: 3}
@@ -804513,6 +805278,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &2052620195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -804829,6 +805600,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -806750,6 +807522,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -807886,6 +808659,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &2109320296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -808038,6 +808817,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &2111968049 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -808128,6 +808913,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 1430ca99b01e23f4c9b3eda826b28a78, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &2112528032 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031027671, guid: abc00000000012594954006140945119, type: 3}
@@ -808735,6 +809526,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 77af52203a7f7664d9bc1b1c1221b611, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &2128179861 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
@@ -810141,6 +810938,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!4 &2147412288 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
