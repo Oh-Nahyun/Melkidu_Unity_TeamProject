@@ -94,6 +94,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 28
+  _centerHorizontally: 1
+  _centerVertically: 1
 --- !u!114 &1374758701586138833
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -252,8 +254,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 337bcfb16b04da04cacc5d52aad5ae3c, type: 3}
-    m_FontSize: 36
+    m_Font: {fileID: 12800000, guid: 62d2dc5366687cf41a08560dc24474dd, type: 3}
+    m_FontSize: 34
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -264,7 +266,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: The first seal shatters. Dawn bleeds through the crimson sky.
+  m_Text: "\uCCAB \uBC88\uC9F8 \uBD09\uC778\uC774 \uBD80\uC11C\uC84C\uB2E4. \uD54F\uBE5B
+    \uD558\uB298 \uB108\uBA38\uB85C \uC0C8\uBCBD\uC774 \uC2A4\uBBFC\uB2E4."
 --- !u!114 &2098421590458420018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,6 +281,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 2
+  _centerHorizontally: 1
+  _centerVertically: 1
 --- !u!114 &8807983580396272596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -402,8 +407,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 380}
+  m_AnchoredPosition: {x: 0, y: 5}
+  m_SizeDelta: {x: 1920, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7682049937820018685
 CanvasRenderer:
@@ -561,7 +566,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 380}
+  m_SizeDelta: {x: 1920, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &545304442371465722
 CanvasGroup:
@@ -614,7 +619,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 60}
-  m_SizeDelta: {x: 1920, y: 380}
+  m_SizeDelta: {x: 1920, y: 420}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7367113400604160347
 GameObject:
@@ -709,3 +714,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 28
+  _centerHorizontally: 1
+  _centerVertically: 1

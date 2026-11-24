@@ -877,6 +877,9 @@ MonoBehaviour:
   _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
   _headAnchor: {fileID: 5154298041144033021}
   _heightOffset: 0.55
+  _blinkStartTime: 1.2
+  _blinkIntervalAtStart: 0.2
+  _blinkIntervalAtEnd: 0.1
   _groggySoundCue: {fileID: 11400000, guid: 85cb60ed80ef5d94e9fb098972456dc3, type: 2}
   _soundFadeOutTime: 0.35
 --- !u!114 &3409542931132911704

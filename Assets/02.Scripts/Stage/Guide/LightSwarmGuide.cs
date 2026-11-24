@@ -7,6 +7,8 @@ using UnityEngine;
 //       → 동시에 카메라가 3초 동안 빛무리를 비춘 뒤 원래 시점으로 돌아온다
 //       → 빛무리가 플레이어보다 앞서 날며 경로 끝(예: 다음 구역의 우물, 보스가 나오는 곳)까지 안내한다 (LightSwarm)
 //       → 플레이어가 경로 끝에 다다르거나, 어느 구역이든 웨이브(전투)가 시작되면 흩어진다
+// 정화 연출을 기다리는 동안 플레이어가 이미 구역을 나갔으면(다음 구역 입구를 알고 먼저 감) 출구 앞이 아니라 플레이어 앞 길 위에서
+//       피어올라 바로 앞서 난다 (카메라는 똑같이 빛무리를 비춘다). 이미 경로 끝 가까이 와 있으면 띄우지 않는다
 // 훈련장 → 스테이지 1: 훈련장은 결계를 닫지 않아 정화 순간이 없으므로, 플레이어가 훈련장 밖으로 나가면(StageZone.PlayerExited)
 //       _delayAfterLeave 뒤 플레이어 앞 길 위에서 바로 피어오른다 (카메라는 비추지 않는다, 길마다 GuideRoute에서 정한다)
 // 다시 부르는 키는 없다. 플레이어가 죽으면(구역 재시작) 빛무리를 바로 없애고, 그 구역을 다시 정화하면 다시 나온다.
@@ -187,18 +189,25 @@ public class LightSwarmGuide : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(_delayAfterReward);
         _startRoutine = null;
-        BeginRoute(route, false);
+
+        // 그 사이 정화한 구역을 이미 나갔으면 출구 앞에서 기다리지 않고 플레이어 앞에서 시작한다
+        StageZone sourceZone = route.SourceZone;
+        bool hasLeftZone = sourceZone != null && !sourceZone.IsPlayerInside;
+        BeginRoute(route, hasLeftZone);
     }
 
-    // 플레이어가 죽었으면 띄우지 않는다
+    // 플레이어가 죽었으면 띄우지 않는다.
+    // startAheadOfPlayer: 출구 앞이 아니라 플레이어 앞에서 시작한다. 카메라 비추기는 길(GuideRoute) 설정을 따른다
     private void BeginRoute(GuideRoute route, bool startAheadOfPlayer)
     {
         bool isDead = _playerHealth != null && _playerHealth.IsDead;
         if (isDead || _swarm == null || _playerHealth == null)
             return;
 
+        if (!_swarm.Begin(route, _playerHealth.transform, startAheadOfPlayer))
+            return;
+
         _activeRoute = route;
-        _swarm.Begin(route, _playerHealth.transform, startAheadOfPlayer);
         PlaySounds();
 
         if (route.FocusCamera && _playerCamera != null)
