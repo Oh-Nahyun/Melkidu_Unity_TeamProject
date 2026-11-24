@@ -12165,6 +12165,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 10
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!222 &266497018
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13358,6 +13360,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 4
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!222 &302424747
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -19708,6 +19712,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 14
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &427413391
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -809793,14 +809799,19 @@ MonoBehaviour:
   _zoneRewards:
   - _zone: {fileID: 646649730}
     _storyLines:
-    - The first seal shatters. Dawn bleeds through the crimson sky.
-    - One barrier falls. The red night loosens its grip.
-    - The fallen retreat. Something deeper still watches.
+    - "\uCCAB \uBC88\uC9F8 \uBD09\uC778\uC774 \uBD80\uC11C\uC84C\uB2E4. \uD54F\uBE5B
+      \uD558\uB298 \uB108\uBA38\uB85C \uC0C8\uBCBD\uC774 \uC2A4\uBBFC\uB2E4."
+    - "\uACB0\uACC4 \uD558\uB098\uAC00 \uBB34\uB108\uC84C\uB2E4. \uBD89\uC740 \uBC24\uC774
+      \uC190\uC544\uADC0\uB97C \uB2A6\uCD98\uB2E4."
+    - "\uD0C0\uB77D\uD55C \uC790\uB4E4\uC774 \uBB3C\uB7EC\uB09C\uB2E4. \uB354 \uAE4A\uC740
+      \uACF3\uC5D0\uC11C \uBB34\uC5B8\uAC00\uAC00 \uC9C0\uCF1C\uBCF4\uACE0 \uC788\uB2E4."
   - _zone: {fileID: 26225076}
     _storyLines:
-    - The last seal breaks. Black wings stir at the heart of the barrier.
-    - Only the fallen guardian remains.
-    - The night grows quiet. It is waiting for you.
+    - "\uB9C8\uC9C0\uB9C9 \uBD09\uC778\uC774 \uAE68\uC84C\uB2E4. \uACB0\uACC4\uC758
+      \uC2EC\uC7A5\uBD80\uC5D0\uC11C \uAC80\uC740 \uB0A0\uAC1C\uAC00 \uAFC8\uD2C0\uAC70\uB9B0\uB2E4."
+    - "\uC774\uC81C \uB0A8\uC740 \uAC83\uC740 \uD0C0\uB77D\uD55C \uC218\uD638\uC790\uBFD0\uC774\uB2E4."
+    - "\uBC24\uC774 \uACE0\uC694\uD574\uC84C\uB2E4. \uADF8\uAC83\uC774 \uB108\uB97C
+      \uAE30\uB2E4\uB9AC\uACE0 \uC788\uB2E4."
   _rewardDelay: 2.5
 --- !u!4 &2132927913
 Transform:
