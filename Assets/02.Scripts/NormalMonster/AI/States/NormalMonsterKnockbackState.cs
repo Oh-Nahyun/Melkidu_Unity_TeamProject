@@ -33,7 +33,9 @@ public class NormalMonsterKnockbackState : INormalMonsterState
         if (_ai.Move.IsKnockedBack || _ai.Animation.IsKnockbackPlaying)
             return;
 
-        // 밀려나기와 넉백 모션이 모두 끝나면 Idle로 돌아가 타깃을 다시 찾는다.
+        // 밀려나기와 넉백 모션이 모두 끝나면 잠시 공격하지 않도록 막고, Idle로 돌아가 타깃을 다시 찾는다.
+        // 사망 등으로 중간에 끊긴 경우는 여기까지 오지 않으므로 막지 않는다.
+        _ai.BlockAttackFor(_ai.Stat.KnockbackAttackRecoveryTime);
         _ai.ChangeState(NormalMonsterStateType.Idle);
     }
 

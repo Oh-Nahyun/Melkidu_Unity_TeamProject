@@ -115,6 +115,12 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _spinKnockbackDistance = 0.5f;
 
+    // 넉백(넉백 공격·패링 밀쳐내기)이 끝난 뒤 이 시간 동안 공격을 시작하지 않는다. 밀려나자마자 바로 반격하지 않게 한다.
+    // 그동안 Chase·Surround 상태는 다가가거나 둘러싸기만 하고, 시간이 지나면 평소처럼 공격 차례를 받는다.
+    [Tooltip("넉백이 끝난 뒤 공격을 다시 시작하기까지 기다리는 시간 (초). 0이면 바로 공격할 수 있다")]
+    [SerializeField, Min(0f)]
+    private float _knockbackAttackRecoveryTime = 0.5f;
+
     // 공격 예고 중 피격 시 공격 취소 여부. 피해는 항상 정상 적용한다.
     [Header("무기별 반응 설정")]
 
@@ -180,6 +186,7 @@ public class NormalMonsterStat : ScriptableObject
     public float StaggerChainGracePeriod => _staggerChainGracePeriod;
     public float ChargeKnockbackDistance => _chargeKnockbackDistance;
     public float SpinKnockbackDistance => _spinKnockbackDistance;
+    public float KnockbackAttackRecoveryTime => _knockbackAttackRecoveryTime;
 
     public bool InterruptTelegraphByOneHandSword => _interruptTelegraphByOneHandSword;
     public bool InterruptTelegraphByDualBlade => _interruptTelegraphByDualBlade;
