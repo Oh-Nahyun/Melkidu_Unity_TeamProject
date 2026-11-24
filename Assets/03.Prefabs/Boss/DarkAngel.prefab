@@ -15099,12 +15099,31 @@ MonoBehaviour:
   _swordWaveArcAngle: 200
   _crossAngle: 90
   _swordWaveExtraRange: 6
+  _deflectedSwordWaveLifetime: 0.15
   _aimHeight: 1
   _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
   _jumpTakeoffCue: {fileID: 11400000, guid: 7b519a4ec42e7174fa5dfd8589cf97e5, type: 2}
   _xSlashCue: {fileID: 11400000, guid: 1723b5cfc4fffe14fa8eb21ee96d6175, type: 2}
   _swordWaveFlyCue: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
   _heavyLandingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
+  _deflectSlowMotion:
+    _parryFreezeDuration: 0.07
+    _slowScale: 0.2
+    _slowInDuration: 0.08
+    _slowOutDuration: 0.45
+    _maxSlowDuration: 3
+    _cameraLookScale: 0.25
+    _zoomInDistance: -1.3
+    _zoomInSmoothTime: 0.02
+    _zoomOutDelay: 0.35
+    _zoomOutDistance: 1.5
+    _zoomOutSmoothTime: 0.08
+    _zoomReturnSmoothTime: 0.35
+    _parryShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+    _parryShakeStrength: 1
+    _finishShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+    _finishShakeStrength: 0.8
+    _screenFeedback: {fileID: 11400000, guid: a934ee76277ed3b4bbeed986b80e7ec6, type: 2}
 --- !u!114 &5072778874011617888
 MonoBehaviour:
   m_ObjectHideFlags: 0
