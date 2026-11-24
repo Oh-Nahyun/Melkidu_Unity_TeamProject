@@ -20,10 +20,6 @@ public class PlayerHit : MonoBehaviour
     private bool _hasEnteredRevive;
     private float _guardBreakStartTime;
     private Vector3 _guardBreakDirection;
-    private bool _isGuardBreaking;
-
-    // 가드 브레이크 중인지. 같은 피격 애니메이션을 쓰지만 이때는 코드 넉백만 적용하고 루트모션은 쓰지 않는다
-    public bool IsGuardBreaking => _isGuardBreaking;
 
     private void Awake()
     {
@@ -64,13 +60,7 @@ public class PlayerHit : MonoBehaviour
         hitDirection.y = 0f;
         _guardBreakDirection = hitDirection.normalized;
         _guardBreakStartTime = Time.time;
-        _isGuardBreaking = true;
-        _playerAnimation.PlayHitAnimation(GetLocalHitDirection(hitDirection));
-    }
-
-    public void EndGuardBreak()
-    {
-        _isGuardBreaking = false;
+        _playerAnimation.PlayGuardBreakAnimation();
     }
 
     public Vector3 GetGuardBreakKnockback()

@@ -7,7 +7,6 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     private PlayerAnimation _playerAnimation;
     private PlayerMovement _playerMovement;
     private PlayerDash _playerDash;
-    private PlayerHit _playerHit;
     private Transform _playerRoot;
     private Animator _animator;
 
@@ -23,7 +22,6 @@ public class PlayerAnimationRootMotion : MonoBehaviour
         _playerAnimation = GetComponentInParent<PlayerAnimation>();
         _playerMovement = GetComponentInParent<PlayerMovement>();
         _playerDash = GetComponentInParent<PlayerDash>();
-        _playerHit = GetComponentInParent<PlayerHit>();
         _playerRoot = _playerAnimation.transform;
         _animator = GetComponent<Animator>();
     }
@@ -48,8 +46,7 @@ public class PlayerAnimationRootMotion : MonoBehaviour
         {
             _playerMovement.ApplyRootMotion(_animator.deltaPosition);
         }
-        // 가드 브레이크도 피격 애니메이션을 쓰지만, 밀려나는 거리는 코드 넉백이 정하므로 루트모션은 쓰지 않는다
-        else if (tagHash == HitTagHash && !_playerHit.IsGuardBreaking)
+        else if (tagHash == HitTagHash)
         {
             _playerMovement.ApplyRootMotion(_animator.deltaPosition);
         }
