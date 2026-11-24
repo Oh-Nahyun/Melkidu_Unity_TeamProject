@@ -127,7 +127,7 @@ public class NormalMonsterAI : MonoBehaviour
     // 패링 누적으로 그로기 중이면 true. 남은 시간은 ParryStack이 관리한다.
     public bool IsGroggy => _parryStack.IsGroggy;
 
-    // 공격 금지 시간 중이면 true. Chase 상태가 공격으로 넘어가기 전에 확인한다.
+    // 공격 금지 시간(소환 직후·넉백 직후) 중이면 true. Chase·Surround 상태가 공격으로 넘어가기 전에 확인한다.
     public bool IsAttackBlocked => Time.time < _attackBlockedUntil;
 
     // 소환 모션이 끝난 뒤 공격하지 않을 시간(초)을 정한다. 풀에서 꺼낸 직후 스폰한 쪽이 호출한다.
@@ -141,6 +141,13 @@ public class NormalMonsterAI : MonoBehaviour
     public void BeginPostSpawnAttackDelay()
     {
         _attackBlockedUntil = Time.time + _postSpawnAttackDelay;
+    }
+
+    // 지금부터 seconds(초) 동안 공격을 시작하지 않는다. 이미 더 긴 공격 금지 시간이 남아 있으면 그대로 둔다.
+    // 넉백이 끝났을 때 Knockback 상태가 호출한다.
+    public void BlockAttackFor(float seconds)
+    {
+        _attackBlockedUntil = Mathf.Max(_attackBlockedUntil, Time.time + seconds);
     }
 
     // 공격 토큰을 가지고 있으면 true. AttackManager가 없으면 늘 공격할 수 있으므로 true다.
