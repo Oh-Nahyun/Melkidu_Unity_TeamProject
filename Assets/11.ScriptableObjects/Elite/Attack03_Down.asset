@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Attack03_Down
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack3
-  _shape: 6
+  _shape: 5
   _damage: 25
   _distance: 1.8
   _radius: 5
@@ -28,13 +28,13 @@ MonoBehaviour:
   _minUseDistance: 0
   _maxUseDistance: 6
   _knockback: 0
-  _finisher: {fileID: 0}
+  _finisher: {fileID: 11400000, guid: b0ca607708f1ac1478f010789b13a6fe, type: 2}
   _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
-  _impactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
-  _cameraShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+  _impactCue: {fileID: 0}
+  _cameraShake: {fileID: 0}
   _cameraShakeStrength: 1
-  _elementVfx: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
+  _elementVfx: {fileID: 0}
   _vfxSource: 0
   _vfxDuration: 2.5
   _vfxLeadTime: 0

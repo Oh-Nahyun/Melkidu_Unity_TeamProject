@@ -312,6 +312,12 @@ public class EliteAttack : MonoBehaviour
     // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다. 패링된 타격의 보류한 피해·마무리 효과·늦게 날릴 검기도 취소한다.
     public void NotifyParried()
     {
+        // 낫을 막아 내리찍기가 끊겼으면 이미 솟은 마무리 충격파 효과도 거둔다.
+        if (_activeFinisher != null)
+        {
+            _effects.StopActiveVfx();
+        }
+
         _parriedThisWindow = true;
         _hitQueue.Clear();
         StopSwordWaveRelease();
