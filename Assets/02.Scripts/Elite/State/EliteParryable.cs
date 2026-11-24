@@ -1,11 +1,8 @@
 using UnityEngine;
 
-// 엘리트 패링 처리. 누적·그로기는 ParryStack, 그로기 전환은 EliteMonsterAI 가 맡는다.
-// 기획: 모든 공격을 패링할 수 있다. 낫으로 직접 베는 공격만 패링 누적이 오르고, 원거리 공격(투사체·범위 효과)은 막기만 한다.
-// 기획: "공격이 플레이어에게 맞는 순간"이 플레이어가 패링을 누른 뒤 0.2초 안이면 패링, 그 뒤면 가드다.
-// 그래서 공격이 맞는 순간의 피해를 한 프레임 보류하고(EliteAttack → EliteHitQueue), 그동안만 패링 가능 상태로 둔다.
-// - 엘리트가 멀어도 패링되도록 맞은 자리에 대리 판정을 둔다 (EliteParryProxy).
-// - 투사체(검기·돌)는 투사체 자체가 IParryable 이다 (EliteSwordWave → OnProjectileParried).
+// 엘리트 패링 처리. 낫 궤적 공격만 패링 누적이 오르고, 나머지는 막기만 한다.
+// 공격이 맞는 순간의 피해를 한 프레임 보류해 그동안만 패링 가능 상태로 둔다.
+// 엘리트가 멀어도 패링되도록 맞은 자리에 대리 판정(EliteParryProxy)을 둔다.
 [RequireComponent(typeof(EliteRig))]
 [RequireComponent(typeof(ParryStack))]
 public class EliteParryable : MonoBehaviour, IParryable
@@ -61,7 +58,7 @@ public class EliteParryable : MonoBehaviour, IParryable
         }
     }
 
-    // 보류한 피해가 들어갔거나 패링으로 버려졌으면 대리 판정을 치운다.
+    // 패링 가능 상태가 아니면 대리 판정을 숨긴다.
     private void LateUpdate()
     {
         if (_proxy != null && !IsParryableAttackActive)
@@ -70,8 +67,7 @@ public class EliteParryable : MonoBehaviour, IParryable
         }
     }
 
-    // 맞은 대상 몸에서 엘리트 쪽으로 조금 앞에 둔다. 플레이어가 엘리트를 바라보고 패링해야 성공한다.
-    // 플레이어의 패링 판정(Update)이 다음 프레임에 이 위치를 읽는다.
+    // 맞은 자리에서 엘리트 방향으로 대리 판정을 배치한다.
     private void OnContactQueued(Vector3 hitPoint)
     {
         if (_proxy == null || IsDead)
@@ -98,26 +94,21 @@ public class EliteParryable : MonoBehaviour, IParryable
             return ParryResult.Blocked;
         }
 
-        // 그로기 중이거나 저항 시간이면 막기만 하고 공격은 그대로 들어간다.
+        // 그로기·저항 중이면 막기만 한다.
         if (_rig.ParryStack.IsGroggy || _rig.ParryStack.IsResisting)
         {
             return ParryResult.Blocked;
         }
 
-        // 낫 궤적이 아닌 공격(투사체·빔·범위 이펙트)은 패링으로 막을 수는 있지만 누적은 오르지 않는다.
+        // 낫 궤적이 아닌 공격은 누적 없이 막기만 한다.
         EliteAttackData attack = _rig.Attack.ParryingAttack;
         bool addsStack = attack.AddsParryStack;
         ParryResult result = addsStack ? _rig.ParryStack.Add() : ParryResult.Staggered;
 
         _rig.Attack.NotifyParried();
 
-        // 패링한 타격이 이미 날린 검기는 막힌 것이므로 지운다. 남겨 두면 패링에 성공해도 검기에 맞는다.
-        _rig.ClearSwordWaves();
-
-        // 범위 효과(땅 솟구침·빔 등)는 바로 꺼서 막아 냈다는 느낌을 준다.
         if (!addsStack)
         {
-            _rig.StopAttackVfx();
             _proxy.Hide();
 
             if (_rig.ParryFeedback != null)
@@ -126,7 +117,7 @@ public class EliteParryable : MonoBehaviour, IParryable
             }
         }
 
-        // 기획: 공격 모션은 그로기에 들어갈 때만 끊긴다.
+        // 그로기에 들어갈 때만 공격 모션과 효과·검기를 끊는다.
         if (result == ParryResult.Groggy)
         {
             _rig.InterruptAttack(false);
@@ -135,8 +126,7 @@ public class EliteParryable : MonoBehaviour, IParryable
         return result;
     }
 
-    // 날아온 투사체(검기·돌)를 패링했을 때. 엘리트가 멀리 있어도 그 투사체만 맞받아친다. 패링 누적은 오르지 않는다.
-    // 막아 낸 투사체는 투사체 쪽(EliteSwordWave)이 바로 지운다.
+    // 날아온 투사체를 패링했을 때. 누적 없이 막기만 하고, 투사체 쪽이 직접 지운다.
     public ParryResult OnProjectileParried(EliteAttackData attack, Vector3 position)
     {
         if (IsDead || _rig.ParryStack.IsGroggy || _rig.ParryStack.IsResisting)

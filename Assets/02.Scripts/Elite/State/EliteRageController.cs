@@ -82,6 +82,11 @@ public class EliteRageController
             _rig.RageAura.Play(0f);
         }
 
+        if (_rig.RoarPulse != null)
+        {
+            _rig.RoarPulse.Play();
+        }
+
         if (_rig.Animator != null)
         {
             _rig.Animator.ResetTrigger(RageHash);

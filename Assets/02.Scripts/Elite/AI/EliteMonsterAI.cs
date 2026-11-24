@@ -53,12 +53,11 @@ public class EliteMonsterAI : MonoBehaviour
     [SerializeField] private float _strafeMinDistance = 1.8f;
 
     [Header("격노")]
-    [Tooltip("격노(세트4 각성) 중 이동 속도 배율.")]
+    [Tooltip("격노 중 이동 속도 배율")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
-    [Tooltip("표효가 끝난 뒤 격노가 유지되는 시간(초). 지나면 일반 상태로 돌아간다.")]
+    [Tooltip("격노가 유지되는 시간")]
     [SerializeField] private float _rageDuration = 10f;
-    [Tooltip("격노가 풀린 뒤 다음 그로기가 끝날 때 다시 격노할지. 해제하면 첫 그로기 뒤 한 번만 격노한다.")]
-    [SerializeField] private bool _canRageAgain = true;
+    private bool _canRageAgain = true;
 
     private EliteRig _rig;
     private EliteMotor _motor;
@@ -74,10 +73,6 @@ public class EliteMonsterAI : MonoBehaviour
     private float _strafeDistance;
     private int _lastStrafeFrame = -1;
 
-    public bool IsAttacking => _state == State.Attack;
-    public bool IsChasing => _state == State.Chase;
-    public bool IsGroggy => _state == State.Groggy;
-    public bool IsDead => _state == State.Dead;
     public bool IsRaging => _rageController != null && _rageController.IsRaging;
 
     // 지금 교전 중인 대상. 대상이 없거나 죽었으면 null 이다. 전투 배경음악이 거리를 잴 때 쓴다.

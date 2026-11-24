@@ -15,6 +15,13 @@ public class EliteHitEffect : MonoBehaviour
     [Tooltip("쌍검 공격(IsDualBlade) 피격 때 띄울 파티클. 비워두면 일반 파티클을 쓴다.")]
     [SerializeField] private ParticleSystem _dualBladeHitEffectPrefab;
 
+    [Header("그로기 딜타임")]
+    [Tooltip("그로기 중 피격 때 띄울 파티클. 비워두면 일반·쌍검 파티클을 키워서 쓴다.")]
+    [SerializeField] private ParticleSystem _groggyHitEffectPrefab;
+
+    [Tooltip("그로기 중 피격 파티클 크기 배율")]
+    [SerializeField, Min(1f)] private float _groggyHitEffectScale = 1.8f;
+
     [Header("몸 번쩍임")]
     [Tooltip("번쩍일 때 모든 머티리얼 슬롯에 씌울 단색 머티리얼 (URP Unlit). 비워두면 번쩍임을 끈다.")]
     [SerializeField] private Material _flashMaterial;
@@ -22,8 +29,7 @@ public class EliteHitEffect : MonoBehaviour
     [Tooltip("번쩍이는 시간(초)")]
     [SerializeField] private float _flashDuration = 0.08f;
 
-    [Tooltip("비워두면 자식의 SkinnedMeshRenderer / MeshRenderer 를 사용한다.")]
-    [SerializeField] private Renderer[] _targets;
+    private Renderer[] _targets;
 
     private EliteRig _rig;
     private EliteDamageable _damageable;
@@ -86,18 +92,36 @@ public class EliteHitEffect : MonoBehaviour
 
     private void SpawnImpact(DamageInfo damageInfo)
     {
-        ParticleSystem prefab = damageInfo.IsDualBlade && _dualBladeHitEffectPrefab != null
+        bool isGroggy = _rig.ParryStack != null && _rig.ParryStack.IsGroggy;
+        ParticleSystem prefab = GetImpactPrefab(damageInfo, isGroggy);
+
+        if (prefab != null)
+        {
+            Quaternion rotation = damageInfo.HitDirection.sqrMagnitude > 0f
+                ? Quaternion.LookRotation(damageInfo.HitDirection)
+                : Quaternion.identity;
+
+            ParticleSystem impact = Instantiate(prefab, damageInfo.HitPoint, rotation);
+            if (isGroggy)
+            {
+                EliteVfx.ApplyScale(impact.gameObject, _groggyHitEffectScale);
+            }
+        }
+
+        if (isGroggy && _rig.Sound != null)
+        {
+            _rig.Sound.PlayGroggyHit(damageInfo.HitPoint);
+        }
+    }
+
+    private ParticleSystem GetImpactPrefab(DamageInfo damageInfo, bool isGroggy)
+    {
+        if (isGroggy && _groggyHitEffectPrefab != null)
+            return _groggyHitEffectPrefab;
+
+        return damageInfo.IsDualBlade && _dualBladeHitEffectPrefab != null
             ? _dualBladeHitEffectPrefab
             : _hitEffectPrefab;
-
-        if (prefab == null)
-            return;
-
-        Quaternion rotation = damageInfo.HitDirection.sqrMagnitude > 0f
-            ? Quaternion.LookRotation(damageInfo.HitDirection)
-            : Quaternion.identity;
-
-        Instantiate(prefab, damageInfo.HitPoint, rotation);
     }
 
     private void PlayFlash()

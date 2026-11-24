@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d9952330cfc1d344866371f8941f999, type: 3}
-  m_Name: Attack03_Down
+  m_Name: Attack03_DownShockwave
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
-  _stateName: Attack3
+  _stateName: 
   _shape: 6
   _damage: 25
   _distance: 1.8
@@ -30,7 +30,7 @@ MonoBehaviour:
   _knockback: 0
   _finisher: {fileID: 0}
   _finisherDelay: 0
-  _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+  _swingCue: {fileID: 0}
   _impactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
   _cameraShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
   _cameraShakeStrength: 1
@@ -46,4 +46,5 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
   _projectileDelay: 0
+  _contactDelays: []
   _releasesSwordWave: 0

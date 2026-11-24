@@ -22,7 +22,7 @@ MonoBehaviour:
   _projectileSpeed: 16
   _projectileRange: 10
   _parryable: 1
-  _isHeavy: 1
+  _isHeavy: 0
   _useInNormal: 1
   _useInRage: 0
   _minUseDistance: 0
@@ -32,6 +32,8 @@ MonoBehaviour:
   _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
   _impactCue: {fileID: 0}
+  _cameraShake: {fileID: 0}
+  _cameraShakeStrength: 1
   _elementVfx: {fileID: 1859788161857157337, guid: 8c4a61e68fcbe594bb98a889a5e2f1de, type: 3}
   _vfxSource: 2
   _vfxDuration: 1
@@ -44,4 +46,5 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 4205106322830315077, guid: c3e084fe7f2622843a30f9871b1c01ca, type: 3}
   _projectilePierce: 0
   _projectileDelay: 0
+  _contactDelays: []
   _releasesSwordWave: 0

@@ -116,6 +116,7 @@ public class EliteAttackData : ScriptableObject
 
     // 패링 전조
     [Tooltip("낫 궤적 공격에서 타격마다 '맞는 순간'이 판정 시작(AnimEvent_HitOn)보다 몇 초 뒤인지 (클립 기준 초, 콤보는 타격 순서대로). 낫 끝이 정면을 지나는 순간으로 잡는다. 낫 끝 번쩍임이 이 순간 직전에 켜져 이 순간에 꺼진다. 비우면 판정 시작 순간이다. 범위 공격은 판정 끝(피해가 들어가는 순간)을, 투사체는 투사체가 닿는 순간을 쓰므로 비워 둔다.")]
+    [NonReorderable]
     [SerializeField] private float[] _contactDelays = System.Array.Empty<float>();
 
     // 낫 궤적 + 검기

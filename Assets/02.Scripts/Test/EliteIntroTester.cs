@@ -27,6 +27,14 @@ public class EliteIntroTester : MonoBehaviour
     [SerializeField]
     private NormalMonster _mobPrefab;
 
+    [Tooltip("씬에 미리 놓은 엘리트. 등장 연출을 틀면 지우고 새 엘리트로 바꾼다. 비워도 된다")]
+    [SerializeField]
+    private EliteRig _sceneElite;
+
+    [Tooltip("새로 만든 엘리트를 연결할 엘리트 체력 바. 비워도 된다")]
+    [SerializeField]
+    private UI_EliteBarBinder _eliteBar;
+
     [Tooltip("R을 누를 때 세울 잡몹 수")]
     [SerializeField, Range(0, 2)]
     private int _mobCount = 2;
@@ -46,6 +54,11 @@ public class EliteIntroTester : MonoBehaviour
     private readonly List<NormalMonster> _mobs = new List<NormalMonster>();
 
     private EliteRig _elite;
+
+    private void Awake()
+    {
+        _elite = _sceneElite;
+    }
 
     private void Update()
     {
@@ -96,6 +109,11 @@ public class EliteIntroTester : MonoBehaviour
         // 실제 흐름(BattleZone 스폰 지점)처럼 NavMesh 위에서 만든다. 연출이 같은 프레임에 기준점으로 옮기므로 이 자리는 보이지 않는다.
         Vector3 position = GetEliteSpawnPosition();
         _elite = Instantiate(_elitePrefab, position, Quaternion.LookRotation(GetFlatForward()));
+
+        if (_eliteBar != null)
+        {
+            _eliteBar.Bind(_elite);
+        }
 
         if (useRule)
         {

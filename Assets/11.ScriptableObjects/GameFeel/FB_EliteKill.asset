@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c07cef592bd38d4d834dc1cff5f7dc8, type: 3}
+  m_Name: FB_EliteKill
+  m_EditorClassIdentifier: Assembly-CSharp::FeedbackPreset
+  _priority: 40
+  _holdPriorityDuration: 3.2
+  _freezeDuration: 0.15
+  _slowScale: 0.05
+  _slowDuration: 0.5
+  _cameraLookScale: 0.2
+  _screenEffect: 1
+  _screenStrength: 0.9
+  _screenFadeIn: 0.05
+  _screenHold: 2.2
+  _screenFadeOut: 0.6
+  _cameraShake: {fileID: 11400000, guid: 3ec3030dc9dfc8b47b78f6d0dfd56510, type: 2}
+  _cameraShakeStrength: 1.5
+  _effectPrefab: {fileID: 2633282252457976577, guid: 431e7243e1b8f984c9627614db9a6c97, type: 3}
+  _effectLifetime: 3
+  _sound: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
