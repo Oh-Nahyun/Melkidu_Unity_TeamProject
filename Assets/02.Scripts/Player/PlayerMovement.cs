@@ -37,6 +37,7 @@ public class PlayerMovement : MonoBehaviour
     private float _moveSpeed;   // 현재 이동 속도
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
+    private bool _isRunning;    // 달리기 속도로 움직이는지 여부
     private Vector3 _finalPosition;
     private float _verticalMotion; // 이번 프레임에 중력과 별도로 더할 세로 이동 (지형을 따라가는 돌진용)
 
@@ -45,6 +46,7 @@ public class PlayerMovement : MonoBehaviour
     private float _attackRotationRemaining;     // 공격 회전이 남은 시간
 
     public bool IsMoving => _isMoving;
+    public bool IsRunning => _isRunning;
 
     private void Awake()
     {
@@ -76,6 +78,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         // 3. 속도 설정
+        _isRunning = isRunning && _isMoving;
         _moveSpeed = isRunning ? _runSpeed : _walkSpeed;
 
         // 4. 이동
@@ -89,6 +92,7 @@ public class PlayerMovement : MonoBehaviour
     {
         // 0. 공격 중 이동 방지 (공격 시작 직후에는 카메라 방향으로 회전)
         _isMoving = false;
+        _isRunning = false;
         RotateToAttackDirection();
         _playerAnimation.SetLocomotionAnimation(Vector2.zero, false, false);
     }
