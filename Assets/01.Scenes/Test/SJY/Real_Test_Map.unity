@@ -778777,6 +778777,9 @@ MonoBehaviour:
   _resumeFadeTime: 4
   _resumeDelayAfterClear: 2
   _fadeOutTime: 1.5
+  _bossMusic: {fileID: 11400000, guid: 5c6b02c4c480b2442b2466eacce685e4, type: 2}
+  _bossFadeInTime: 1.5
+  _bossFadeOutTime: 3
   _eliteStartVolume: 0.05
   _eliteEndVolume: 0.15
   _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}
@@ -797490,6 +797493,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030975167, guid: abc00000000009903556979096770454, type: 3}
   m_PrefabInstance: {fileID: 1888849101}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1889442060
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -100.0055
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 77.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -996.4033
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 273905883339561125, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2811095060300586789, guid: 487167806274768478b8cb4b33fda06c, type: 3}
+      propertyPath: m_Name
+      value: BossIntroRig
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 487167806274768478b8cb4b33fda06c, type: 3}
 --- !u!4 &1889791381 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030979720, guid: abc00000000014547951861858111491, type: 3}
@@ -811046,3 +811106,4 @@ SceneRoots:
   - {fileID: 1513824800}
   - {fileID: 1973230463}
   - {fileID: 1523353054}
+  - {fileID: 1889442060}
