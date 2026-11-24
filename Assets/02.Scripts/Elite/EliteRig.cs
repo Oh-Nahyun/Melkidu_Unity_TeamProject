@@ -26,7 +26,7 @@ public class EliteRig : MonoBehaviour
     public EliteDamageable Damageable { get; private set; }
     public EliteParryable Parryable { get; private set; }
     public ParryStack ParryStack { get; private set; }
-    public EliteTelegraph Telegraph { get; private set; }
+
     public EliteWeaponGlow WeaponGlow { get; private set; }
     public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
@@ -53,7 +53,7 @@ public class EliteRig : MonoBehaviour
         Damageable = GetComponent<EliteDamageable>();
         Parryable = GetComponent<EliteParryable>();
         ParryStack = GetComponent<ParryStack>();
-        Telegraph = GetComponent<EliteTelegraph>();
+
         WeaponGlow = GetComponent<EliteWeaponGlow>();
         MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
@@ -119,11 +119,6 @@ public class EliteRig : MonoBehaviour
 
     public void CancelEffects()
     {
-        if (Telegraph != null)
-        {
-            Telegraph.Cancel();
-        }
-
         if (WeaponGlow != null)
         {
             WeaponGlow.Off();
@@ -137,11 +132,6 @@ public class EliteRig : MonoBehaviour
 
     public void EndEffects()
     {
-        if (Telegraph != null)
-        {
-            Telegraph.End();
-        }
-
         if (WeaponGlow != null)
         {
             WeaponGlow.Off();
@@ -153,7 +143,7 @@ public class EliteRig : MonoBehaviour
         }
     }
 
-    // 지금 재생 중인 공격 효과(땅 솟구침·빔 등)를 바로 끈다. 원거리 공격을 패링했을 때도 쓴다.
+    // 지금 재생 중인 공격 효과를 원거리 공격을 패링했을 때 바로 끈다.
     public void StopAttackVfx()
     {
         if (Attack != null)

@@ -351,17 +351,6 @@ public class EliteAttack : MonoBehaviour
 
     private void PlayHitFeedback(EliteAttackData attack, float nextHitDelay, bool isNextHitFinal)
     {
-        if (_rig.Telegraph != null)
-        {
-            _rig.Telegraph.Impact(nextHitDelay);
-
-            // 다음 타격이 마무리 타격이면 그 바닥 예고를 미리 차오르게 한다.
-            if (isNextHitFinal && attack.Finisher != null)
-            {
-                _rig.Telegraph.Begin(attack.Finisher, nextHitDelay);
-            }
-        }
-
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackHit(attack);

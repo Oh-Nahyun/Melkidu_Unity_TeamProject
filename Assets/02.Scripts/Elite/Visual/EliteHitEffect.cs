@@ -22,8 +22,7 @@ public class EliteHitEffect : MonoBehaviour
     [Tooltip("번쩍이는 시간(초)")]
     [SerializeField] private float _flashDuration = 0.08f;
 
-    [Tooltip("비워두면 자식의 SkinnedMeshRenderer / MeshRenderer 를 사용한다.")]
-    [SerializeField] private Renderer[] _targets;
+    private Renderer[] _targets;
 
     private EliteRig _rig;
     private EliteDamageable _damageable;

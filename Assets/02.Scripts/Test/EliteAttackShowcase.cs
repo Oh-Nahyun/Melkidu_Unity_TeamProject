@@ -113,11 +113,6 @@ public class EliteAttackShowcase : MonoBehaviour
     // 타격 직전의 무기 번쩍임은 BeginAttack 뒤에 EliteAttack 이 알아서 재생한다.
     private void BeginTelegraph(EliteAttackData attack)
     {
-        if (_rig.Telegraph != null && _telegraphDuration > 0f)
-        {
-            _rig.Telegraph.Begin(attack, _telegraphDuration);
-        }
-
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackWarning(attack);

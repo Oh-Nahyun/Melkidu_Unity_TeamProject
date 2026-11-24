@@ -4398,17 +4398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d25d0802441bb249a314d48a31fba65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttack
-  _attacks:
-  - {fileID: 11400000, guid: 13b1581613bcee44fa3bd24876353dfc, type: 2}
-  - {fileID: 11400000, guid: 81b0de935510b4b46a9dfb855a4281e3, type: 2}
-  - {fileID: 11400000, guid: ba0aee2d4636af14985a66186fc7e0b8, type: 2}
-  - {fileID: 11400000, guid: 4cfa4c6a524ec5b49865ebbab043d8a2, type: 2}
-  - {fileID: 11400000, guid: f3be87968bc605249bb588ec319fa6fe, type: 2}
-  - {fileID: 11400000, guid: 1278ff53bb590ad418b0440da4b2eab1, type: 2}
-  - {fileID: 11400000, guid: a96b7e7edf7519142add39570912f8ea, type: 2}
-  - {fileID: 11400000, guid: 69c9bce3367246a4892827f2e0cc1aa9, type: 2}
-  - {fileID: 11400000, guid: 694e67f2c1697a240917921f05758348, type: 2}
-  - {fileID: 11400000, guid: 2c781d653cf75b74992d764c439c956e, type: 2}
+  _attacks: []
   _targetMask:
     serializedVersion: 2
     m_Bits: 256
@@ -4481,7 +4471,6 @@ MonoBehaviour:
   _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
   _blendMaterial: {fileID: 2100000, guid: e45878d495863b64ea91ab98f3ee7fb5, type: 2}
   _revertDuration: 1.5
-  _targets: []
 --- !u!114 &2731635159728925512
 MonoBehaviour:
   m_ObjectHideFlags: 0

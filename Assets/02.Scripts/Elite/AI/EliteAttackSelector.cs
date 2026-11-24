@@ -69,11 +69,6 @@ public class EliteAttackSelector
         EliteAttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
         _telegraphAttack = attack;
 
-        if (_rig.Telegraph != null && attack != null && _telegraphDurationCurrent > 0f)
-        {
-            _rig.Telegraph.Begin(attack, _telegraphDurationCurrent);
-        }
-
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackWarning(attack);

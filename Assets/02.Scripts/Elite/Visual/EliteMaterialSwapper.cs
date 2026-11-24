@@ -13,22 +13,20 @@ public class EliteMaterialSwapper : MonoBehaviour
     private static readonly int RageBlendId = Shader.PropertyToID("_RageBlend");
 
     [Header("세트4 머티리얼")]
-    [Tooltip("M_body_set_4")]
+    [Tooltip("M_body_set_4 사용")]
     [SerializeField] private Material _bodyMaterial;
 
-    [Tooltip("M_weapons_set_4")]
+    [Tooltip("M_weapons_set_4 사용")]
     [SerializeField] private Material _weaponMaterial;
 
     [Header("격노 전환")]
-    [Tooltip("세트1 → 세트4 를 서서히 섞을 때 쓰는 머티리얼 (Elite/RageBlendLit 셰이더, M_EliteRageBlendLit). 비워두면 바로 교체한다.")]
+    [Tooltip("M_EliteRageBlendLit 사용")]
     [SerializeField] private Material _blendMaterial;
 
-    [Tooltip("격노가 풀릴 때 세트4 → 세트1 로 돌아가는 시간(초). 0 이하면 바로 되돌린다.")]
+    [Tooltip("격노 해제 시간")]
     [SerializeField] private float _revertDuration = 1.5f;
 
-    [Header("교체 대상")]
-    [Tooltip("비워두면 자식의 모든 Renderer 를 사용한다.")]
-    [SerializeField] private Renderer[] _targets;
+    private Renderer[] _targets;
 
     private readonly List<Material> _blendInstances = new List<Material>();
 
