@@ -30,6 +30,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public float MaxHealth => _maxHealth;
     public bool IsDead => _currentHealth <= 0f;
     public bool IsInvincible => _isSkillInvincible || Time.time < _invincibleUntil;
+    public float ParryInvincibleDuration => _parryInvincibleDuration;
     private bool IsDashInvincible => Time.time < _dashInvincibleUntil;
 
     public event Action<DamageInfo> DamageReceivedEvent;

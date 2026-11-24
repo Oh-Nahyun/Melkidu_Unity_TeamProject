@@ -40,6 +40,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int HitXHash = Animator.StringToHash("HitX");
     private static readonly int HitYHash = Animator.StringToHash("HitY");
     private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int GuardBreakHash = Animator.StringToHash("GuardBreak");
     private static readonly int DeadHash = Animator.StringToHash("Dead");
     private static readonly int ReviveHash = Animator.StringToHash("Revive");
     private static readonly int SkillHash = Animator.StringToHash("Skill");
@@ -180,6 +181,11 @@ public class PlayerAnimation : MonoBehaviour
         _animator.SetFloat(HitXHash, direction.x);
         _animator.SetFloat(HitYHash, direction.y);
         _animator.SetTrigger(HitHash);
+    }
+
+    public void PlayGuardBreakAnimation()
+    {
+        _animator.SetTrigger(GuardBreakHash);
     }
 
     public void PlayDeadAnimation()
