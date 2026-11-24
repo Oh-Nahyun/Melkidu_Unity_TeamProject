@@ -11,6 +11,8 @@ Shader "Melkidu/VFX/EliteRoarShockwave"
         _RimColor ("Rim Color", Color) = (1, 0.55, 0.35, 1)
         _RimIntensity ("Rim Intensity", Range(0, 2)) = 0.1
         _Fade ("Fade", Range(0, 1)) = 1
+        // 처치 파동처럼 땅에 묻히지 않아야 하면 Always로 둔다.
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
     }
 
     SubShader
@@ -30,6 +32,7 @@ Shader "Melkidu/VFX/EliteRoarShockwave"
 
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
+            ZTest [_ZTest]
             Cull Off
 
             HLSLPROGRAM

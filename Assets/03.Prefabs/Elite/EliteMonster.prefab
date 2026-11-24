@@ -4243,6 +4243,8 @@ GameObject:
   - component: {fileID: 293794596588771216}
   - component: {fileID: 871461504919040788}
   - component: {fileID: 7784343938957149069}
+  - component: {fileID: 1469509150599718506}
+  - component: {fileID: 46609282812445322}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4575,7 +4577,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteDeathDissolve
   _targetRenderers: []
   _burnMaterial: {fileID: 2100000, guid: 4fd67ca4b7c04c246824727013442fdb, type: 2}
-  _duration: 2
+  _duration: 3.5
 --- !u!114 &2074339139147095635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4715,6 +4717,54 @@ MonoBehaviour:
   _pulseCount: 3
   _pulseInterval: 0.35
   _focusHeight: 1.5
+--- !u!114 &1469509150599718506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58227f5fb345c764a82b0e31adcd1b46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteHitStop
+  _duration: 0.05
+  _dualBladeDuration: 0.08
+  _groggyMultiplier: 1.5
+--- !u!114 &46609282812445322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8060b3e111138ad47b066275e9c3527c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteKillFeedback
+  _killPreset: {fileID: 11400000, guid: 6fdecc6ddb0eb71409e4f3af2c58f084, type: 2}
+  _slowSteps:
+  - Scale: 0.25
+    Until: 1.5
+  - Scale: 0.5
+    Until: 3
+  _zoomPunch: 0.9
+  _cinematic:
+    FlashColor: {r: 1, g: 0.95, b: 0.85, a: 0.9}
+    FlashDuration: 0.18
+    LetterboxRatio: 0.1
+    LetterboxInDuration: 0.1
+    LetterboxHoldUntil: 2.9
+    LetterboxOutDuration: 0.5
+    ShockwavePrefab: {fileID: 4222334453022288, guid: 309744c40d2cc1c40b47bcb46072a3bd, type: 3}
+    ShockwaveCount: 2
+    ShockwaveInterval: 0.08
+    ShockwaveScale: 2.5
+    ReleaseShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+    ReleaseShakeStrength: 1
+    ReleaseTime: 3
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
