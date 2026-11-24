@@ -4559,6 +4559,7 @@ MonoBehaviour:
   _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
   _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
   _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
+  _groggyHitCue: {fileID: 11400000, guid: 2feb6e98183d387448ee21823c4612db, type: 2}
   _parryDeflectCue: {fileID: 11400000, guid: 4b5bf5db23dec3442904acb1c8f5a14c, type: 2}
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
@@ -4592,6 +4593,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteHitEffect
   _hitEffectPrefab: {fileID: 114089105213038067, guid: fa7a98dff192db44b818e395d7052630, type: 3}
   _dualBladeHitEffectPrefab: {fileID: 7315754480187597162, guid: 431e7243e1b8f984c9627614db9a6c97, type: 3}
+  _groggyHitEffectPrefab: {fileID: 0}
+  _groggyHitEffectScale: 1.8
   _flashMaterial: {fileID: 2100000, guid: 1e3375b120634a749b2eb4a2d2ec0de8, type: 2}
   _flashDuration: 0.08
 --- !u!114 &5709648157582948494
