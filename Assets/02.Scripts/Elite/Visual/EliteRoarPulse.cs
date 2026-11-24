@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 격노 포효 때 머리 높이에서 포효 파동을 몇 번 내보낸다.
+// 격노 포효 때 머리 높이에서 포효 파동을 몇 번 내보내고, 파동마다 화면 반응을 낸다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteRoarPulse : MonoBehaviour
 {
@@ -19,6 +19,13 @@ public class EliteRoarPulse : MonoBehaviour
 
     [Tooltip("파동 중심 높이(m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다")]
     [SerializeField, Min(0f)] private float _focusHeight = 1.5f;
+
+    [Header("화면 반응")]
+    [Tooltip("첫 파동 반응: 짧은 멈춤 · 주변 어둡게 · 강한 흔들림 (FB_EliteRageRoar)")]
+    [SerializeField] private FeedbackPreset _firstPulseFeedback;
+
+    [Tooltip("이후 파동마다의 흔들림 (FB_EliteRagePulse)")]
+    [SerializeField] private FeedbackPreset _pulseFeedback;
 
     private EliteRig _rig;
     private Coroutine _pulseRoutine;
@@ -67,14 +74,15 @@ public class EliteRoarPulse : MonoBehaviour
         var wait = new WaitForSeconds(_pulseInterval);
         for (int i = 0; i < _pulseCount; i++)
         {
-            SpawnShockwave();
+            Vector3 focus = SpawnShockwave();
+            PlayFeedback(i == 0 ? _firstPulseFeedback : _pulseFeedback, focus);
             yield return wait;
         }
 
         _pulseRoutine = null;
     }
 
-    private void SpawnShockwave()
+    private Vector3 SpawnShockwave()
     {
         float sizeScale = _rig.SizeScale;
         Vector3 focus = transform.position + Vector3.up * (_focusHeight * sizeScale);
@@ -82,5 +90,14 @@ public class EliteRoarPulse : MonoBehaviour
         // 파동은 Awake 에서 지름을 정하므로 생성 뒤에 엘리트 크기 배율을 곱한다.
         EliteRoarShockwave wave = Instantiate(_shockwavePrefab, focus, Quaternion.identity);
         wave.transform.localScale *= sizeScale;
+        return focus;
+    }
+
+    private static void PlayFeedback(FeedbackPreset preset, Vector3 position)
+    {
+        if (preset != null && GameFeelDirector.Instance != null)
+        {
+            GameFeelDirector.Instance.Play(preset, position);
+        }
     }
 }
