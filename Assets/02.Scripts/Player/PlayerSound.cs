@@ -27,8 +27,11 @@ public class PlayerSound : MonoBehaviour
     [Tooltip("가드로 막았을 때. 패링 타이밍이었지만 적이 버틴 경우(Blocked)에도 재생한다")]
     [SerializeField] private SoundCue _guardCue;
 
-    [Tooltip("마지막 가드로 스태미나가 0이 되었을 때. 이때는 가드음 대신 이 소리만 낸다")]
+    [Tooltip("마지막 가드로 스태미나가 0이 되었을 때. 이때는 가드음 대신 이 소리와 가드 브레이크 타격음을 함께 낸다")]
     [SerializeField] private SoundCue _guardBreakCue;
+
+    [Tooltip("가드 브레이크 때 깨지는 소리와 함께 재생하는 타격음")]
+    [SerializeField] private SoundCue _guardBreakHitCue;
 
     [Header("이동")]
     [Tooltip("걸을 때 발이 땅에 닿으면(OnFootstep) 재생한다. 클립이 여러 개면 직전 클립을 빼고 무작위로 고른다")]
@@ -276,6 +279,7 @@ public class PlayerSound : MonoBehaviour
     public void PlayGuardBreak()
     {
         Play(_guardBreakCue);
+        Play(_guardBreakHitCue);
     }
 
     public void PlayFootstep(bool isRunning, float clipWeight)
