@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public readonly struct BossSwordWaveSettings
@@ -20,6 +21,9 @@ public readonly struct BossSwordWaveSettings
     // 플레이어가 패링할 수 있는 검기인지. 패링하면 보스 쪽으로 튕겨 나간다
     public readonly bool IsParryable;
 
+    // 받아쳐진 뒤 부서지며 사라지기 시작할 때까지의 시간 (초). 0이면 날아온 만큼 되돌아간 뒤 사라진다
+    public readonly float DeflectedLifetime;
+
     public BossSwordWaveSettings(
         float damage,
         float speed,
@@ -33,12 +37,14 @@ public readonly struct BossSwordWaveSettings
         bool ignoresDashInvincibility,
         bool isGroundSlash,
         float groundY,
-        bool isParryable = true
+        bool isParryable = true,
+        float deflectedLifetime = 0f
     )
     {
         IsGroundSlash = isGroundSlash;
         GroundY = groundY;
         IsParryable = isParryable;
+        DeflectedLifetime = deflectedLifetime;
         Damage = damage;
         Speed = speed;
         Range = range;
@@ -102,6 +108,11 @@ public class BossSwordWave : MonoBehaviour, IParryable
     private const float FlightDissolve = 0.35f;
 
     /// <summary>
+    /// 받아쳐진 검기가 사라지기 시작할 때까지 부서지는 정도. 이만큼 부서진 뒤 흐려지며 끝까지 흩어진다
+    /// </summary>
+    private const float DeflectedDissolve = 0.85f;
+
+    /// <summary>
     /// 호를 나누는 조각 수
     /// </summary>
     private const int ArcSegments = 48;
@@ -144,8 +155,22 @@ public class BossSwordWave : MonoBehaviour, IParryable
     // 패링으로 튕겨 나갔는지. 튕겨 나간 검기는 아무도 맞히지 않는다
     private bool _isDeflected;
 
+    // 튕겨 나간 뒤 지난 시간과, 튕겨 나간 순간의 부서진 정도
+    private float _deflectedElapsed;
+    private float _deflectStartDissolve;
+
     // 플레이어에게 닿은 순간에만 패링할 수 있다
     public bool IsParryableAttackActive => _settings.IsParryable && !_isDeflected && _hits.HasPending;
+
+    /// <summary>
+    /// 패링으로 튕겨 나간 순간을 알린다 (받아친 연출 등)
+    /// </summary>
+    public event Action<BossSwordWave> Deflected;
+
+    /// <summary>
+    /// 사라지기 시작한 순간을 알린다. 흐려지지 않고 바로 없어질 때도 한 번 알린다
+    /// </summary>
+    public event Action<BossSwordWave> FadeOutStarted;
 
     private Mesh _mesh;
     private MeshRenderer _renderer;
@@ -325,6 +350,12 @@ public class BossSwordWave : MonoBehaviour, IParryable
         if (_settings.IsGroundSlash)
             SnapToGround();
 
+        if (_isDeflected && _settings.DeflectedLifetime > 0f)
+        {
+            UpdateDeflectedBreak();
+            return;
+        }
+
         _dissolve = progress * FlightDissolve;
         ApplyFade(1f);
 
@@ -332,6 +363,19 @@ public class BossSwordWave : MonoBehaviour, IParryable
             TryDamage();
 
         if (_traveledDistance >= _maxTravelDistance)
+            StartFadeOut();
+    }
+
+    // 받아쳐진 검기는 되날아가면서 빠르게 부서지고, 정해진 시간이 지나면 흐려지며 흩어진다
+    private void UpdateDeflectedBreak()
+    {
+        _deflectedElapsed += Time.deltaTime;
+        float breakProgress = Mathf.Clamp01(_deflectedElapsed / _settings.DeflectedLifetime);
+
+        _dissolve = Mathf.Lerp(_deflectStartDissolve, DeflectedDissolve, breakProgress);
+        ApplyFade(1f);
+
+        if (breakProgress >= 1f || _traveledDistance >= _maxTravelDistance)
             StartFadeOut();
     }
 
@@ -350,9 +394,13 @@ public class BossSwordWave : MonoBehaviour, IParryable
     private void Deflect()
     {
         _isDeflected = true;
+        _deflectedElapsed = 0f;
+        _deflectStartDissolve = _dissolve;
         _direction = -_direction;
         transform.rotation = Quaternion.AngleAxis(DeflectTurnAngle, Vector3.up) * transform.rotation;
         _maxTravelDistance = _traveledDistance * DeflectTravelMultiplier;
+
+        Deflected?.Invoke(this);
     }
 
     private void StartFadeOut()
@@ -361,6 +409,7 @@ public class BossSwordWave : MonoBehaviour, IParryable
         _fadeOutStartTime = Time.time;
 
         ReleaseSmokeTrail();
+        FadeOutStarted?.Invoke(this);
     }
 
     // 연기 꼬리·흙먼지를 검기에서 떼어 내고 새 입자만 멈춘다. 프리팹의 Stop Action(Destroy)으로 다 흩어지면 지워진다.
@@ -457,6 +506,13 @@ public class BossSwordWave : MonoBehaviour, IParryable
 
     private void OnDestroy()
     {
+        // 흐려지기 전에 없어졌으면(씬 정리 등) 지켜보던 쪽이 기다리지 않도록 알린다
+        if (!_isFadingOut)
+        {
+            _isFadingOut = true;
+            FadeOutStarted?.Invoke(this);
+        }
+
         ReleaseSmokeTrail();
 
         if (_mesh != null)

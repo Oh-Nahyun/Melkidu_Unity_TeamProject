@@ -115,15 +115,16 @@ public abstract class BossPatternBase : MonoBehaviour
         // TODO : 패턴으로 인해 바뀐 부분 되돌리기
     }
 
-    // 무기 예고와 예고음으로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다
-    protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false)
+    // 무기 예고와 예고음으로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다.
+    // withSmoke 면 빨강 예고에도 빨간 연기를 함께 뿜는다
+    protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false, bool withSmoke = false)
     {
         if (_bossSound != null)
             _bossSound.PlayAttackWarning(type);
 
         if (Telegraph == null) return;
 
-        Telegraph.FlashWeapon(type, isLeftHand);
+        Telegraph.FlashWeapon(type, isLeftHand, withSmoke);
     }
 
     // 패턴에만 있는 효과음을 position 에서 한 번 낸다. 큐가 비어 있으면 건너뛴다
