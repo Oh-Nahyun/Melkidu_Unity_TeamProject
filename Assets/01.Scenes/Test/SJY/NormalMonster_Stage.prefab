@@ -1,5 +1,165 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &115070943340174989
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 718485809681232029}
+  - component: {fileID: 4749577603873385452}
+  m_Layer: 0
+  m_Name: ClawTrail_B
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &718485809681232029
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115070943340174989}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0055241534, y: 0.0008769301, z: 0.0030117214}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 650585952545658441}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!96 &4749577603873385452
+TrailRenderer:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115070943340174989}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 18dde0f3f1fd7d146a5a5d57d50cb4f1, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Time: 0.1
+  m_PreviewTimeScale: 1
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.16
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0.7
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.15
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0.25
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 0.85, g: 0.04, b: 0.03, a: 1}
+      key1: {r: 0.4, g: 0.02, b: 0.02, a: 1}
+      key2: {r: 0.03, g: 0.02, b: 0.02, a: 0}
+      key3: {r: 0.02, g: 0.02, b: 0.02, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 14418
+      ctime2: 29491
+      ctime3: 65535
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 39321
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 4
+      m_NumAlphaKeys: 3
+    numCornerVertices: 2
+    numCapVertices: 2
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_MinVertexDistance: 0.015
+  m_Autodestruct: 0
+  m_Emitting: 0
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &378603033962285494
 GameObject:
   m_ObjectHideFlags: 0
@@ -310,7 +470,8 @@ Transform:
   m_LocalPosition: {x: -2.9802322e-10, y: 0.00248093, z: 5.9604643e-10}
   m_LocalScale: {x: 0.99999994, y: 0.99999976, z: 0.99999815}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 718485809681232029}
   m_Father: {fileID: 4156274190232583396}
   m_LocalEulerAnglesHint: {x: -13.861355, y: -6.901105, z: -48.18964}
 --- !u!1 &1977136864303792729
@@ -433,6 +594,12 @@ GameObject:
   - component: {fileID: 1641319600148885275}
   - component: {fileID: 2834133099213924631}
   - component: {fileID: 7278648904251516034}
+  - component: {fileID: 586071761940768866}
+  - component: {fileID: 8565432023455297478}
+  - component: {fileID: 9202672907294065522}
+  - component: {fileID: 483817656383261684}
+  - component: {fileID: 3409542931132911704}
+  - component: {fileID: 6501354286762775907}
   m_Layer: 9
   m_Name: NormalMonster_Stage
   m_TagString: Enemy
@@ -516,6 +683,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6237c7e0aa4b4d4b9e1f4bde9510e8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterHealth
+  _hitSoundCue: {fileID: 11400000, guid: df416ffd9eb43154a8884dfdf2988db9, type: 2}
 --- !u!114 &1644131792632142987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -559,6 +727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a0b3ff07464c1b4a91b6ca6f97282da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterParry
+  _parriedSoundCue: {fileID: 11400000, guid: 07cbe65e0ca070e4d91931fee87f797a, type: 2}
 --- !u!114 &2995189455775971775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -575,9 +744,6 @@ MonoBehaviour:
   _resumeMargin: 0.3
   _paceChangeDuration: 1
   _knockbackDuration: 0.2
-  _surroundTurnIntervalMin: 6
-  _surroundTurnIntervalMax: 8
-  _surroundRadiusCorrectionDistance: 1
 --- !u!114 &4223689984327677372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -627,6 +793,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAttack
   _telegraphEffectPrefab: {fileID: 7956960163677007167, guid: 67cd23464afe5ac4a820341f767a40ac, type: 3}
   _telegraphAnchor: {fileID: 4505880413025836031}
+  _telegraphSoundCue: {fileID: 11400000, guid: b901e947096b8b140a1f59339554bed1, type: 2}
+  _swingSoundCue: {fileID: 11400000, guid: cf38028b72bd9e14ba3df7b4d14e33fe, type: 2}
   _hitCenterHeight: 1
   _aimTolerance: 10
 --- !u!114 &7278648904251516034
@@ -641,6 +809,100 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60142f3ba0141dc4ca474d22810515e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveMember
+--- !u!114 &586071761940768866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d859b38a8944394587057152697bbba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterFootstepSound
+  _footstepCue: {fileID: 11400000, guid: 6bf916497c65f9b47a87e86343a70123, type: 2}
+  _minInterval: 0.15
+--- !u!114 &8565432023455297478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b9ebafb3e2c3734488d9f7ab6878ac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterClawTrail
+  _trails:
+  - {fileID: 2498611957134190747}
+  - {fileID: 4749577603873385452}
+  - {fileID: 6198833550971684699}
+  _maxEmitDuration: 0.4
+--- !u!114 &9202672907294065522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d95e601878087c54b8a6d62084233a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterSpawnSound
+  _riseCue: {fileID: 11400000, guid: 8a7a454dd37449b4f8c9826d53fe2350, type: 2}
+  _settleCue: {fileID: 11400000, guid: c4cdae5073646f1458c5bf51ef6a7236, type: 2}
+--- !u!114 &483817656383261684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f86cfaabe6b7c4459d91edb1f1b0940, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterGroggyEffect
+  _effectPrefab: {fileID: 6363419825812882513, guid: 7a5fc5804b7f1964eb9f83a885724039, type: 3}
+  _headAnchor: {fileID: 5154298041144033021}
+  _heightOffset: 0.55
+  _groggySoundCue: {fileID: 11400000, guid: 85cb60ed80ef5d94e9fb098972456dc3, type: 2}
+  _soundFadeOutTime: 0.35
+--- !u!114 &3409542931132911704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b156a1b7c45c784d8d2a5133b8c1dd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterDeathSound
+  _deathCue: {fileID: 11400000, guid: b2ad70113d76ae34d8ac5840056b5acd, type: 2}
+--- !u!114 &6501354286762775907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11883b692c9917646bb28a80e9b6b24f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBloodEffect
+  _sprayPrefab: {fileID: 2698306779264371116, guid: dd14df209289ca94cabc12e2572cb997, type: 3}
+  _bodyCollider: {fileID: 1641319600148885275}
+  _surfaceInset: 0.1
+  _minSprayHeight: 1.8
+  _upwardBias: 0.9
+  _strongHitMultiplier: 1.6
+  _killMultiplier: 2.5
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
@@ -1178,6 +1440,166 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9209341922622614273}
   m_LocalEulerAnglesHint: {x: 89.98021, y: 0, z: 0}
+--- !u!1 &5477200128073070238
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4566871000260976655}
+  - component: {fileID: 2498611957134190747}
+  m_Layer: 0
+  m_Name: ClawTrail_A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4566871000260976655
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5477200128073070238}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0033312072, y: 0.00048062459, z: 0.004963936}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 517986379602346152}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!96 &2498611957134190747
+TrailRenderer:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5477200128073070238}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 18dde0f3f1fd7d146a5a5d57d50cb4f1, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Time: 0.1
+  m_PreviewTimeScale: 1
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.16
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0.7
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.15
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0.25
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 0.85, g: 0.04, b: 0.03, a: 1}
+      key1: {r: 0.4, g: 0.02, b: 0.02, a: 1}
+      key2: {r: 0.03, g: 0.02, b: 0.02, a: 0}
+      key3: {r: 0.02, g: 0.02, b: 0.02, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 14418
+      ctime2: 29491
+      ctime3: 65535
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 39321
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 4
+      m_NumAlphaKeys: 3
+    numCornerVertices: 2
+    numCapVertices: 2
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_MinVertexDistance: 0.015
+  m_Autodestruct: 0
+  m_Emitting: 0
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &5581868546713818912
 GameObject:
   m_ObjectHideFlags: 0
@@ -1350,6 +1772,166 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.0003136238, y: -0.0027743224, z: 0.0037491827}
     m_Extent: {x: 0.022554845, y: 0.02975163, z: 0.009685196}
   m_DirtyAABB: 0
+--- !u!1 &6137143223706431646
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8524725380756399359}
+  - component: {fileID: 6198833550971684699}
+  m_Layer: 0
+  m_Name: ClawTrail_C
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8524725380756399359
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137143223706431646}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0018837196, y: -0.00004731025, z: -0.0053976746}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9197165724888137129}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!96 &6198833550971684699
+TrailRenderer:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137143223706431646}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 18dde0f3f1fd7d146a5a5d57d50cb4f1, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Time: 0.1
+  m_PreviewTimeScale: 1
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 0.16
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0.7
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.15
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0.25
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 0.85, g: 0.04, b: 0.03, a: 1}
+      key1: {r: 0.4, g: 0.02, b: 0.02, a: 1}
+      key2: {r: 0.03, g: 0.02, b: 0.02, a: 0}
+      key3: {r: 0.02, g: 0.02, b: 0.02, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 14418
+      ctime2: 29491
+      ctime3: 65535
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 39321
+      atime2: 65535
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 4
+      m_NumAlphaKeys: 3
+    numCornerVertices: 2
+    numCapVertices: 2
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_MinVertexDistance: 0.015
+  m_Autodestruct: 0
+  m_Emitting: 0
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &6238603934933632181
 GameObject:
   m_ObjectHideFlags: 0
@@ -1378,7 +1960,8 @@ Transform:
   m_LocalPosition: {x: 5.9604643e-10, y: 0.0020608986, z: -8.9406965e-10}
   m_LocalScale: {x: 0.9999995, y: 0.9999979, z: 0.99999994}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4566871000260976655}
   m_Father: {fileID: 4418800881979673699}
   m_LocalEulerAnglesHint: {x: -22.877043, y: -1.1331905, z: 12.029868}
 --- !u!1 &6256133846093256558
@@ -1538,7 +2121,8 @@ Transform:
   m_LocalPosition: {x: -0.0000000010430813, y: 0.002433574, z: -0.0000000013783574}
   m_LocalScale: {x: 1, y: 1.0000001, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8524725380756399359}
   m_Father: {fileID: 2266986148967490460}
   m_LocalEulerAnglesHint: {x: 56.189667, y: 44.7333, z: 12.620835}
 --- !u!1 &6873038044828004353
@@ -1808,6 +2392,8 @@ MonoBehaviour:
   _targetRenderer: {fileID: 8233965789050915322}
   _duration: 2
   _deactivateTarget: {fileID: 2495099891558863980}
+  _dissolveSoundCue: {fileID: 11400000, guid: 1e0108a0f22300a4ebb2db4bddf351df, type: 2}
+  _dissolveSoundDelay: 0.1
 --- !u!114 &4515013826210470252
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1821,6 +2407,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterAnimationEventRelay
   _attack: {fileID: 2834133099213924631}
+  _footstepSound: {fileID: 586071761940768866}
+  _clawTrail: {fileID: 8565432023455297478}
+  _spawnSound: {fileID: 9202672907294065522}
 --- !u!1 &8236420322028918507
 GameObject:
   m_ObjectHideFlags: 0
