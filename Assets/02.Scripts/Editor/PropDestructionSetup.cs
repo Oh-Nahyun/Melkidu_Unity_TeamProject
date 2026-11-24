@@ -12,6 +12,8 @@ using UnityEngine.SceneManagement;
 // - 선택한 오브젝트만, 또는 열린 씬 전체에 적용한다
 // - 날아감: ScatterProp + 충돌체, 부서짐: BreakableProp + 충돌체 + 조각 모음(프리팹마다 한 번 자동 생성)
 // - 부서짐 중 속이 찬 소품(건초더미·장작더미 등)은 잘린 면을 단면으로 막아 껍데기처럼 비어 보이지 않게 한다 (오크통·상자는 제외)
+// - 부서짐 중 작은 도기류(접시·항아리)는 적이 몸으로 부딪혀도 부서지게 한다. 길찾기 장애물로 두지 않아 적이 그냥 지나간다
+// - "날아감 소품 다시 분류": 지금 날아감인 소품 중 부서짐 단어에 맞는 것만 부서짐으로 바꾼다 (단어 목록을 고친 뒤 다른 소품은 건드리지 않고 반영)
 // - 두 경우 모두 레이어를 Destructible로 바꾸고 Static을 끈다 (움직여야 하므로)
 // - 부서진 조각이 지형 위에 떨어지도록 지형을 Ground 레이어로 바꾼다
 // - 날아감 소품은 길찾기(NavMesh) 굽기에서 뺀다. 적은 소품을 피해 돌아가지 않고 그냥 지나가며 밀어낸다
@@ -21,8 +23,11 @@ using UnityEngine.SceneManagement;
 public class PropDestructionSetup : EditorWindow
 {
     private const string ChunkFolder = "Assets/05.Models/BreakChunks";
-    private const string DefaultBreakNames = "Bench_a, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, Barrel_b, Handwheel, WoodenBox, Shelf, Trough, CutLog";
-    private const string DefaultScatterNames = "Cup, Plate, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Bench_b";
+    private const string DefaultBreakNames = "Bench_a, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, Barrel_b, Handwheel, WoodenBox, Shelf, Trough, CutLog, Plate, Pot_a, Pot_b, Pot_c";
+    private const string DefaultScatterNames = "Cup, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Bench_b";
+
+    // 부서짐 소품 중 적이 몸으로 부딪혀도 부서지는 것 (작은 도기류). 길찾기 장애물로 두지 않는다
+    private const string DefaultContactNames = "Plate, Pot_a, Pot_b, Pot_c";
 
     // 부서짐 소품 중 속이 꽉 찬 것 (잘린 면을 단면으로 막는다). 오크통·상자처럼 원래 속이 빈 소품은 넣지 않는다
     private const string DefaultSolidNames = "HayBayle, WoodPile, WoodenPile, TimberPile, CutLog, Stakes";
@@ -84,6 +89,7 @@ public class PropDestructionSetup : EditorWindow
     private string _scatterNames = DefaultScatterNames;
     private string _solidNames = DefaultSolidNames;
     private string _separateNames = DefaultSeparateNames;
+    private string _contactNames = DefaultContactNames;
     private int _chunkCount = DefaultChunkCount;
     private ApplyScope _scope = ApplyScope.Zones;
     private float _edgeKeepDistance = DefaultEdgeKeepDistance;
@@ -114,6 +120,8 @@ public class PropDestructionSetup : EditorWindow
         _solidNames = EditorGUILayout.TextArea(_solidNames);
         EditorGUILayout.LabelField("그중 막대처럼 떨어진 것 (덩어리마다 따로 막음)", EditorStyles.boldLabel);
         _separateNames = EditorGUILayout.TextArea(_separateNames);
+        EditorGUILayout.LabelField("부서짐 중 적이 부딪혀도 부서지는 것 (작은 도기류)", EditorStyles.boldLabel);
+        _contactNames = EditorGUILayout.TextArea(_contactNames);
         _chunkCount = EditorGUILayout.IntSlider("부서질 때 조각 수", _chunkCount, MinChunkCount, MaxChunkCount);
 
         EditorGUILayout.Space();
@@ -135,6 +143,9 @@ public class PropDestructionSetup : EditorWindow
 
         if (GUILayout.Button("열린 씬의 부서짐 소품 조각만 다시 연결"))
             RelinkChunks();
+
+        if (GUILayout.Button("날아감 소품 다시 분류 (부서짐 단어에 맞는 것만 바꾸기)"))
+            ReclassifyScatter();
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("선택한 것을 직접 지정", EditorStyles.boldLabel);
@@ -456,7 +467,31 @@ public class PropDestructionSetup : EditorWindow
         BreakableProp breakable = Undo.AddComponent<BreakableProp>(go);
         var serialized = new SerializedObject(breakable);
         serialized.FindProperty("_chunkSet").objectReferenceValue = GetOrCreateChunks(go, _chunkCount, GetFill(go));
+        serialized.FindProperty("_breakOnEnemyContact").boolValue = HasAnyToken(go.name, ParseTokens(_contactNames));
         serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 지금 날아감인 소품 중 이름이 부서짐 단어에 맞는 것만 부서짐으로 바꾼다. 다른 소품 설정은 그대로 둔다
+    private void ReclassifyScatter()
+    {
+        string[] breakTokens = ParseTokens(_breakNames);
+        var plan = new Dictionary<GameObject, PropKind>();
+        foreach (ScatterProp scatter in FindObjectsByType<ScatterProp>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            GameObject go = scatter.gameObject;
+            if (HasAnyToken(go.name, breakTokens))
+                plan[go] = PropKind.Break;
+        }
+
+        if (plan.Count == 0)
+        {
+            _message = "부서짐으로 바꿀 날아감 소품이 없습니다.";
+            return;
+        }
+
+        bool confirmed = EditorUtility.DisplayDialog("소품 부서짐 설정", Describe(plan) + "\n\nCtrl+Z로 되돌릴 수 있습니다.\n바꾼 뒤 구역 NavMesh를 다시 구우세요.", "적용", "취소");
+        if (confirmed)
+            Apply(plan);
     }
 
     private ChunkFill GetFill(GameObject go)

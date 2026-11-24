@@ -1,7 +1,9 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 일반 몬스터가 그로기 상태인 동안 머리 위에 그로기 이펙트(룬 3개가 도는 문양)를 보여 준다.
 // ParryStack.GroggyChanged로 나타나게 하고 사라지게 한다. 그로기 중에 죽어도 사라지게 한다.
+// 그로기가 곧 풀린다는 것을 알리도록, 남은 시간이 _blinkStartTime초 이하가 되면 이펙트가 깜박인다.
 // 이펙트는 몬스터마다 처음 한 번만 만들어 켜고 끄며 재사용한다. 몬스터도 MonsterPool이 재사용하므로 따로 풀을 두지 않는다.
 // 머리 본은 스케일이 커서 자식으로 두면 이펙트 크기가 달라진다. 그래서 몬스터 루트 아래에 두고 위치만 따라가게 한다.
 [RequireComponent(typeof(NormalMonster))]
@@ -19,6 +21,21 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
     [Tooltip("머리 본에서 위로 띄우는 높이. 몬스터 크기에 비례한다(루트 스케일 기준 로컬 값)")]
     [SerializeField]
     private float _heightOffset = 0.55f;
+
+    [Header("깜박임")]
+
+    [Tooltip("그로기 남은 시간이 이 값(초) 이하가 되면 깜박이기 시작한다. 0이면 깜박이지 않는다")]
+    [SerializeField, Min(0f)]
+    private float _blinkStartTime = 0.8f;
+
+    // 예전 이름(_blinkInterval)으로 저장된 인스펙터 값을 그대로 이어받는다.
+    [Tooltip("깜박이기 시작할 때 꺼짐·켜짐 한 번이 이어지는 시간(초). 처음에는 이 빠르기로 깜박인다")]
+    [SerializeField, Min(0.01f), FormerlySerializedAs("_blinkInterval")]
+    private float _blinkIntervalAtStart = 0.15f;
+
+    [Tooltip("그로기가 끝나기 직전 꺼짐·켜짐 한 번이 이어지는 시간(초). 남은 시간이 0에 가까워질수록 이 빠르기로 빨라진다")]
+    [SerializeField, Min(0.01f)]
+    private float _blinkIntervalAtEnd = 0.04f;
 
     [Header("사운드")]
 
@@ -45,6 +62,16 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
     // 그로기가 풀리거나 풀로 돌아갈 때 소리를 멈추기 위한 핸들.
     private SoundHandle _groggySoundHandle;
 
+    // 깜박일 때 켜고 끄는 이펙트의 모든 렌더러(룬·궤도 선·연기·불씨). 이펙트를 만들 때 한 번 모은다.
+    private Renderer[] _effectRenderers;
+    private bool _isEffectVisible = true;
+
+    // 이번 그로기가 풀리는 시각. 나타날 때 ParryStack의 그로기 시간으로 정한다.
+    private float _groggyEndTime;
+
+    // 깜박임이 지금까지 몇 번(꺼짐·켜짐 한 번을 1로) 진행됐는지. 빠르기가 계속 바뀌므로 매 프레임 쌓아서 센다.
+    private float _blinkPhase;
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -64,6 +91,7 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
         _isShown = false;
         if (_effect != null)
         {
+            SetEffectVisible(true);
             _effect.SetActive(false);
         }
 
@@ -84,6 +112,7 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
         }
 
         FollowHead();
+        UpdateBlink();
 
         if (!_isShown && (_orbit == null || _orbit.IsFinished))
         {
@@ -110,6 +139,7 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
 
         _effect = Instantiate(_effectPrefab, transform);
         _orbit = _effect.GetComponentInChildren<NormalMonsterGroggyRuneOrbit>(true);
+        _effectRenderers = _effect.GetComponentsInChildren<Renderer>(true);
         _effect.SetActive(false);
     }
 
@@ -120,8 +150,11 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
             return;
 
         FollowHead();
+        SetEffectVisible(true);
         _effect.SetActive(true);
         _isShown = true;
+        _groggyEndTime = Time.time + _parryStack.GroggyDuration;
+        _blinkPhase = 0f;
         if (_orbit != null)
         {
             _orbit.Appear();
@@ -153,6 +186,40 @@ public class NormalMonsterGroggyEffect : MonoBehaviour
             return;
 
         _groggySoundHandle = SoundManager.Instance.Play(_groggySoundCue, transform.position);
+    }
+
+    // 그로기 남은 시간이 깜박임 시작 시간 이하면 끄고 켜기를 되풀이한다. 깜박이기 시작하면 먼저 한 번 꺼진다.
+    // 남은 시간이 0에 가까워질수록 꺼짐·켜짐 한 번의 시간이 _blinkIntervalAtStart에서 _blinkIntervalAtEnd로 짧아져 빨라진다.
+    // 사라지는 연출 중에는 깜박이지 않고 그대로 보여 준다.
+    private void UpdateBlink()
+    {
+        bool isVisible = true;
+        float remaining = _groggyEndTime - Time.time;
+        if (_isShown && _blinkStartTime > 0f && remaining <= _blinkStartTime)
+        {
+            float progress = 1f - Mathf.Clamp01(remaining / _blinkStartTime);
+            float interval = Mathf.Lerp(_blinkIntervalAtStart, _blinkIntervalAtEnd, progress);
+            _blinkPhase += Time.deltaTime / interval;
+            isVisible = Mathf.FloorToInt(_blinkPhase) % 2 == 1;
+        }
+
+        SetEffectVisible(isVisible);
+    }
+
+    // 이펙트의 렌더러를 한꺼번에 켜고 끈다. 파티클·룬 회전은 계속 진행되므로 다시 켜면 이어서 보인다.
+    private void SetEffectVisible(bool isVisible)
+    {
+        if (_isEffectVisible == isVisible || _effectRenderers == null)
+            return;
+
+        _isEffectVisible = isVisible;
+        foreach (Renderer effectRenderer in _effectRenderers)
+        {
+            if (effectRenderer != null)
+            {
+                effectRenderer.enabled = isVisible;
+            }
+        }
     }
 
     // 머리 위치에서 몬스터의 위쪽으로 띄운다. 회전은 몬스터 루트를 따른다.

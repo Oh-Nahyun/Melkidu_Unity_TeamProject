@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 // 장애물 크기는 소품의 보이는 모습(메시)에 맞춘다. 적이 소품을 뚫고 지나가거나, 보이지 않는 벽에 막히지 않게 한다.
 // 구멍 뚫기는 장애물 둘레에 에이전트 반경(0.8m)만큼 더 뚫으므로, 그만큼 장애물을 줄여 구멍이 소품 둘레 CarveMargin까지만 뚫리게 한다.
 // 구멍이 크면 플레이어가 소품에 붙어 섰을 때 작은 몹의 공격이 닿지 않는다 (작은 몹 공격 거리 약 1m).
+// 적이 부딪히면 부서지는 작은 소품(접시·항아리)은 굽기에서만 빼고 장애물을 두지 않는다. 적이 그냥 지나가며 부순다.
 public static class ZoneNavMeshBaker
 {
     private const string MenuPath = "Tools/Map/구역 NavMesh 굽기";
@@ -131,6 +132,14 @@ public static class ZoneNavMeshBaker
             modifier.ignoreFromBuild = true;
 
             NavMeshObstacle obstacle = propObject.GetComponent<NavMeshObstacle>();
+            if (prop.BreaksOnEnemyContact)
+            {
+                if (obstacle != null)
+                    Undo.DestroyObjectImmediate(obstacle);
+
+                continue;
+            }
+
             if (obstacle == null)
                 obstacle = Undo.AddComponent<NavMeshObstacle>(propObject);
 
