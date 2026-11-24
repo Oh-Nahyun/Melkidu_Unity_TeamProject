@@ -21,28 +21,48 @@ public enum PlayerState
 
 public class PlayerStateMachine
 {
+    private static readonly int StateCount = Enum.GetValues(typeof(PlayerState)).Length;
+
     // 플레이어 현재 상태
     private PlayerState _currentState;
     public PlayerState CurrentState => _currentState;
 
-    // 이벤트: 플레이어 상태 전환 시
-    public event Action<PlayerState, PlayerState> StateChangeEvent;
+    // 상태 값마다 등록한 상태 객체
+    private readonly PlayerStateBase[] _states = new PlayerStateBase[StateCount];
 
     public PlayerStateMachine(PlayerState initialState = PlayerState.Locomotion)
     {
         _currentState = initialState;
     }
 
+    public void AddState(PlayerState playerState, PlayerStateBase state)
+    {
+        _states[(int)playerState] = state;
+    }
+
+    // 현재 상태의 매 프레임 동작을 실행한다
+    public void Tick()
+    {
+        _states[(int)_currentState]?.Tick();
+    }
+
     public bool TryChangeState(PlayerState nextState)
     {
         if (!CanChange(_currentState, nextState)) return false;
 
+        ChangeState(nextState);
+        return true;
+    }
+
+    // 이전 상태를 정리한 뒤 다음 상태를 시작한다
+    private void ChangeState(PlayerState nextState)
+    {
         PlayerState previousState = _currentState;
         _currentState = nextState;
         Debug.Log($"[PlayerStateMachine.cs] - 상태 변경: {previousState} -> {nextState}");
 
-        StateChangeEvent?.Invoke(previousState, _currentState);
-        return true;
+        _states[(int)previousState]?.Exit();
+        _states[(int)nextState]?.Enter();
     }
 
     private static bool CanChange(PlayerState currentState, PlayerState nextState)
@@ -97,11 +117,7 @@ public class PlayerStateMachine
     {
         if (_currentState != PlayerState.Dead) return false;
 
-        PlayerState previousState = _currentState;
-        _currentState = PlayerState.Revive;
-        Debug.Log($"[PlayerStateMachine.cs] - 부활: {previousState} -> {_currentState}");
-
-        StateChangeEvent?.Invoke(previousState, _currentState);
+        ChangeState(PlayerState.Revive);
         return true;
     }
 }

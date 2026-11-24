@@ -26,7 +26,6 @@ public class PlayerController : MonoBehaviour
     private PlayerMovement _playerMovement;
     private PlayerCombat _playerCombat;
     private PlayerDash _playerDash;
-    private PlayerTurn _playerTurn;
     private PlayerParry _playerParry;
     private PlayerHealth _playerHealth;
     private PlayerDualBlade _playerDualBlade;
@@ -46,8 +45,8 @@ public class PlayerController : MonoBehaviour
 
     // 상태머신
     private PlayerStateMachine _playerStateMachine;
-
-    private Vector3 _lastHitDirection;
+    private PlayerStateContext _playerStateContext;
+    private PlayerParryState _playerParryState;
 
     public event Action RevivedEvent;
 
@@ -57,7 +56,6 @@ public class PlayerController : MonoBehaviour
         _playerMovement = GetComponent<PlayerMovement>();
         _playerCombat = GetComponent<PlayerCombat>();
         _playerDash = GetComponent<PlayerDash>();
-        _playerTurn = GetComponent<PlayerTurn>();
         _playerParry = GetComponent<PlayerParry>();
         _playerHealth = GetComponent<PlayerHealth>();
         _playerDualBlade = GetComponent<PlayerDualBlade>();
@@ -73,6 +71,29 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
 
         _playerStateMachine = new PlayerStateMachine();
+        _playerStateContext = new PlayerStateContext(gameObject, _playerStateMachine);
+        AddStates();
+    }
+
+    // 상태마다 상태 객체를 만들어 상태머신에 등록한다
+    private void AddStates()
+    {
+        _playerStateMachine.AddState(PlayerState.Locomotion, new PlayerLocomotionState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Hit, new PlayerHitState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.GuardBreak, new PlayerGuardBreakState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Dead, new PlayerDeadState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Revive, new PlayerReviveState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Dash, new PlayerDashState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Skill, new PlayerSkillState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.DualBladeSkill, new PlayerDualBladeSkillState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.WeaponSwitch, new PlayerWeaponSwitchState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.ComboAttack, new PlayerComboAttackState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.Charge, new PlayerChargeState(_playerStateContext));
+        _playerStateMachine.AddState(PlayerState.ChargeAttack, new PlayerChargeAttackState(_playerStateContext));
+
+        _playerParryState = new PlayerParryState(_playerStateContext);
+        _playerStateMachine.AddState(PlayerState.Parry, _playerParryState);
+        _playerStateMachine.AddState(PlayerState.Guard, new PlayerGuardState(_playerStateContext));
     }
 
     // ==========================
@@ -106,7 +127,6 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.ParrySuccessEndEvent += OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent += OnDamageReceived;
         _playerHealth.DiedEvent += OnDied;
-        _playerStateMachine.StateChangeEvent += OnStateChanged;
         _playerCombat.AttackHeldEvent += OnAttackHeld;
         _playerDualBladeSkill.ClonesSummonedEvent += OnDualBladeSkillClonesSummoned;
         _playerDualBladeSkill.CloneReachedEvent += OnDualBladeSkillCloneReached;
@@ -143,7 +163,6 @@ public class PlayerController : MonoBehaviour
         _playerAnimationEventReceiver.ParrySuccessEndEvent -= OnParrySuccessEnded;
         _playerHealth.DamageReceivedEvent -= OnDamageReceived;
         _playerHealth.DiedEvent -= OnDied;
-        _playerStateMachine.StateChangeEvent -= OnStateChanged;
         _playerCombat.AttackHeldEvent -= OnAttackHeld;
         _playerDualBladeSkill.ClonesSummonedEvent -= OnDualBladeSkillClonesSummoned;
         _playerDualBladeSkill.CloneReachedEvent -= OnDualBladeSkillCloneReached;
@@ -402,7 +421,7 @@ public class PlayerController : MonoBehaviour
     {
         if (_playerStateMachine.CurrentState != PlayerState.Parry || !_playerParry.IsParrySucceeded) return;
 
-        _playerStateMachine.TryChangeState(_playerInputReader.IsGuardHeld ? GetGuardOrLocomotion() : PlayerState.Locomotion);
+        _playerParryState.EndParrySuccess();
     }
 
     private void OnDamageReceived(DamageInfo damageInfo)
@@ -421,7 +440,7 @@ public class PlayerController : MonoBehaviour
 
             if (!_playerStamina.IsEmpty) return;
 
-            _lastHitDirection = damageInfo.HitDirection;
+            _playerStateContext.LastHitDirection = damageInfo.HitDirection;
             _playerStateMachine.TryChangeState(PlayerState.GuardBreak);
             return;
         }
@@ -431,7 +450,7 @@ public class PlayerController : MonoBehaviour
         // 이 피해로 죽었으면 사망음(OnDied)만 낸다
         if (!_playerHealth.IsDead) _playerSound.PlayHit();
         _playerDualBlade.ApplyHitPenalty();
-        _lastHitDirection = damageInfo.HitDirection;
+        _playerStateContext.LastHitDirection = damageInfo.HitDirection;
 
         _playerStateMachine.TryChangeState(PlayerState.Hit);
     }
@@ -459,10 +478,6 @@ public class PlayerController : MonoBehaviour
     private void OnDied()
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);
-        _playerTargeting.ReleaseLockOn();
-        _playerGameFeel.ResetWeaponSwitch();
-        _playerSound.StopWeaponSwitchSound();
-        _playerSound.PlayDeath();
     }
 
     private bool IsAttackingState()
@@ -477,311 +492,11 @@ public class PlayerController : MonoBehaviour
         return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
     }
 
-    // 패링이 끝난 뒤 가드 키를 누르고 있을 때 갈 상태. 스태미나가 0이면 가드로 버틸 수 없어 이동 상태로 돌아간다
-    private PlayerState GetGuardOrLocomotion()
-    {
-        return _playerStamina.IsEmpty ? PlayerState.Locomotion : PlayerState.Guard;
-    }
-
-    private void OnStateChanged(PlayerState currentState, PlayerState nextState)
-    {
-        ExitState(currentState);
-        EnterState(nextState);
-    }
-
-    private void EnterState(PlayerState playerState)
-    {
-        switch (playerState)
-        {
-            case PlayerState.Charge:
-                _playerCombat.StartCharge();
-                _playerStamina.BeginHold();
-                break;
-            case PlayerState.ComboAttack:
-                _playerCombat.StartComboAttack();
-                _playerMovement.BeginAttackRotation();
-                break;
-            case PlayerState.ChargeAttack:
-                _playerCombat.StartChargeAttack();
-                _playerMovement.BeginAttackRotation();
-                break;
-            case PlayerState.Dash:
-                _playerCombat.EndAttackPress();
-                _playerMovement.BeginAttackRotation();
-                _playerDash.StartDash(_playerInputReader.MoveInput);
-                _playerHealth.ApplyDashInvincible();
-                _playerStamina.ConsumeDash();
-                _playerSound.PlayDash();
-                break;
-            case PlayerState.Parry:
-                _playerCombat.EndAttackPress();
-                _playerParry.BeginParry();
-                _playerStamina.BeginHold();
-                break;
-            case PlayerState.Guard:
-                _playerCombat.EndAttackPress();
-                _playerParry.BeginGuard();
-                _playerStamina.BeginHold();
-                break;
-            case PlayerState.Skill:
-                _playerCombat.EndAttackPress();
-                _playerMovement.BeginAttackRotation();
-                _playerSkill.StartSkill();
-                _playerGameFeel.StartSkill();
-                _playerHealth.BeginSkillInvincible();
-                _playerSound.StartSkillSound();
-                break;
-            case PlayerState.DualBladeSkill:
-                _playerCombat.EndAttackPress();
-                _playerDualBladeSkill.StartSkill(_playerCamera.Forward);
-                _playerHealth.BeginSkillInvincible();
-                break;
-            case PlayerState.WeaponSwitch:
-                _playerCombat.EndAttackPress();
-                _playerDualBlade.StartWeaponSwitch();
-                _playerGameFeel.StartWeaponSwitch(_playerDualBlade.IsDualBladeMode);
-                if (_playerDualBlade.IsDualBladeMode) _playerSound.PlayWeaponSwitchEnergy();
-                // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
-                _playerHealth.ApplyWeaponSwitchInvincible();
-                break;
-            case PlayerState.Hit:
-                _playerCombat.EndAttackPress();
-                _playerHit.StartHit(_lastHitDirection);
-                break;
-            case PlayerState.GuardBreak:
-                _playerHit.StartGuardBreak(_lastHitDirection);
-                break;
-            case PlayerState.Dead:
-                _playerCombat.EndAttackPress();
-                _playerHit.StartDeath();
-                break;
-        }
-    }
-
-    private void ExitState(PlayerState playerState)
-    {
-        switch (playerState)
-        {
-            case PlayerState.Locomotion:
-                _playerTurn.StopTurn();
-                break;
-            case PlayerState.Charge:
-                _playerCombat.EndCharge();
-                _playerStamina.EndHold();
-                break;
-            case PlayerState.ComboAttack:
-            case PlayerState.ChargeAttack:
-                _playerCombat.EndAttack();
-                break;
-            case PlayerState.Dash:
-                _playerDash.EndDash();
-                break;
-            case PlayerState.Parry:
-            case PlayerState.Guard:
-                _playerParry.EndGuard();
-                _playerStamina.EndHold();
-                break;
-            case PlayerState.Skill:
-                _playerGameFeel.EndSkill();
-                _playerHealth.EndSkillInvincible();
-                _playerSound.EndSkillSound();
-                break;
-            case PlayerState.WeaponSwitch:
-                _playerDualBlade.EndWeaponSwitch();
-                _playerGameFeel.EndWeaponSwitch(_playerDualBlade.IsDualBladeMode);
-
-                // 쌍검 모드에 들어가면 쌍검 스킬 사용권을 채우고, 한손검으로 돌아가면 없앤다
-                if (_playerDualBlade.IsDualBladeMode) _playerDualBladeSkill.Recharge();
-                else _playerDualBladeSkill.ResetCharge();
-                break;
-            case PlayerState.DualBladeSkill:
-                _playerDualBladeSkill.EndSkill();
-                _playerGameFeel.EndDualBladeSkill();
-                _playerHealth.EndSkillInvincible();
-                break;
-        }
-    }
-
     // ==========================
     // 2. 플레이어 상태 처리 로직
     // ==========================
     private void Update()
     {
-        switch (_playerStateMachine.CurrentState)
-        {
-            case PlayerState.Locomotion:
-                PerformLocomotion();
-                break;
-            case PlayerState.Dash:
-                PerformDash();
-                break;
-            case PlayerState.ComboAttack:
-                PerformComboAttack();
-                break;
-            case PlayerState.Charge:
-                PerformCharge();
-                break;
-            case PlayerState.ChargeAttack:
-                PerformChargeAttack();
-                break;
-            case PlayerState.Parry:
-                PerformParry();
-                break;
-            case PlayerState.Skill:
-                PerformSkill();
-                break;
-            case PlayerState.Guard:
-                PerformGuard();
-                break;
-            case PlayerState.WeaponSwitch:
-                PerformWeaponSwitch();
-                break;
-            case PlayerState.Hit:
-                PerformHit();
-                break;
-            case PlayerState.GuardBreak:
-                PerformGuardBreak();
-                break;
-            case PlayerState.Dead:
-                PerformDead();
-                break;
-            case PlayerState.Revive:
-                PerformRevive();
-                break;
-            case PlayerState.DualBladeSkill:
-                PerformDualBladeSkill();
-                break;
-        }
-    }
-
-    private void PerformLocomotion()
-    {
-        if (_playerCombat.IsComboTime)
-        {
-            _playerMovement.HoldPosition();
-        }
-        else
-        {
-            _playerMovement.Move(_playerInputReader.MoveInput, _playerInputReader.IsRunHeld);
-        }
-
-        _playerTurn.UpdateTurn(_playerMovement.IsMoving);
-
-        if (_playerDualBlade.IsDualBladeTimeOver) _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
-
-        if (_playerInputReader.IsGuardHeld && !_playerStamina.IsEmpty) OnGuardDown();
-    }
-
-    private void PerformDash()
-    {
-        _playerMovement.HoldPosition();
-
-        if (_playerDash.CheckDashFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    private void PerformComboAttack()
-    {
-        _playerMovement.HoldPosition();
-    }
-
-    private void PerformCharge()
-    {
-        _playerMovement.Move(_playerInputReader.MoveInput, false);
-        _playerCombat.UpdateCharge();
-
-        // 준비 중에는 회복만 멈추고, 준비가 끝난 뒤부터 스태미나를 쓴다
-        if (!_playerCombat.IsChargeReady) return;
-
-        _playerStamina.ConsumeCharge();
-
-        if (!_playerStamina.IsEmpty) return;
-
-        _playerCombat.EndAttackPress();
-        _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    private void PerformChargeAttack()
-    {
-        _playerMovement.HoldPosition();
-    }
-
-    private void PerformParry()
-    {
-        _playerMovement.HoldPosition();
-
-        int parriedCount = _playerParry.TryParry();
-        if (parriedCount > 0)
-        {
-            if (!_playerParry.IsParrySucceeded) _playerParry.PlayParrySuccess();
-
-            for (int i = 0; i < parriedCount; i++)
-            {
-                _playerHealth.ApplyParryReward();
-                _playerDualBlade.ApplyParryReward();
-            }
-        }
-
-        if (_playerParry.IsParrySucceeded) return;
-
-        if (_playerParry.IsParryWindowOver) _playerStateMachine.TryChangeState(GetGuardOrLocomotion());
-    }
-
-    private void PerformGuard()
-    {
-        _playerMovement.HoldPosition();
-    }
-
-    private void PerformSkill()
-    {
-        _playerMovement.HoldPosition();
-
-        if (_playerSkill.CheckSkillFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    // 이동은 쌍검 스킬이 정한 경로를 따르고, 입력으로는 움직이지 않는다
-    private void PerformDualBladeSkill()
-    {
-        _playerMovement.HoldPosition();
-        _playerDualBladeSkill.UpdateSkill();
-
-        if (_playerDualBladeSkill.CheckSkillFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    private void PerformWeaponSwitch()
-    {
-        _playerMovement.HoldPosition();
-
-        if (_playerDualBlade.CheckWeaponSwitchFinished())
-        {
-            _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-        }
-    }
-
-    private void PerformHit()
-    {
-        _playerMovement.HoldPosition();
-
-        if (_playerHit.CheckHitFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    private void PerformGuardBreak()
-    {
-        _playerMovement.HoldPosition();
-        _playerMovement.ApplyKnockback(_playerHit.GetGuardBreakKnockback());
-
-        if (_playerHit.CheckGuardBreakFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
-    }
-
-    private void PerformDead()
-    {
-        _playerMovement.HoldPosition();
-    }
-
-    // 일어나는 동안은 이동·행동 입력을 받지 않고, 클립이 끝나면 이동 상태로 돌아간다
-    private void PerformRevive()
-    {
-        _playerMovement.HoldPosition();
-
-        if (_playerHit.CheckReviveFinished()) _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+        _playerStateMachine.Tick();
     }
 }
