@@ -107,9 +107,6 @@ public class EliteParryable : MonoBehaviour, IParryable
 
         _rig.Attack.NotifyParried();
 
-        // 이미 날린 검기를 지운다.
-        _rig.ClearSwordWaves();
-
         if (!addsStack)
         {
             _proxy.Hide();
@@ -120,7 +117,7 @@ public class EliteParryable : MonoBehaviour, IParryable
             }
         }
 
-        // 그로기에 들어갈 때만 공격 모션을 끊는다.
+        // 그로기에 들어갈 때만 공격 모션과 효과·검기를 끊는다.
         if (result == ParryResult.Groggy)
         {
             _rig.InterruptAttack(false);

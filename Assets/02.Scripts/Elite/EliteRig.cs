@@ -137,7 +137,7 @@ public class EliteRig : MonoBehaviour
         CancelEffects();
     }
 
-    // 지금 재생 중인 공격 효과를 원거리 공격을 패링했을 때 바로 끈다.
+    // 지금 재생 중인 공격 효과를 바로 끈다. 사망과 그로기 진입 때만 쓴다.
     public void StopAttackVfx()
     {
         if (Attack != null)

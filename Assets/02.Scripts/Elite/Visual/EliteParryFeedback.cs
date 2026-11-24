@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 원거리 공격(범위 효과·투사체)을 패링했을 때 "받아쳤다"는 느낌을 주는 연출. 근거리 낫 패링은 기존대로 패링 누적·경직 연출을 쓴다.
 // - 받아친 자리에서 엘리트 쪽으로 흙 파편·불씨가 튕겨 나가고, 짧고 날카로운 카메라 흔들림과 받아치는 소리가 난다.
-// - 범위 공격은 꺼진 땅 효과 자리에 흙먼지를 남기고, 엘리트가 뒤로 밀리며 움찔한다 (공격 모션은 끊지 않는다).
+// - 범위 공격은 땅 효과 자리에 흙먼지를 더하고, 엘리트가 뒤로 밀리며 움찔한다 (공격 모션과 효과는 끊지 않는다).
 // - 투사체는 엘리트가 멀리 있을 수 있어 엘리트는 움찔하지 않는다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteParryFeedback : MonoBehaviour
@@ -99,7 +99,7 @@ public class EliteParryFeedback : MonoBehaviour
         }
     }
 
-    // 꺼진 땅 효과 자리에 흙먼지를 남겨, 효과가 그냥 사라진 것처럼 보이지 않게 한다. 빔은 받아친 자리에 남긴다.
+    // 받아친 땅 효과 자리에 흙먼지를 더한다. 빔은 받아친 자리에 남긴다.
     private void PlayResidualDust(EliteAttackData attack, Vector3 parryPoint)
     {
         if (_residualDustVfx == null || attack == null)
