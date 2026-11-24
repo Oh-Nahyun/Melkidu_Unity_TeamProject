@@ -168,6 +168,13 @@ public class PlayerController : MonoBehaviour
 
     private void OnAttackDown()
     {
+        // 연격 중에 누른 공격은 버리지 않고 기억했다가 연격이 끝나는 순간 잇는다
+        if (_playerStateMachine.CurrentState == PlayerState.ComboAttack)
+        {
+            _playerCombat.BufferAttackPress();
+            return;
+        }
+
         if (_playerStateMachine.CurrentState != PlayerState.Locomotion) return;
 
         _playerCombat.BeginAttackPress();
@@ -186,7 +193,11 @@ public class PlayerController : MonoBehaviour
 
     private void OnAttackUp()
     {
-        if (!_playerCombat.IsPressing) return;
+        if (!_playerCombat.IsPressing)
+        {
+            if (_playerStateMachine.CurrentState == PlayerState.ComboAttack) _playerCombat.BufferAttackRelease();
+            return;
+        }
 
         PlayerState nextPlayerState = _playerCombat.EndAttackPress() switch
         {
@@ -268,9 +279,18 @@ public class PlayerController : MonoBehaviour
         _playerTargeting.ToggleLockOn(_playerCamera.Forward);
     }
 
+    // 공격 상태가 끝난 뒤 블렌드 중인 클립의 종료 이벤트는 무시한다
     private void OnAttackEnded()
     {
+        if (!IsAttackingState()) return;
+
         _playerStateMachine.TryChangeState(PlayerState.Locomotion);
+
+        // 연격 중에 미리 눌러 둔 공격이 있으면 바로 다음 연격으로 잇는다. 누르는 중이면 PlayerCombat이 누름을 이어서 시작한다
+        if (_playerCombat.ConsumeBufferedPress() == BufferedAttackPress.ComboAttack)
+        {
+            _playerStateMachine.TryChangeState(PlayerState.ComboAttack);
+        }
     }
 
     // 공격 상태가 끝난 뒤 블렌드 중인 클립의 이벤트는 무시한다
@@ -278,6 +298,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!IsAttackingState()) return;
 
+        _playerCombat.DiscardBufferedPress();
         int hitEnemyCount = _playerCombat.PerformHit(_playerDualBlade.IsDualBladeMode);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
     }

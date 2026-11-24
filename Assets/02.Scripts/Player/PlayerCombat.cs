@@ -10,6 +10,14 @@ public enum PlayerAttackType
     ChargeAttack
 }
 
+// 연격 중에 미리 누른 공격 입력을 연격이 끝나는 순간 어떻게 처리할지
+public enum BufferedAttackPress
+{
+    None,
+    ComboAttack,
+    Holding
+}
+
 // 타격 이벤트 1회에 적용하는 판정 범위와 피해
 [Serializable]
 public struct AttackHitData
@@ -72,6 +80,9 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float _nextComboLimitTime = 0.4f;
     [SerializeField] private int _maxComboIndex = 4;
 
+    [Tooltip("연격이 끝나기 전 이 시간(초) 안에 눌렀다 뗀 공격은 버리지 않고, 연격이 끝나는 순간 다음 연격으로 잇는다")]
+    [SerializeField] private float _attackBufferDuration = 0.25f;
+
     [Header("강공격 설정값")]
     [SerializeField] private float _attackDecisionTime = 0.2f;
     [SerializeField] private float _chargeReadyTime = 0.5f;
@@ -114,6 +125,12 @@ public class PlayerCombat : MonoBehaviour
     private float _pressStartTime;
     private Coroutine _attackHeldRoutine;
 
+    // 연격 중에 미리 누른 공격 입력
+    private bool _hasBufferedPress;
+    private bool _isBufferedPressReleased;
+    private float _bufferedPressTime;
+    private float _bufferedReleaseTime;
+
     // 공격 판정
     private const int MaxHitTargets = 16;
     private const int HitMask = (1 << Layers.Enemy) | (1 << Layers.Destructible);
@@ -141,11 +158,63 @@ public class PlayerCombat : MonoBehaviour
 
     public void BeginAttackPress()
     {
+        _hasBufferedPress = false;
+        StartPress(Time.time);
+    }
+
+    // 누름을 시작한다. 강공격 준비 판정은 누른 시각 기준이라, 이미 지난 만큼 기다리는 시간을 줄인다
+    private void StartPress(float pressStartTime)
+    {
         _isPressing = true;
-        _pressStartTime = Time.time;
+        _pressStartTime = pressStartTime;
 
         StopAttackHeldRoutine();
-        _attackHeldRoutine = StartCoroutine(AttackHeldRoutine());
+        float waitTime = Mathf.Max(0f, _attackDecisionTime - (Time.time - pressStartTime));
+        _attackHeldRoutine = StartCoroutine(AttackHeldRoutine(waitTime));
+    }
+
+    // 연격 중에 누른 공격을 기억한다
+    public void BufferAttackPress()
+    {
+        _hasBufferedPress = true;
+        _isBufferedPressReleased = false;
+        _bufferedPressTime = Time.time;
+    }
+
+    // 타격 순간 그 전에 기억한 입력을 지운다. 이번 공격을 위해 누른 연타가 다음 타로 이어지지 않고, 타격 뒤에 누른 입력만 남는다
+    public void DiscardBufferedPress()
+    {
+        _hasBufferedPress = false;
+    }
+
+    public void BufferAttackRelease()
+    {
+        if (!_hasBufferedPress) return;
+
+        _isBufferedPressReleased = true;
+        _bufferedReleaseTime = Time.time;
+    }
+
+    // 연격이 끝난 순간 기억한 공격을 꺼낸다.
+    // 아직 누르는 중이면 원래 누른 시각부터 누름을 이어서 시작해, 떼거나 오래 누를 때 기존 연격·강공격 흐름을 탄다
+    public BufferedAttackPress ConsumeBufferedPress()
+    {
+        if (!_hasBufferedPress) return BufferedAttackPress.None;
+
+        _hasBufferedPress = false;
+
+        if (!_isBufferedPressReleased)
+        {
+            StartPress(_bufferedPressTime);
+            return BufferedAttackPress.Holding;
+        }
+
+        if (Time.time - _bufferedPressTime > _attackBufferDuration) return BufferedAttackPress.None;
+        if (_bufferedReleaseTime - _bufferedPressTime >= _attackDecisionTime) return BufferedAttackPress.None;
+
+        // 지금 누른 것으로 보고 연격을 시작해, 방금 끝난 공격의 다음 타로 이어지게 한다
+        _pressStartTime = Time.time;
+        return BufferedAttackPress.ComboAttack;
     }
 
     public PlayerAttackType EndAttackPress()
@@ -167,6 +236,7 @@ public class PlayerCombat : MonoBehaviour
     public void StartComboAttack()
     {
         _isChargeAttack = false;
+        _hasBufferedPress = false;
 
         // 1. 콤보 공격 제한 시간 체크 및 갱신
         float elapsed = _pressStartTime - _lastAttackTime;
@@ -181,9 +251,9 @@ public class PlayerCombat : MonoBehaviour
     // ==========================
     // 2. 플레이어 차징 준비
     // ==========================
-    private IEnumerator AttackHeldRoutine()
+    private IEnumerator AttackHeldRoutine(float waitTime)
     {
-        yield return new WaitForSeconds(_attackDecisionTime);
+        yield return new WaitForSeconds(waitTime);
 
         _attackHeldRoutine = null;
         AttackHeldEvent?.Invoke();
@@ -349,5 +419,6 @@ public class PlayerCombat : MonoBehaviour
         _lastAttackTime = float.NegativeInfinity;
         _currentComboIndex = FirstComboIndex;
         _isChargeAttack = false;
+        _hasBufferedPress = false;
     }
 }
