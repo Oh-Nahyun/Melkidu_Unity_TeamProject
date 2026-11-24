@@ -77,6 +77,12 @@ public class NormalMonsterStat : ScriptableObject
     [SerializeField, Min(0f)]
     private float _parryPushDistance = 1.5f;
 
+    // AttackManager.PushAround가 거리에 비례해 넉백 시작을 늦춘다. 반경 끝의 몬스터는 이 시간 뒤에 밀린다.
+    // 밀쳐내기 파형(VFX_NormalMonsterPushWave)의 링 크기 곡선을 바꾸면 이 값도 맞춘다. 0이면 모두 바로 밀린다.
+    [Tooltip("밀쳐내기 파형이 반경 끝에 닿는 시간 (초). 파형이 닿는 순간 밀리도록 거리에 비례해 넉백을 늦춘다")]
+    [SerializeField, Min(0f)]
+    private float _parryPushWaveArrivalTime = 0.2f;
+
     [Tooltip("주변 몬스터에게도 패링 효과(밀쳐내기만, 그로기 없음)를 적용할지 여부")]
     [SerializeField]
     private bool _parryAffectsNearbyEnemies = true;
@@ -165,6 +171,7 @@ public class NormalMonsterStat : ScriptableObject
     public float ParryGroggyDuration => _parryGroggyDuration;
     public float ParryPushRadius => _parryPushRadius;
     public float ParryPushDistance => _parryPushDistance;
+    public float ParryPushWaveArrivalTime => _parryPushWaveArrivalTime;
     public bool ParryAffectsNearbyEnemies => _parryAffectsNearbyEnemies;
 
     public float HitStaggerDuration => _hitStaggerDuration;

@@ -40,6 +40,21 @@ public class NormalMonsterAI : MonoBehaviour
     // 사망음을 내는 컴포넌트. 없으면 소리 없이 죽는다.
     private NormalMonsterDeathSound _deathSound;
 
+    // 넉백 소리를 내는 컴포넌트. 없으면 소리 없이 밀려난다.
+    private NormalMonsterKnockbackSound _knockbackSound;
+
+    // 넉백 연출(몸 섬광·흙먼지)을 내는 컴포넌트. 없으면 연출 없이 밀려난다.
+    private NormalMonsterKnockbackEffect _knockbackEffect;
+
+    // 소환 지점에서 청록 빛기둥을 솟게 하는 컴포넌트. 없으면 기둥 없이 등장한다.
+    private NormalMonsterSpawnPillar _spawnPillar;
+
+    // 밀쳐내기 파형이 이 몬스터에 닿을 때까지 기다리는 밀쳐내기. NotifyPushed가 넣고 Update가 시각이 되면 넉백한다.
+    private bool _hasPendingPush;
+    private Vector3 _pendingPushDirection;
+    private float _pendingPushDistance;
+    private float _pendingPushTime;
+
     // 소환 모션이 끝난 뒤 공격하지 않고 기다리는 시간(초). 스폰한 쪽(BattleZone)이 넣는다. 기본 0.
     private float _postSpawnAttackDelay;
 
@@ -200,6 +215,33 @@ public class NormalMonsterAI : MonoBehaviour
         }
     }
 
+    // 넉백 소리를 낸다. Knockback 상태가 밀려나기를 (다시) 시작할 때 호출한다.
+    public void PlayKnockbackSound()
+    {
+        if (_knockbackSound != null)
+        {
+            _knockbackSound.Play();
+        }
+    }
+
+    // 넉백 연출을 시작한다. Knockback 상태가 direction 쪽으로 밀려나기를 (다시) 시작할 때 호출한다.
+    public void PlayKnockbackEffect(Vector3 direction)
+    {
+        if (_knockbackEffect != null)
+        {
+            _knockbackEffect.Play(direction);
+        }
+    }
+
+    // 소환 지점에서 빛기둥을 솟게 한다. Spawn 상태가 들어갈 때 호출한다.
+    public void PlaySpawnPillar()
+    {
+        if (_spawnPillar != null)
+        {
+            _spawnPillar.Play();
+        }
+    }
+
     private void Awake()
     {
         _monster = GetComponent<NormalMonster>();
@@ -210,6 +252,9 @@ public class NormalMonsterAI : MonoBehaviour
         _parryStack = GetComponent<ParryStack>();
         _waveMember = GetComponent<WaveMember>();
         _deathSound = GetComponent<NormalMonsterDeathSound>();
+        _knockbackSound = GetComponent<NormalMonsterKnockbackSound>();
+        _knockbackEffect = GetComponent<NormalMonsterKnockbackEffect>();
+        _spawnPillar = GetComponent<NormalMonsterSpawnPillar>();
 
         // 상태 인스턴스는 여기서 한 번만 만들고, 풀에서 다시 꺼내도 재사용한다.
         _stateMachine = new NormalMonsterStateMachine();
@@ -239,6 +284,7 @@ public class NormalMonsterAI : MonoBehaviour
         // 이전 생애의 공격 금지 설정이 남지 않게 한다. 스폰한 쪽이 꺼낸 뒤 다시 넣는다.
         _postSpawnAttackDelay = 0f;
         _attackBlockedUntil = 0f;
+        _hasPendingPush = false;
 
         TryRegisterToAttackManager();
     }
@@ -246,6 +292,7 @@ public class NormalMonsterAI : MonoBehaviour
     private void OnDisable()
     {
         _isInitialStatePending = false;
+        _hasPendingPush = false;
         _stateMachine.Clear();
 
         // 풀로 돌아가면 토큰·대기열·슬롯을 모두 반납한다. 관리자가 먼저 파괴됐으면 할 일이 없다.
@@ -274,6 +321,7 @@ public class NormalMonsterAI : MonoBehaviour
         }
 
         ApplyForcedTransitions();
+        UpdatePendingPush();
         _stateMachine.Tick(Time.deltaTime);
     }
 
@@ -395,14 +443,38 @@ public class NormalMonsterAI : MonoBehaviour
     }
 
     // 다른 잡몹이 패링당해 주변으로 밀려났다고 알린다. AttackManager.PushAround가 호출한다.
-    // 기존 Knockback 상태로 direction 쪽으로 distance(m)만큼 밀려난다. 피해는 없다.
-    // 사망·소환·그로기 중이면 밀리지 않는다(NotifyDamaged와 같은 우선순위).
-    public void NotifyPushed(Vector3 direction, float distance)
+    // delay(초) 뒤, 밀쳐내기 파형이 이 몬스터에 닿는 순간 기존 Knockback 상태로 direction 쪽으로 distance(m)만큼 밀려난다. 피해는 없다.
+    // 사망·소환·그로기 중이면 밀리지 않는다(NotifyDamaged와 같은 우선순위). 기다리는 사이 그렇게 되어도 밀리지 않는다.
+    // 기다리는 중에 또 밀쳐지면 새 밀쳐내기로 바꾼다.
+    public void NotifyPushed(Vector3 direction, float distance, float delay)
     {
         if (ApplyForcedTransitions())
             return;
 
-        StartKnockback(direction, distance);
+        if (delay <= 0f)
+        {
+            _hasPendingPush = false;
+            StartKnockback(direction, distance);
+            return;
+        }
+
+        _hasPendingPush = true;
+        _pendingPushDirection = direction;
+        _pendingPushDistance = distance;
+        _pendingPushTime = Time.time + delay;
+    }
+
+    // 기다리던 밀쳐내기의 시각이 되면 넉백한다. 그사이 사망·소환·그로기가 되었으면 버린다.
+    private void UpdatePendingPush()
+    {
+        if (!_hasPendingPush || Time.time < _pendingPushTime)
+            return;
+
+        _hasPendingPush = false;
+        if (ApplyForcedTransitions())
+            return;
+
+        StartKnockback(_pendingPushDirection, _pendingPushDistance);
     }
 
     private void TryRegisterToAttackManager()

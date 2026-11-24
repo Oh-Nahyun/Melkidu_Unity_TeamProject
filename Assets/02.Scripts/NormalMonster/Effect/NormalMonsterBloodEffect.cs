@@ -35,7 +35,7 @@ public class NormalMonsterBloodEffect : MonoBehaviour
 
     [Tooltip("죽는 일격일 때 피 양 배율")]
     [SerializeField, Min(0f)]
-    private float _killMultiplier = 2.5f;
+    private float _killMultiplier = 1.8f;
 
     private NormalMonsterBloodSpray _spray;
 
@@ -52,7 +52,7 @@ public class NormalMonsterBloodEffect : MonoBehaviour
         }
     }
 
-    // 맞은 자리에서 피를 뿜는다. 죽는 일격이면 더 많이 뿜는다.
+    // 맞은 자리에서 피를 뿜는다. 죽는 일격이면 더 많이 뿜고, 사방으로도 뿜는다.
     public void Spray(in DamageInfo damageInfo, bool isKill)
     {
         if (_spray == null)
@@ -71,6 +71,20 @@ public class NormalMonsterBloodEffect : MonoBehaviour
         Vector3 direction = (-toMonster + Vector3.up * _upwardBias).normalized;
 
         _spray.Spray(GetSurfacePoint(damageInfo.HitPoint, toMonster), direction, GetAmount(damageInfo, isKill));
+
+        // 죽는 일격이면 몸 가운데에서 사방으로 한 번 더 크게 뿜는다.
+        if (isKill)
+        {
+            _spray.SprayDeath(GetBodyCenter());
+        }
+    }
+
+    // 몸 충돌체 가운데를 최소 높이 이상으로 올린 점. 충돌체가 없으면 최소 높이의 몬스터 중심이다.
+    private Vector3 GetBodyCenter()
+    {
+        Vector3 center = _bodyCollider != null ? _bodyCollider.bounds.center : transform.position;
+        center.y = Mathf.Max(center.y, transform.TransformPoint(Vector3.up * _minSprayHeight).y);
+        return center;
     }
 
     // 맞은 위치를 최소 높이 이상으로 올리고, 몸 충돌체 표면으로 옮긴 뒤 몸 안쪽(공격 방향)으로 조금 당긴다.
