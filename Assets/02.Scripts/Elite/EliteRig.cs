@@ -132,15 +132,7 @@ public class EliteRig : MonoBehaviour
 
     public void EndEffects()
     {
-        if (WeaponGlow != null)
-        {
-            WeaponGlow.Off();
-        }
-
-        if (Turn != null)
-        {
-            Turn.CancelTurn();
-        }
+        CancelEffects();
     }
 
     // 지금 재생 중인 공격 효과를 원거리 공격을 패링했을 때 바로 끈다.
