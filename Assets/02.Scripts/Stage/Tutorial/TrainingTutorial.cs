@@ -10,7 +10,7 @@ using UnityEngine;
 // - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
 // - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
 // - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다
-// 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 · 쌍검 게이지 이벤트를 받아 진행도를 센다.
+// 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 이벤트를 받아 진행도를 센다.
 public class TrainingTutorial : MonoBehaviour
 {
     public enum Step
@@ -138,9 +138,6 @@ public class TrainingTutorial : MonoBehaviour
             _parry.ParriedEvent += HandleParried;
         }
 
-        if (_dualBlade != null)
-            _dualBlade.GaugeChangedEvent += HandleGaugeChanged;
-
         if (_dummy != null)
         {
             _dummy.Damaged += HandleDummyDamaged;
@@ -165,9 +162,6 @@ public class TrainingTutorial : MonoBehaviour
             _parry.GuardHitEvent -= HandleGuardHit;
             _parry.ParriedEvent -= HandleParried;
         }
-
-        if (_dualBlade != null)
-            _dualBlade.GaugeChangedEvent -= HandleGaugeChanged;
 
         if (_dummy != null)
         {
@@ -386,23 +380,12 @@ public class TrainingTutorial : MonoBehaviour
             case Step.Run:
                 text = $"{_progress:0.0} / {goal:0} 초";
                 break;
-            case Step.Parry:
-                text = $"{Mathf.FloorToInt(_progress)} / {Mathf.RoundToInt(goal)}    쌍검 게이지 {GetGaugeText()}";
-                break;
-            case Step.WeaponSwitch:
-                text = $"쌍검 게이지 {GetGaugeText()}";
-                break;
             default:
                 text = $"{Mathf.FloorToInt(_progress)} / {Mathf.RoundToInt(goal)}";
                 break;
         }
 
         _prompt.SetProgress(text, goal > 0f ? _progress / goal : 1f);
-    }
-
-    private string GetGaugeText()
-    {
-        return _dualBlade != null ? $"{_dualBlade.Gauge:0} / {_dualBlade.MaxGauge:0}" : "-";
     }
 
     private StepSetting GetSetting(Step step)
@@ -492,12 +475,6 @@ public class TrainingTutorial : MonoBehaviour
 
         if (_currentStep == Step.Skill && Time.unscaledTime - _skillPressedTime <= SkillHitWindow)
             AddProgress(Step.Skill, 1f);
-    }
-
-    private void HandleGaugeChanged(float gauge, float maxGauge)
-    {
-        if (_isRunning && _isStepActive && (_currentStep == Step.Parry || _currentStep == Step.WeaponSwitch))
-            UpdateProgressText();
     }
 
     // ---------------- 기본 문구 ----------------
