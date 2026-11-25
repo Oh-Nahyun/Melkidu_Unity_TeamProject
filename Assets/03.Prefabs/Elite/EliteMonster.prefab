@@ -4381,6 +4381,7 @@ MonoBehaviour:
   _minStrafeTime: 0.4
   _strafeMinDistance: 1.8
   _rageSpeedMultiplier: 1.25
+  _rageAttackCooldownMultiplier: 2
   _rageDuration: 10
 --- !u!114 &1913223565635578056
 MonoBehaviour:
@@ -4641,8 +4642,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteBgm
   _normalClip: {fileID: 8300000, guid: a7d8002984633544ba29cd794c5ce718, type: 3}
   _rageClip: {fileID: 8300000, guid: 5a7dc7847e59c664c80237cd58d8d422, type: 3}
-  _normalVolume: 1
-  _rageVolume: 1
+  _normalVolume: 0.1
+  _rageVolume: 0.1
   _output: {fileID: 7744561334799488101, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
   _fullVolumeDistance: 12
   _silentDistance: 20
