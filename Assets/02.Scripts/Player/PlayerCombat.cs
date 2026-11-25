@@ -80,8 +80,14 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float _nextComboLimitTime = 0.4f;
     [SerializeField] private int _maxComboIndex = 4;
 
-    [Tooltip("연격이 끝나기 전 이 시간(초) 안에 눌렀다 뗀 공격은 버리지 않고, 연격이 끝나는 순간 다음 연격으로 잇는다")]
-    [SerializeField] private float _attackBufferDuration = 0.25f;
+    [Tooltip("연격이 시작되고 이 시간(초)이 지난 뒤 누른 공격만 기억했다가, 연격이 끝나는 순간 다음 연격으로 잇는다. 그 전 입력은 지금 나가는 공격을 보고 손을 멈추는 동안의 연타로 보고 버린다")]
+    [SerializeField] private float _comboInputDelay = 0.2f;
+
+    [Tooltip("한손검 마지막 연격(피니시)이 끝난 뒤 이 시간(초) 동안은 새 연격을 시작하지 않는다. 이동·대시·패링은 바로 할 수 있다")]
+    [SerializeField] private float _oneHandFinisherRecoveryTime = 0.25f;
+
+    [Tooltip("쌍검 마지막 연격(피니시)이 끝난 뒤 이 시간(초) 동안은 새 연격을 시작하지 않는다. 이동·대시·패링은 바로 할 수 있다")]
+    [SerializeField] private float _dualBladeFinisherRecoveryTime = 0.15f;
 
     [Header("강공격 설정값")]
     [SerializeField] private float _attackDecisionTime = 0.2f;
@@ -120,6 +126,8 @@ public class PlayerCombat : MonoBehaviour
     // 연격
     private const int FirstComboIndex = 0;
     private float _lastAttackTime;
+    private float _comboAttackStartTime;
+    private bool _isDualBladeCombo;
     private int _currentComboIndex;
     private bool _isPressing;
     private float _pressStartTime;
@@ -143,6 +151,14 @@ public class PlayerCombat : MonoBehaviour
     public bool IsPressing => _isPressing;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
 
+    // 마지막으로 한 공격이 연격의 마지막 타(피니시)인지
+    private bool IsFinisherAttack => !_isChargeAttack && _currentComboIndex == _maxComboIndex - 1;
+
+    // 피니시가 끝난 뒤 새 연격을 시작할 수 없는 후딜 시간 중인지
+    private bool IsFinisherRecovering => IsFinisherAttack && Time.time < _lastAttackTime + FinisherRecoveryTime;
+
+    private float FinisherRecoveryTime => _isDualBladeCombo ? _dualBladeFinisherRecoveryTime : _oneHandFinisherRecoveryTime;
+
     // 강공격 준비가 끝나, 지금 손을 떼면 강공격이 나가는 상태인지
     public bool IsChargeReady => _isPressing && Time.time - _pressStartTime >= _attackDecisionTime + _chargeReadyTime;
 
@@ -158,6 +174,8 @@ public class PlayerCombat : MonoBehaviour
 
     public void BeginAttackPress()
     {
+        if (IsFinisherRecovering) return;
+
         _hasBufferedPress = false;
         StartPress(Time.time);
     }
@@ -173,18 +191,16 @@ public class PlayerCombat : MonoBehaviour
         _attackHeldRoutine = StartCoroutine(AttackHeldRoutine(waitTime));
     }
 
-    // 연격 중에 누른 공격을 기억한다
+    // 연격 중에 누른 공격을 기억한다. 연격이 시작된 직후 반응 유예 시간 안의 입력은 버린다.
+    // 피니시 중에는 기억하지 않아, 피니시가 끝나자마자 1타가 이어지지 않게 한다
     public void BufferAttackPress()
     {
+        if (IsFinisherAttack) return;
+        if (Time.time - _comboAttackStartTime < _comboInputDelay) return;
+
         _hasBufferedPress = true;
         _isBufferedPressReleased = false;
         _bufferedPressTime = Time.time;
-    }
-
-    // 타격 순간 그 전에 기억한 입력을 지운다. 이번 공격을 위해 누른 연타가 다음 타로 이어지지 않고, 타격 뒤에 누른 입력만 남는다
-    public void DiscardBufferedPress()
-    {
-        _hasBufferedPress = false;
     }
 
     public void BufferAttackRelease()
@@ -209,7 +225,6 @@ public class PlayerCombat : MonoBehaviour
             return BufferedAttackPress.Holding;
         }
 
-        if (Time.time - _bufferedPressTime > _attackBufferDuration) return BufferedAttackPress.None;
         if (_bufferedReleaseTime - _bufferedPressTime >= _attackDecisionTime) return BufferedAttackPress.None;
 
         // 지금 누른 것으로 보고 연격을 시작해, 방금 끝난 공격의 다음 타로 이어지게 한다
@@ -233,10 +248,12 @@ public class PlayerCombat : MonoBehaviour
     // ==========================
     // 1. 플레이어 연격
     // ==========================
-    public void StartComboAttack()
+    public void StartComboAttack(bool isDualBlade)
     {
         _isChargeAttack = false;
         _hasBufferedPress = false;
+        _comboAttackStartTime = Time.time;
+        _isDualBladeCombo = isDualBlade;
 
         // 1. 콤보 공격 제한 시간 체크 및 갱신
         float elapsed = _pressStartTime - _lastAttackTime;

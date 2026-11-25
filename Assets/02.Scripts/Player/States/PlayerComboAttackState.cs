@@ -7,7 +7,7 @@ public class PlayerComboAttackState : PlayerStateBase
 
     public override void Enter()
     {
-        _context.PlayerCombat.StartComboAttack();
+        _context.PlayerCombat.StartComboAttack(_context.PlayerDualBlade.IsDualBladeMode);
         _context.PlayerMovement.BeginAttackRotation();
     }
 

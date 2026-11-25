@@ -298,7 +298,6 @@ public class PlayerController : MonoBehaviour
     {
         if (!IsAttackingState()) return;
 
-        _playerCombat.DiscardBufferedPress();
         int hitEnemyCount = _playerCombat.PerformHit(_playerDualBlade.IsDualBladeMode);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
     }
