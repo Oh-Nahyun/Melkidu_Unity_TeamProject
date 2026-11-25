@@ -4245,6 +4245,7 @@ GameObject:
   - component: {fileID: 7784343938957149069}
   - component: {fileID: 1469509150599718506}
   - component: {fileID: 46609282812445322}
+  - component: {fileID: 4666584754398312799}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4381,6 +4382,7 @@ MonoBehaviour:
   _minStrafeTime: 0.4
   _strafeMinDistance: 1.8
   _rageSpeedMultiplier: 1.25
+  _rageAttackCooldownMultiplier: 2
   _rageDuration: 10
 --- !u!114 &1913223565635578056
 MonoBehaviour:
@@ -4396,15 +4398,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttack
   _attacks:
   - {fileID: 11400000, guid: 13b1581613bcee44fa3bd24876353dfc, type: 2}
-  - {fileID: 11400000, guid: 81b0de935510b4b46a9dfb855a4281e3, type: 2}
   - {fileID: 11400000, guid: ba0aee2d4636af14985a66186fc7e0b8, type: 2}
-  - {fileID: 11400000, guid: 4cfa4c6a524ec5b49865ebbab043d8a2, type: 2}
-  - {fileID: 11400000, guid: f3be87968bc605249bb588ec319fa6fe, type: 2}
   - {fileID: 11400000, guid: 1278ff53bb590ad418b0440da4b2eab1, type: 2}
   - {fileID: 11400000, guid: a96b7e7edf7519142add39570912f8ea, type: 2}
   - {fileID: 11400000, guid: 69c9bce3367246a4892827f2e0cc1aa9, type: 2}
   - {fileID: 11400000, guid: 694e67f2c1697a240917921f05758348, type: 2}
   - {fileID: 11400000, guid: 2c781d653cf75b74992d764c439c956e, type: 2}
+  - {fileID: 11400000, guid: e01d2cfd0b0916740a1f59d669933f5a, type: 2}
   - {fileID: 11400000, guid: b0ca607708f1ac1478f010789b13a6fe, type: 2}
   _targetMask:
     serializedVersion: 2
@@ -4557,11 +4557,11 @@ MonoBehaviour:
   _redAttackWarningCue: {fileID: 11400000, guid: 5a6535da96050e54a835708b61977256, type: 2}
   _attackWarningCue: {fileID: 11400000, guid: 00c325bfb0bde254684dd24e02c7daf2, type: 2}
   _swordWaveFlyCue: {fileID: 11400000, guid: 09c646a3730b9f64589526088dcadf80, type: 2}
+  _projectileFadeOutTime: 0.35
   _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
   _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
   _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
   _groggyHitCue: {fileID: 11400000, guid: 2feb6e98183d387448ee21823c4612db, type: 2}
-  _parryDeflectCue: {fileID: 11400000, guid: 4b5bf5db23dec3442904acb1c8f5a14c, type: 2}
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
   _deathCue: {fileID: 11400000, guid: 1e87afe2bb8b7bd49a43e531f773027f, type: 2}
@@ -4610,10 +4610,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb3c6c3b72aafe34aad112ddcb4b0981, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRageAura
-  _auraPrefab: {fileID: 2059560799579066299, guid: 16e635f0c87d2e8428cb0355adf80e13, type: 3}
-  _radius: 0.75
-  _localOffset: {x: 0, y: -1, z: 0}
+  _auraPrefab: {fileID: 6599285672140566525, guid: 16e635f0c87d2e8428cb0355adf80e13, type: 3}
+  _localOffset: {x: 0, y: 0, z: 0}
   _followBone: {fileID: 5711163672075380608}
+  _bodyRenderer: {fileID: 4039509040199404167}
+  _shellRenderers:
+  - {fileID: 4039509040199404167}
+  - {fileID: 438696144057091679}
 --- !u!114 &5491797646185416756
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4642,8 +4645,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteBgm
   _normalClip: {fileID: 8300000, guid: a7d8002984633544ba29cd794c5ce718, type: 3}
   _rageClip: {fileID: 8300000, guid: 5a7dc7847e59c664c80237cd58d8d422, type: 3}
-  _normalVolume: 1
-  _rageVolume: 1
+  _normalVolume: 0.3
+  _rageVolume: 0.3
   _output: {fileID: 7744561334799488101, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
   _fullVolumeDistance: 12
   _silentDistance: 20
@@ -4717,9 +4720,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRoarPulse
   _shockwavePrefab: {fileID: 4222334453022288, guid: fe9b2fbc84e864d44b500c3f7d6cf52e, type: 3}
-  _startDelay: 0
-  _pulseCount: 3
-  _pulseInterval: 0.35
+  _startFrame: 14
+  _endFrame: 54
+  _pulseCount: 6
   _focusHeight: 1.5
   _firstPulseFeedback: {fileID: 11400000, guid: f60d769f1a13c9d4dab15cdf58353183, type: 2}
   _pulseFeedback: {fileID: 11400000, guid: 1a000828eb4fa0c48ae12611efcef0f6, type: 2}
@@ -4771,6 +4774,25 @@ MonoBehaviour:
     ReleaseShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
     ReleaseShakeStrength: 1
     ReleaseTime: 3
+--- !u!114 &4666584754398312799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9554e870d9539d4c9342db06c9c4dfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteRageCinematic
+  _blendInDuration: 0.7
+  _blendOutDuration: 0.7
+  _cameraDistance: 4.5
+  _cameraHeight: 1.2
+  _lookHeight: 1.6
+  _cameraYaw: 30
+  _fieldOfView: 40
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0

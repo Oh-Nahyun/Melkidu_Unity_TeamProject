@@ -35,6 +35,9 @@ public class EliteRig : MonoBehaviour
     public EliteRoarPulse RoarPulse { get; private set; }
     public EliteParryFeedback ParryFeedback { get; private set; }
 
+    // 없으면 격노 컷신 없이 바로 표효한다.
+    public EliteRageCinematic RageCinematic { get; private set; }
+
     public float SizeScale => transform.lossyScale.y;
 
     public bool IsDead { get; private set; }
@@ -62,6 +65,7 @@ public class EliteRig : MonoBehaviour
         RageAura = GetComponent<EliteRageAura>();
         RoarPulse = GetComponent<EliteRoarPulse>();
         ParryFeedback = GetComponent<EliteParryFeedback>();
+        RageCinematic = GetComponent<EliteRageCinematic>();
     }
 
     private void OnDestroy()
@@ -168,7 +172,7 @@ public class EliteRig : MonoBehaviour
 
         if (Sound != null)
         {
-            Sound.PlaySwordWave(wave.transform);
+            Sound.PlaySwordWave(wave, attack);
         }
 
         return wave;

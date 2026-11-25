@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: 
   _shape: 6
-  _damage: 25
+  _damage: 30
   _distance: 1.8
   _radius: 5
   _height: 1.1
@@ -32,6 +32,8 @@ MonoBehaviour:
   _finisherDelay: 0
   _swingCue: {fileID: 0}
   _impactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+  _projectileFlyCue: {fileID: 0}
+  _projectileHitCue: {fileID: 0}
   _cameraShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
   _cameraShakeStrength: 1
   _elementVfx: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}

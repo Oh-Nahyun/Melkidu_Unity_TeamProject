@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
-  m_Name: Cue_Elite_GroggyRecover
+  m_Name: Cue_Elite_JumpSlam
   m_EditorClassIdentifier: Assembly-CSharp::SoundCue
   _clips:
-  - {fileID: 8300000, guid: 0d0baee2de1062d4280be48015291f27, type: 3}
+  - {fileID: 8300000, guid: ba2ea0746c8ea5c41abc29cf447a00e5, type: 3}
   _category: 3
   _volume: 0.9
-  _pitchRange: {x: 1, y: 1}
+  _pitchRange: {x: 0.95, y: 1.05}
   _spatialBlend: 1
   _minDistance: 2
-  _maxDistance: 30
-  _priority: 64
+  _maxDistance: 40
+  _priority: 80
   _maxInstances: 1
-  _cooldown: 0.5
+  _cooldown: 0.1
   _loop: 0

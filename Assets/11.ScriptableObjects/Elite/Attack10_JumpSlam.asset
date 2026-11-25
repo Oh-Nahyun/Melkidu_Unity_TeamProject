@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack10
   _shape: 2
-  _damage: 35
+  _damage: 30
   _distance: 0
   _radius: 3.5
   _height: 1
@@ -24,14 +24,16 @@ MonoBehaviour:
   _parryable: 1
   _isHeavy: 0
   _useInNormal: 1
-  _useInRage: 1
+  _useInRage: 0
   _minUseDistance: 0
   _maxUseDistance: 4
   _knockback: 3
   _finisher: {fileID: 0}
   _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
-  _impactCue: {fileID: 11400000, guid: 4446ce07927bf0c49937cc41ecd75330, type: 2}
+  _impactCue: {fileID: 11400000, guid: 4594ee74f57ad9a41b1a2e287e0e282a, type: 2}
+  _projectileFlyCue: {fileID: 0}
+  _projectileHitCue: {fileID: 0}
   _cameraShake: {fileID: 11400000, guid: 3ec3030dc9dfc8b47b78f6d0dfd56510, type: 2}
   _cameraShakeStrength: 1
   _elementVfx: {fileID: 8719263370430895187, guid: c7ebe9341e13e2e448481a1a5b7a89bf, type: 3}
@@ -46,4 +48,5 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
   _projectileDelay: 0
+  _contactDelays: []
   _releasesSwordWave: 0
