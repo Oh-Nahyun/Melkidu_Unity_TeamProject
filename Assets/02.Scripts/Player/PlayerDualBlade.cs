@@ -85,7 +85,7 @@ public class PlayerDualBlade : MonoBehaviour
         _weaponSocketR.SetActive(!_isDualBladeMode);
         _weaponSocketL.SetActive(_isDualBladeMode);
         _weaponSocketRDualBlade.SetActive(_isDualBladeMode);
-        _playerAnimation.SetAnimatorControllerOfWeaponMode(_isDualBladeMode);
+        if (!_isDualBladeMode) _playerAnimation.SetAnimatorControllerOfWeaponMode(false);
         _playerAnimation.PlayWeaponSwitchAnimation(_isDualBladeMode);
     }
 
@@ -99,6 +99,7 @@ public class PlayerDualBlade : MonoBehaviour
         if (isPlaying)
         {
             _hasEnteredWeaponSwitch = true;
+            if (_isDualBladeMode && !_playerAnimation.IsInTransition()) _playerAnimation.SetAnimatorControllerOfWeaponMode(true);
             return false;
         }
 
@@ -108,6 +109,7 @@ public class PlayerDualBlade : MonoBehaviour
     public void EndWeaponSwitch()
     {
         _hasEnteredWeaponSwitch = false;
+        _playerAnimation.SetAnimatorControllerOfWeaponMode(_isDualBladeMode);
 
         if (IsDualBladeMode) _currentDualBladeTime = _initialDualBladeTime;
     }

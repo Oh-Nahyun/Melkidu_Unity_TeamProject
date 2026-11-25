@@ -249,6 +249,11 @@ public class PlayerAnimation : MonoBehaviour
         return IsPlayingTag(tagHash, BaseLayerIndex);
     }
 
+    public bool IsInTransition()
+    {
+        return _animator.IsInTransition(BaseLayerIndex);
+    }
+
     // 상체 레이어(무기 복귀 등 이동 중에 상체만 재생하는 동작)에서 해당 태그 스테이트를 재생 중인지
     public bool IsPlayingUpperBodyTag(int tagHash)
     {
