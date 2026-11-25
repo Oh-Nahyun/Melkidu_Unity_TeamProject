@@ -6,6 +6,7 @@ using UnityEngine;
 //   플레이어가 죽어 구역을 다시 시작해도 정화할 때까지는 틀지 않는다
 // - 엘리트 전투 음악(EliteBgmPlayer, 엘리트 담당 코드)이 들리는 동안에도 끈다. 엘리트 코드는 고치지 않고 AudioSource 볼륨만 읽는다
 // - 보스 음악: 보스가 나타나면(BattleZone.OnBossAppeared) 첫 등장 연출(BossIntroCinematic)이 끝난 뒤 시작한다.
+//   1페이즈가 끝나 보스가 쓰러지면(BossHealth.Phase1Defeated) 잠깐 멈추고, 일어나 2페이즈 전투를 시작하면(BossController.Phase2CombatStarted) 다시 튼다.
 //   보스를 처치하면 줄여 끄고 정화 뒤 숲소리로 돌아간다. 플레이어가 죽어 구역이 되돌려지면(OnZoneReset) 끄고, 다시 나타나면 다시 튼다
 //   보스 코드는 고치지 않고 BattleZone 이벤트와 연출 재생 여부만 읽는다
 // - 부엉이는 숲소리가 나올 때만, 플레이어 주변 아무 방향 먼 곳(기본 25~40m) 높은 곳에서 3D로 운다
@@ -57,6 +58,9 @@ public class NightAmbience : MonoBehaviour
     [Tooltip("보스를 처치하거나 구역이 되돌려질 때 보스 음악이 줄어드는 시간 (초)")]
     [SerializeField, Min(0f)] private float _bossFadeOutTime = 3f;
 
+    [Tooltip("1페이즈가 끝나 보스 음악을 잠깐 멈출 때 줄어드는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _bossPauseFadeTime = 1f;
+
     [Header("엘리트 음악")]
     [Tooltip("엘리트 음악 볼륨이 이보다 커지면 숲소리를 끈다")]
     [SerializeField, Range(0f, 1f)] private float _eliteStartVolume = 0.05f;
@@ -83,6 +87,9 @@ public class NightAmbience : MonoBehaviour
     private WaveStartArea[] _waveStartAreas;
     private BattleZone[] _battleZones;
     private GameObject _boss;
+    private BossHealth _bossHealth;
+    private BossController _bossController;
+    private bool _isBossMusicPaused;
     private float _bossAppearTime;
     private Track _currentTrack;
     private bool _isInBattle;
@@ -148,6 +155,8 @@ public class NightAmbience : MonoBehaviour
     // SoundManager는 씬을 넘어 남으므로, 이 씬을 나갈 때 음악을 줄여 끈다
     private void OnDestroy()
     {
+        ReleaseBoss();
+
         if (_currentTrack != Track.None && SoundManager.Instance != null)
             SoundManager.Instance.StopBGM(_fadeOutTime);
     }
@@ -165,7 +174,7 @@ public class NightAmbience : MonoBehaviour
     private Track GetWantedTrack()
     {
         bool isBossReady = _boss != null && Time.unscaledTime >= _bossAppearTime + BossMusicDelay;
-        if (isBossReady && _bossMusic != null && !IsBossIntroPlaying())
+        if (isBossReady && _bossMusic != null && !_isBossMusicPaused && !IsBossIntroPlaying())
             return Track.Boss;
 
         if (!_isInBattle && !_isEliteMusicPlaying && _forestLoop != null)
@@ -219,7 +228,10 @@ public class NightAmbience : MonoBehaviour
         if (_currentTrack == Track.None)
             return;
 
-        float fadeTime = _currentTrack == Track.Boss ? _bossFadeOutTime : _stopFadeTime;
+        float fadeTime = _stopFadeTime;
+        if (_currentTrack == Track.Boss)
+            fadeTime = _isBossMusicPaused ? _bossPauseFadeTime : _bossFadeOutTime;
+
         SoundManager.Instance.StopBGM(fadeTime);
         _currentTrack = Track.None;
         _canPlayTime = Mathf.Max(_canPlayTime, Time.unscaledTime + fadeTime + RestartMargin);
@@ -244,19 +256,54 @@ public class NightAmbience : MonoBehaviour
 
     private void HandleBossAppeared(GameObject boss)
     {
+        ReleaseBoss();
         _boss = boss;
         _bossAppearTime = Time.unscaledTime;
+
+        _bossHealth = boss.GetComponentInChildren<BossHealth>();
+        if (_bossHealth != null)
+            _bossHealth.Phase1Defeated += HandleBossPhase1Defeated;
+
+        _bossController = boss.GetComponentInChildren<BossController>();
+        if (_bossController != null)
+            _bossController.Phase2CombatStarted += HandleBossPhase2CombatStarted;
     }
 
     private void HandleBossDefeated(GameObject boss)
     {
-        _boss = null;
+        ReleaseBoss();
     }
 
     // 플레이어가 죽어 구역이 되돌려지면 보스가 사라지므로 보스 음악을 끈다. 다시 들어가 보스가 나타나면 다시 튼다
     private void HandleZoneReset()
     {
+        ReleaseBoss();
+    }
+
+    // 1페이즈가 끝나 쓰러진 동안은 음악을 멈춘다
+    private void HandleBossPhase1Defeated()
+    {
+        _isBossMusicPaused = true;
+    }
+
+    // 일어나 2페이즈 전투를 시작하면 다시 튼다 (처음부터)
+    private void HandleBossPhase2CombatStarted()
+    {
+        _isBossMusicPaused = false;
+    }
+
+    private void ReleaseBoss()
+    {
+        if (_bossHealth != null)
+            _bossHealth.Phase1Defeated -= HandleBossPhase1Defeated;
+
+        if (_bossController != null)
+            _bossController.Phase2CombatStarted -= HandleBossPhase2CombatStarted;
+
         _boss = null;
+        _bossHealth = null;
+        _bossController = null;
+        _isBossMusicPaused = false;
     }
 
     // ---------------- 엘리트 음악 ----------------
