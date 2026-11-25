@@ -6,12 +6,16 @@ public class EliteAttackSelector
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
 
+    // 격노 쿨다운 배율의 하한. 0이면 나눗셈이 불가능하므로 최소값으로 보정한다.
+    private const float MinRageAttackCooldownMultiplier = 0.01f;
+
     private readonly EliteRig _rig;
     private readonly float _attackCooldown;
     private readonly float _attackEntryTimeout;
     private readonly float _telegraphDuration;
     private readonly float _telegraphCancelRange;
     private readonly float _rageTelegraphMultiplier;
+    private readonly float _rageAttackCooldownMultiplier;
 
     private readonly List<int> _candidates = new List<int>();
 
@@ -35,7 +39,8 @@ public class EliteAttackSelector
         : _telegraphCancelRange;
 
     public EliteAttackSelector(EliteRig rig, float attackCooldown, float attackEntryTimeout,
-        float telegraphDuration, float telegraphCancelRange, float rageTelegraphMultiplier)
+        float telegraphDuration, float telegraphCancelRange, float rageTelegraphMultiplier,
+        float rageAttackCooldownMultiplier)
     {
         _rig = rig;
         _attackCooldown = attackCooldown;
@@ -43,6 +48,7 @@ public class EliteAttackSelector
         _telegraphDuration = telegraphDuration;
         _telegraphCancelRange = telegraphCancelRange;
         _rageTelegraphMultiplier = rageTelegraphMultiplier;
+        _rageAttackCooldownMultiplier = Mathf.Max(MinRageAttackCooldownMultiplier, rageAttackCooldownMultiplier);
     }
 
     public bool HasUsableAttack(float distance, bool isRaging)
@@ -98,7 +104,7 @@ public class EliteAttackSelector
         _attackEntered = false;
     }
 
-    public bool TickAttack()
+    public bool TickAttack(bool isRaging)
     {
         if (_rig.Animator == null)
         {
@@ -118,7 +124,7 @@ public class EliteAttackSelector
             if (Time.time - _attackEnterTime >= _attackEntryTimeout)
             {
                 Debug.LogWarning("[EliteAttackSelector] 공격 상태로 진입하지 못했습니다.");
-                EndAttack();
+                EndAttack(isRaging);
                 return true;
             }
 
@@ -127,17 +133,19 @@ public class EliteAttackSelector
 
         if (stateInfo.shortNameHash == LocomotionHash)
         {
-            EndAttack();
+            EndAttack(isRaging);
             return true;
         }
 
         return false;
     }
 
-    public void EndAttack()
+    // 격노 중에는 배율로 나눈 쿨다운을 둔다. 배율이 클수록 다음 공격이 빨라진다.
+    public void EndAttack(bool isRaging)
     {
         _rig.EndEffects();
-        _nextAttackTime = Time.time + _attackCooldown;
+        float multiplier = isRaging ? _rageAttackCooldownMultiplier : 1f;
+        _nextAttackTime = Time.time + Mathf.Max(0f, _attackCooldown) / multiplier;
     }
 
     public void SetCooldown(float duration)

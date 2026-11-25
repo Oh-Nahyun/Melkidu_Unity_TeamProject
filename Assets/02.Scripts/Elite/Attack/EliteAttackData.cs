@@ -70,6 +70,12 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("판정이 열릴 때 판정 중심에서 내는 충격음 (내려찍기 등). 비우면 소리를 내지 않는다.")]
     [SerializeField] private SoundCue _impactCue;
 
+    [Tooltip("투사체가 날아가는 동안 따라다니는 반복 소리 (돌 굴러가는 소리 등). 비우면 엘리트의 기본 검기 비행음을 쓴다.")]
+    [SerializeField] private SoundCue _projectileFlyCue;
+
+    [Tooltip("투사체가 대상·벽에 맞거나 사거리 끝에 닿거나 받아쳐져 사라질 때 그 자리에서 내는 소리 (돌 박살 등). 비우면 소리를 내지 않는다.")]
+    [SerializeField] private SoundCue _projectileHitCue;
+
     // 카메라 흔들림
     [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 판정 중심에서 일으킬 카메라 흔들림 (CS_Light / CS_Medium / CS_Heavy). 마무리 타격으로 쓰이면 마무리 효과 시점에 흔든다. 비우면 흔들지 않는다.")]
     [SerializeField] private CameraShakePreset _cameraShake;
@@ -151,6 +157,8 @@ public class EliteAttackData : ScriptableObject
     public float MaxUseDistance => _maxUseDistance;
     public SoundCue SwingCue => _swingCue;
     public SoundCue ImpactCue => _impactCue;
+    public SoundCue ProjectileFlyCue => _projectileFlyCue;
+    public SoundCue ProjectileHitCue => _projectileHitCue;
     public CameraShakePreset CameraShake => _cameraShake;
     public float CameraShakeStrength => _cameraShakeStrength;
     public GameObject ElementVfx => _elementVfx;

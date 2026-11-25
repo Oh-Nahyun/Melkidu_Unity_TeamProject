@@ -76,7 +76,7 @@ public class EliteParryFeedback : MonoBehaviour
         PlayDeflect(position);
     }
 
-    // 받아친 자리에서 엘리트 쪽으로 파편이 튕겨 나가고, 소리와 흔들림이 난다.
+    // 받아친 자리에서 엘리트 쪽으로 파편이 튕겨 나가고 화면이 흔들린다.
     private void PlayDeflect(Vector3 position)
     {
         Vector3 toElite = transform.position - position;
@@ -87,11 +87,6 @@ public class EliteParryFeedback : MonoBehaviour
 
         float sizeScale = _rig.SizeScale;
         EliteVfx.SpawnParticle(_deflectVfx, position, rotation, VfxLifetime, _deflectVfxScale * sizeScale);
-
-        if (_rig.Sound != null)
-        {
-            _rig.Sound.PlayParryDeflect(position);
-        }
 
         if (_cameraShake != null)
         {

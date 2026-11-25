@@ -1,21 +1,21 @@
-using System.Collections;
 using UnityEngine;
 
 // 격노 포효 때 머리 높이에서 포효 파동을 몇 번 내보내고, 파동마다 화면 반응을 낸다.
+// 표효 애니메이션 프레임에 맞춰 _startFrame ~ _endFrame 구간에 파동을 고르게 나눠 낸다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteRoarPulse : MonoBehaviour
 {
     [Tooltip("포효 파동 프리팹 (VFX_EliteRoarShockwave)")]
     [SerializeField] private EliteRoarShockwave _shockwavePrefab;
 
-    [Tooltip("포효 시작 뒤 첫 파동까지 기다리는 시간(초). 입을 벌리는 순간에 맞춘다")]
-    [SerializeField, Min(0f)] private float _startDelay = 0f;
+    [Tooltip("첫 파동을 내는 표효 클립 프레임. 웅크림이 끝나고 포효를 시작하는 순간")]
+    [SerializeField, Min(0f)] private float _startFrame = 14f;
+
+    [Tooltip("포효가 끝나는 표효 클립 프레임. 파동은 이 프레임 전에 모두 나간다")]
+    [SerializeField, Min(0f)] private float _endFrame = 54f;
 
     [Tooltip("파동 횟수")]
-    [SerializeField, Min(1)] private int _pulseCount = 3;
-
-    [Tooltip("파동 사이 간격(초)")]
-    [SerializeField, Min(0f)] private float _pulseInterval = 0.35f;
+    [SerializeField, Min(1)] private int _pulseCount = 6;
 
     [Tooltip("파동 중심 높이(m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다")]
     [SerializeField, Min(0f)] private float _focusHeight = 1.5f;
@@ -28,7 +28,8 @@ public class EliteRoarPulse : MonoBehaviour
     [SerializeField] private FeedbackPreset _pulseFeedback;
 
     private EliteRig _rig;
-    private Coroutine _pulseRoutine;
+    private bool _isPlaying;
+    private int _spawnedCount;
 
     private void Awake()
     {
@@ -46,40 +47,41 @@ public class EliteRoarPulse : MonoBehaviour
         Stop();
     }
 
+    // 표효를 시작할 때 부른다. 실제 파동은 Tick이 표효 프레임에 맞춰 낸다.
     public void Play()
     {
-        if (_shockwavePrefab == null)
-            return;
-
-        Stop();
-        _pulseRoutine = StartCoroutine(PulseRoutine());
+        _isPlaying = _shockwavePrefab != null;
+        _spawnedCount = 0;
     }
 
     public void Stop()
     {
-        if (_pulseRoutine == null)
-            return;
-
-        StopCoroutine(_pulseRoutine);
-        _pulseRoutine = null;
+        _isPlaying = false;
     }
 
-    private IEnumerator PulseRoutine()
+    // clipFrame: 표효 클립의 현재 프레임
+    public void Tick(float clipFrame)
     {
-        if (_startDelay > 0f)
-        {
-            yield return new WaitForSeconds(_startDelay);
-        }
+        if (!_isPlaying)
+            return;
 
-        var wait = new WaitForSeconds(_pulseInterval);
-        for (int i = 0; i < _pulseCount; i++)
+        while (_spawnedCount < _pulseCount && clipFrame >= GetPulseFrame(_spawnedCount))
         {
             Vector3 focus = SpawnShockwave();
-            PlayFeedback(i == 0 ? _firstPulseFeedback : _pulseFeedback, focus);
-            yield return wait;
+            PlayFeedback(_spawnedCount == 0 ? _firstPulseFeedback : _pulseFeedback, focus);
+            _spawnedCount++;
         }
 
-        _pulseRoutine = null;
+        if (_spawnedCount >= _pulseCount)
+        {
+            _isPlaying = false;
+        }
+    }
+
+    private float GetPulseFrame(int index)
+    {
+        float interval = Mathf.Max(0f, _endFrame - _startFrame) / _pulseCount;
+        return _startFrame + interval * index;
     }
 
     private Vector3 SpawnShockwave()

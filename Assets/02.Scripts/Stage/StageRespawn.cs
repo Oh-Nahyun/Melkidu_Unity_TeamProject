@@ -9,6 +9,7 @@ using UnityEngine;
 // - 아직 어느 구역에도 들어가지 않았으면 게임을 시작한 위치에서 되살린다
 // 사망 화면(UI_DeathScreen)이 있으면 그것을 띄우고, 플레이어가 키를 눌러 화면이 불타 가려졌을 때 되살린다. 없으면 바로 되살린다.
 // 되살리기(체력·상태·애니메이션 초기화)는 PlayerController.Revive가 한다.
+// 이어하기로 시작하면 StageProgress가 저장된 정화 구역을 RestoreCleared로 넣고, 마지막 구역 입구로 플레이어를 옮긴다(PlaceAtEntrance).
 // 씬에 하나만 둔다.
 public class StageRespawn : MonoBehaviour
 {
@@ -90,6 +91,30 @@ public class StageRespawn : MonoBehaviour
 
         _startPosition = _playerHealth.transform.position;
         _startRotation = _playerHealth.transform.rotation;
+    }
+
+    // 이어하기: 저장에서 정화한 구역을 넣는다. 마지막에 넣은 구역이 지금 구역이 되어, 죽으면 그 구역 입구에서 되살아난다
+    public void RestoreCleared(WaveStartArea area)
+    {
+        if (area == null)
+            return;
+
+        _clearedAreas.Add(area);
+        _currentArea = area;
+    }
+
+    // 플레이어를 구역 입구(재시작 위치, 지면 위)로 옮긴다. 살아 있는 상태 그대로 옮기기만 한다
+    public void PlaceAtEntrance(WaveStartArea area)
+    {
+        if (area == null || area.Zone == null || _playerHealth == null)
+            return;
+
+        PlayerMovement movement = _playerHealth.GetComponent<PlayerMovement>();
+        if (movement == null)
+            return;
+
+        Transform point = area.Zone.SpawnPoint;
+        movement.Teleport(FindGroundPosition(point.position), point.rotation);
     }
 
     private void HandleWaveStartRequested(WaveStartArea area)

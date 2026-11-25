@@ -34,6 +34,8 @@ public class PlayerMovement : MonoBehaviour
     // 움직임 관련 값
     private const float MoveInputThreshold = 0.01f; // 이동 최소 기준 값
     private const int EnemyMask = 1 << Layers.Enemy;
+    private const int MaxNearbyEnemies = 16;
+    private readonly Collider[] _nearbyEnemies = new Collider[MaxNearbyEnemies];
     private float _moveSpeed;   // 현재 이동 속도
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
@@ -103,6 +105,13 @@ public class PlayerMovement : MonoBehaviour
         _attackRotationRemaining = _attackRotationDuration;
     }
 
+    // 몸을 바로 카메라 방향으로 돌린다. 대시처럼 첫 프레임부터 클립 방향과 이동 방향이 맞아야 하는 동작에 쓴다
+    public void FaceCameraForward()
+    {
+        transform.rotation = _playerCamera.ForwardRotation;
+        _attackRotationRemaining = 0f;
+    }
+
     public void ApplyRootMotion(Vector3 deltaPosition)
     {
         deltaPosition.y = 0f;
@@ -125,6 +134,13 @@ public class PlayerMovement : MonoBehaviour
         _finalPosition += displacement;
     }
 
+    // 코드가 정한 이동량을 수평으로 더한다 (거리가 정해진 대시 등)
+    public void ApplyDisplacement(Vector3 displacement)
+    {
+        displacement.y = 0f;
+        _finalPosition += displacement;
+    }
+
     // 공격 전진이 적을 비껴 미끄러지며 지나치지 않도록, 진행 방향의 적 앞에서 이동을 줄인다
     public void ApplyAttackRootMotion(Vector3 deltaPosition)
     {
@@ -136,20 +152,54 @@ public class PlayerMovement : MonoBehaviour
             Vector3 direction = deltaPosition / distance;
             Vector3 origin = transform.position + _characterController.center;
 
-            bool isEnemyAhead = Physics.SphereCast(
-                origin,
-                _characterController.radius,
-                direction,
-                out RaycastHit hit,
-                distance + _attackStopDistance,
-                EnemyMask,
-                QueryTriggerInteraction.Ignore
-            );
+            if (IsEnemyCloseAhead(origin, direction))
+            {
+                deltaPosition = Vector3.zero;
+            }
+            else
+            {
+                bool isEnemyAhead = Physics.SphereCast(
+                    origin,
+                    _characterController.radius,
+                    direction,
+                    out RaycastHit hit,
+                    distance + _attackStopDistance,
+                    EnemyMask,
+                    QueryTriggerInteraction.Ignore
+                );
 
-            if (isEnemyAhead) deltaPosition = direction * Mathf.Max(0f, hit.distance - _attackStopDistance);
+                if (isEnemyAhead) deltaPosition = direction * Mathf.Max(0f, hit.distance - _attackStopDistance);
+            }
         }
 
         _finalPosition += deltaPosition;
+    }
+
+    // SphereCast는 출발할 때 이미 겹쳐 있는 콜라이더를 찾지 못하므로, 멈출 거리 안에 붙어 있는 적이 진행 방향 앞쪽에 있는지 따로 본다
+    private bool IsEnemyCloseAhead(Vector3 origin, Vector3 direction)
+    {
+        int count = Physics.OverlapSphereNonAlloc(
+            origin,
+            _characterController.radius + _attackStopDistance,
+            _nearbyEnemies,
+            EnemyMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider enemy = _nearbyEnemies[i];
+
+            // 몸 중심이 적 콜라이더 안까지 들어가 있으면 가장 가까운 점이 중심 자신이 되므로 적의 중심으로 방향을 본다
+            Vector3 toEnemy = enemy.ClosestPoint(origin) - origin;
+            toEnemy.y = 0f;
+            if (toEnemy.sqrMagnitude <= Mathf.Epsilon) toEnemy = enemy.bounds.center - origin;
+            toEnemy.y = 0f;
+
+            if (Vector3.Dot(toEnemy, direction) > 0f) return true;
+        }
+
+        return false;
     }
 
     private void ApplyGravity()

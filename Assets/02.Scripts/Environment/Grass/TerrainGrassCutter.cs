@@ -72,15 +72,13 @@ public class TerrainGrassCutter : MonoBehaviour
     // 비워 두면 같은 오브젝트나 씬의 활성 지형을 쓴다
     [SerializeField] private Terrain _terrain;
 
-    // 비워 두면 씬에서 찾는다. 공격 방향과 타격 이벤트를 여기서 가져온다
+    // 비워 두면 씬에서 찾는다. 연격·강공격·스킬이 판정한 범위를 여기서 받는다
     [SerializeField] private PlayerCombat _playerCombat;
 
     [SerializeField] private BurnPair[] _burnPairs;
 
     [Header("베는 범위")]
-    // 플레이어 앞쪽으로 판정 중심을 미는 거리 (m)
-    [SerializeField] private float _cutForwardOffset = 1f;
-
+    // 공격 판정 범위가 이보다 작아도 최소 이만큼은 벤다 (연격처럼 판정이 좁은 공격도 풀이 시원하게 베이도록)
     [SerializeField] private float _cutRadius = 1.8f;
 
     [SerializeField, Range(0f, 360f)] private float _cutAngle = 160f;
@@ -114,7 +112,6 @@ public class TerrainGrassCutter : MonoBehaviour
     private TerrainData _sourceData;
     private TerrainData _runtimeData;
     private TerrainCollider _terrainCollider;
-    private PlayerAnimationEventReceiver _attackEvents;
     private MaterialPropertyBlock _propertyBlock;
 
     private TreeInstance[] _instances;
@@ -168,18 +165,23 @@ public class TerrainGrassCutter : MonoBehaviour
         BuildPrototypeMap();
         BuildGrid();
         CreateBurnPools();
-
-        if (_playerCombat != null) _attackEvents = _playerCombat.GetComponentInChildren<PlayerAnimationEventReceiver>();
     }
 
     private void OnEnable()
     {
-        if (_attackEvents != null) _attackEvents.AttackHitEvent += OnAttackHit;
+        if (_playerCombat == null) return;
+
+        _playerCombat.HitAreaEvent += OnHitArea;
+        _playerCombat.HitPathEvent += OnHitPath;
     }
 
     private void OnDisable()
     {
-        if (_attackEvents != null) _attackEvents.AttackHitEvent -= OnAttackHit;
+        if (_playerCombat != null)
+        {
+            _playerCombat.HitAreaEvent -= OnHitArea;
+            _playerCombat.HitPathEvent -= OnHitPath;
+        }
 
         FinishAll();
         ApplyCuts();
@@ -207,22 +209,82 @@ public class TerrainGrassCutter : MonoBehaviour
         _runtimeData = null;
     }
 
-    private void OnAttackHit()
+    // 연격·강공격·한손검 스킬처럼 한 지점을 중심으로 판정한 공격
+    private void OnHitArea(Vector3 attackerPosition, Vector3 groundCenter, Vector3 forward, float radius, float angle)
     {
-        Transform attacker = _playerCombat.transform;
-        Cut(attacker.position, attacker.forward, _cutRadius, _cutAngle, _cutForwardOffset);
+        CutArea(attackerPosition, groundCenter, forward, Mathf.Max(radius, _cutRadius), Mathf.Max(angle, _cutAngle));
+    }
+
+    // 쌍검 스킬 돌진처럼 지나간 길을 따라 판정한 공격
+    private void OnHitPath(Vector3 groundFrom, Vector3 groundTo, float radius)
+    {
+        CutAlong(groundFrom, groundTo, radius);
     }
 
     // origin에서 forward 쪽 부채꼴 안의 풀을 벤다. 벤 수를 돌려준다.
     // 다른 공격(스킬·적 공격 등)에서 범위를 직접 넘겨 부를 수도 있다
     public int Cut(Vector3 origin, Vector3 forward, float radius, float angle, float forwardOffset)
     {
+        forward.y = 0f;
+        forward = forward.sqrMagnitude > Mathf.Epsilon ? forward.normalized : Vector3.forward;
+
+        return CutArea(origin, origin + forward * forwardOffset, forward, radius, angle);
+    }
+
+    // from에서 to까지 지나간 길 양옆 radius 안의 풀을 벤다. 벤 수를 돌려준다
+    public int CutAlong(Vector3 from, Vector3 to, float radius)
+    {
+        if (_instances == null) return 0;
+
+        float pathX = to.x - from.x;
+        float pathZ = to.z - from.z;
+        float lengthSqr = pathX * pathX + pathZ * pathZ;
+        float radiusSqr = radius * radius;
+        float now = Time.time;
+
+        GetCell(Mathf.Min(from.x, to.x) - radius, Mathf.Min(from.z, to.z) - radius, out int minX, out int minZ);
+        GetCell(Mathf.Max(from.x, to.x) + radius, Mathf.Max(from.z, to.z) + radius, out int maxX, out int maxZ);
+
+        int cutCount = 0;
+
+        for (int z = minZ; z <= maxZ; z++)
+        {
+            for (int x = minX; x <= maxX; x++)
+            {
+                int cell = z * _cellCountX + x;
+
+                for (int k = _cellStart[cell]; k < _cellStart[cell + 1]; k++)
+                {
+                    int index = _cellItems[k];
+                    if (_isClaimed[index]) continue;
+
+                    Vector3 grass = _worldPositions[index];
+                    if (Mathf.Abs(grass.y - from.y) > _cutHeightRange) continue;
+
+                    // 길 위에서 풀과 가장 가까운 점까지의 거리
+                    float t = lengthSqr > Mathf.Epsilon ? Mathf.Clamp01(((grass.x - from.x) * pathX + (grass.z - from.z) * pathZ) / lengthSqr) : 0f;
+                    float dx = grass.x - (from.x + pathX * t);
+                    float dz = grass.z - (from.z + pathZ * t);
+                    if (dx * dx + dz * dz > radiusSqr) continue;
+
+                    // 돌진은 프레임마다 짧게 나눠 들어오므로 지나간 순서는 프레임이 맞춰 준다
+                    ClaimCut(index, now + UnityEngine.Random.Range(0f, _sweepJitter));
+                    cutCount++;
+                }
+            }
+        }
+
+        return CompleteCut(to, cutCount);
+    }
+
+    // origin(공격자 위치)에서 본 forward 쪽 각도 안이면서 center에서 radius 안인 풀을 벤다
+    private int CutArea(Vector3 origin, Vector3 center, Vector3 forward, float radius, float angle)
+    {
         if (_instances == null) return 0;
 
         forward.y = 0f;
         forward = forward.sqrMagnitude > Mathf.Epsilon ? forward.normalized : Vector3.forward;
 
-        Vector3 center = origin + forward * forwardOffset;
         float radiusSqr = radius * radius;
         float halfAngle = Mathf.Min(angle, FullCircleAngle) * 0.5f;
         bool isRightToLeft = NextSweepIsRightToLeft();
@@ -255,20 +317,31 @@ public class TerrainGrassCutter : MonoBehaviour
                     float signedAngle = GetSignedAngle(origin, forward, grass);
                     if (Mathf.Abs(signedAngle) > halfAngle) continue;
 
-                    _isClaimed[index] = true;
-                    _pendingCuts.Add(
-                        new PendingCut
-                        {
-                            Index = index,
-                            Pair = _pairOfPrototype[_instances[index].prototypeIndex],
-                            StartTime = now + GetSweepDelay(signedAngle, halfAngle, isRightToLeft)
-                        }
-                    );
+                    ClaimCut(index, now + GetSweepDelay(signedAngle, halfAngle, isRightToLeft));
                     cutCount++;
                 }
             }
         }
 
+        return CompleteCut(center, cutCount);
+    }
+
+    // 풀을 베기로 정하고, startTime에 칼이 지나가면 지형에서 지운다
+    private void ClaimCut(int index, float startTime)
+    {
+        _isClaimed[index] = true;
+        _pendingCuts.Add(
+            new PendingCut
+            {
+                Index = index,
+                Pair = _pairOfPrototype[_instances[index].prototypeIndex],
+                StartTime = startTime
+            }
+        );
+    }
+
+    private int CompleteCut(Vector3 center, int cutCount)
+    {
         if (cutCount == 0) return 0;
 
         CutCount += cutCount;

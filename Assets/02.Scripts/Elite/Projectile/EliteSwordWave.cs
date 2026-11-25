@@ -42,6 +42,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
     private LayerMask _obstacleMask;
     private Vector3 _direction;
     private GameObject _hitVfx;
+    private SoundCue _hitCue;
 
     private float _vfxScale = 1f;
     private bool _pierce;
@@ -128,6 +129,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
         _direction = transform.forward;
         _hitVfx = attack.ProjectileHitVfx;
+        _hitCue = attack.ProjectileHitCue;
         _vfxScale = attack.VfxScale * sizeScale;
         _pierce = attack.ProjectilePierce;
         _ignoresDashInvincibility = attack.IsHeavy;
@@ -250,6 +252,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
                 _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
         }
 
+        PlayHitSound();
         ReleaseVisual(true);
         gameObject.SetActive(false);
         Destroy(gameObject);
@@ -294,8 +297,18 @@ public class EliteSwordWave : MonoBehaviour, IParryable
     {
         EliteVfx.SpawnParticle(
             _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+        PlayHitSound();
         ReleaseVisual(isImpact);
         Destroy(gameObject);
+    }
+
+    // 투사체가 사라지는 자리에서 명중음을 낸다.
+    private void PlayHitSound()
+    {
+        if (_hitCue != null && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.Play(_hitCue, transform.position);
+        }
     }
 
     // 초승달 검기 외형은 판정과 함께 지우지 않고 떼어 내 사라지는 연출을 마저 하게 한다.
