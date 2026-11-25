@@ -6,7 +6,6 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     // 컴포넌트
     private PlayerAnimation _playerAnimation;
     private PlayerMovement _playerMovement;
-    private PlayerDash _playerDash;
     private Transform _playerRoot;
     private Animator _animator;
 
@@ -21,7 +20,6 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     {
         _playerAnimation = GetComponentInParent<PlayerAnimation>();
         _playerMovement = GetComponentInParent<PlayerMovement>();
-        _playerDash = GetComponentInParent<PlayerDash>();
         _playerRoot = _playerAnimation.transform;
         _animator = GetComponent<Animator>();
     }
@@ -30,16 +28,17 @@ public class PlayerAnimationRootMotion : MonoBehaviour
     {
         _playerRoot.rotation *= _animator.deltaRotation;
 
+        // 대시 이동은 코드가 정한 거리로 처리한다. 대시로 넘어가는 중에도 이전 스테이트(공격 등)의 루트모션을 더하지 않는다
+        bool isEnteringDash = _animator.IsInTransition(BaseLayerIndex)
+            && _animator.GetNextAnimatorStateInfo(BaseLayerIndex).tagHash == DashTagHash;
+        if (isEnteringDash) return;
+
         int tagHash = _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex).tagHash;
 
         // 스킬도 공격처럼 전진하되 적 앞에서 멈춘다
         if (tagHash == AttackTagHash || tagHash == SkillTagHash)
         {
             _playerMovement.ApplyAttackRootMotion(_animator.deltaPosition);
-        }
-        else if (tagHash == DashTagHash)
-        {
-            _playerMovement.ApplyRootMotion(_playerDash.RedirectRootMotion(_animator.deltaPosition));
         }
         // 일어나며 움직인 만큼 실제 위치도 옮겨야 끝난 뒤 몸이 원래 자리로 튕기지 않는다
         else if (tagHash == ReviveTagHash)
