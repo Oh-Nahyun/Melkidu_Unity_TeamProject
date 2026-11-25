@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 그로기 모션과 격노 전환. 그로기 종료 → 격노 컷신(카메라 이동) → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
@@ -26,6 +27,10 @@ public class EliteRageController
 
     // 격노 컷신·표효 중에만 존재하는 화면 연출. 표효가 끝나면 페이드 아웃 뒤 스스로 사라진다.
     private EliteRageLetterbox _letterbox;
+
+    // 표효 클립 전체 프레임 수. 처음 표효할 때 Animator에서 읽어 둔다(0 = 아직 모름).
+    private readonly List<AnimatorClipInfo> _clipInfos = new List<AnimatorClipInfo>();
+    private float _roarClipFrames;
 
     public bool IsRaging => _isRaging;
 
@@ -190,7 +195,7 @@ public class EliteRageController
 
         if (current.shortNameHash == RageHash)
         {
-            SetRoarProgress(current.normalizedTime);
+            UpdateRoarProgress(current.normalizedTime, false);
             return;
         }
 
@@ -199,9 +204,45 @@ public class EliteRageController
             AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
             if (next.shortNameHash == RageHash)
             {
-                SetRoarProgress(next.normalizedTime);
+                UpdateRoarProgress(next.normalizedTime, true);
             }
         }
+    }
+
+    private void UpdateRoarProgress(float progress, bool isNextState)
+    {
+        SetRoarProgress(progress);
+
+        if (_rig.RoarPulse == null)
+            return;
+
+        float clipFrames = GetRoarClipFrames(isNextState);
+        if (clipFrames > 0f)
+        {
+            _rig.RoarPulse.Tick(progress * clipFrames);
+        }
+    }
+
+    private float GetRoarClipFrames(bool isNextState)
+    {
+        if (_roarClipFrames > 0f)
+            return _roarClipFrames;
+
+        if (isNextState)
+        {
+            _rig.Animator.GetNextAnimatorClipInfo(0, _clipInfos);
+        }
+        else
+        {
+            _rig.Animator.GetCurrentAnimatorClipInfo(0, _clipInfos);
+        }
+
+        if (_clipInfos.Count == 0 || _clipInfos[0].clip == null)
+            return 0f;
+
+        AnimationClip clip = _clipInfos[0].clip;
+        _roarClipFrames = clip.length * clip.frameRate;
+        return _roarClipFrames;
     }
 
     private void SetRoarProgress(float progress)
@@ -235,6 +276,11 @@ public class EliteRageController
         }
 
         HideLetterbox();
+
+        if (_rig.RoarPulse != null)
+        {
+            _rig.RoarPulse.Stop();
+        }
 
         if (_rig.RageCinematic != null)
         {
