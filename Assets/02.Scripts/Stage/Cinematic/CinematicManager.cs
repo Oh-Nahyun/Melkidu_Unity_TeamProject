@@ -9,14 +9,20 @@ using UnityEngine.InputSystem;
 //   이것이 재생 중인 동안에는 줄 선 연출을 시작하지 않는다
 // - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud).
 //   여러 연출이 겹쳐도 마지막 연출이 끝날 때 한 번만 되돌린다
+//   숨기는 것은 HUD 층(정렬 순서 10~29: HUD 10 · 튜토리얼 20)의 화면 캔버스뿐이다.
+//   화면 효과(5) · 일시정지(30) · 사망(100) · 연출 레터박스(105 이상) 등은 그대로 둔다
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
 // - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
 //   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
-//   · 엘리트 격노 연출(EliteRageCinematic): RegisterExternal로 등록 (EliteIntroCinematicTrigger). 엘리트 담당이 맞출 예정
+//   · 엘리트 격노 연출(EliteRageCinematic)은 EliteIntroCinematicTrigger가 재생을 감지해 PlayImmediately로 대신 알린다. 엘리트 담당이 맞출 예정
 public class CinematicManager : MonoBehaviour
 {
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름
     private const string PlayerActionMapName = "Player";
+
+    // 연출 중 숨기는 HUD 층의 캔버스 정렬 순서 범위
+    private const int HudMinSortingOrder = 10;
+    private const int HudMaxSortingOrder = 29;
 
     private readonly Queue<ICinematic> _queue = new Queue<ICinematic>();
     private readonly List<ICinematic> _immediatePlaying = new List<ICinematic>();
@@ -197,12 +203,15 @@ public class CinematicManager : MonoBehaviour
         _hasDisabledInput = false;
     }
 
-    // 화면 위에 그리는 루트 캔버스 중 켜져 있는 것을 끄고 기억해 둔다
+    // 화면 위에 그리는 HUD 층 루트 캔버스 중 켜져 있는 것을 끄고 기억해 둔다
     private void HideHud()
     {
         foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
         {
             if (!canvas.isRootCanvas || !canvas.enabled || canvas.renderMode == RenderMode.WorldSpace)
+                continue;
+
+            if (canvas.sortingOrder < HudMinSortingOrder || canvas.sortingOrder > HudMaxSortingOrder)
                 continue;
 
             canvas.enabled = false;
