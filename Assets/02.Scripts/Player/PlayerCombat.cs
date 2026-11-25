@@ -145,10 +145,14 @@ public class PlayerCombat : MonoBehaviour
     private readonly Collider[] _hitColliders = new Collider[MaxHitTargets];
     private readonly List<IDamageable> _hitTargets = new List<IDamageable>(MaxHitTargets);
     private bool _isChargeAttack;
+    private bool _isHitTimingPassed;
 
     public event Action AttackHeldEvent;
 
     public bool IsPressing => _isPressing;
+
+    // 지금 하는 연격·강공격의 타격 시점이 지났는지. 지났으면 대시·패링·가드로 공격을 끊을 수 있다
+    public bool IsHitTimingPassed => _isHitTimingPassed;
     public bool IsComboTime => _lastAttackTime + _nextComboLimitTime > Time.time;
 
     // 마지막으로 한 공격이 연격의 마지막 타(피니시)인지
@@ -254,6 +258,7 @@ public class PlayerCombat : MonoBehaviour
         _hasBufferedPress = false;
         _comboAttackStartTime = Time.time;
         _isDualBladeCombo = isDualBlade;
+        _isHitTimingPassed = false;
 
         // 1. 콤보 공격 제한 시간 체크 및 갱신
         float elapsed = _pressStartTime - _lastAttackTime;
@@ -307,6 +312,7 @@ public class PlayerCombat : MonoBehaviour
     public void StartChargeAttack()
     {
         _isChargeAttack = true;
+        _isHitTimingPassed = false;
         _playerAnimation.PlayHeavyAttackAnimation();
     }
 
@@ -321,6 +327,8 @@ public class PlayerCombat : MonoBehaviour
     // 현재 공격의 판정 범위 안 대상에게 피해를 주고, 맞은 적(Enemy 레이어) 수를 돌려준다
     public int PerformHit(bool isDualBlade)
     {
+        _isHitTimingPassed = true;
+
         if (!TryGetCurrentHit(isDualBlade, out AttackHitData hit))
         {
             Debug.LogWarning($"[PlayerCombat] - {_currentComboIndex}타 판정 데이터가 없습니다.");

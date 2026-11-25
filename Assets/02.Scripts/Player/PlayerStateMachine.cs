@@ -48,10 +48,17 @@ public class PlayerStateMachine
 
     public bool TryChangeState(PlayerState nextState)
     {
-        if (!CanChange(_currentState, nextState)) return false;
+        if (!CanChange(_currentState, nextState) && !CanCurrentStateCancelTo(nextState)) return false;
 
         ChangeState(nextState);
         return true;
+    }
+
+    // 기본 규칙으로는 막혀 있어도, 현재 상태가 지금 끊고 넘어갈 수 있다고 답하면 허용한다 (예: 타격 뒤 공격 캔슬)
+    private bool CanCurrentStateCancelTo(PlayerState nextState)
+    {
+        PlayerStateBase state = _states[(int)_currentState];
+        return state != null && state.CanCancelTo(nextState);
     }
 
     // 이전 상태를 정리한 뒤 다음 상태를 시작한다
