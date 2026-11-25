@@ -169,9 +169,15 @@ public class StageClearSequence : MonoBehaviour
         ReleaseBoss();
     }
 
+    // 보스전 중에 죽어 구역이 되돌려지면, 사망 화면이 덮고 있는 동안(부활 직전) 고요한 밤으로 되돌린다.
+    // 2페이즈(핏빛 밤)에서 죽었을 때 부활한 뒤에도 붉은 하늘이 남았다가, 다시 보스가 나타날 때 갑자기 파래지지 않게 하기 위해서다
     private void HandleZoneReset()
     {
+        bool wasBossFight = _boss != null;
         ReleaseBoss();
+
+        if (wasBossFight && !IsCleared)
+            SetCalmImmediate();
     }
 
     // 가짜 사망: 쓰러져 있는 동안은 고요한 밤을 유지해 클리어한 것처럼 보이게 하고, 일어나 2페이즈 전투를 시작할 때 핏빛 밤으로 물든다

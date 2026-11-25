@@ -127,6 +127,7 @@ public class UI_VolumeRow : MonoBehaviour, IPointerEnterHandler
         _level = clamped;
         SoundSettings.SetLevel(_kind, _level);
         Refresh();
+        MenuSound.PlayMove();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
