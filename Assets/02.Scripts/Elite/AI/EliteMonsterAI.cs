@@ -111,6 +111,8 @@ public class EliteMonsterAI : MonoBehaviour
             _rig.Died -= OnDied;
             _rig.AttackInterrupted -= OnAttackInterrupted;
         }
+
+        _rageController?.CancelRoar();
     }
 
     private void Update()
@@ -145,6 +147,7 @@ public class EliteMonsterAI : MonoBehaviour
         _motor.StopMoving();
 
         _rageController.OnGroggyEnd();
+        _rageController.CancelRoar();
         enabled = false;
     }
 
@@ -302,7 +305,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_rageController.CanEnterRage)
         {
-            _rageController.EnterRage();
+            _rageController.EnterRage(Target);
             _state = State.Rage;
             return;
         }
