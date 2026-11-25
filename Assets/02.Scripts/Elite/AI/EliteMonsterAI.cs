@@ -53,13 +53,12 @@ public class EliteMonsterAI : MonoBehaviour
     [SerializeField] private float _strafeMinDistance = 1.8f;
 
     [Header("격노")]
+    [Tooltip("체력이 최대 체력의 이 비율 이하로 떨어지면 격노한다. 한 번 격노하면 죽을 때까지 유지된다.")]
+    [SerializeField, Range(0f, 1f)] private float _rageHealthRatio = 0.5f;
     [Tooltip("격노 중 이동 속도 배율")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
     [Tooltip("격노 중 공격 쿨다운 배율. 1 = 일반과 동일, 1.5 = 1.5배 빠르게, 0.5 = 0.5배 느리게.")]
     [SerializeField] private float _rageAttackCooldownMultiplier = 1f;
-    [Tooltip("격노가 유지되는 시간")]
-    [SerializeField] private float _rageDuration = 10f;
-    private bool _canRageAgain = true;
 
     private EliteRig _rig;
     private EliteMotor _motor;
@@ -90,9 +89,10 @@ public class EliteMonsterAI : MonoBehaviour
         _attackSelector = new EliteAttackSelector(
             _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
             _rageTelegraphMultiplier, _rageAttackCooldownMultiplier);
-        _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
+        _rageController = new EliteRageController(_rig, _rageSpeedMultiplier);
 
         if (_parryStack != null) _parryStack.GroggyChanged += OnGroggyChanged;
+        if (_rig.Damageable != null) _rig.Damageable.Damaged += OnDamaged;
         _rig.Died += OnDied;
         _rig.AttackInterrupted += OnAttackInterrupted;
     }
@@ -108,6 +108,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (_parryStack != null) _parryStack.GroggyChanged -= OnGroggyChanged;
         if (_rig != null)
         {
+            if (_rig.Damageable != null) _rig.Damageable.Damaged -= OnDamaged;
             _rig.Died -= OnDied;
             _rig.AttackInterrupted -= OnAttackInterrupted;
         }
@@ -120,7 +121,6 @@ public class EliteMonsterAI : MonoBehaviour
         _targetFinder.Update();
 
         if (_state == State.Dead) return;
-        _rageController.TickRageTimer();
         if (_state == State.Groggy) { _motor.StopMoving(); return; }
         if (_state == State.Rage) { if (_rageController.TickRoar()) _state = State.Chase; return; }
 
@@ -303,14 +303,43 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_state != State.Groggy) return;
 
-        if (_rageController.CanEnterRage)
+        // 그로기 중에 체력이 격노 기준 아래로 떨어졌으면 일어나자마자 격노한다.
+        if (ShouldEnterRage())
         {
-            _rageController.EnterRage(Target);
-            _state = State.Rage;
+            EnterRage();
             return;
         }
 
         _state = State.Chase;
+    }
+
+    // 체력이 격노 기준 아래로 떨어지면 하던 공격을 끊고 바로 격노한다. 그로기 중이면 그로기가 끝날 때 들어간다.
+    private void OnDamaged(DamageInfo damageInfo)
+    {
+        if (_state == State.Dead || _state == State.Groggy || _state == State.Rage) return;
+        if (!ShouldEnterRage()) return;
+
+        if (_state == State.Telegraph || _state == State.Attack)
+        {
+            _rig.InterruptAttack(false);
+        }
+
+        EnterRage();
+    }
+
+    // 맞아서 체력이 0이 된 경우는 바로 사망 처리되므로 격노하지 않는다.
+    private bool ShouldEnterRage()
+    {
+        EliteDamageable damageable = _rig.Damageable;
+        if (_rageController.IsRaging || damageable == null || damageable.Health <= 0f) return false;
+
+        return damageable.Health <= damageable.MaxHealth * _rageHealthRatio;
+    }
+
+    private void EnterRage()
+    {
+        _rageController.EnterRage(Target);
+        _state = State.Rage;
     }
 
     private void OnDrawGizmosSelected()
