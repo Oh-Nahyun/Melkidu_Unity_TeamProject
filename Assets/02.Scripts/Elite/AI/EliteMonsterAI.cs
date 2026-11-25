@@ -55,6 +55,8 @@ public class EliteMonsterAI : MonoBehaviour
     [Header("격노")]
     [Tooltip("격노 중 이동 속도 배율")]
     [SerializeField] private float _rageSpeedMultiplier = 1.25f;
+    [Tooltip("격노 중 공격 쿨다운 배율. 1 = 일반과 동일, 1.5 = 1.5배 빠르게, 0.5 = 0.5배 느리게.")]
+    [SerializeField] private float _rageAttackCooldownMultiplier = 1f;
     [Tooltip("격노가 유지되는 시간")]
     [SerializeField] private float _rageDuration = 10f;
     private bool _canRageAgain = true;
@@ -86,7 +88,8 @@ public class EliteMonsterAI : MonoBehaviour
 
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
-            _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange, _rageTelegraphMultiplier);
+            _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
+            _rageTelegraphMultiplier, _rageAttackCooldownMultiplier);
         _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
 
         if (_parryStack != null) _parryStack.GroggyChanged += OnGroggyChanged;
@@ -160,7 +163,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_state == State.Attack)
         {
-            if (_attackSelector.TickAttack()) _state = State.Idle;
+            if (_attackSelector.TickAttack(IsRaging)) _state = State.Idle;
             return;
         }
 
@@ -271,7 +274,7 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void TickAttack()
     {
-        if (_attackSelector.TickAttack())
+        if (_attackSelector.TickAttack(IsRaging))
         {
             _state = State.Approach;
         }
