@@ -392,10 +392,10 @@ public class BossController : MonoBehaviour
         }
     }
 
+    // 진짜 사망. 씬에 사망 연출이 있으면 쓰러지는 동작 없이 선 채로 연출(처형)에 넘기고, 없으면 사망 동작을 재생한다
     private void PlayDeath()
     {
         _bossMove.Stop();
-        _animator.SetTrigger(DieHash);
 
         if (_bodyCollider != null)
         {
@@ -403,6 +403,10 @@ public class BossController : MonoBehaviour
         }
 
         gameObject.layer = Layers.Corpse;
+
+        if (BossDeathCinematic.TryPlay(this)) return;
+
+        _animator.SetTrigger(DieHash);
     }
 
     private void HandlePhase1Defeated()
