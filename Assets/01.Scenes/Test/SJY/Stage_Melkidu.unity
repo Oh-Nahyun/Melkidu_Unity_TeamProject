@@ -778867,6 +778867,7 @@ MonoBehaviour:
   _bossMusic: {fileID: 11400000, guid: 5c6b02c4c480b2442b2466eacce685e4, type: 2}
   _bossFadeInTime: 1.5
   _bossFadeOutTime: 3
+  _bossPauseFadeTime: 1
   _eliteStartVolume: 0.05
   _eliteEndVolume: 0.15
   _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}
@@ -783863,6 +783864,7 @@ MonoBehaviour:
   - {fileID: 26225076}
   _startTarget: {fileID: 0}
   _displayName: "\uD0C0\uB77D\uD55C \uAC80\uADC0"
+  _introTrigger: {fileID: 0}
 --- !u!114 &1620187199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -809316,6 +809318,86 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
   m_PrefabInstance: {fileID: 1031034598}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2114672967
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2114672971}
+  - component: {fileID: 2114672970}
+  - component: {fileID: 2114672969}
+  - component: {fileID: 2114672968}
+  m_Layer: 0
+  m_Name: Cinematics
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2114672968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114672967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7798e10c360af3849ba9b9fc7cb3a612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteIntroCinematicTrigger
+  _director: {fileID: 2114672969}
+  _player: {fileID: 0}
+--- !u!114 &2114672969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114672967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e5ee72e9acc376459d50ba1e120b1d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteIntroDirector
+  _rigPrefab: {fileID: 7485600082993809075, guid: 2d97982575becaf499ec8cc0cfd32a91, type: 3}
+  _leapTimeline: {fileID: 11400000, guid: 8ab6c29e0b9f36948ad99b9a9f8b6ab3, type: 2}
+  _shortTimeline: {fileID: 11400000, guid: 96a031c97f22fd344882a56585dfda6e, type: 2}
+  _useShortAfterFirst: 1
+  _stageDistance: 13
+  _playerClearance: 2
+  _minCameraHeight: 0.15
+  _fallbackVictimPrefab: {fileID: 5026468446662671107, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
+--- !u!114 &2114672970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114672967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0fb8186ec3b94e48bdcbe13977085df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinematicManager
+--- !u!4 &2114672971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114672967}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2114806683 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1439602539185429684, guid: 582f8825988bba4468fc33171e06c1b2, type: 3}
@@ -811301,3 +811383,4 @@ SceneRoots:
   - {fileID: 1894555355}
   - {fileID: 1312512560}
   - {fileID: 781788343}
+  - {fileID: 2114672971}

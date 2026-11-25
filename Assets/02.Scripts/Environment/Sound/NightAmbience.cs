@@ -8,7 +8,7 @@ using UnityEngine;
 // - 보스 음악: 보스가 나타나면(BattleZone.OnBossAppeared) 첫 등장 연출(BossIntroCinematic)이 끝난 뒤 시작한다.
 //   1페이즈가 끝나 보스가 쓰러지면(BossHealth.Phase1Defeated) 잠깐 멈추고, 일어나 2페이즈 전투를 시작하면(BossController.Phase2CombatStarted) 다시 튼다.
 //   보스를 처치하면 줄여 끄고 정화 뒤 숲소리로 돌아간다. 플레이어가 죽어 구역이 되돌려지면(OnZoneReset) 끄고, 다시 나타나면 다시 튼다
-//   보스 코드는 고치지 않고 BattleZone 이벤트와 연출 재생 여부만 읽는다
+//   보스 코드는 고치지 않고 BattleZone 이벤트와 보스 이벤트, 연출 재생 여부(CinematicManager.IsAnyPlaying)만 읽는다
 // - 부엉이는 숲소리가 나올 때만, 플레이어 주변 아무 방향 먼 곳(기본 25~40m) 높은 곳에서 3D로 운다
 // 핏빛 밤(잡몹 전투 구역)에 쓸 소리는 따로 정한다.
 public class NightAmbience : MonoBehaviour
@@ -174,7 +174,7 @@ public class NightAmbience : MonoBehaviour
     private Track GetWantedTrack()
     {
         bool isBossReady = _boss != null && Time.unscaledTime >= _bossAppearTime + BossMusicDelay;
-        if (isBossReady && _bossMusic != null && !_isBossMusicPaused && !IsBossIntroPlaying())
+        if (isBossReady && _bossMusic != null && !_isBossMusicPaused && !CinematicManager.IsAnyPlaying)
             return Track.Boss;
 
         if (!_isInBattle && !_isEliteMusicPlaying && _forestLoop != null)
@@ -235,11 +235,6 @@ public class NightAmbience : MonoBehaviour
         SoundManager.Instance.StopBGM(fadeTime);
         _currentTrack = Track.None;
         _canPlayTime = Mathf.Max(_canPlayTime, Time.unscaledTime + fadeTime + RestartMargin);
-    }
-
-    private static bool IsBossIntroPlaying()
-    {
-        return BossIntroCinematic.Instance != null && BossIntroCinematic.Instance.IsPlaying;
     }
 
     private void HandleWaveStarted(WaveStartArea area)

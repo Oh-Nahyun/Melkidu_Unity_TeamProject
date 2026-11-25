@@ -393,6 +393,10 @@ public class UI_PauseMenu : MonoBehaviour
         if (GameTimeController.Instance != null && GameTimeController.Instance.IsPaused)
             return true;
 
+        // 연출 중에는 일시정지 메뉴를 열지 않는다
+        if (CinematicManager.IsAnyPlaying)
+            return true;
+
         if (_playerActions != null && !_playerActions.enabled)
             return true;
 

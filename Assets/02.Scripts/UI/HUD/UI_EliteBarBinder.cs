@@ -4,6 +4,7 @@ using UnityEngine;
 // Bind로 대상을 정하면 바가 나타나고, 체력 · 패링 누적 · 그로기를 따라가다가 처치되면 바가 불타서 사라진다.
 // _battleZones(잡몹 담당 BattleZone)가 엘리트를 내보내면 그 엘리트에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
 // 씬에 미리 놓은 엘리트는 _startTarget에 넣으면 시작할 때 연결한다.
+// 엘리트 등장 연출(EliteIntroCinematicTrigger)이 씬에 있으면, 나오자마자가 아니라 연출 중 포효하는 순간에 바를 띄운다.
 public class UI_EliteBarBinder : MonoBehaviour
 {
     [SerializeField]
@@ -20,6 +21,10 @@ public class UI_EliteBarBinder : MonoBehaviour
     [SerializeField]
     private string _displayName = "타락한 검귀";
 
+    [Tooltip("엘리트 등장 연출 연결. 비워 두면 씬에서 찾고, 없으면 엘리트가 나오자마자 바를 띄운다")]
+    [SerializeField]
+    private EliteIntroCinematicTrigger _introTrigger;
+
     private EliteRig _target;
     private EliteDamageable _damageable;
     private ParryStack _parryStack;
@@ -33,6 +38,12 @@ public class UI_EliteBarBinder : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_introTrigger == null)
+            _introTrigger = FindAnyObjectByType<EliteIntroCinematicTrigger>();
+
+        if (_introTrigger != null)
+            _introTrigger.EliteReadyForHud += Bind;
+
         foreach (BattleZone zone in _battleZones)
         {
             zone.OnEliteAppeared += HandleEliteAppeared;
@@ -42,6 +53,9 @@ public class UI_EliteBarBinder : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_introTrigger != null)
+            _introTrigger.EliteReadyForHud -= Bind;
+
         foreach (BattleZone zone in _battleZones)
         {
             zone.OnEliteAppeared -= HandleEliteAppeared;
@@ -98,8 +112,12 @@ public class UI_EliteBarBinder : MonoBehaviour
     }
 
     // 엘리트 부품은 Awake에서 준비되고, 구역은 엘리트를 만든 직후에 알리므로 바로 연결해도 된다
+    // 등장 연출이 있으면 연출이 알려 줄 때(EliteReadyForHud) 띄운다
     private void HandleEliteAppeared(GameObject elite)
     {
+        if (_introTrigger != null)
+            return;
+
         Bind(elite.GetComponentInChildren<EliteRig>());
     }
 
