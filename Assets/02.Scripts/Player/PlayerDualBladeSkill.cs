@@ -15,12 +15,8 @@ public class PlayerDualBladeSkill : MonoBehaviour
     [Header("대상 탐색")]
     [SerializeField] private float _searchRadius = 12f;
     [SerializeField] private int _maxNormalTargets = 5;
-    [SerializeField] private float _cloneDistanceBeyondTarget = 2f; // 일반 몬스터 너머 분신 자리까지 거리
+    [SerializeField] private float _cloneRadius = 4.5f;             // 대상 중심에서 분신 자리까지 거리
     [SerializeField] private float _eliteClonePadding = 2.5f;       // 엘리트·보스 몸 바깥으로 분신을 두는 거리
-
-    // 엘리트·보스 주변 분신 자리 각도 (플레이어 → 대상 방향 기준, 도).
-    // 연속한 두 자리의 각도 차이가 165~180도라 그 사이를 잇는 돌진이 대상 중심 근처를 지난다
-    [SerializeField] private float[] _eliteCloneAngles = { 0f, 165f, -15f, 150f };
 
     // 주변에 적이 없을 때 쓰는 클립 원래 경로 (시작 위치·방향 기준, 미터)
     [SerializeField]
@@ -88,11 +84,12 @@ public class PlayerDualBladeSkill : MonoBehaviour
     private const float MinWaypointDistance = 0.5f; // 복귀 중 거쳐 갈 지점이 앞 지점과 이보다 가까우면 뺀다
     private const int CloneSearchDirections = 8;
     private const float FullCircle = 360f;
-
+    private const float StarChordAngle = 18f; // 오각별의 선이 꼭짓점에서 원 중심 방향과 벌어지는 각도 ((180 - 144) / 2)
     // 경로: _nodes[0]은 시작 위치, 1~4는 분신 자리. _returnPath는 마지막 분신에서 시작 위치까지 거쳐 가는 지점들
     private readonly List<Vector3> _nodes = new List<Vector3>();
     private readonly List<Vector3> _returnPath = new List<Vector3>();
     private readonly List<Transform> _normalTargets = new List<Transform>();
+    private readonly List<Vector3> _starCenters = new List<Vector3>();
 
     // 분신 자리와 바라보는 방향. 0~3은 돌진 도착점, 그 뒤는 복귀 중 거쳐 가는 지점
     private readonly List<Pose> _clonePoses = new List<Pose>();
@@ -256,13 +253,21 @@ public class PlayerDualBladeSkill : MonoBehaviour
         _returnPath.Clear();
         _nodes.Add(start);
 
+        _starCenters.Clear();
+
         if (TryFindEliteOrBoss(start, forward, out Vector3 bossCenter, out float bossRadius))
         {
-            BuildElitePath(start, bossCenter, bossRadius);
+            _starCenters.Add(bossCenter);
+            BuildStarPath(start, Mathf.Max(_cloneRadius, bossRadius + _eliteClonePadding));
         }
         else if (FindNormalTargets(start) > 0)
         {
-            BuildNormalPath(start);
+            foreach (Transform target in _normalTargets)
+            {
+                _starCenters.Add(target.position);
+            }
+
+            BuildStarPath(start, _cloneRadius);
         }
         else
         {
@@ -508,20 +513,6 @@ public class PlayerDualBladeSkill : MonoBehaviour
         return bestAngle < float.MaxValue;
     }
 
-    // 대상 주변 원 위에 분신 자리를 둔다. 돌진마다 대상을 가로지른다
-    private void BuildElitePath(Vector3 start, Vector3 center, float bodyRadius)
-    {
-        Vector3 toTarget = center - start;
-        toTarget.y = 0f;
-        Vector3 baseDirection = toTarget.sqrMagnitude > Mathf.Epsilon ? toTarget.normalized : transform.forward;
-        float distance = bodyRadius + _eliteClonePadding;
-
-        foreach (float angle in _eliteCloneAngles)
-        {
-            _nodes.Add(center + Quaternion.Euler(0f, angle, 0f) * baseDirection * distance);
-        }
-    }
-
     // 가까운 일반 몬스터부터 차례로 이어 최대 _maxNormalTargets마리를 고른다
     private int FindNormalTargets(Vector3 start)
     {
@@ -564,33 +555,68 @@ public class PlayerDualBladeSkill : MonoBehaviour
         return chainCount;
     }
 
-    // 적 너머에 분신을 둬 적이 항상 두 위치 사이에 놓이게 한다.
-    // 돌진 구간이 4개라 적이 4마리보다 적으면 같은 적을 다시 가로지르고, 5번째 적은 복귀하는 길에 벤다
-    private void BuildNormalPath(Vector3 start)
+    // 돌진마다 대상 하나를 정해 그 옆을 지나 대상 둘레 원의 반대편에 분신을 둔다. 매번 같은 쪽으로 비켜 지나가므로
+    // 대상 기준 144도씩 돌아가며 분신이 오각별 꼭짓점처럼 사방에 퍼지고, 복귀 돌진까지 모두 대상을 지나간다.
+    // 대상이 4마리보다 적으면 돌아가며 다시 지나가고, 5번째 대상은 복귀하는 길에 지나간다
+    private void BuildStarPath(Vector3 start, float cloneRadius)
     {
+        if (_starCenters.Count == 1)
+        {
+            BuildSingleTargetStar(start, _starCenters[0], cloneRadius);
+            return;
+        }
+
         Vector3 current = start;
 
         for (int i = 0; i < _dashWindows.Length; i++)
         {
-            Vector3 node = GetPointBeyond(current, _normalTargets[i % _normalTargets.Count].position, start.y);
-            _nodes.Add(node);
-            current = node;
+            current = GetStarPoint(current, _starCenters[i % _starCenters.Count], cloneRadius);
+            _nodes.Add(current);
         }
 
-        if (_normalTargets.Count > _dashWindows.Length)
+        if (_starCenters.Count > _dashWindows.Length)
         {
-            _returnPath.Add(GetPointBeyond(current, _normalTargets[_dashWindows.Length].position, start.y));
+            _returnPath.Add(GetStarPoint(current, _starCenters[_dashWindows.Length], cloneRadius));
         }
     }
 
-    private Vector3 GetPointBeyond(Vector3 from, Vector3 target, float height)
+    // 대상이 하나면 시작 위치가 원 밖·안 어디에 있어도 복귀 돌진까지 대상을 지나도록,
+    // 첫 돌진과 복귀가 비켜 가는 각도를 먼저 정하고 남은 회전을 가운데 돌진 3번에 고르게 나눈다 (시작 위치가 원 위면 144도씩)
+    private void BuildSingleTargetStar(Vector3 start, Vector3 center, float cloneRadius)
     {
-        target.y = height;
-        Vector3 direction = target - from;
-        direction.y = 0f;
-        direction = direction.sqrMagnitude > Mathf.Epsilon ? direction.normalized : transform.forward;
+        center.y = start.y;
+        Vector3 fromCenter = start - center;
+        float distance = fromCenter.magnitude;
+        Vector3 startDirection = distance > Mathf.Epsilon ? fromCenter / distance : -transform.forward;
 
-        return target + direction * _cloneDistanceBeyondTarget;
+        float passOffset = Mathf.Min(cloneRadius * Mathf.Sin(StarChordAngle * Mathf.Deg2Rad), distance);
+        float startTurn = distance > Mathf.Epsilon ? Mathf.Asin(passOffset / distance) * Mathf.Rad2Deg : 0f;
+        float edgeTurn = startTurn + (Mathf.Asin(passOffset / cloneRadius) * Mathf.Rad2Deg);
+
+        float firstAngle = (FullCircle * 0.5f) - edgeTurn;
+        float middleStep = (FullCircle + (2f * edgeTurn)) / (_dashWindows.Length - 1);
+
+        for (int i = 0; i < _dashWindows.Length; i++)
+        {
+            _nodes.Add(center + (Quaternion.Euler(0f, firstAngle + (middleStep * i), 0f) * startDirection * cloneRadius));
+        }
+    }
+
+    // from에서 출발해 center 옆을 비켜 지나, center 둘레 반지름 cloneRadius 원의 반대편에 닿는 지점.
+    // from이 같은 원 위에 있으면 center 기준 144도 돌아간 자리(오각별의 다음 꼭짓점)가 된다
+    private Vector3 GetStarPoint(Vector3 from, Vector3 center, float cloneRadius)
+    {
+        center.y = from.y;
+        Vector3 toCenter = center - from;
+        float distance = toCenter.magnitude;
+        Vector3 baseDirection = distance > Mathf.Epsilon ? toCenter / distance : transform.forward;
+
+        float passOffset = Mathf.Min(cloneRadius * Mathf.Sin(StarChordAngle * Mathf.Deg2Rad), distance);
+        float turnAngle = distance > Mathf.Epsilon ? Mathf.Asin(passOffset / distance) * Mathf.Rad2Deg : 0f;
+        Vector3 direction = Quaternion.Euler(0f, turnAngle, 0f) * baseDirection;
+
+        float dashLength = (distance * Mathf.Cos(turnAngle * Mathf.Deg2Rad)) + Mathf.Sqrt((cloneRadius * cloneRadius) - (passOffset * passOffset));
+        return from + direction * dashLength;
     }
 
     // ==========================
