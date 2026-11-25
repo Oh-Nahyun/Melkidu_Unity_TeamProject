@@ -5,7 +5,8 @@ using UnityEngine.UI;
 
 // 타이틀 메뉴 한 줄(START · SETTINGS · QUIT). 선택되면 글자가 밝아지고 왼쪽 금빛 선과 오른쪽 마름모가 켜진다.
 // 마우스를 올리거나 누르면 메뉴(UI_TitleMenu)에 알린다. 키보드 이동은 메뉴가 맡는다.
-public class UI_TitleMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+// 마우스가 올라와 있는 동안 커서는 '메뉴 위' 모양이 된다.
+public class UI_TitleMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [SerializeField]
     private TitleMenuAction _action;
@@ -40,9 +41,20 @@ public class UI_TitleMenuItem : MonoBehaviour, IPointerEnterHandler, IPointerCli
             _marker.SetActive(isSelected);
     }
 
+    private void OnDisable()
+    {
+        MenuCursor.Exit(this);
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
+        MenuCursor.Enter(this);
         PointerEntered?.Invoke(this);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        MenuCursor.Exit(this);
     }
 
     public void OnPointerClick(PointerEventData eventData)
