@@ -8,7 +8,7 @@ public class PlayerDashState : PlayerStateBase
     public override void Enter()
     {
         _context.PlayerCombat.EndAttackPress();
-        _context.PlayerMovement.BeginAttackRotation();
+        _context.PlayerMovement.FaceCameraForward();
         _context.PlayerDash.StartDash(_context.PlayerInputReader.MoveInput);
         _context.PlayerHealth.ApplyDashInvincible();
         _context.PlayerStamina.ConsumeDash();

@@ -103,6 +103,13 @@ public class PlayerMovement : MonoBehaviour
         _attackRotationRemaining = _attackRotationDuration;
     }
 
+    // 몸을 바로 카메라 방향으로 돌린다. 대시처럼 첫 프레임부터 클립 방향과 이동 방향이 맞아야 하는 동작에 쓴다
+    public void FaceCameraForward()
+    {
+        transform.rotation = _playerCamera.ForwardRotation;
+        _attackRotationRemaining = 0f;
+    }
+
     public void ApplyRootMotion(Vector3 deltaPosition)
     {
         deltaPosition.y = 0f;
