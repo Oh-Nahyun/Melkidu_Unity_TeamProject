@@ -149,6 +149,12 @@ public class PlayerCombat : MonoBehaviour
 
     public event Action AttackHeldEvent;
 
+    // 공격 판정을 한 범위 (공격자 위치, 판정 중심 바닥, 공격 방향, 반경, 각도). 풀 베기처럼 적이 아닌 것도 같은 범위에 반응하게 한다
+    public event Action<Vector3, Vector3, Vector3, float, float> HitAreaEvent;
+
+    // 돌진 판정을 한 바닥 선분 (시작, 끝, 반경)
+    public event Action<Vector3, Vector3, float> HitPathEvent;
+
     public bool IsPressing => _isPressing;
 
     // 지금 하는 연격·강공격의 타격 시점이 지났는지. 지났으면 대시·패링·가드로 공격을 끊을 수 있다
@@ -341,6 +347,8 @@ public class PlayerCombat : MonoBehaviour
     // 지정한 바닥 지점을 중심으로 판정한다. 스킬 내려찍기처럼 판정 중심이 캐릭터 앞이 아닌 공격도 같은 규칙으로 피해를 준다
     public int PerformHitAt(Vector3 groundPoint, AttackHitData hit, bool isDualBlade)
     {
+        HitAreaEvent?.Invoke(transform.position, groundPoint, transform.forward, hit.Radius, hit.Angle);
+
         Vector3 origin = transform.position + Vector3.up * _hitCenterHeight;
         Vector3 center = groundPoint + Vector3.up * _hitCenterHeight;
         int count = Physics.OverlapSphereNonAlloc(
@@ -389,6 +397,8 @@ public class PlayerCombat : MonoBehaviour
         List<Vector3> hitPoints
     )
     {
+        HitPathEvent?.Invoke(groundFrom, groundTo, hit.Radius);
+
         Vector3 up = Vector3.up * _hitCenterHeight;
         int count = Physics.OverlapCapsuleNonAlloc(
             groundFrom + up,
