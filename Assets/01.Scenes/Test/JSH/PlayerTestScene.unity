@@ -15597,7 +15597,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2495099891558863980, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4894414294675265526, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
       propertyPath: m_LocalScale.x
@@ -20744,6 +20744,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -28574,7 +28575,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -29427,6 +29428,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -33238,6 +33240,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -44084,6 +44087,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -48308,6 +48312,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974404
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -48723,6 +48733,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974491
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -49529,6 +49545,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974698
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -49797,6 +49819,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974754
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -50087,6 +50115,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1030974803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50111,6 +50145,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974804
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -50322,6 +50362,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974819
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -50497,6 +50543,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974835
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -50826,6 +50878,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974899
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -51148,6 +51206,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974946
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -51355,6 +51419,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030974977
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -52083,6 +52153,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1030975107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52107,6 +52183,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975108
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -52318,6 +52400,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975133
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -52663,6 +52751,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975207
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -53033,6 +53127,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975264
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -53387,6 +53487,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975332
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -54234,6 +54340,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975522
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -54767,6 +54879,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975621
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -55125,6 +55243,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975723
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -55300,6 +55424,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975759
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -55705,6 +55835,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975807
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -56225,6 +56361,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030975871
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -57209,6 +57351,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976158
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -57384,6 +57532,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976184
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -57559,6 +57713,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976200
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -57849,6 +58009,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976232
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -58024,6 +58190,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976248
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -58314,6 +58486,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976280
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -58489,6 +58667,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976296
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -58664,6 +58848,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976312
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -59117,6 +59307,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976370
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -59340,6 +59536,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976401
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -59547,6 +59749,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976438
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -60039,6 +60247,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976549
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -60556,6 +60770,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976642
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -60942,6 +61162,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976716
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -61328,6 +61554,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976790
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -61809,6 +62041,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -62064,6 +62297,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976927
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -62418,6 +62657,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030976995
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -62924,6 +63169,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977106
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -63343,6 +63594,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -63604,6 +63856,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977271
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -63926,6 +64184,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977322
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -64101,6 +64365,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977338
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -64391,6 +64661,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977370
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -64566,6 +64842,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977386
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -64757,6 +65039,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977434
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -65691,6 +65979,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977785
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -66045,6 +66339,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030977847
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -67414,6 +67714,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1030978134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67451,6 +67757,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -67748,6 +68055,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978174
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -67923,6 +68236,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978194
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -68236,6 +68555,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -68625,6 +68945,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978296
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -68808,6 +69134,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978316
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -69001,6 +69333,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -69278,6 +69611,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978376
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -69461,6 +69800,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978396
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -71094,6 +71439,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -71617,6 +71963,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030978890
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -72720,6 +73072,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030979116
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -73516,6 +73874,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -74331,6 +74690,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030979595
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -74506,6 +74871,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030979611
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -74681,6 +75052,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030979631
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -75048,6 +75425,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1030979687
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -317916,6 +318299,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -318535,6 +318919,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031048116
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -318911,6 +319301,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -320985,6 +321376,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031048916
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -321208,6 +321605,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031048947
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -321631,6 +322034,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!114 &1031049042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -321655,6 +322064,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049043
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -321866,6 +322281,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049062
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -323301,6 +323722,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049400
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -323591,6 +324018,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049444
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -324363,6 +324796,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049664
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -324721,6 +325160,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031049767
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -325350,6 +325795,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -325860,6 +326306,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031050036
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -326035,6 +326487,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031050058
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -326210,6 +326668,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031050080
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -330450,6 +330914,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031051845
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -331012,6 +331482,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031051975
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -331187,6 +331663,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031051991
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -331428,6 +331910,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -336447,6 +336930,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031053532
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -349679,6 +350168,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -353703,6 +354193,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031059468
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -354118,6 +354614,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031059561
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -354472,6 +354974,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031059623
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -354762,6 +355270,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031059676
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -355167,6 +355681,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031059742
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -362360,6 +362880,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -362524,6 +363045,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -363138,6 +363660,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031063123
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -364330,6 +364858,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031063695
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -364620,6 +365154,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031063739
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -365279,6 +365819,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031063902
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -365486,6 +366032,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031063933
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -366602,6 +367154,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -366766,6 +367319,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -374437,6 +374991,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066480
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -374644,6 +375204,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066511
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -374851,6 +375417,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066542
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -375135,6 +375707,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066633
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -375457,6 +376035,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066675
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -376011,6 +376595,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -376175,6 +376760,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -376449,6 +377035,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031066861
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -477382,6 +477974,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031100953
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -477575,6 +478173,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -477739,6 +478338,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -478034,6 +478634,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -478198,6 +478799,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -478344,6 +478946,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031101079
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -478647,6 +479255,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031101223
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -478955,6 +479569,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -479119,6 +479734,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -479525,6 +480141,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -479796,6 +480413,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031101406
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -480232,6 +480855,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -480508,6 +481132,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -480654,6 +481279,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031101534
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -480847,6 +481478,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -481228,6 +481860,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031101649
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -481421,6 +482059,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -481940,6 +482579,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -484971,6 +485611,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -485248,6 +485889,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031102902
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -485441,6 +486088,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -485648,6 +486296,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031102964
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -486101,6 +486755,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103045
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -486276,6 +486936,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103061
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -486451,6 +487117,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103077
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -486757,6 +487429,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103109
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -488961,6 +489639,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103872
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -489136,6 +489820,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103894
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -489494,6 +490184,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031103983
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -492979,6 +493675,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -493135,6 +493832,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -493899,6 +494597,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -495406,6 +496105,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -495570,6 +496270,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -496330,6 +497031,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106412
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -496481,6 +497188,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106419
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -496723,6 +497436,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106433
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -496874,6 +497593,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106440
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -497025,6 +497750,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106447
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -497176,6 +497907,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106454
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -497618,6 +498355,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031106506
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -503633,6 +504376,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108539
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -503808,6 +504557,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108555
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -504044,6 +504799,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031108587
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -509664,6 +510425,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031110960
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -509916,6 +510683,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031111008
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -510107,6 +510880,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031111034
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -510718,6 +511497,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -517907,6 +518687,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -519160,6 +519941,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031114236
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -519640,6 +520427,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031114350
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -519823,6 +520616,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031114370
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -521584,6 +522383,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -521748,6 +522548,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -522411,6 +523212,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031115181
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -526192,6 +526999,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031116336
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -526343,6 +527156,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031116343
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -526585,6 +527404,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031116357
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -526736,6 +527561,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031116364
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -526887,6 +527718,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031116371
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -530230,6 +531067,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031117536
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -531286,6 +532129,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -532451,6 +533295,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -532839,6 +533684,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -533787,6 +534633,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031118428
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -533978,6 +534830,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031118454
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -534623,6 +535481,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031118574
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -535078,6 +535942,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -535466,6 +536331,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -536084,6 +536950,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031118812
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -536259,6 +537131,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031118832
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -536917,6 +537795,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -537567,6 +538446,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -537731,6 +538611,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -538213,6 +539094,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031119126
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -540733,6 +541620,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031119840
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -541805,6 +542698,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031120084
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -545637,6 +546536,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121110
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -546090,6 +546995,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121188
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -546281,6 +547192,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121214
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -546472,6 +547389,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121240
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -546663,6 +547586,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121266
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -546985,6 +547914,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121318
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -547307,6 +548242,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121370
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -547498,6 +548439,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031121396
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -550807,6 +551754,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122639
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -551097,6 +552050,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122671
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -551847,6 +552806,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122767
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -552022,6 +552987,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122783
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -552197,6 +553168,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122799
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -552372,6 +553349,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122815
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -552777,6 +553760,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031122863
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -553264,6 +554253,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -553420,6 +554410,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -554000,6 +554991,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031123100
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -558758,6 +559755,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -568389,6 +569387,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -568769,6 +569768,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -580615,6 +581615,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031134077
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -580838,6 +581844,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031134114
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -581216,6 +582228,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1031134188
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -637496,6 +638514,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1032431139
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -637726,6 +638750,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1037226877
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -637839,6 +638869,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -638203,6 +639234,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -638244,6 +639276,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1048371619
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -638447,6 +639485,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1050804549
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -638622,6 +639666,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -638688,6 +639733,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1054947172
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -639119,6 +640170,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1066027199
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -639237,6 +640294,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -639333,6 +640391,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1073159358
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -639512,6 +640576,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1077244056
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -639770,6 +640840,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -639947,6 +641018,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -640182,6 +641254,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -640223,6 +641296,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1092189470
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -640416,6 +641495,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -640781,6 +641861,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -641513,6 +642594,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -641562,6 +642644,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -641762,6 +642845,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -641991,6 +643075,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -642243,6 +643328,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -642321,6 +643407,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1128837206
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -642399,6 +643491,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -643079,6 +644172,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1139631546
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -643238,6 +644337,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1142161596
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -643383,6 +644488,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1145306866
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -643640,6 +644751,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -644062,6 +645174,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1155950158
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -644293,6 +645411,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -644517,6 +645636,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -645065,6 +646185,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1173421575
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -645348,6 +646474,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1182783865
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -645625,6 +646757,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1190817693
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -645730,6 +646868,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1192595623
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -646157,6 +647301,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -646226,6 +647371,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -646382,6 +647528,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1203603251
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -646520,6 +647672,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1204977296
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -646590,6 +647748,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1205680912
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -647376,6 +648540,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -647487,6 +648652,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1226179942
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -647804,6 +648975,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -648018,6 +649190,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1233745049
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -648215,6 +649393,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1237839714
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -648325,6 +649509,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1239105239
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -648400,6 +649590,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1239600468
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -648700,6 +649896,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1244925764
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -649066,6 +650268,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -649201,6 +650404,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1259171998
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -649349,6 +650558,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1261215455
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -649449,6 +650664,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1263048022
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -649874,6 +651095,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1267884114
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -650308,6 +651535,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1275441346
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -650495,6 +651728,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -650607,6 +651841,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1280960777
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -650880,6 +652120,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1287733043
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -651002,6 +652248,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1288206659
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -651308,6 +652560,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1293107232
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -651875,6 +653133,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1304930980
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -653334,6 +654598,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1334642396
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -653404,6 +654674,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1335011833
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -653655,6 +654931,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1339020567
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -653735,6 +655017,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1340104776
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -653960,6 +655248,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1344181456
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -654077,6 +655371,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1345174008
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -654636,6 +655936,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1349098711
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -654711,6 +656017,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1349360866
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -654799,6 +656111,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -654915,6 +656228,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1353384755
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -656350,6 +657669,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1385864382
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -656517,6 +657842,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1388494808
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -656899,6 +658230,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1389679393
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -657062,6 +658399,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1391065323
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -657712,6 +659055,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -657813,6 +659157,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1402982563
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -657888,6 +659238,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1403709348
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -658098,6 +659454,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -658283,6 +659640,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1414367903
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -658471,6 +659834,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1417192080
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -658683,6 +660052,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1424021101
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -658885,6 +660260,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -659070,6 +660446,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1433232536
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -659298,6 +660680,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -659357,6 +660740,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -659421,6 +660805,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -659573,6 +660958,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1439083025
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -659661,6 +661052,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -659959,6 +661351,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1446571879
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -660233,6 +661631,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -660578,6 +661977,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1460780658
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -661212,6 +662617,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -661385,6 +662791,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1483886823
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -661574,6 +662986,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1485539300
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -661767,6 +663185,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1486576031
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -661940,6 +663364,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -662261,6 +663686,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1498970057
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -662432,6 +663863,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1503618008
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -662547,6 +663984,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1505401096
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -662900,6 +664343,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1513099006
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -663237,6 +664686,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1517286741
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -663635,6 +665090,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -663792,6 +665248,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1522817287
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -663920,6 +665382,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -664101,6 +665564,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -664157,6 +665621,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1529241632
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -664290,6 +665760,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -664354,6 +665825,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -664812,6 +666284,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -664901,6 +666374,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -665267,6 +666741,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -665939,6 +667414,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1558030300
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -666009,6 +667490,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1558946599
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -666273,6 +667760,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1564095292
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -666517,6 +668010,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1567673598
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -666912,6 +668411,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1579543509
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -667002,6 +668507,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1580768306
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -667246,6 +668757,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -667547,6 +669059,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1588544318
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -668109,6 +669627,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1605276185
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -668184,6 +669708,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1605558052
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -668430,6 +669960,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -668479,6 +670010,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -668797,6 +670329,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1618135850
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -668882,6 +670420,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1619147863
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669038,6 +670582,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1621339808
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669148,6 +670698,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1624326169
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669246,6 +670802,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -669479,6 +671036,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1627016659
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669619,6 +671182,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1629928908
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669689,6 +671258,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1631058361
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -669911,6 +671486,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1631769786
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -670019,6 +671600,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -670070,6 +671652,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1633528442
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -670286,6 +671874,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1635438773
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -670452,6 +672046,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1637232433
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -670723,6 +672323,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1640957229
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -670942,6 +672548,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1646750519
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -671419,6 +673031,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1659265747
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -671868,6 +673486,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -672006,6 +673625,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -672279,6 +673899,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1679635749
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -672359,6 +673985,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1681623190
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -672741,6 +674373,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -672842,6 +674475,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1695288072
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -673117,6 +674756,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1702994377
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -673482,6 +675127,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1712321685
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -674191,6 +675842,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1726307648
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -674578,6 +676235,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -674647,6 +676305,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -674718,6 +676377,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1736805523
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -674900,6 +676565,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1742055910
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -675200,6 +676871,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -675357,6 +677029,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -675426,6 +677099,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -675517,6 +677191,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1750978520
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -675707,6 +677387,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1753989487
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -675875,6 +677561,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1755858743
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -676050,6 +677742,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -676269,6 +677962,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1765440621
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -676374,6 +678073,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1767177786
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -676520,6 +678225,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1768838635
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -676638,6 +678349,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -676687,6 +678399,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -676826,6 +678539,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1771828484
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -676952,6 +678671,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -677133,6 +678853,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1778805177
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -677278,6 +679004,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1784113141
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -677634,6 +679366,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1790618481
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -677764,6 +679502,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1794272339
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -677864,6 +679608,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1795314007
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -678021,6 +679771,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1798568185
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -678191,6 +679947,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1800860897
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -678600,6 +680362,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1809657857
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -678685,6 +680453,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1810331803
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -678763,6 +680537,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -678994,6 +680769,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1820226367
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -679241,6 +681022,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1824475348
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -679351,6 +681138,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1826881311
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -679505,6 +681298,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1828906240
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -679712,6 +681511,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1835062663
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -679777,6 +681582,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1835121029
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -680222,6 +682033,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1840314010
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -680287,6 +682104,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1840928556
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -680432,6 +682255,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1843570902
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -680753,6 +682582,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1848303556
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -680823,6 +682658,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1849252270
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -681537,6 +683378,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1860181258
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -681697,6 +683544,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -681878,6 +683726,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -681919,6 +683768,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1866845889
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -682064,6 +683919,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1869338177
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -682277,6 +684138,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -682353,6 +684215,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1875260182
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -682530,6 +684398,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1879658361
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -683064,6 +684938,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1893127497
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -683202,6 +685082,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -683342,6 +685223,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1897613948
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -683535,6 +685422,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -683633,6 +685521,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1903015853
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -683956,6 +685850,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1907338388
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -684173,6 +686073,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1910632114
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -684291,6 +686197,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -684420,6 +686327,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1914968941
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -684530,6 +686443,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1916561106
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -684663,6 +686582,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -685049,6 +686969,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1925502692
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -685167,6 +687093,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -685399,6 +687326,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1933879280
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -685559,6 +687492,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1939262792
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -685647,6 +687586,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -685743,6 +687683,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1941121010
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -685833,6 +687779,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1944409134
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -686170,6 +688122,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1949788544
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -686400,6 +688358,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -686625,6 +688584,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1964256976
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -686713,6 +688678,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -686952,6 +688918,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1970241033
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -687089,6 +689061,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1972359049
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -687648,6 +689626,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1982743229
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -687844,6 +689828,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -687890,6 +689875,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1987386220
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -688362,6 +690353,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -688568,6 +690560,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -688662,6 +690655,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -688889,6 +690883,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &1998707138
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -689083,6 +691083,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2001183455
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -689196,6 +691202,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -689347,6 +691354,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2009623279
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -689560,6 +691573,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -689793,6 +691807,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2017381670
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -689946,6 +691966,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -690122,6 +692143,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2026655626
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -690295,6 +692322,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -690601,6 +692629,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2038727940
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -690818,6 +692852,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2042004752
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -690956,6 +692996,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2044050005
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -691061,6 +693107,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2046625148
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -691194,6 +693246,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -691358,6 +693411,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2052620188
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -691443,6 +693502,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2053521108
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -691648,6 +693713,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2055948062
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -691810,6 +693881,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -691983,6 +694055,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2061225219
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -692899,6 +694977,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2080293118
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -693504,6 +695588,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -694462,6 +696547,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -694590,6 +696676,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2109320290
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -694722,6 +696814,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2111093307
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -694787,6 +696885,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2111968051
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -694872,6 +696976,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2112496362
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -695322,6 +697432,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2125520167
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -695506,6 +697622,7 @@ MonoBehaviour:
   _spinForce: 1
   _dualBladeMultiplier: 1.5
   _mass: 1
+  _hitSound: {fileID: 0}
   _pushLayers:
     serializedVersion: 2
     m_Bits: 512
@@ -695547,6 +697664,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2127988638
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -696022,6 +698145,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2135770926
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -696357,6 +698486,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2140148172
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -696437,6 +698572,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2140978672
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -696728,6 +698869,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2146173234
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -696842,6 +698989,12 @@ MonoBehaviour:
   _sinkDuration: 1
   _extraSinkDepth: 0.5
   _breakEffect: {fileID: 0}
+  _breakSound: {fileID: 0}
+  _breakOnEnemyContact: 0
+  _contactLayers:
+    serializedVersion: 2
+    m_Bits: 512
+  _contactPadding: 0.1
 --- !u!208 &2147304344
 NavMeshObstacle:
   m_ObjectHideFlags: 0
