@@ -505,6 +505,10 @@ public static class MenuScreenSetup
         // 조작법
         RectTransform controlsPanel = CreatePanel("Controls", root, assets, DeepDimColor, ControlsBandHeight, ControlsLineWidth, Gold, BandColor);
         UI_PointerTarget controlsBack = controlsPanel.Find("Dim").gameObject.AddComponent<UI_PointerTarget>();
+        // 화면 전체를 덮는 칸이라 '메뉴 위' 커서는 쓰지 않는다
+        var controlsBackSerialized = new SerializedObject(controlsBack);
+        controlsBackSerialized.FindProperty("_showsHoverCursor").boolValue = false;
+        controlsBackSerialized.ApplyModifiedPropertiesWithoutUndo();
         AddHeader(controlsPanel, assets, "CONTROLS", "조작법", 380f, 332f, 280f, 52, Gold);
         BuildControlsColumn(controlsPanel, assets, "기본 조작", BasicControls, ControlsLeftColumnX);
         BuildControlsColumn(controlsPanel, assets, "전투", CombatControls, ControlsRightColumnX);
