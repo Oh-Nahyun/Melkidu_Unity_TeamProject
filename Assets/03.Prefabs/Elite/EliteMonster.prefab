@@ -4558,6 +4558,7 @@ MonoBehaviour:
   _redAttackWarningCue: {fileID: 11400000, guid: 5a6535da96050e54a835708b61977256, type: 2}
   _attackWarningCue: {fileID: 11400000, guid: 00c325bfb0bde254684dd24e02c7daf2, type: 2}
   _swordWaveFlyCue: {fileID: 11400000, guid: 09c646a3730b9f64589526088dcadf80, type: 2}
+  _projectileFadeOutTime: 0.35
   _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
   _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
   _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
@@ -4718,9 +4719,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRoarPulse
   _shockwavePrefab: {fileID: 4222334453022288, guid: fe9b2fbc84e864d44b500c3f7d6cf52e, type: 3}
-  _startDelay: 0
+  _startFrame: 14
+  _endFrame: 54
   _pulseCount: 6
-  _pulseInterval: 0.35
   _focusHeight: 1.5
   _firstPulseFeedback: {fileID: 11400000, guid: f60d769f1a13c9d4dab15cdf58353183, type: 2}
   _pulseFeedback: {fileID: 11400000, guid: 1a000828eb4fa0c48ae12611efcef0f6, type: 2}
@@ -4785,7 +4786,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteRageCinematic
   _blendInDuration: 0.7
-  _roarDelay: 1
   _blendOutDuration: 0.7
   _cameraDistance: 4.5
   _cameraHeight: 1.2
