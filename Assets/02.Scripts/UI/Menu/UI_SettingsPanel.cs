@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // 마우스: 줄에 올리면 그 줄을 고르고, 마름모 칸 · 화살표를 누르면 값이 바뀐다(UI_VolumeRow). 아래 "돌아가기"를 눌러도 닫힌다.
 // 값은 바꿀 때마다 저장된다(SoundSettings). 열려 있는 동안 _hideWhileOpen(타이틀의 제목 · 메뉴 묶음)을 가린다.
 // 열린 프레임에는 키를 받지 않는다. 설정을 고른 확인 키가 여기서 한 번 더 눌리지 않게 하기 위해서다.
+// 줄을 옮기면 이동음(값을 바꿀 때의 소리는 UI_VolumeRow가 낸다), 닫으면 취소음을 낸다(MenuSound).
 public class UI_SettingsPanel : MonoBehaviour
 {
     // 위에서부터 차례대로
@@ -56,11 +57,11 @@ public class UI_SettingsPanel : MonoBehaviour
             return;
 
         if (MenuInput.BackPressed(keyboard))
-            Close();
+            CloseWithSound();
         else if (MenuInput.UpPressed(keyboard))
-            Select(_selectedIndex - 1);
+            MoveTo(_selectedIndex - 1);
         else if (MenuInput.DownPressed(keyboard))
-            Select(_selectedIndex + 1);
+            MoveTo(_selectedIndex + 1);
         else if (MenuInput.LeftPressed(keyboard))
             ChangeSelected(-1);
         else if (MenuInput.RightPressed(keyboard))
@@ -111,6 +112,21 @@ public class UI_SettingsPanel : MonoBehaviour
             _rows[i].SetSelected(i == _selectedIndex);
     }
 
+    // 사용자가 줄을 옮길 때. 실제로 바뀌었을 때만 이동음을 낸다
+    private void MoveTo(int index)
+    {
+        int previous = _selectedIndex;
+        Select(index);
+        if (_selectedIndex != previous)
+            MenuSound.PlayMove();
+    }
+
+    private void CloseWithSound()
+    {
+        MenuSound.PlayCancel();
+        Close();
+    }
+
     private void ChangeSelected(int delta)
     {
         if (_rows.Length > 0)
@@ -121,11 +137,11 @@ public class UI_SettingsPanel : MonoBehaviour
     {
         int index = Array.IndexOf(_rows, row);
         if (index >= 0 && index != _selectedIndex)
-            Select(index);
+            MoveTo(index);
     }
 
     private void HandleBackClicked(UI_PointerTarget target)
     {
-        Close();
+        CloseWithSound();
     }
 }

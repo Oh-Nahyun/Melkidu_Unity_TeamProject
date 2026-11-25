@@ -179,21 +179,37 @@ public class UI_PauseMenu : MonoBehaviour
         {
             case PauseState.Closed:
                 if (MenuInput.BackPressed(keyboard) && !isBlocked && !wasBlocked)
+                {
+                    MenuSound.PlayMove();
                     OpenMenu();
+                }
+
                 break;
             case PauseState.Menu:
                 if (MenuInput.BackPressed(keyboard))
+                {
+                    MenuSound.PlayCancel();
                     StartCountdown();
+                }
+
                 break;
             case PauseState.Controls:
                 if (MenuInput.BackPressed(keyboard) || MenuInput.ConfirmPressed(keyboard))
+                {
+                    MenuSound.PlayCancel();
                     ShowMenu();
+                }
+
                 break;
             case PauseState.TitleConfirm:
             case PauseState.QuitConfirm:
             case PauseState.Countdown:
                 if (MenuInput.BackPressed(keyboard))
+                {
+                    MenuSound.PlayCancel();
                     ShowMenu();
+                }
+
                 break;
         }
     }
@@ -361,7 +377,10 @@ public class UI_PauseMenu : MonoBehaviour
     private void HandleControlsBackClicked(UI_PointerTarget target)
     {
         if (_state == PauseState.Controls && Time.frameCount != _stateChangedFrame)
+        {
+            MenuSound.PlayCancel();
             ShowMenu();
+        }
     }
 
     // ---------------- 멈춤 · 입력 · 커서 ----------------
