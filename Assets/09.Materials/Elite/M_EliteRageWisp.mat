@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_EliteRageWisp
+  m_Shader: {fileID: 4800000, guid: 629ad7464bb5d1d46ad752dded56209a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: faaaebf6f0cb6af4f85a0a4beb9a5824, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cover: 0.6
+    - _FlipX: 0
+    - _Opacity: 1
+    m_Colors:
+    - _CoreColor: {r: 2.6, g: 0.55, b: 0.08, a: 1}
+    - _EdgeColor: {r: 0.3, g: 0, b: 0.01, a: 1}
+    - _MidColor: {r: 1.6, g: 0.05, b: 0.015, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
