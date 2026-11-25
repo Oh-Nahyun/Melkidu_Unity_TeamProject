@@ -129,7 +129,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -201,96 +201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 2
-  _telegraphDuration: 0.4
-  _interval: 1.5
-  _entryTimeout: 2
-  _showRageVisual: 0
-  _showLabel: 1
-  _labelHeight: 2.3
---- !u!1001 &157683858
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 275806102}
-    m_Modifications:
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 40
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_Name
-      value: Elite_Attack05_Up
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 157683861}
-  m_SourcePrefab: {fileID: 100100000, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
---- !u!4 &157683859 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-  m_PrefabInstance: {fileID: 157683858}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &157683860 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-  m_PrefabInstance: {fileID: 157683858}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &157683861
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 157683860}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 4
+  _attackIndex: 1
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -307,7 +218,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 40
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -379,7 +290,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 9
+  _attackIndex: 6
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -416,15 +327,13 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 455647421}
-  - {fileID: 578012897}
   - {fileID: 87686725}
-  - {fileID: 1168756572}
-  - {fileID: 157683859}
   - {fileID: 943977927}
   - {fileID: 333078868}
   - {fileID: 1022234025}
   - {fileID: 950089403}
   - {fileID: 211084507}
+  - {fileID: 578012897}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &333078867
@@ -437,7 +346,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -20
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -445,7 +354,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalRotation.w
@@ -509,7 +418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 6
+  _attackIndex: 3
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -526,7 +435,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -40
+      value: -30
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -615,7 +524,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -20
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -623,7 +532,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalRotation.w
@@ -655,7 +564,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_Name
-      value: Elite_Attack02_RightSpin
+      value: Elite_Attack11_TwinWave
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -687,7 +596,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 1
+  _attackIndex: 7
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -704,7 +613,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -40
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -712,7 +621,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalRotation.w
@@ -776,7 +685,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 5
+  _attackIndex: 2
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -793,7 +702,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 20
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -833,7 +742,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_Name
-      value: Elite_Attack09_EarthBeam
+      value: Elite_Attack09_Fireball
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -865,7 +774,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 8
+  _attackIndex: 5
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
@@ -999,7 +908,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -30
       objectReference: {fileID: 0}
     - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1071,100 +980,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 7
+  _attackIndex: 4
   _telegraphDuration: 0.4
   _interval: 1.5
   _entryTimeout: 2
   _showRageVisual: 1
-  _showLabel: 1
-  _labelHeight: 2.3
---- !u!1001 &1168756571
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 275806102}
-    m_Modifications:
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      propertyPath: m_Name
-      value: Elite_Attack04_Horizontal
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1168756574}
-  m_SourcePrefab: {fileID: 100100000, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
---- !u!4 &1168756572 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 389789851819033425, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-  m_PrefabInstance: {fileID: 1168756571}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1168756573 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
-  m_PrefabInstance: {fileID: 1168756571}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1168756574
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1168756573}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6acc08318fb1e30428b71de9ea39e050, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteAttackShowcase
-  _attackIndex: 3
-  _telegraphDuration: 0.4
-  _interval: 1.5
-  _entryTimeout: 2
-  _showRageVisual: 0
   _showLabel: 1
   _labelHeight: 2.3
 --- !u!1 &1525768193
@@ -1215,7 +1035,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.26666668
+  m_VoxelSize: 0.13333334
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 05950042767668644a8bf3a238ea13ac, type: 2}
   m_BuildHeightMesh: 0
