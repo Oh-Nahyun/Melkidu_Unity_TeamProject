@@ -11,6 +11,7 @@ using UnityEngine;
 //       피어올라 바로 앞서 난다 (카메라는 똑같이 빛무리를 비춘다). 이미 경로 끝 가까이 와 있으면 띄우지 않는다
 // 훈련장 → 스테이지 1: 훈련장은 결계를 닫지 않아 정화 순간이 없으므로, 플레이어가 훈련장 밖으로 나가면(StageZone.PlayerExited)
 //       _delayAfterLeave 뒤 플레이어 앞 길 위에서 바로 피어오른다 (카메라는 비추지 않는다, 길마다 GuideRoute에서 정한다)
+// 이어하기로 정화한 구역 입구에서 시작하면 GuideFromCleared로 그 구역 출구에서 바로 피어오른다 (StageProgress).
 // 다시 부르는 키는 없다. 플레이어가 죽으면(구역 재시작) 빛무리를 바로 없애고, 그 구역을 다시 정화하면 다시 나온다.
 // 보스 처치 뒤(게임 클리어)와 전투 중에는 쓰지 않는다 → 길(GuideRoute)을 훈련장 → 스테이지 1, 스테이지 1 → 2, 스테이지 2 → 보스에만 둔다.
 public class LightSwarmGuide : MonoBehaviour
@@ -41,6 +42,9 @@ public class LightSwarmGuide : MonoBehaviour
 
     // 훈련장처럼 "구역에서 나감"으로 시작하는 길: 구역 밖으로 나간 뒤 나타날 때까지
     [SerializeField] private float _delayAfterLeave = 0.3f;
+
+    // 이어하기로 정화한 구역 입구에서 시작했을 때, 씬이 뜨고 빛무리가 나타날 때까지
+    [SerializeField] private float _delayAfterContinue = 1.5f;
 
     // 카메라가 빛무리를 비추는 시간. 원래 시점으로 돌아오는 시간은 PlayerCamera에서 정한다
     // (11/18 1.5초 → 3초. 씬에 저장된 이전 값을 쓰지 않도록 필드 이름을 바꿨다)
@@ -147,6 +151,24 @@ public class LightSwarmGuide : MonoBehaviour
 
         StopGuide();
         _startRoutine = StartCoroutine(StartAfterReward(route));
+    }
+
+    // 이어하기: 정화한 구역 입구에서 시작하면, 정화 연출 없이 그 구역에서 다음 구역으로 가는 길을 안내한다 (StageProgress가 부른다)
+    public void GuideFromCleared(WaveStartArea area)
+    {
+        GuideRoute route = FindRoute(area);
+        if (route == null)
+            return;
+
+        StopGuide();
+        _startRoutine = StartCoroutine(StartAfterContinue(route));
+    }
+
+    private IEnumerator StartAfterContinue(GuideRoute route)
+    {
+        yield return new WaitForSecondsRealtime(_delayAfterContinue);
+        _startRoutine = null;
+        BeginRoute(route, false);
     }
 
     // 훈련장 밖으로 나가면 다음 구역까지 안내한다. 이미 이 길을 안내 중이면(훈련장에 다시 들어갔다 나옴) 그대로 둔다

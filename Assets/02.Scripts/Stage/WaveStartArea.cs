@@ -6,6 +6,7 @@ using UnityEngine;
 // 콜라이더는 Is Trigger로, 오브젝트는 Trigger 레이어(플레이어와만 충돌)로 둔다.
 // 웨이브 진행은 같은 오브젝트의 BattleZone(잡몹 담당)이 한다. BattleZone은 StageZone을 비워 두면 이 콜라이더로 시작한다.
 // BattleZone이 모든 웨이브를 끝내면 이 영역이 구역 출입구를 다시 연다.
+// 이어하기로 이미 정화한 구역이면 StageProgress가 RestoreCleared로 영역을 꺼 둔다.
 [RequireComponent(typeof(Collider))]
 [RequireComponent(typeof(Rigidbody))]
 public class WaveStartArea : MonoBehaviour
@@ -61,6 +62,21 @@ public class WaveStartArea : MonoBehaviour
         _hasStarted = false;
         if (_battleZone != null)
             _battleZone.ResetZone();
+    }
+
+    // 이어하기: 저장에서 이미 정화한 구역. 다시 닿아도 웨이브가 시작되지 않게 영역(콜라이더)과 웨이브 진행(BattleZone)을 끄고 출입구를 연다.
+    // 이벤트(WaveStartRequested · ZoneCleared)는 보내지 않는다 (정화 연출 · 보상 · 빛무리가 다시 나오지 않게)
+    public void RestoreCleared()
+    {
+        _hasStarted = true;
+        if (_collider != null)
+            _collider.enabled = false;
+
+        if (_battleZone != null)
+            _battleZone.enabled = false;
+
+        if (_zone != null)
+            _zone.OpenGates();
     }
 
     private void OnTriggerEnter(Collider other)

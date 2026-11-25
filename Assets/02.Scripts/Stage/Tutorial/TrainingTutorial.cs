@@ -9,6 +9,7 @@ using UnityEngine;
 // - 더미(TrainingDummy) 행동을 단계에 맞춘다: 가드 · 패링 = 일반 공격, 빨간 공격 = 빨간 공격, 나머지 = 맞기만 함
 // - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
 // - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
+// - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다
 // 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 · 쌍검 게이지 이벤트를 받아 진행도를 센다.
 public class TrainingTutorial : MonoBehaviour
 {
@@ -91,6 +92,7 @@ public class TrainingTutorial : MonoBehaviour
     private Step _currentStep;
     private float _progress;
     private bool _isRunning;
+    private bool _isEnded;
     private bool _isWaitingNext;
     private bool _isStepActive;
     private Vector3 _lastPlayerPosition;
@@ -189,8 +191,8 @@ public class TrainingTutorial : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(_startDelay);
 
-        // 기다리는 동안 훈련장을 이미 나갔으면 시작하지 않는다
-        if (_trainingZone != null && !_trainingZone.Contains(_player.position))
+        // 기다리는 동안 끝냈거나(이어하기) 훈련장을 이미 나갔으면 시작하지 않는다
+        if (_isEnded || (_trainingZone != null && !_trainingZone.Contains(_player.position)))
             yield break;
 
         _isRunning = true;
@@ -345,9 +347,14 @@ public class TrainingTutorial : MonoBehaviour
     // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다
     private void HandleTrainingZoneExited(StageZone zone)
     {
-        if (!_isRunning)
-            return;
+        if (_isRunning)
+            End();
+    }
 
+    // 튜토리얼을 끝낸다 (훈련장을 나갔을 때, 이어하기로 건너뛸 때). 아직 시작 전이면 시작하지 않는다
+    public void End()
+    {
+        _isEnded = true;
         _isRunning = false;
         _isStepActive = false;
         StopAllCoroutines();
