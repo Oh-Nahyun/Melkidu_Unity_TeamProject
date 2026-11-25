@@ -4,26 +4,34 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 연출을 총괄한다. 씬에 하나 둔다.
-// - 한 번에 하나만 재생한다. 재생 중에 들어온 요청은 줄을 세웠다가 앞 연출이 끝나면 차례로 재생한다
-// - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud). 끝나면 되돌린다
+// - Request: 한 번에 하나만 재생한다. 다른 연출이 재생 중이면 줄을 세웠다가 끝나면 차례로 재생한다 (엘리트 등장 · 보스 처치 · 엔딩 등)
+// - PlayImmediately: 줄을 서지 않고 바로 재생한다. 전투 중 그 순간에 나와야 하는 짧은 연출용이다 (엘리트 격노 등).
+//   이것이 재생 중인 동안에는 줄 선 연출을 시작하지 않는다
+// - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud).
+//   여러 연출이 겹쳐도 마지막 연출이 끝날 때 한 번만 되돌린다
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
-// - 아직 이 관리자를 거치지 않는 연출(보스 첫 등장 연출, 보스 담당이 나중에 맞춘다)도 재생 중이면 IsAnyPlaying에 포함하고,
-//   그동안은 줄 선 연출을 시작하지 않는다
+// - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
+//   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
+//   · 엘리트 격노 연출(EliteRageCinematic): RegisterExternal로 등록 (EliteIntroCinematicTrigger). 엘리트 담당이 맞출 예정
 public class CinematicManager : MonoBehaviour
 {
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름
     private const string PlayerActionMapName = "Player";
 
     private readonly Queue<ICinematic> _queue = new Queue<ICinematic>();
+    private readonly List<ICinematic> _immediatePlaying = new List<ICinematic>();
+    private readonly List<Func<bool>> _externalChecks = new List<Func<bool>>();
     private readonly List<Canvas> _hiddenCanvases = new List<Canvas>();
     private InputActionMap _playerActions;
     private ICinematic _current;
-    private bool _hasLockedInput;
+    private int _inputLockCount;
+    private int _hudHideCount;
+    private bool _hasDisabledInput;
 
     public static CinematicManager Instance { get; private set; }
 
     // 이 관리자의 연출이든 아직 관리자를 거치지 않는 연출이든, 지금 연출 중인지
-    public static bool IsAnyPlaying => (Instance != null && Instance._current != null) || IsExternalPlaying();
+    public static bool IsAnyPlaying => Instance != null ? Instance.IsBusy() : IsBossIntroPlaying();
 
     // 연출을 시작할 때 · 끝났을 때
     public event Action<ICinematic> Started;
@@ -44,14 +52,17 @@ public class CinematicManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        RestoreCommon();
+        _inputLockCount = 0;
+        _hudHideCount = 0;
+        RestoreInput();
+        ShowHud();
         if (Instance == this)
             Instance = null;
     }
 
     private void Update()
     {
-        if (_current == null && _queue.Count > 0 && !IsExternalPlaying())
+        if (_queue.Count > 0 && !IsBusy())
             PlayNext();
     }
 
@@ -62,8 +73,23 @@ public class CinematicManager : MonoBehaviour
             return;
 
         _queue.Enqueue(cinematic);
-        if (_current == null && !IsExternalPlaying())
+        if (!IsBusy())
             PlayNext();
+    }
+
+    // 줄을 서지 않고 바로 재생한다 (전투 중 그 순간에 나와야 하는 짧은 연출)
+    public void PlayImmediately(ICinematic cinematic)
+    {
+        if (cinematic == null)
+            return;
+
+        _immediatePlaying.Add(cinematic);
+        Begin(cinematic);
+        cinematic.Play(CreateFinishCallback(() =>
+        {
+            if (_immediatePlaying.Remove(cinematic))
+                End(cinematic);
+        }));
     }
 
     // 아직 시작하지 않은 요청을 모두 버린다 (구역 재시작 등). 재생 중인 연출은 그대로 끝까지 간다
@@ -72,65 +98,103 @@ public class CinematicManager : MonoBehaviour
         _queue.Clear();
     }
 
+    // 이 관리자를 거치지 않는 연출의 재생 여부를 연출 중에 포함한다. 같은 함수로 UnregisterExternal하면 뺀다
+    public void RegisterExternal(Func<bool> isPlaying)
+    {
+        if (isPlaying != null && !_externalChecks.Contains(isPlaying))
+            _externalChecks.Add(isPlaying);
+    }
+
+    public void UnregisterExternal(Func<bool> isPlaying)
+    {
+        _externalChecks.Remove(isPlaying);
+    }
+
+    private bool IsBusy()
+    {
+        return _current != null || _immediatePlaying.Count > 0 || IsExternalPlaying();
+    }
+
     private void PlayNext()
     {
         ICinematic cinematic = _queue.Dequeue();
         _current = cinematic;
-        ApplyCommon(cinematic);
-        Started?.Invoke(cinematic);
+        Begin(cinematic);
+        cinematic.Play(CreateFinishCallback(() =>
+        {
+            if (_current != cinematic)
+                return;
 
+            _current = null;
+            End(cinematic);
+            if (_queue.Count > 0 && !IsBusy())
+                PlayNext();
+        }));
+    }
+
+    // onFinished가 여러 번 불려도 한 번만 처리한다
+    private static Action CreateFinishCallback(Action finish)
+    {
         bool hasFinished = false;
-        cinematic.Play(() =>
+        return () =>
         {
             if (hasFinished)
                 return;
 
             hasFinished = true;
-            Finish(cinematic);
-        });
-    }
-
-    private void Finish(ICinematic cinematic)
-    {
-        if (_current != cinematic)
-            return;
-
-        _current = null;
-        RestoreCommon();
-        Ended?.Invoke(cinematic);
-
-        if (_queue.Count > 0 && !IsExternalPlaying())
-            PlayNext();
+            finish();
+        };
     }
 
     // ---------------- 공통 처리 ----------------
 
-    private void ApplyCommon(ICinematic cinematic)
+    private void Begin(ICinematic cinematic)
     {
-        if (cinematic.LocksPlayerInput && _playerActions != null && _playerActions.enabled)
+        if (cinematic.LocksPlayerInput)
         {
-            _playerActions.Disable();
-            _hasLockedInput = true;
+            _inputLockCount++;
+            if (_inputLockCount == 1 && _playerActions != null && _playerActions.enabled)
+            {
+                _playerActions.Disable();
+                _hasDisabledInput = true;
+            }
         }
 
         if (cinematic.HidesHud)
-            HideHud();
-    }
-
-    private void RestoreCommon()
-    {
-        if (_hasLockedInput && _playerActions != null)
-            _playerActions.Enable();
-
-        _hasLockedInput = false;
-
-        foreach (Canvas canvas in _hiddenCanvases)
         {
-            if (canvas != null)
-                canvas.enabled = true;
+            _hudHideCount++;
+            if (_hudHideCount == 1)
+                HideHud();
         }
 
-        _hiddenCanvases.Clear();
+        Started?.Invoke(cinematic);
+    }
+
+    private void End(ICinematic cinematic)
+    {
+        if (cinematic.LocksPlayerInput)
+        {
+            _inputLockCount = Mathf.Max(0, _inputLockCount - 1);
+            if (_inputLockCount == 0)
+                RestoreInput();
+        }
+
+        if (cinematic.HidesHud)
+        {
+            _hudHideCount = Mathf.Max(0, _hudHideCount - 1);
+            if (_hudHideCount == 0)
+                ShowHud();
+        }
+
+        Ended?.Invoke(cinematic);
+    }
+
+    private void RestoreInput()
+    {
+        if (_hasDisabledInput && _playerActions != null)
+            _playerActions.Enable();
+
+        _hasDisabledInput = false;
     }
 
     // 화면 위에 그리는 루트 캔버스 중 켜져 있는 것을 끄고 기억해 둔다
@@ -146,8 +210,35 @@ public class CinematicManager : MonoBehaviour
         }
     }
 
+    private void ShowHud()
+    {
+        foreach (Canvas canvas in _hiddenCanvases)
+        {
+            if (canvas != null)
+                canvas.enabled = true;
+        }
+
+        _hiddenCanvases.Clear();
+    }
+
+    // ---------------- 관리자를 거치지 않는 연출 ----------------
+
+    private bool IsExternalPlaying()
+    {
+        if (IsBossIntroPlaying())
+            return true;
+
+        foreach (Func<bool> isPlaying in _externalChecks)
+        {
+            if (isPlaying())
+                return true;
+        }
+
+        return false;
+    }
+
     // 보스 첫 등장 연출은 보스 코드가 직접 시작한다. 보스 담당이 이 관리자로 옮기기 전까지 재생 여부만 읽는다
-    private static bool IsExternalPlaying()
+    private static bool IsBossIntroPlaying()
     {
         return BossIntroCinematic.Instance != null && BossIntroCinematic.Instance.IsPlaying;
     }
