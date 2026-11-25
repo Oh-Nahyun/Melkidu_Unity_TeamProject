@@ -33,6 +33,7 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _swingCue;
     private SerializedProperty _impactCue;
     private SerializedProperty _projectileFlyCue;
+    private SerializedProperty _projectileHitCue;
     private SerializedProperty _cameraShake;
     private SerializedProperty _cameraShakeStrength;
     private SerializedProperty _elementVfx;
@@ -88,6 +89,7 @@ public class EliteAttackDataEditor : Editor
         _swingCue = serializedObject.FindProperty("_swingCue");
         _impactCue = serializedObject.FindProperty("_impactCue");
         _projectileFlyCue = serializedObject.FindProperty("_projectileFlyCue");
+        _projectileHitCue = serializedObject.FindProperty("_projectileHitCue");
         _cameraShake = serializedObject.FindProperty("_cameraShake");
         _cameraShakeStrength = serializedObject.FindProperty("_cameraShakeStrength");
         _elementVfx = serializedObject.FindProperty("_elementVfx");
@@ -267,6 +269,7 @@ public class EliteAttackDataEditor : Editor
             if (FiresProjectile)
             {
                 Field(_projectileFlyCue, "투사체 비행음");
+                Field(_projectileHitCue, "투사체 명중음");
             }
         }
 
