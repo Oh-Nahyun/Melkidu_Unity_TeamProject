@@ -86,6 +86,7 @@ public class UI_ContinuePrompt : MonoBehaviour
         if (keyboard == null || Time.frameCount == _changedFrame || !MenuInput.BackPressed(keyboard))
             return;
 
+        MenuSound.PlayCancel();
         if (_confirmPanel != null && _confirmPanel.activeSelf)
             ShowPrompt();
         else

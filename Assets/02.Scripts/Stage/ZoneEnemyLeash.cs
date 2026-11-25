@@ -10,7 +10,7 @@ using UnityEngine.AI;
 // (다른 구역 · 연습장에 서 있는 적을 끌어오지 않기 위해).
 // 가볍게 돌도록: 적 목록은 웨이브가 시작될 때 한 번만 만든다. 잡몹은 풀이 처음에 다 만들어 두므로 꺼진 것까지 한 번에 모으고,
 // 엘리트 · 보스는 BattleZone의 등장 이벤트로 받는다. 매 프레임에는 켜진 적마다 경계 안인지(꼭짓점 수만큼의 계산)만 확인한다.
-// 보스 첫 등장 연출(BossIntroCinematic) 중에는 보스가 교회 지붕 등 구역 밖에 있을 수 있으므로 아무것도 하지 않는다.
+// 연출 중(CinematicManager.IsAnyPlaying: 엘리트 · 보스 등장 연출 등)에는 적이 연출 무대나 교회 지붕 등 구역 밖에 있을 수 있으므로 아무것도 하지 않는다.
 public class ZoneEnemyLeash : MonoBehaviour
 {
     // 되돌릴 위치 근처에서 NavMesh 위 지점을 찾는 거리 (m)
@@ -67,7 +67,7 @@ public class ZoneEnemyLeash : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_activeZone == null || IsBossIntroPlaying())
+        if (_activeZone == null || CinematicManager.IsAnyPlaying)
             return;
 
         foreach (Enemy enemy in _enemies)
@@ -88,11 +88,6 @@ public class ZoneEnemyLeash : MonoBehaviour
             if (enemy.HasEntered)
                 PullInside(enemy);
         }
-    }
-
-    private static bool IsBossIntroPlaying()
-    {
-        return BossIntroCinematic.Instance != null && BossIntroCinematic.Instance.IsPlaying;
     }
 
     // 웨이브가 시작될 때 잡몹 목록을 한 번만 만든다. 풀이 처음에 다 만들어 두므로 꺼진 것까지 모은다.
