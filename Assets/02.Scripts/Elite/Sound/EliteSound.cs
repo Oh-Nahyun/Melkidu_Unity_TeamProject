@@ -29,9 +29,6 @@ public class EliteSound : MonoBehaviour
     [Tooltip("그로기 중 피격 때 맞은 자리에서 나는 금속음.")]
     [SerializeField] private SoundCue _groggyHitCue;
 
-    [Tooltip("원거리 공격(범위 효과·투사체)을 플레이어가 받아쳤을 때 받아친 자리에서 나는 소리.")]
-    [SerializeField] private SoundCue _parryDeflectCue;
-
     [Header("격노·사망")]
     [SerializeField] private SoundCue _rageRoarCue;
 
@@ -119,11 +116,6 @@ public class EliteSound : MonoBehaviour
     public void PlayHitReaction()
     {
         Play(_hitReactionCue, transform.position);
-    }
-
-    public void PlayParryDeflect(Vector3 position)
-    {
-        Play(_parryDeflectCue, position);
     }
 
     public void PlayGroggyHit(Vector3 position)
