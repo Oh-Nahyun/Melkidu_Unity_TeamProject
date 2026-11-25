@@ -26,6 +26,9 @@ public class BossController : MonoBehaviour
     [Header("얼굴 VFX (1페이즈에는 꺼 두고, 2페이즈 각성으로 왼손 검이 나타날 때 켠다)")]
     [SerializeField] private GameObject _faceEffect;
 
+    [Header("페이즈 전환 연출 (비워두면 연출 없이 쓰러짐 → 일어나기 → 각성으로 바로 전환한다)")]
+    [SerializeField] private BossPhaseCinematic _phaseCinematic;
+
     [Header("각성할 때 보스 주위에 터뜨릴 VFX (비워두면 없음. 끝나면 스스로 사라지는 프리팹)")]
     [SerializeField] private GameObject _powerUpEffectPrefab;
 
@@ -577,28 +580,34 @@ public class BossController : MonoBehaviour
     {
         // 1. 가짜 사망: 진짜 사망과 같은 동작으로 플레이어가 클리어했다고 착각하게 한다 (쓰러지는 소리는 BossSound 가 낸다)
         _animator.SetTrigger(DieHash);
-        yield return new WaitForSeconds(_fakeDeathDuration);
 
-        // 2. 일어나기: 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작으로 잇는다
-        AlignRootToFallenBody();
-        _animator.ResetTrigger(DieHash);
-        _animator.CrossFade(Phase2GetUpStateHash, 0f, 0, 0f);
-        _animator.Update(0f);
-        yield return WaitForTransitionClip(Phase2GetUpStateHash, GetUpEndTiming, false);
-
-        // 3. 각성: 플레이어를 바라보며 힘을 모으고, 도중에 왼손에 검이 나타난다.
-        // 일어나기 클립은 반복 재생이라, 끝나서 처음 자세로 돌아가기 전에 넘어간다
-        _animator.CrossFade(Phase2PowerUpStateHash, GetUpToPowerUpBlend, 0, 0f);
-        PlayEffect(_powerUpEffectPrefab, transform.position);
-
-        if (_bossSound != null)
+        if (_phaseCinematic != null && _phaseCinematic.isActiveAndEnabled)
         {
-            _bossSound.PlayPhase2Awaken();
-        }
+            // 연출이 있으면 쓰러져 있는 시간을 연출에 맞추고, 일어나기부터 각성까지를 연출이 맡는다
+            yield return new WaitForSeconds(_phaseCinematic.FakeDeathDuration);
 
-        yield return WaitForTransitionClip(Phase2PowerUpStateHash, _dualSwordAppearTiming, true);
-        ShowLeftHandSword();
-        yield return WaitForTransitionClip(Phase2PowerUpStateHash, TransitionClipEndTiming, true);
+            _phaseCinematic.Play();
+
+            while (_phaseCinematic.IsPlaying)
+            {
+                yield return null;
+            }
+        }
+        else
+        {
+            yield return new WaitForSeconds(_fakeDeathDuration);
+
+            // 2. 일어나기: 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작으로 잇는다
+            BeginPhase2GetUp();
+            yield return WaitForTransitionClip(Phase2GetUpStateHash, GetUpEndTiming, false);
+
+            // 3. 각성: 플레이어를 바라보며 힘을 모으고, 도중에 왼손에 검이 나타난다.
+            // 일어나기 클립은 반복 재생이라, 끝나서 처음 자세로 돌아가기 전에 넘어간다
+            BeginPhase2PowerUp();
+            yield return WaitForTransitionClip(Phase2PowerUpStateHash, _dualSwordAppearTiming, true);
+            ShowLeftHandSword();
+            yield return WaitForTransitionClip(Phase2PowerUpStateHash, TransitionClipEndTiming, true);
+        }
 
         // 4. 2페이즈 시작
         _currentPhase = BossPhase.Phase2;
@@ -616,26 +625,92 @@ public class BossController : MonoBehaviour
         Phase2CombatStarted?.Invoke();
     }
 
+    // 2페이즈 왼손 검 (페이즈 전환 연출이 검을 복제해 생겨나게 할 때 쓴다)
+    public GameObject LeftHandSword => _leftHandSword;
+
+    // 2페이즈 얼굴 VFX (페이즈 전환 연출이 깜빡이며 켜지게 할 때 쓴다)
+    public GameObject FaceEffect => _faceEffect;
+
+    // 쓰러진 몸 자리(엉덩이 아래)로 보스를 옮긴다. 페이즈 전환 연출이 암전 동안 일어나기 동작 없이 바로 세울 때 쓴다
+    public void StandAtFallenBody()
+    {
+        _animator.ResetTrigger(DieHash);
+
+        Transform hips = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+
+        if (hips == null) return;
+
+        Vector3 position = hips.position;
+        position.y = transform.position.y;
+        transform.position = position;
+    }
+
+    // 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작을 시작한다
+    public void BeginPhase2GetUp()
+    {
+        AlignRootToFallenBody();
+        _animator.ResetTrigger(DieHash);
+        _animator.CrossFade(Phase2GetUpStateHash, 0f, 0, 0f);
+        _animator.Update(0f);
+    }
+
+    // 각성 동작(2페이즈 전투 준비)을 시작하며 주위에 힘을 터뜨린다
+    public void BeginPhase2PowerUp()
+    {
+        _animator.CrossFade(Phase2PowerUpStateHash, GetUpToPowerUpBlend, 0, 0f);
+        PlayEffect(_powerUpEffectPrefab, transform.position);
+
+        if (_bossSound != null)
+        {
+            _bossSound.PlayPhase2Awaken();
+        }
+    }
+
+    // 2페이즈 체력을 미리 채운다. 연출 마지막 컷에서 플레이어 카메라가 보스를 고정할 수 있게 살아 있는 상태로 만든다
+    // (전환이 끝날 때 다시 불러도 한 번만 채워진다)
+    public void StartPhase2Health()
+    {
+        _bossHealth.StartPhase2();
+    }
+
+    public void ShowFaceEffect()
+    {
+        if (_faceEffect != null)
+        {
+            _faceEffect.SetActive(true);
+        }
+    }
+
     // 사망 동작은 쓰러진 자리·방향이 일어나기 동작의 첫 자세와 달라서, 엉덩이 위치와 머리 방향이 맞도록 보스를 옮긴다
     private void AlignRootToFallenBody()
     {
-        if (!_animator.isHuman) return;
+        if (!TryGetFallenBodyRoot(out Vector3 position, out Quaternion rotation)) return;
+
+        transform.SetPositionAndRotation(position, rotation);
+    }
+
+    // 쓰러진 몸에 일어나기 동작의 첫 자세를 맞추려면 보스 루트가 있어야 할 자리·방향 (페이즈 전환 연출이 루트를 천천히 옮길 때도 쓴다)
+    public bool TryGetFallenBodyRoot(out Vector3 position, out Quaternion rotation)
+    {
+        position = transform.position;
+        rotation = transform.rotation;
+
+        if (!_animator.isHuman) return false;
 
         Transform hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
         Transform head = _animator.GetBoneTransform(HumanBodyBones.Head);
 
-        if (hips == null || head == null) return;
+        if (hips == null || head == null) return false;
 
         Vector3 headDirection = head.position - hips.position;
         headDirection.y = 0f;
 
-        if (headDirection.sqrMagnitude < Mathf.Epsilon) return;
+        if (headDirection.sqrMagnitude < Mathf.Epsilon) return false;
 
-        var rotation = Quaternion.LookRotation(headDirection.normalized, Vector3.up);
-        Vector3 position = hips.position - rotation * GetUpStartHipsLocal;
+        rotation = Quaternion.LookRotation(headDirection.normalized, Vector3.up);
+        position = hips.position - rotation * GetUpStartHipsLocal;
         position.y = transform.position.y;
-
-        transform.SetPositionAndRotation(position, rotation);
+        return true;
     }
 
     // 전환 동작이 정해진 시점까지 재생되기를 기다린다. 너무 오래 걸리면 넘어간다
@@ -658,17 +733,25 @@ public class BossController : MonoBehaviour
         }
     }
 
-    private void ShowLeftHandSword()
+    // 왼손에 검이 나타난다 (얼굴 VFX 도 함께 켠다)
+    public void ShowLeftHandSword()
+    {
+        ShowLeftHandSword(true);
+    }
+
+    // playsAppearEffect 가 false 면 검이 나타나는 연기를 터뜨리지 않는다 (페이즈 전환 연출이 자기 VFX 를 쓸 때)
+    public void ShowLeftHandSword(bool playsAppearEffect)
     {
         if (_leftHandSword == null || _leftHandSword.activeSelf) return;
 
         _leftHandSword.SetActive(true);
-        PlayEffect(_dualSwordAppearEffectPrefab, _leftHandSword.transform.position);
 
-        if (_faceEffect != null)
+        if (playsAppearEffect)
         {
-            _faceEffect.SetActive(true);
+            PlayEffect(_dualSwordAppearEffectPrefab, _leftHandSword.transform.position);
         }
+
+        ShowFaceEffect();
 
         if (_bossSound != null)
         {
@@ -689,6 +772,12 @@ public class BossController : MonoBehaviour
 
         StopCoroutine(_phaseTransitionCoroutine);
         _phaseTransitionCoroutine = null;
+
+        // 전환이 끊기면 연출도 끊어 화면·카메라·플레이어 조작을 되돌린다
+        if (_phaseCinematic != null)
+        {
+            _phaseCinematic.Stop();
+        }
     }
 
     private void Combat()
