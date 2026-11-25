@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack11
   _shape: 5
-  _damage: 25
+  _damage: 30
   _distance: 1.8
   _radius: 1.6
   _height: 1.1
@@ -23,11 +23,11 @@ MonoBehaviour:
   _projectileRange: 12
   _parryable: 1
   _isHeavy: 0
-  _useInNormal: 1
+  _useInNormal: 0
   _useInRage: 1
   _minUseDistance: 3
   _maxUseDistance: 9
-  _knockback: 0
+  _knockback: 3
   _finisher: {fileID: 0}
   _finisherDelay: 0
   _swingCue: {fileID: 11400000, guid: ee3f1aec9e3bfa14faf66d142a9f8da5, type: 2}
