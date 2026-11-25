@@ -13,6 +13,7 @@ using UnityEngine.UI;
 // - 머티리얼: 09.Materials/UI/Title/Title_Background (HUD/Title Background 셰이더), Title_Burn (START 때 화면을 태우는 덮개, ScreenTransitionSetup.CreateBurnMaterial)
 // - 프리팹: 오른쪽 정렬 제목 "MELKIDU" + 금빛 선 + 메뉴(START · SETTINGS · QUIT). 글꼴: 08.Fonts/LiberationSerif (SIL OFL)
 //   제목·선·메뉴는 Content 묶음에 넣고, 시작 연출(UI_TitleIntro)이 배경이 식어 푸른 밤이 드러난 뒤에 보이게 한다
+//   SETTINGS를 고르면 여는 설정 화면(Settings)과 START 때 묻는 이어서 하기 창(ContinuePrompt)은 MenuScreenSetup으로 만든다
 //   다시 실행하면 덮어쓴다(GUID 유지)
 // - 씬: 01.Scenes/Test/SJY/Test_Title (카메라 · EventSystem · 프리팹). 이미 있으면 덮어쓰지 않고 연다
 // 게임 빌드에는 포함되지 않는다.
@@ -270,6 +271,12 @@ public static class TitleScreenSetup
 
         serializedMenu.ApplyModifiedPropertiesWithoutUndo();
 
+        // SETTINGS를 고르면 여는 설정 화면(MenuScreenSetup). 처음에는 꺼 두고, 열려 있는 동안 제목 · 메뉴 묶음을 가린다
+        UI_SettingsPanel settings = MenuScreenSetup.BuildSettings(root, contentGroup);
+
+        // START를 골랐을 때 저장이 있으면 여는 이어서 하기 창(MenuScreenSetup). 처음에는 꺼 둔다
+        UI_ContinuePrompt continuePrompt = MenuScreenSetup.BuildContinuePrompt(root, contentGroup);
+
         // START를 고르면 화면을 태우는 덮개. 모든 글자 위에 그리도록 맨 마지막에 만든다
         RectTransform burnRect = CreateRect("ScreenBurn", root);
         Stretch(burnRect);
@@ -281,6 +288,8 @@ public static class TitleScreenSetup
         TitleFlow flow = root.gameObject.AddComponent<TitleFlow>();
         Wire(flow, "_menu", menu);
         Wire(flow, "_screenBurn", screenBurn);
+        Wire(flow, "_settings", settings);
+        Wire(flow, "_continuePrompt", continuePrompt);
 
         UI_TitleIntro intro = root.gameObject.AddComponent<UI_TitleIntro>();
         Wire(intro, "_background", titleBackground);
