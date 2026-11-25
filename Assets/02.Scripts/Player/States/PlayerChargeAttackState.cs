@@ -20,4 +20,11 @@ public class PlayerChargeAttackState : PlayerStateBase
     {
         _context.PlayerMovement.HoldPosition();
     }
+
+    // 타격이 들어간 뒤에는 대시·패링·가드로 공격을 끊을 수 있다
+    public override bool CanCancelTo(PlayerState nextState)
+    {
+        return _context.PlayerCombat.IsHitTimingPassed
+            && nextState is PlayerState.Dash or PlayerState.Parry or PlayerState.Guard;
+    }
 }
