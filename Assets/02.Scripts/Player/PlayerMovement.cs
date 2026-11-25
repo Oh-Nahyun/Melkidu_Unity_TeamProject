@@ -125,6 +125,13 @@ public class PlayerMovement : MonoBehaviour
         _finalPosition += displacement;
     }
 
+    // 코드가 정한 이동량을 수평으로 더한다 (거리가 정해진 대시 등)
+    public void ApplyDisplacement(Vector3 displacement)
+    {
+        displacement.y = 0f;
+        _finalPosition += displacement;
+    }
+
     // 공격 전진이 적을 비껴 미끄러지며 지나치지 않도록, 진행 방향의 적 앞에서 이동을 줄인다
     public void ApplyAttackRootMotion(Vector3 deltaPosition)
     {

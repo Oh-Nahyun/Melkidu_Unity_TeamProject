@@ -1,4 +1,4 @@
-// 대시: 입력 방향으로 루트모션 이동하고, 대시 애니메이션이 끝나면 이동 상태로 돌아간다
+// 대시: 입력 방향으로 정해진 거리를 이동하고, 대시 애니메이션이 끝나면 이동 상태로 돌아간다
 public class PlayerDashState : PlayerStateBase
 {
     public PlayerDashState(PlayerStateContext context) : base(context)
@@ -23,6 +23,7 @@ public class PlayerDashState : PlayerStateBase
     public override void Tick()
     {
         _context.PlayerMovement.HoldPosition();
+        _context.PlayerMovement.ApplyDisplacement(_context.PlayerDash.GetDashMotion());
 
         if (_context.PlayerDash.CheckDashFinished()) _context.StateMachine.TryChangeState(PlayerState.Locomotion);
     }
