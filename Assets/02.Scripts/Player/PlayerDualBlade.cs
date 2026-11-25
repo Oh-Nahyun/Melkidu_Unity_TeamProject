@@ -89,9 +89,14 @@ public class PlayerDualBlade : MonoBehaviour
         _playerAnimation.PlayWeaponSwitchAnimation(_isDualBladeMode);
     }
 
+    // 쌍검으로 바꿀 때는 전신(기본 레이어), 한손검으로 돌아올 때는 상체 레이어에서 전환 애니메이션을 재생한다
     public bool CheckWeaponSwitchFinished()
     {
-        if (_playerAnimation.IsPlayingTag(WeaponSwitchTagHash))
+        bool isPlaying = _isDualBladeMode
+            ? _playerAnimation.IsPlayingTag(WeaponSwitchTagHash)
+            : _playerAnimation.IsPlayingUpperBodyTag(WeaponSwitchTagHash);
+
+        if (isPlaying)
         {
             _hasEnteredWeaponSwitch = true;
             return false;

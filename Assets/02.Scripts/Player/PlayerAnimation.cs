@@ -57,6 +57,8 @@ public class PlayerAnimation : MonoBehaviour
     private Quaternion _modelBaseRotation;
     private bool _isReturningModel;
     private const int BaseLayerIndex = 0;
+    private const string UpperBodyLayerName = "UpperBody";
+    private int _upperBodyLayerIndex;
     private const float ForwardClipAngle = 0f;
     private const float BackwardClipAngle = 180f;
 
@@ -66,6 +68,7 @@ public class PlayerAnimation : MonoBehaviour
         _modelTransform = _animator.transform;
         _modelBaseRotation = _modelTransform.localRotation;
         _oneHandController = _animator.runtimeAnimatorController;
+        _upperBodyLayerIndex = _animator.GetLayerIndex(UpperBodyLayerName);
         _animator.SetFloat(ComboAttackSpeedHash, _oneHandAttackSpeed);
     }
 
@@ -243,9 +246,23 @@ public class PlayerAnimation : MonoBehaviour
 
     public bool IsPlayingTag(int tagHash)
     {
-        AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
-            ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
-            : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
+        return IsPlayingTag(tagHash, BaseLayerIndex);
+    }
+
+    // 상체 레이어(무기 복귀 등 이동 중에 상체만 재생하는 동작)에서 해당 태그 스테이트를 재생 중인지
+    public bool IsPlayingUpperBodyTag(int tagHash)
+    {
+        if (_upperBodyLayerIndex < 0) return false;
+
+        return IsPlayingTag(tagHash, _upperBodyLayerIndex);
+    }
+
+    // 현재(전환 중이면 다음) 스테이트가 해당 태그인지
+    private bool IsPlayingTag(int tagHash, int layerIndex)
+    {
+        AnimatorStateInfo stateInfo = _animator.IsInTransition(layerIndex)
+            ? _animator.GetNextAnimatorStateInfo(layerIndex)
+            : _animator.GetCurrentAnimatorStateInfo(layerIndex);
 
         return stateInfo.tagHash == tagHash;
     }

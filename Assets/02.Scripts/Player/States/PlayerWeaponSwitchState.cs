@@ -1,4 +1,4 @@
-// 무기 전환: 한손검과 쌍검을 바꾸는 애니메이션이 끝날 때까지 제자리에서 연출한다
+// 무기 전환: 쌍검으로 바꿀 때는 제자리에서 전신으로, 한손검으로 돌아올 때는 상체만 연출하며 이동할 수 있다
 public class PlayerWeaponSwitchState : PlayerStateBase
 {
     public PlayerWeaponSwitchState(PlayerStateContext context) : base(context)
@@ -28,7 +28,14 @@ public class PlayerWeaponSwitchState : PlayerStateBase
 
     public override void Tick()
     {
-        _context.PlayerMovement.HoldPosition();
+        if (_context.PlayerDualBlade.IsDualBladeMode)
+        {
+            _context.PlayerMovement.HoldPosition();
+        }
+        else
+        {
+            _context.PlayerMovement.Move(_context.PlayerInputReader.MoveInput, _context.PlayerInputReader.IsRunHeld);
+        }
 
         if (_context.PlayerDualBlade.CheckWeaponSwitchFinished())
         {
