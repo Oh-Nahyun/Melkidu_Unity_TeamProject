@@ -37,6 +37,7 @@ GameObject:
   - component: {fileID: 6949998952375784136}
   - component: {fileID: 7469406125980391558}
   - component: {fileID: 6018269988149250080}
+  - component: {fileID: 2593079860558345985}
   m_Layer: 8
   m_Name: Player_Stage
   m_TagString: Player
@@ -327,6 +328,7 @@ MonoBehaviour:
   _weaponSwitchInvincibleDuration: 0.6
   _dashInvincibleDuration: 0.3
   _reviveInvincibleDuration: 1
+  _skillEndInvincibleDuration: 0.2
 --- !u!114 &6549557571322280222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -379,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bc5227b88e855346ba93454b39ac41b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHit
-  _guardBreakStunDuration: 1
+  _guardBreakStunDuration: 0.3
   _guardBreakKnockbackDistance: 1.5
   _guardBreakKnockbackDuration: 0.2
 --- !u!114 &4172839506172839501
@@ -975,6 +977,72 @@ MonoBehaviour:
   _maxSpinSpeed: 30
   _minRecedeSpeed: 0.05
   _maxRecedeSpeed: 0.3
+--- !u!114 &2593079860558345985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8221e949ac9be8f47a4eccf789319b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSound
+  _oneHandedComboSlashCues:
+  - {fileID: 11400000, guid: 2dccfed4b5130724f9d7de35189000f6, type: 2}
+  - {fileID: 11400000, guid: 523110f88505c0744a4d2e5d67f2c805, type: 2}
+  - {fileID: 11400000, guid: 7701e456972a4d94a99c8605f4941e34, type: 2}
+  - {fileID: 11400000, guid: 3a2c9566c21b50244a0d13f340a2377b, type: 2}
+  _oneHandedChargeSlashCue: {fileID: 11400000, guid: f5ca702ad2791764abbce7bec003c146, type: 2}
+  _dualBladeComboSlashCues:
+  - {fileID: 11400000, guid: 8130787d558b8b540845efb2d18b057f, type: 2}
+  - {fileID: 11400000, guid: 434c7f7525a9da1458694cd32e3e5a25, type: 2}
+  - {fileID: 11400000, guid: 45eb5d60becc20c46a7abd435f48a644, type: 2}
+  - {fileID: 11400000, guid: d224acb0f5ebd1d4d8d6c973348e4192, type: 2}
+  _dualBladeChargeSlashCue: {fileID: 11400000, guid: 957095e3b10fd3e45bc3bba97a4fb8b3, type: 2}
+  _parrySuccessCue: {fileID: 11400000, guid: 94e46c494bc8fc041b409c593ed5c884, type: 2}
+  _parryGroggyCue: {fileID: 11400000, guid: ad7974f9bf60c2347b1eac49cb236aba, type: 2}
+  _guardCue: {fileID: 11400000, guid: 38fc413c26d4b5e478fe17bd1ada8724, type: 2}
+  _guardBreakCue: {fileID: 11400000, guid: 23c17f616422bd44fb6bd4a39e183627, type: 2}
+  _guardBreakHitCue: {fileID: 11400000, guid: 89adf11de9a7b56429f37afe9aeed8f2, type: 2}
+  _walkFootstepCue: {fileID: 11400000, guid: 14a2442699651a14ca2f986153e49886, type: 2}
+  _runFootstepCue: {fileID: 11400000, guid: c3c918d6d619fc442a1ae8289754475b, type: 2}
+  _footstepMinInterval: 0.15
+  _footstepMinClipWeight: 0.05
+  _dashCue: {fileID: 11400000, guid: 3b2981531fbde4f49829f62cc5c70c1d, type: 2}
+  _dashStartTime: 0.1
+  _hitCue: {fileID: 11400000, guid: 7d8907a871c84b6409853e12ad0bcb26, type: 2}
+  _deathCue: {fileID: 11400000, guid: f87c5ad639597ba4f810460cd2c7e12f, type: 2}
+  _deathKneeImpactCue: {fileID: 11400000, guid: 1ce55d49fd5bcf44193de05ead61e52b, type: 2}
+  _deathFullImpactCue: {fileID: 11400000, guid: bb4d276a8849ee542bfa696fd83f2bf5, type: 2}
+  _deathKneeImpactStartTime: 0.18
+  _deathFullImpactStartTime: 0.11
+  _weaponSwitchEnergyCue: {fileID: 11400000, guid: 60cead5f41ed3584ba59b5cb38389622, type: 2}
+  _weaponDrawCues:
+  - {fileID: 11400000, guid: 6df0e529dfed8b745822d6765788d043, type: 2}
+  - {fileID: 11400000, guid: 34d2282c1bb93b949bad02c6717e2371, type: 2}
+  - {fileID: 11400000, guid: 98be8c92b4161734595d58769dd55862, type: 2}
+  _weaponSheatheCue: {fileID: 11400000, guid: dff84280aed1bce48b3e0f7682d979bb, type: 2}
+  _dualSkillSummonCues:
+  - {fileID: 11400000, guid: 014aa80f9ec82ec4e908b74fdfa6b9af, type: 2}
+  _dualSkillDashCue: {fileID: 11400000, guid: fa2dadcfb67ce64409420a6fe67d3473, type: 2}
+  _dualSkillLastDashCue: {fileID: 11400000, guid: 6cc6c77bfd3b631469a73b7a5cd85987, type: 2}
+  _dualSkillReturnCue: {fileID: 11400000, guid: 4d6fded8a66ff704081fd7c81b4b0f08, type: 2}
+  _dualSkillFinishCue: {fileID: 11400000, guid: 00f95219f5429564e82cf0b871e5734f, type: 2}
+  _skillSlashCue: {fileID: 11400000, guid: fe7d07541b2332f4e865128e87a2b95d, type: 2}
+  _skillUpperCue: {fileID: 11400000, guid: 08784dce0854bdd4ba02754acb86d1ce, type: 2}
+  _skillFinalCue: {fileID: 11400000, guid: 0247ad6d0430ceb4fbb455dede7fd2ae, type: 2}
+  _skillDownSlashCue: {fileID: 11400000, guid: c3a4da1c634402346bc9746a5c942651, type: 2}
+  _skillOutputGroup: {fileID: 8784234165301103868, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
+  _skillSlashStartTime: 0.2
+  _skillDownSlashStartTime: 0.02
+  _skillUpperStartTime: 0.14
+  _skillFinalStartTime: 0.02
+  _skillBlendPreviousRatio: 0.3
+  _skillBlendDuckTime: 0.08
+  _skillBlendTime: 0.3
+  _skillStopFadeTime: 0.1
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
@@ -1073,7 +1141,7 @@ MonoBehaviour:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
-      m_Bits: 192
+      m_Bits: 8384
     IgnoreTag: 
     CameraRadius: 0.2
     DampingIntoCollision: 0

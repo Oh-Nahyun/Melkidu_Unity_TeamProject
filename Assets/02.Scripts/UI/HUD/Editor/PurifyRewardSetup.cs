@@ -11,6 +11,7 @@ using UnityEngine.UI;
 //   제목은 장식이라 영어로 두고, 읽어야 하는 스토리 한 줄은 한국어로 쓴다
 //   글꼴: 제목 08.Fonts/LiberationSerif, 스토리 08.Fonts/NanumMyeongjo (둘 다 SIL OFL)
 //   글자는 실제 글자 모양 기준으로 가운데에 맞춘다 (UI_LetterSpacing)
+// - 소리: 06.Sounds/UI/SFX/SFX_UI_Purify_01(받은 파일 그대로)로 Cue_UI_Purify(UI, 2D)를 만들어 제목이 떠오를 때 낸다
 //   다시 실행하면 덮어쓴다(GUID 유지)
 // - 씬: HUD 캔버스(웨이브 표시가 있는 캔버스) 아래에 화면을 놓고, PurifyReward(스테이지 1·2 구역)와
 //   UI_PurifyRewardBinder(HUD 바인더 오브젝트)를 만들어 서로 연결한다. 이미 있으면 새로 만들지 않고 연결만 다시 한다
@@ -26,6 +27,9 @@ public static class PurifyRewardSetup
     private const string StoryFontPath = "Assets/08.Fonts/NanumMyeongjo/NanumMyeongjo-Regular.ttf";
     private const string LegacyFontName = "LegacyRuntime.ttf";
     private const string RewardObjectName = "PurifyReward";
+    private const string PurifySoundPath = "Assets/06.Sounds/UI/SFX/SFX_UI_Purify_01.mp3";
+    private const string PurifyCueFolder = "Assets/06.Sounds/UI/Cues";
+    private const string PurifyCuePath = PurifyCueFolder + "/Cue_UI_Purify.asset";
     private const string TitleText = "DAWN RETURNS";
 
     // 그림 크기 (픽셀)
@@ -91,7 +95,7 @@ public static class PurifyRewardSetup
     {
         Sprite bandSprite = CreateSprite(BandSpritePath, BandTextureWidth, BandTextureHeight, BandAlphaAt);
         Sprite lineSprite = CreateSprite(LineSpritePath, LineTextureWidth, LineTextureHeight, LineAlphaAt);
-        GameObject prefab = BuildPrefab(bandSprite, lineSprite);
+        GameObject prefab = BuildPrefab(bandSprite, lineSprite, GetOrCreatePurifyCue());
         UI_PurifyRewardPanel panel = PlacePanel(prefab);
         if (panel == null)
         {
@@ -171,9 +175,62 @@ public static class PurifyRewardSetup
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
+    // ---------------- 소리 ----------------
+
+    // 7초짜리라 메모리에 압축해 두고, 2D UI 소리라 모노로 바꾸지 않는다. 큐가 이미 있으면 클립만 다시 넣는다
+    private static SoundCue GetOrCreatePurifyCue()
+    {
+        var importer = AssetImporter.GetAtPath(PurifySoundPath) as AudioImporter;
+        if (importer == null)
+        {
+            Debug.LogWarning($"[PurifyRewardSetup] {PurifySoundPath}가 없어 소리 없이 만듭니다.");
+            return null;
+        }
+
+        AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+        settings.loadType = AudioClipLoadType.CompressedInMemory;
+        settings.compressionFormat = AudioCompressionFormat.Vorbis;
+        settings.quality = 0.7f;
+        settings.preloadAudioData = true;
+        importer.defaultSampleSettings = settings;
+        importer.forceToMono = false;
+        importer.SaveAndReimport();
+
+        EnsureFolder(PurifyCueFolder);
+        SoundCue cue = AssetDatabase.LoadAssetAtPath<SoundCue>(PurifyCuePath);
+        bool isNew = cue == null;
+        if (isNew)
+        {
+            cue = ScriptableObject.CreateInstance<SoundCue>();
+            AssetDatabase.CreateAsset(cue, PurifyCuePath);
+        }
+
+        var serialized = new SerializedObject(cue);
+        SerializedProperty clips = serialized.FindProperty("_clips");
+        clips.arraySize = 1;
+        clips.GetArrayElementAtIndex(0).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(PurifySoundPath);
+
+        if (isNew)
+        {
+            serialized.FindProperty("_category").enumValueIndex = (int)SoundCategory.UI;
+            serialized.FindProperty("_volume").floatValue = 0.7f;
+            serialized.FindProperty("_pitchRange").vector2Value = Vector2.one;
+            serialized.FindProperty("_spatialBlend").floatValue = 0f;
+            serialized.FindProperty("_priority").intValue = 32;
+            serialized.FindProperty("_maxInstances").intValue = 1;
+            serialized.FindProperty("_cooldown").floatValue = 1f;
+            serialized.FindProperty("_loop").boolValue = false;
+        }
+
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(cue);
+        AssetDatabase.SaveAssets();
+        return cue;
+    }
+
     // ---------------- 프리팹 ----------------
 
-    private static GameObject BuildPrefab(Sprite bandSprite, Sprite lineSprite)
+    private static GameObject BuildPrefab(Sprite bandSprite, Sprite lineSprite, SoundCue purifyCue)
     {
         RectTransform root = CreateRect("HUD_PurifyReward", null);
         root.anchorMin = Vector2.zero;
@@ -224,6 +281,7 @@ public static class PurifyRewardSetup
         Wire(panel, "_titleGhost", ghost);
         Wire(panel, "_detailGroup", detailGroup);
         Wire(panel, "_storyLabel", storyLabel);
+        Wire(panel, "_showSound", purifyCue);
 
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath);
         Object.DestroyImmediate(root.gameObject);

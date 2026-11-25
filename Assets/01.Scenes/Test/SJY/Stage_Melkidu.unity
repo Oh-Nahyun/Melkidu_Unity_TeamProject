@@ -10600,6 +10600,51 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030974783, guid: abc00000000010191241248595203904, type: 3}
   m_PrefabInstance: {fileID: 1030976293}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &226163371
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 226163373}
+  - component: {fileID: 226163372}
+  m_Layer: 0
+  m_Name: ZoneEnemyLeash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &226163372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226163371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9a26219c11d7e74c900822ff46e8058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneEnemyLeash
+  _innerMargin: 1
+--- !u!4 &226163373
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226163371}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &226191855 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031053707, guid: abc00000000017442110940414318627, type: 3}
@@ -753185,7 +753230,6 @@ MonoBehaviour:
     _burn: {fileID: 3751080799428959560, guid: 6d886b75314959f4c96c885545e06134, type: 3}
   - _source: {fileID: 1031184512, guid: abc00000000007354725954157727929, type: 3}
     _burn: {fileID: 6555943618252278226, guid: de760cf83fb1c6c4f9d6f08923507918, type: 3}
-  _cutForwardOffset: 1
   _cutRadius: 1.8
   _cutAngle: 160
   _cutHeightRange: 1.5
@@ -811384,3 +811428,4 @@ SceneRoots:
   - {fileID: 1312512560}
   - {fileID: 781788343}
   - {fileID: 2114672971}
+  - {fileID: 226163373}
