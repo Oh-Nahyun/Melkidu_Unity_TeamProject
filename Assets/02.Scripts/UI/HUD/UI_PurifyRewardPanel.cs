@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 순서: 어두운 띠가 위아래로 펼쳐짐 → 금빛 선이 가운데에서 양옆으로 뻗음 → 제목("DAWN RETURNS")이 살짝 줄어들며 떠오르고,
 //       같은 글자의 금빛 잔상이 커지며 흩어짐 → 스토리 한 줄이 늦게 떠오름 → 머문 뒤 전체가 천천히 사라짐
 // 조작을 막지 않는다. 정화 연출이 게임 속도를 늦추므로 실제 시간으로 움직인다.
+// 제목이 떠오르기 시작할 때 정화 소리(_showSound)를 한 번 낸다 (UI 소리라 일시정지 중에도 들린다).
 public class UI_PurifyRewardPanel : MonoBehaviour
 {
     // 띠가 펼쳐지는 시간 중 이 비율이 지나면 금빛 선이 뻗기 시작한다
@@ -42,6 +43,15 @@ public class UI_PurifyRewardPanel : MonoBehaviour
     // 제목 아래 스토리 한 줄
     [SerializeField]
     private Text _storyLabel;
+
+    [Header("소리")]
+    [Tooltip("제목이 떠오를 때 한 번 내는 소리. 비워 두면 내지 않는다")]
+    [SerializeField]
+    private SoundCue _showSound;
+
+    [Tooltip("나타나기 시작한 뒤 소리를 내기까지의 시간 (초, 실제 시간). 띠가 펼쳐지고 제목이 떠오르기 시작하는 때에 맞춘다")]
+    [SerializeField, Min(0f)]
+    private float _showSoundDelay = 0.3f;
 
     [Header("시간 (초)")]
     // 띠가 펼쳐지는 시간
@@ -144,10 +154,17 @@ public class UI_PurifyRewardPanel : MonoBehaviour
         SetGroupAlpha(_canvasGroup, 1f);
 
         float elapsed = 0f;
+        bool hasPlayedSound = false;
         float revealDuration = Mathf.Max(_bandOpenDuration + _titleDuration, _ghostDuration, _detailDelay + _detailFadeDuration);
         while (elapsed < revealDuration)
         {
             elapsed += Time.unscaledDeltaTime;
+            if (!hasPlayedSound && elapsed >= _showSoundDelay)
+            {
+                hasPlayedSound = true;
+                PlayShowSound();
+            }
+
             UpdateReveal(elapsed);
             yield return null;
         }
@@ -168,6 +185,12 @@ public class UI_PurifyRewardPanel : MonoBehaviour
         ResetVisuals();
         _showRoutine = null;
         Hidden?.Invoke();
+    }
+
+    private void PlayShowSound()
+    {
+        if (_showSound != null && SoundManager.Instance != null)
+            SoundManager.Instance.PlayUI(_showSound);
     }
 
     // elapsed: 나타나기 시작한 뒤 흐른 시간

@@ -14524,6 +14524,7 @@ GameObject:
   - component: {fileID: 9016675492344947954}
   - component: {fileID: 5468847312207661923}
   - component: {fileID: 6412758390124587731}
+  - component: {fileID: 4433146317722882161}
   m_Layer: 9
   m_Name: DarkAngel_Stage
   m_TagString: Enemy
@@ -14720,6 +14721,7 @@ MonoBehaviour:
   _leftHandSword: {fileID: 6797936330695212701}
   _dualSwordAppearEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
   _faceEffect: {fileID: 9215142330629222164}
+  _phaseCinematic: {fileID: 4433146317722882161}
   _powerUpEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _phase1Patterns:
   - {fileID: 11400000, guid: e7e6a0d28d5678e4b91acb300c612f17, type: 2}
@@ -15381,6 +15383,148 @@ MonoBehaviour:
   _parryStack: {fileID: 687259637072432484}
   _displayName: "\uAC80\uC740 \uB0A0\uAC1C\uC758 \uC5D0\uB808\uBCF4\uC2A4"
   _type: 1
+--- !u!114 &4433146317722882161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 397450249023ab14e89b32ec82e4368d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossPhaseCinematic
+  _fakeDeathDuration: 8
+  _blackoutFadeOut: 0.75
+  _blackoutHold: 1.25
+  _blackoutFadeIn: 0.5
+  _scrapeShotDuration: 5
+  _slamTime: 0.6
+  _slamDuration: 0.15
+  _slamLift: 0.05
+  _archStartTime: 1.7
+  _archDuration: 1
+  _archLift: 0
+  _archPitch: 0
+  _scrapeStartTime: 2.9
+  _scrapeDuration: 1.4
+  _scrapeJerks: 3
+  _plantPullIn: 0.05
+  _scrapeDistance: 0.22
+  _elbowBendLift: 0.22
+  _palmHeight: 0.03
+  _scrapeWristPitch: 0
+  _riseStartTime: 4.2
+  _riseDuration: 0.8
+  _riseLift: 0.05
+  _riseAngle: 10
+  _riseHeadLookWeight: 0.4
+  _scrapeFocusBlend: 0.08
+  _scrapeCameraDistance: 0.55
+  _scrapeCameraHeight: 0.5
+  _scrapeScreenShift: 0
+  _scrapeCameraPush: 0.08
+  _scrapeFov: 45
+  _slamShakeAmplitude: 0.02
+  _slamShakeDuration: 0.25
+  _droppedSwordPush: 0.4
+  _plantDustPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
+  _scrapeDustPrefab: {fileID: 1479542347811885635, guid: 1beb147eea1c7d34ab3caf2575318839, type: 3}
+  _handDustScale: 0.3
+  _standUpStartProgress: 0.5
+  _standUpEndProgress: 0.76
+  _getUpSpeed: 1
+  _getUpHold: 0.4
+  _getUpCameraDistance: 1.3
+  _getUpCameraHeight: 0.35
+  _getUpFov: 40
+  _getUpCameraPush: 0.15
+  _playerSwordShotDuration: 2.4
+  _playerSwordCameraDistance: 0.65
+  _playerSwordFov: 28
+  _playerSwordSweep: {x: -0.3, y: 0.4}
+  _playerSwordGlintColor: {r: 0.75, g: 0.85, b: 1, a: 1}
+  _playerSwordGlintIntensity: 0.5
+  _playerSwordGlintRange: 0.2
+  _faceShotDuration: 5
+  _faceStartDistance: 1.35
+  _faceEndDistance: 0.95
+  _faceHeightOffset: -0.08
+  _faceStartFov: 30
+  _faceEndFov: 25
+  _faceLookSmoothTime: 0.25
+  _swordHandRestOffset: {x: 0.38, y: -0.6, z: 0.05}
+  _swordElbowHintOffset: {x: 0.5, y: -0.25, z: -0.15}
+  _swordRestDirection: {x: 0.3, y: -0.85, z: -0.25}
+  _faceEffectTime: 2.9
+  _faceFlickerTimes: []
+  _faceIgniteStartScale: 1
+  _faceSwellScale: 1.35
+  _faceSwellRiseDuration: 0.3
+  _faceSwellDuration: 1.1
+  _faceGlowIntensity: 1.2
+  _faceGlowRange: 0.3
+  _faceGlowSustainRatio: 0.7
+  _faceGlowColor: {r: 1, g: 0.08, b: 0.06, a: 1}
+  _faceIgniteFovKick: 4
+  _faceIgniteShakeAmplitude: 0.02
+  _faceIgniteCue: {fileID: 0}
+  _handLookShotDuration: 4.5
+  _povCameraOffset: {x: 0, y: 0.1, z: 0.25}
+  _povLookOffset: {x: 0, y: 0.06, z: 0.04}
+  _povPush: 0.08
+  _povFov: 44
+  _handHoldOffset: {x: -0.15, y: 0.1, z: 0.35}
+  _elbowHintOffset: {x: -0.5, y: -0.3, z: 0.05}
+  _swordHandShowOffset: {x: 0.15, y: 0.1, z: 0.35}
+  _swordShowElbowHintOffset: {x: 0.5, y: -0.3, z: 0.05}
+  _swordShowDirection: {x: -0.05, y: 0.25, z: 1}
+  _leftSwordBodyRadius: 0.25
+  _leftSwordBladeLength: 1.2
+  _handLowerDuration: 0.6
+  _chargeStartTime: 1
+  _chargeDuration: 1.3
+  _chargeGlowIntensity: 3
+  _chargeGlowRange: 0.5
+  _swordAppearDuration: 1.2
+  _swordDissolveMaterial: {fileID: 2100000, guid: 52b059d968a15a749bafd78672240a91, type: 2}
+  _chargeEffectPrefab: {fileID: 6707884515962066844, guid: e4a50900528661a4e852accc1b196cda, type: 3}
+  _releaseEffectPrefab: {fileID: 5434668404469926201, guid: 0f0fad730ed1c684094670f8c1258938, type: 3}
+  _bladeAuraPrefab: {fileID: 1431862322496291045, guid: 4f6adfb023826634797fbff205b8d0fe, type: 3}
+  _forgeEffectPrefab: {fileID: 6061631988968545335, guid: a4160f56b88f24b48b22e496965f089c, type: 3}
+  _releaseBurstPrefab: {fileID: 4201465329131770601, guid: 6621aefd6c9a0dd42a1d38b8afe71432, type: 3}
+  _releaseBurstScale: 0.15
+  _transferTrailMaterial: {fileID: 2100000, guid: 43f84eeee908697479218802b279bbee, type: 2}
+  _transferInterval: 0.08
+  _transferDuration: 0.3
+  _transferTrailTime: 0.18
+  _transferWidth: 0.035
+  _transferColor: {r: 1, g: 0.12, b: 0.08, a: 1}
+  _bladeAuraDuration: 2.2
+  _releaseFovKick: 5
+  _releaseFovKickDuration: 0.35
+  _releaseSlowScale: 0.2
+  _releaseSlowHold: 0.45
+  _releaseSlowRecover: 0.3
+  _forgeCompleteFlashScale: 0.4
+  _returnFrontDistance: 3
+  _returnFrontHeight: 0.8
+  _returnFrontFov: 40
+  _returnFrontHold: 1.2
+  _returnFrontPush: 0.3
+  _returnFrontLookHeight: 1
+  _returnFrontFrameHeight: 2.4
+  _returnShotDuration: 2.4
+  _returnPullBack: 2.5
+  _letterboxOutStart: 0.55
+  _lockOnReleaseProgress: 0.85
+  _letterboxHeight: 0.11
+  _handheldAmplitude: 0.02
+  _handheldFrequency: 0.5
+  _chargeShakeAmplitude: 0.015
+  _releaseShakeAmplitude: 0.05
+  _releaseShakeDuration: 0.4
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0
@@ -18278,7 +18422,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 301377177098129605, guid: a74b00882f636da4d854462a7a216f49, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0331
+      value: -0.0068999976
       objectReference: {fileID: 0}
     - target: {fileID: 301377177098129605, guid: a74b00882f636da4d854462a7a216f49, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18286,7 +18430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 301377177098129605, guid: a74b00882f636da4d854462a7a216f49, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.0023
+      value: -0.0023000073
       objectReference: {fileID: 0}
     - target: {fileID: 301377177098129605, guid: a74b00882f636da4d854462a7a216f49, type: 3}
       propertyPath: m_LocalRotation.w
