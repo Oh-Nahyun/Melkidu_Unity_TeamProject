@@ -34,6 +34,8 @@ public class PlayerMovement : MonoBehaviour
     // 움직임 관련 값
     private const float MoveInputThreshold = 0.01f; // 이동 최소 기준 값
     private const int EnemyMask = 1 << Layers.Enemy;
+    private const int MaxNearbyEnemies = 16;
+    private readonly Collider[] _nearbyEnemies = new Collider[MaxNearbyEnemies];
     private float _moveSpeed;   // 현재 이동 속도
     private float _yVelocity;   // 중력 고려한 y축 속도
     private bool _isMoving;     // 이동 입력이 있는지 여부
@@ -150,20 +152,54 @@ public class PlayerMovement : MonoBehaviour
             Vector3 direction = deltaPosition / distance;
             Vector3 origin = transform.position + _characterController.center;
 
-            bool isEnemyAhead = Physics.SphereCast(
-                origin,
-                _characterController.radius,
-                direction,
-                out RaycastHit hit,
-                distance + _attackStopDistance,
-                EnemyMask,
-                QueryTriggerInteraction.Ignore
-            );
+            if (IsEnemyCloseAhead(origin, direction))
+            {
+                deltaPosition = Vector3.zero;
+            }
+            else
+            {
+                bool isEnemyAhead = Physics.SphereCast(
+                    origin,
+                    _characterController.radius,
+                    direction,
+                    out RaycastHit hit,
+                    distance + _attackStopDistance,
+                    EnemyMask,
+                    QueryTriggerInteraction.Ignore
+                );
 
-            if (isEnemyAhead) deltaPosition = direction * Mathf.Max(0f, hit.distance - _attackStopDistance);
+                if (isEnemyAhead) deltaPosition = direction * Mathf.Max(0f, hit.distance - _attackStopDistance);
+            }
         }
 
         _finalPosition += deltaPosition;
+    }
+
+    // SphereCast는 출발할 때 이미 겹쳐 있는 콜라이더를 찾지 못하므로, 멈출 거리 안에 붙어 있는 적이 진행 방향 앞쪽에 있는지 따로 본다
+    private bool IsEnemyCloseAhead(Vector3 origin, Vector3 direction)
+    {
+        int count = Physics.OverlapSphereNonAlloc(
+            origin,
+            _characterController.radius + _attackStopDistance,
+            _nearbyEnemies,
+            EnemyMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider enemy = _nearbyEnemies[i];
+
+            // 몸 중심이 적 콜라이더 안까지 들어가 있으면 가장 가까운 점이 중심 자신이 되므로 적의 중심으로 방향을 본다
+            Vector3 toEnemy = enemy.ClosestPoint(origin) - origin;
+            toEnemy.y = 0f;
+            if (toEnemy.sqrMagnitude <= Mathf.Epsilon) toEnemy = enemy.bounds.center - origin;
+            toEnemy.y = 0f;
+
+            if (Vector3.Dot(toEnemy, direction) > 0f) return true;
+        }
+
+        return false;
     }
 
     private void ApplyGravity()
