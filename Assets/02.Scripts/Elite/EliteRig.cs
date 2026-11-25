@@ -172,7 +172,7 @@ public class EliteRig : MonoBehaviour
 
         if (Sound != null)
         {
-            Sound.PlaySwordWave(wave.transform);
+            Sound.PlaySwordWave(wave, attack);
         }
 
         return wave;

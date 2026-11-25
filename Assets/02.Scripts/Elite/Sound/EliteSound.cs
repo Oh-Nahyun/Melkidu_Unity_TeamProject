@@ -12,8 +12,11 @@ public class EliteSound : MonoBehaviour
     [SerializeField] private SoundCue _attackWarningCue;
 
     [Header("검기")]
-    [Tooltip("검기가 날아가는 동안 따라다니는 반복 소리. 검기가 사라지면 함께 멈춘다.")]
+    [Tooltip("검기가 날아가는 동안 따라다니는 반복 소리. 공격 데이터에 비행음이 있으면 그쪽을 쓴다.")]
     [SerializeField] private SoundCue _swordWaveFlyCue;
+
+    [Tooltip("투사체가 사라질 때 비행음을 줄이는 시간(초)")]
+    [SerializeField, Min(0f)] private float _projectileFadeOutTime = 0.35f;
 
     [Header("피격·그로기")]
     [Tooltip("피격 모션이 재생될 때의 신음. 패링 경직에서도 재생된다.")]
@@ -106,12 +109,11 @@ public class EliteSound : MonoBehaviour
         _attackImpactHandle.Stop();
     }
 
-    public void PlaySwordWave(Transform wave)
+    // 투사체가 날아가는 동안 비행음을 따라 붙이고, 사라지면 줄이며 멈춘다.
+    public void PlaySwordWave(EliteSwordWave wave, EliteAttackData attack)
     {
-        if (wave == null || _swordWaveFlyCue == null || SoundManager.Instance == null)
-            return;
-
-        SoundManager.Instance.Play(_swordWaveFlyCue, wave);
+        SoundCue cue = attack != null && attack.ProjectileFlyCue != null ? attack.ProjectileFlyCue : _swordWaveFlyCue;
+        EliteProjectileLoopSound.Play(cue, wave, _projectileFadeOutTime);
     }
 
     public void PlayHitReaction()
