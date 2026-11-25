@@ -12,11 +12,12 @@ public class PlayerWeaponSwitchState : PlayerStateBase
         _context.PlayerGameFeel.StartWeaponSwitch(_context.PlayerDualBlade.IsDualBladeMode);
         if (_context.PlayerDualBlade.IsDualBladeMode) _context.PlayerSound.PlayWeaponSwitchEnergy();
         // Todo: 무기 돌아올 때 무적 어떻게 할 지 논의 필요
-        _context.PlayerHealth.ApplyWeaponSwitchInvincible();
+        _context.PlayerHealth.BeginWeaponSwitchInvincible();
     }
 
     public override void Exit()
     {
+        _context.PlayerHealth.EndWeaponSwitchInvincible();
         _context.PlayerDualBlade.EndWeaponSwitch();
         _context.PlayerGameFeel.EndWeaponSwitch(_context.PlayerDualBlade.IsDualBladeMode);
 
