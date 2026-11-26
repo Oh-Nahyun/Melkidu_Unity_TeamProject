@@ -316,8 +316,22 @@ public class EliteMonsterAI : MonoBehaviour
     // 체력이 격노 기준 아래로 떨어지면 하던 공격을 끊고 바로 격노한다. 그로기 중이면 그로기가 끝날 때 들어간다.
     private void OnDamaged(DamageInfo damageInfo)
     {
-        if (_state == State.Dead || _state == State.Groggy || _state == State.Rage) return;
         if (!ShouldEnterRage()) return;
+
+        InterruptAndEnterRage();
+    }
+
+    // 테스트용. 체력과 상관없이 바로 격노한다. 이미 격노했거나 사망·그로기 중이면 무시한다.
+    public void ForceRage()
+    {
+        if (_rageController == null || _rageController.IsRaging) return;
+
+        InterruptAndEnterRage();
+    }
+
+    private void InterruptAndEnterRage()
+    {
+        if (_state == State.Dead || _state == State.Groggy || _state == State.Rage) return;
 
         if (_state == State.Telegraph || _state == State.Attack)
         {
