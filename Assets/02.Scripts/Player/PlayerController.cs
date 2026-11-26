@@ -262,11 +262,11 @@ public class PlayerController : MonoBehaviour
     private void OnWeaponSwitchDown()
     {
         // 1. 게이지 확인
-        // if (!_playerDualBlade.IsGaugeFull)
-        // {
-        //     Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
-        //     return;
-        // }
+        if (!_playerDualBlade.IsDualBladeMode && !_playerDualBlade.IsGaugeFull)
+        {
+            Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
+            return;
+        }
 
         _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }

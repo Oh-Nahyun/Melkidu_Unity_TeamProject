@@ -18,6 +18,8 @@ public class PlayerDualBlade : MonoBehaviour
     [SerializeField] private float _normalParryGaugeReward = 15f;
     [SerializeField] private float _eliteParryGaugeReward = 20f;
     [SerializeField] private float _dualBladeParryGaugeReward = 20f;
+    [SerializeField] private float _normalKillGaugeReward = 5f;
+    [SerializeField] private float _eliteKillGaugeReward = 20f;
     [SerializeField] private float _attackHitGaugeReward = 1f;
     [SerializeField] private float _hitGaugePenalty = 10f;
 
@@ -43,6 +45,16 @@ public class PlayerDualBlade : MonoBehaviour
         _playerAnimation = GetComponent<PlayerAnimation>();
     }
 
+    private void OnEnable()
+    {
+        KillBroadcaster.EnemyKilled += OnEnemyKilled;
+    }
+
+    private void OnDisable()
+    {
+        KillBroadcaster.EnemyKilled -= OnEnemyKilled;
+    }
+
     private void Update()
     {
         if (!IsDualBladeMode) return;
@@ -59,6 +71,20 @@ public class PlayerDualBlade : MonoBehaviour
         }
 
         ChangeGauge(tier == EnemyTier.Normal ? _normalParryGaugeReward : _eliteParryGaugeReward);
+    }
+
+    private void OnEnemyKilled(EnemyTier tier)
+    {
+        if (_isDualBladeMode) return;
+
+        float reward = tier switch
+        {
+            EnemyTier.Normal => _normalKillGaugeReward,
+            EnemyTier.Elite => _eliteKillGaugeReward,
+            _ => 0f,
+        };
+
+        ChangeGauge(reward);
     }
 
     // 한 번의 판정에 맞은 적 수만큼 게이지를 채운다
