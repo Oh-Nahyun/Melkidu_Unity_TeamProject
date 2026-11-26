@@ -22,10 +22,11 @@ public class EliteLeapFeedback : MonoBehaviour
     [Tooltip("착지 흙먼지 크기. 엘리트 크기 배율이 함께 곱해진다.")]
     [SerializeField, Min(0f)] private float _leapLandDustScale = 1.4f;
 
-    [Tooltip("착지 카메라 흔들림 (CS_Medium). 비우면 흔들지 않는다.")]
+    [Tooltip("착지 카메라 흔들림 (CS_Heavy). 비우면 흔들지 않는다.")]
     [SerializeField] private CameraShakePreset _leapLandShake;
 
-    [SerializeField, Min(0f)] private float _leapLandShakeStrength = 1f;
+    [Tooltip("착지 흔들림 세기 배율. 점프 내려찍기(CS_Heavy 1배)보다 크게 둔다.")]
+    [SerializeField, Min(0f)] private float _leapLandShakeStrength = 1.5f;
 
     [Tooltip("착지 순간 게임을 멈추는 시간(초, 실제 시간). 0이면 멈추지 않는다.")]
     [SerializeField, Min(0f)] private float _leapLandHitStop = 0.06f;
@@ -36,6 +37,11 @@ public class EliteLeapFeedback : MonoBehaviour
 
     [Tooltip("회피 착지 흙먼지 크기. 엘리트 크기 배율이 함께 곱해진다. 0이면 일으키지 않는다.")]
     [SerializeField, Min(0f)] private float _dodgeLandDustScale = 0.6f;
+
+    [Tooltip("회피 착지 카메라 흔들림 (CS_Light). 비우면 흔들지 않는다.")]
+    [SerializeField] private CameraShakePreset _dodgeLandShake;
+
+    [SerializeField, Min(0f)] private float _dodgeLandShakeStrength = 1f;
 
     private EliteRig _rig;
 
@@ -61,6 +67,11 @@ public class EliteLeapFeedback : MonoBehaviour
         if (isDodge)
         {
             SpawnDust(_dodgeLandDustScale);
+            if (_dodgeLandShake != null)
+            {
+                _dodgeLandShake.Play(transform.position, _dodgeLandShakeStrength);
+            }
+
             return;
         }
 

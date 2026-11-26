@@ -76,6 +76,10 @@ public class EliteMonsterAI : MonoBehaviour
     [SerializeField] private float _rageDuration = 10f;
     private bool _canRageAgain = true;
 
+    [Header("점프 공통")]
+    [Tooltip("뒤로 회피와 도약 접근이 함께 쓰는 대기 시간(초). 둘 중 하나를 시작하면 이 시간이 지나기 전에는 다른 조건을 모두 만족해도 둘 다 하지 않는다.")]
+    [SerializeField, Min(0f)] private float _jumpCooldown = 3f;
+
     [Header("뒤로 회피")]
     [Tooltip("공격 대기 중 타격을 받을 때 뒤로 점프해 피할 확률 (0 ~ 1). 아래 조건을 모두 만족할 때만 굴린다.")]
     [SerializeField, Range(0f, 1f)] private float _dodgeChance = 0.35f;
@@ -122,6 +126,7 @@ public class EliteMonsterAI : MonoBehaviour
     private EliteRageController _rageController;
     private EliteLeap _leap;
 
+    private float _nextJumpTime;
     private float _nextDodgeTime;
     private float _nextLeapTime;
     private float _nextLeapDecisionTime;
@@ -400,7 +405,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (_state != State.Approach && _state != State.Chase) return false;
         if (_rig.IsDead || _rig.IsInvulnerable || !_targetFinder.HasTarget) return false;
         if (_attackSelector.RemainingCooldown < _dodgeMinRemainingCooldown) return false;
-        if (Time.time < _nextDodgeTime || Random.value >= _dodgeChance) return false;
+        if (Time.time < _nextJumpTime || Time.time < _nextDodgeTime || Random.value >= _dodgeChance) return false;
 
         float sizeScale = Mathf.Max(MinSizeScale, _rig.SizeScale);
         Vector3 position = transform.position;
@@ -414,6 +419,7 @@ public class EliteMonsterAI : MonoBehaviour
         if ((landing - position).magnitude < MinDodgeDistance * sizeScale) return false;
 
         _nextDodgeTime = Time.time + _dodgeCooldown;
+        _nextJumpTime = Time.time + _jumpCooldown;
         _rig.SetInvulnerable(true);
         _leap.Begin(DodgeHash, landing, _dodgeArcHeight * sizeScale, _targetFinder.Target, true);
         _state = State.Dodge;
@@ -432,13 +438,14 @@ public class EliteMonsterAI : MonoBehaviour
     private bool TryStartLeap(float distance)
     {
         if (distance < _leapMinDistance || distance > _leapMaxDistance) return false;
-        if (!_attackSelector.CanAttack || Time.time < _nextLeapTime || Time.time < _nextLeapDecisionTime) return false;
+        if (!_attackSelector.CanAttack || Time.time < _nextJumpTime || Time.time < _nextLeapTime || Time.time < _nextLeapDecisionTime) return false;
 
         _nextLeapDecisionTime = Time.time + _leapDecisionInterval;
         if (Random.value >= _leapChance) return false;
         if (!TryGetLeapLanding(out Vector3 landing) || !IsLeapPathClear(landing)) return false;
 
         _nextLeapTime = Time.time + _leapCooldown;
+        _nextJumpTime = Time.time + _jumpCooldown;
         _leap.Begin(LeapHash, landing, _leapArcHeight * Mathf.Max(MinSizeScale, _rig.SizeScale), _targetFinder.Target, false);
         _state = State.Leap;
         return true;

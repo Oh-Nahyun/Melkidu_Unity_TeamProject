@@ -4836,11 +4836,13 @@ MonoBehaviour:
   _leapLandCue: {fileID: 11400000, guid: 4c1d8324c86795d44bf3e5b9f8f5e49a, type: 2}
   _leapTakeoffDustScale: 0.7
   _leapLandDustScale: 1.4
-  _leapLandShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
-  _leapLandShakeStrength: 1
+  _leapLandShake: {fileID: 11400000, guid: 3ec3030dc9dfc8b47b78f6d0dfd56510, type: 2}
+  _leapLandShakeStrength: 1.5
   _leapLandHitStop: 0.06
   _dodgeCue: {fileID: 11400000, guid: ce8458e86ffb8f74ab235b8f4c6f04dd, type: 2}
   _dodgeLandDustScale: 0.6
+  _dodgeLandShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+  _dodgeLandShakeStrength: 1
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
