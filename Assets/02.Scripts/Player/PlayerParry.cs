@@ -11,6 +11,9 @@ public class PlayerParry : MonoBehaviour
     [SerializeField] private float _parryCenterHeight = 1f;
     [SerializeField] private float _reparryLockDuration = 0.3f;
 
+    [Header("강공격 패링 설정값")]
+    [SerializeField] private float _attackParryDuration = 0.2f;
+
     [Header("가드 설정값")]
     [SerializeField] private float _guardAngle = 180f;
 
@@ -22,14 +25,18 @@ public class PlayerParry : MonoBehaviour
     private readonly Collider[] _parryTargets = new Collider[MaxParryTargets];
     private readonly List<IParryable> _parriedTargets = new List<IParryable>(MaxParryTargets);
     private float _parryStartTime;
+    private float _attackParryStartTime = float.NegativeInfinity;
     private float _guardReleaseTime = float.NegativeInfinity;
     private bool _isParryWindowOpen;
-    private bool _isParrySucceeded;
+    private bool _isInParrySuccess;
+    private bool _isAttackParrySucceeded;
     private float _parrySuccessTime;
 
     public bool IsParryWindowOver => !_isParryWindowOpen || Time.time - _parryStartTime >= _parryWaitDuration;
     public bool IsReparryLocked => Time.time - _guardReleaseTime < _reparryLockDuration;
-    public bool IsParrySucceeded => _isParrySucceeded;
+    public bool IsInParrySuccess => _isInParrySuccess;
+    public bool IsAttackParrySucceeded => _isAttackParrySucceeded;
+    public EnemyTier SucceededTier { get; private set; }
 
     // 마지막 패링 성공 후 지난 시간
     public float ParrySuccessElapsed => Time.time - _parrySuccessTime;
@@ -48,7 +55,7 @@ public class PlayerParry : MonoBehaviour
         _playerAnimation.ResetParryTriggers();
         _parryStartTime = Time.time;
         _isParryWindowOpen = !IsReparryLocked;
-        _isParrySucceeded = false;
+        _isInParrySuccess = false;
         _parriedTargets.Clear();
         _playerAnimation.PlayGuardAnimation(true);
         _playerAnimation.SetParryWindow(_isParryWindowOpen);
@@ -64,9 +71,9 @@ public class PlayerParry : MonoBehaviour
 
     public void EndGuard()
     {
-        if (!_isParrySucceeded) _guardReleaseTime = Time.time;
+        if (!_isInParrySuccess) _guardReleaseTime = Time.time;
 
-        _isParrySucceeded = false;
+        _isInParrySuccess = false;
         _playerAnimation.PlayGuardAnimation(false);
         _playerAnimation.SetParryWindow(false);
         _playerAnimation.ResetGuardStartTrigger();
@@ -74,7 +81,7 @@ public class PlayerParry : MonoBehaviour
 
     public void PlayParrySuccess()
     {
-        _isParrySucceeded = true;
+        _isInParrySuccess = true;
         _parrySuccessTime = Time.time;
         _playerAnimation.PlayGuardAnimation(false);
         _playerAnimation.SetParryWindow(false);
@@ -85,6 +92,30 @@ public class PlayerParry : MonoBehaviour
     {
         if (IsParryWindowOver) return 0;
 
+        return ParryTargetsInRange();
+    }
+
+    public void BeginAttackParry()
+    {
+        _attackParryStartTime = Time.time;
+        _isAttackParrySucceeded = false;
+        _parriedTargets.Clear();
+    }
+
+    public void MarkAttackParrySucceeded()
+    {
+        _isAttackParrySucceeded = true;
+    }
+
+    public int TryParryDuringAttack()
+    {
+        if (Time.time - _attackParryStartTime >= _attackParryDuration) return 0;
+
+        return ParryTargetsInRange();
+    }
+
+    private int ParryTargetsInRange()
+    {
         Vector3 center = transform.position + Vector3.up * _parryCenterHeight;
         int count = Physics.OverlapSphereNonAlloc(
             center,
@@ -95,6 +126,7 @@ public class PlayerParry : MonoBehaviour
         );
 
         int successCount = 0;
+        SucceededTier = EnemyTier.Normal;
 
         for (int i = 0; i < count; i++)
         {
@@ -112,10 +144,18 @@ public class PlayerParry : MonoBehaviour
             if (result == ParryResult.Blocked) continue;
 
             successCount++;
+            EnemyTier tier = GetTier(_parryTargets[i]);
+            if (tier > SucceededTier) SucceededTier = tier;
             Debug.Log($"[PlayerParry] - 패링 성공");
         }
 
         return successCount;
+    }
+
+    private static EnemyTier GetTier(Collider target)
+    {
+        EnemyTierTag tierTag = target.GetComponentInParent<EnemyTierTag>();
+        return tierTag != null ? tierTag.Tier : EnemyTier.Normal;
     }
 
     public bool TryBlock(in DamageInfo damageInfo)

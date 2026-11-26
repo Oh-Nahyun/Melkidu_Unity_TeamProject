@@ -5,9 +5,9 @@ using UnityEngine;
 //   회색 체력(가드로 깎여 패링으로 되찾을 수 있는 체력)은 채움 뒤 회색 구간으로 보여 준다 (현재 체력 + 회색 체력까지)
 //   (대시로 피할 수 없는 강공격에 맞았으면 붉은 테두리)
 // - 스테미나: PlayerStamina.StaminaChangedEvent → 스테미나 바
-// - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 충전량. 쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
-// - 쌍검 남은 시간: 플레이어 쪽에 읽을 값이 아직 없어, 쌍검으로 바뀐 순간부터 _dualDuration만큼 줄어드는 것으로 흉내 낸다
-//   (플레이어 쪽에 남은 시간 값이 생기면 그 값으로 바꾼다)
+// - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 한손검이면 충전량, 쌍검이면 남은 시간
+//   쌍검 중에는 같은 게이지가 시간에 따라 줄어든다(가득 = 쌍검 지속 시간). 패링으로 늘고 피격으로 줄어드는 것도 그대로 보인다
+//   쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
 public class UI_PlayerHudBinder : MonoBehaviour
 {
     [Header("플레이어")]
@@ -33,10 +33,6 @@ public class UI_PlayerHudBinder : MonoBehaviour
     [SerializeField]
     private UI_ScreenBorder _screenBorder;
 
-    [Tooltip("쌍검 지속 시간 (초). PlayerDualBlade의 처음 쌍검 시간과 맞춘다")]
-    [SerializeField, Min(0.1f)]
-    private float _dualDuration = 10f;
-
     [Tooltip("체력 비율이 이 값 이하면 저체력 테두리를 켠다")]
     [SerializeField]
     private float _lowHpThreshold = 0.3f;
@@ -44,7 +40,6 @@ public class UI_PlayerHudBinder : MonoBehaviour
     private float _healthRatio = 1f;
     private bool _isLastHitHeavy;
     private bool _isDual;
-    private float _dualElapsed;
 
     private void OnEnable()
     {
@@ -101,22 +96,20 @@ public class UI_PlayerHudBinder : MonoBehaviour
         bool isDual = _playerDualBlade.IsDualBladeMode;
         if (isDual != _isDual)
             ChangeDual(isDual);
-
-        if (!_isDual)
-            return;
-
-        _dualElapsed += Time.deltaTime;
-        _gauge.SetDualRemaining(1f - _dualElapsed / _dualDuration);
     }
 
     private void ChangeDual(bool isDual)
     {
         _isDual = isDual;
-        _dualElapsed = 0f;
         if (isDual)
+        {
             _gauge.EnterDual();
+            _gauge.SetDualRemaining(GetRatio(_playerDualBlade.Gauge, _playerDualBlade.MaxGauge));
+        }
         else
+        {
             ExitDual();
+        }
 
         if (_screenBorder != null)
             _screenBorder.SetDual(isDual);
@@ -159,9 +152,15 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _staminaBar.SetValue(GetRatio(current, max));
     }
 
+    // 한손검이면 충전량, 쌍검이면 남은 시간으로 보여 준다
     private void HandleGaugeChanged(float gauge, float max)
     {
-        if (_gauge != null && !_gauge.IsDual)
+        if (_gauge == null)
+            return;
+
+        if (_gauge.IsDual)
+            _gauge.SetDualRemaining(GetRatio(gauge, max));
+        else
             _gauge.SetCharge(GetRatio(gauge, max));
     }
 

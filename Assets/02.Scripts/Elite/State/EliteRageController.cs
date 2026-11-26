@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 그로기 모션과 격노 전환. 격노 컷신(카메라 이동) → 표효(무적, 색 전환) → 사망할 때까지 격노 유지. 격노는 한 번만 들어간다.
+// 그로기 모션과 격노 전환. 그로기 종료 → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
+// 격노 컷신(카메라 이동 · 레터박스, EliteRageCinematic)은 연결을 끊어 나오지 않는다. 다시 쓰려면 EnterRage의 주석을 참고한다.
 public class EliteRageController
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
@@ -13,12 +14,17 @@ public class EliteRageController
 
     private readonly EliteRig _rig;
     private readonly float _rageSpeedMultiplier;
+    private readonly float _rageDuration;
+    private readonly bool _canRageAgain;
 
+    private bool _hasRaged;
     private bool _isRaging;
+    private bool _isRoaring;
     private bool _roarStarted;
     private bool _isWaitingForCinematic;
     private Transform _target;
     private float _rageEnterTime;
+    private float _rageEndTime;
 
     // 격노 컷신·표효 중에만 존재하는 화면 연출. 표효가 끝나면 페이드 아웃 뒤 스스로 사라진다.
     private EliteRageLetterbox _letterbox;
@@ -29,10 +35,15 @@ public class EliteRageController
 
     public bool IsRaging => _isRaging;
 
-    public EliteRageController(EliteRig rig, float rageSpeedMultiplier)
+    // 처음 한 번은 항상, 그 뒤로는 _canRageAgain 일 때만 다시 들어간다.
+    public bool CanEnterRage => !_isRaging && (!_hasRaged || _canRageAgain);
+
+    public EliteRageController(EliteRig rig, float rageSpeedMultiplier, float rageDuration, bool canRageAgain)
     {
         _rig = rig;
         _rageSpeedMultiplier = rageSpeedMultiplier;
+        _rageDuration = rageDuration;
+        _canRageAgain = canRageAgain;
     }
 
     public void OnGroggyStart()
@@ -57,10 +68,9 @@ public class EliteRageController
     // target은 컷신 카메라 방향과 표효 전 바라볼 대상이다. null이어도 된다.
     public void EnterRage(Transform target)
     {
-        if (_isRaging)
-            return;
-
+        _hasRaged = true;
         _isRaging = true;
+        _isRoaring = true;
         _target = target;
 
         _rig.CancelEffects();
@@ -68,16 +78,9 @@ public class EliteRageController
         _rig.Motor.SetSpeedMultiplier(_rageSpeedMultiplier);
         _rig.SetInvulnerable(true);
 
-        _letterbox = EliteRageLetterbox.Create();
-        _letterbox.Show();
-
-        if (_rig.RageCinematic != null)
-        {
-            _rig.RageCinematic.Begin(target);
-            _isWaitingForCinematic = true;
-            return;
-        }
-
+        // 격노 컷신은 쓰지 않는다 (연결 해제). 다시 쓰려면 표효 전에 아래를 되살린다:
+        //   _letterbox = EliteRageLetterbox.Create(); _letterbox.Show();
+        //   _rig.RageCinematic.Begin(target); _isWaitingForCinematic = true; return;
         StartRoar();
     }
 
@@ -176,6 +179,14 @@ public class EliteRageController
         return false;
     }
 
+    public void TickRageTimer()
+    {
+        if (_isRaging && !_isRoaring && Time.time >= _rageEndTime)
+        {
+            ExitRage();
+        }
+    }
+
     // Rage 로 가는 전환 중이면 다음 상태, 그 뒤로는 현재 상태에서 진행도를 읽는다.
     private void UpdateRoarBlend()
     {
@@ -249,6 +260,8 @@ public class EliteRageController
 
     private void FinishRoar()
     {
+        _isRoaring = false;
+        _rageEndTime = Time.time + _rageDuration;
         _rig.SetInvulnerable(false);
 
         if (_rig.MaterialSwapper != null)
@@ -294,5 +307,26 @@ public class EliteRageController
 
         _letterbox.Hide();
         _letterbox = null;
+    }
+
+    private void ExitRage()
+    {
+        _isRaging = false;
+        _rig.Motor.SetSpeedMultiplier(1f);
+
+        if (_rig.MaterialSwapper != null)
+        {
+            _rig.MaterialSwapper.BeginSet1Transition();
+        }
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.StopRage();
+        }
+
+        if (_rig.RageAura != null)
+        {
+            _rig.RageAura.Stop();
+        }
     }
 }

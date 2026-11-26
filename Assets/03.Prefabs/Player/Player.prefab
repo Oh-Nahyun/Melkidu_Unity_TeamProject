@@ -196,7 +196,7 @@ MonoBehaviour:
   _nextComboLimitTime: 0.3
   _maxComboIndex: 4
   _attackDecisionTime: 0.2
-  _chargeReadyTime: 0.5
+  _chargeReadyTime: 0.3
   _hitCenterHeight: 1
   _oneHandAttack:
     _comboHits:
@@ -743,7 +743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429ce5782a8309149abf22b9d8d1cbf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  _cooldown: 8
+  _cooldown: 15
   _bladeTip: {fileID: 2654297791433300904}
   _spinHits:
   - _damage: 20

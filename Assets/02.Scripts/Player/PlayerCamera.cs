@@ -127,6 +127,20 @@ public class PlayerCamera : MonoBehaviour
         return Forward * input.y + Right * input.x;
     }
 
+    // 시점을 바로 direction 쪽으로 돌린다. 부활 · 이어하기처럼 플레이어를 옮긴 뒤 부른다
+    // 위아래 각도는 게임을 시작할 때와 같은 수평 시점으로 되돌린다 (내려다보던 채로 넘어가 방향을 헷갈리지 않게)
+    public void LookTowards(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= Mathf.Epsilon) return;
+
+        _focusTarget = null;
+        _yaw = Quaternion.LookRotation(direction).eulerAngles.y;
+        _pitch = Mathf.Clamp(0f, _minPitch, _maxPitch);
+        _yawVelocity = 0f;
+        _playerCameraTransform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+    }
+
     // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간, 일시정지 중에는 멈춘다) 동안 비춘 뒤 원래 시점으로 되돌린다.
     // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 원래 시점은 그대로 두고 대상과 시간만 바꾼다
     public void FocusOn(Transform target, float duration)

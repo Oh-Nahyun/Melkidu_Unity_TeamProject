@@ -196,7 +196,7 @@ MonoBehaviour:
   _nextComboLimitTime: 0.3
   _maxComboIndex: 4
   _attackDecisionTime: 0.2
-  _chargeReadyTime: 0.5
+  _chargeReadyTime: 0.3
   _hitCenterHeight: 1
   _oneHandAttack:
     _comboHits:
@@ -1141,7 +1141,7 @@ MonoBehaviour:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
-      m_Bits: 8384
+      m_Bits: 192
     IgnoreTag: 
     CameraRadius: 0.2
     DampingIntoCollision: 0

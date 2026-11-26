@@ -212,7 +212,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardDown()
     {
-        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsParrySucceeded)
+        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsInParrySuccess)
         {
             _playerParry.BeginParry();
             return;
@@ -262,11 +262,11 @@ public class PlayerController : MonoBehaviour
     private void OnWeaponSwitchDown()
     {
         // 1. 게이지 확인
-        // if (!_playerDualBlade.IsGaugeFull)
-        // {
-        //     Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
-        //     return;
-        // }
+        if (!_playerDualBlade.IsDualBladeMode && !_playerDualBlade.IsGaugeFull)
+        {
+            Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
+            return;
+        }
 
         _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
@@ -428,6 +428,10 @@ public class PlayerController : MonoBehaviour
     {
         _playerGameFeel.PlayParry(result, hitPoint);
         _playerSound.PlayParry(result);
+
+        if (result == ParryResult.Blocked) return;
+
+        _playerSkill.ReduceCooldown();
     }
 
     private void OnGuardHit(Vector3 toAttacker)
@@ -498,7 +502,7 @@ public class PlayerController : MonoBehaviour
 
     private bool IsGuardingState()
     {
-        if (_playerParry.IsParrySucceeded) return false;
+        if (_playerParry.IsInParrySuccess) return false;
 
         return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
     }
