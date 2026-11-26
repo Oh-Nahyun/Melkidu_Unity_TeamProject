@@ -66,18 +66,21 @@ public class EliteAttackSelector
         _telegraphIndex = _candidates[Random.Range(0, _candidates.Count)];
         _lastAttackIndex = _telegraphIndex;
 
-        float multiplier = isRaging ? _rageTelegraphMultiplier : 1f;
-        _telegraphDurationCurrent = Mathf.Max(0f, _telegraphDuration) * multiplier;
-
         _rig.Motor.StopMoving();
         _rig.Motor.SnapFacePosition(targetPosition);
 
         EliteAttackData attack = _rig.Attack != null ? _rig.Attack.GetAttack(_telegraphIndex) : null;
         _telegraphAttack = attack;
+        _telegraphDurationCurrent = GetTelegraphDuration(attack, isRaging);
 
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackWarning(attack);
+        }
+
+        if (attack != null && attack.IsHeavy && _rig.HeavyAura != null)
+        {
+            _rig.HeavyAura.Play();
         }
 
         _telegraphEnterTime = Time.time;
@@ -151,6 +154,18 @@ public class EliteAttackSelector
     public void SetCooldown(float duration)
     {
         _nextAttackTime = Time.time + duration;
+    }
+
+    // 강 공격은 붉은 기운 시간에 맞춘 예고 시간을 쓰고, 격노 배율로 줄이지 않는다.
+    private float GetTelegraphDuration(EliteAttackData attack, bool isRaging)
+    {
+        if (attack != null && attack.TryGetHeavyTelegraphDuration(out float heavyDuration))
+        {
+            return heavyDuration;
+        }
+
+        float multiplier = isRaging ? _rageTelegraphMultiplier : 1f;
+        return Mathf.Max(0f, _telegraphDuration) * multiplier;
     }
 
     // 직전 공격은 연달아 고르지 않는다. 단, 풀에 공격이 하나뿐이면 계속 쓴다.

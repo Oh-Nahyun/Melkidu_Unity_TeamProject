@@ -291,6 +291,7 @@ MonoBehaviour:
   _battleZones: []
   _startTarget: {fileID: 1249943421}
   _displayName: "\uD0C0\uB77D\uD55C \uAC80\uADC0"
+  _introTrigger: {fileID: 0}
 --- !u!114 &115608256
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1560,6 +1561,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6728240020255526290, guid: 972b6f9b83ed600459a5b8f5728f5ebf, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1595672773}
+    - targetCorrespondingSourceObject: {fileID: 6728240020255526290, guid: 972b6f9b83ed600459a5b8f5728f5ebf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1595672775}
   m_SourcePrefab: {fileID: 100100000, guid: 972b6f9b83ed600459a5b8f5728f5ebf, type: 3}
 --- !u!1 &1595672769 stripped
 GameObject:
@@ -1612,6 +1616,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteKillKey
   _hitHeight: 2
+  _showHelp: 1
+--- !u!114 &1595672775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1595672769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 708e275ff5f8aab49ab9d13020200557, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteRageKey
+  _key: 24
   _showHelp: 1
 --- !u!1 &1602691012
 GameObject:

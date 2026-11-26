@@ -32,6 +32,7 @@ public class EliteRig : MonoBehaviour
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
+    public EliteHeavyAura HeavyAura { get; private set; }
     public EliteRoarPulse RoarPulse { get; private set; }
     public EliteParryFeedback ParryFeedback { get; private set; }
 
@@ -63,6 +64,7 @@ public class EliteRig : MonoBehaviour
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();
+        HeavyAura = GetComponent<EliteHeavyAura>();
         RoarPulse = GetComponent<EliteRoarPulse>();
         ParryFeedback = GetComponent<EliteParryFeedback>();
         RageCinematic = GetComponent<EliteRageCinematic>();
@@ -133,6 +135,11 @@ public class EliteRig : MonoBehaviour
         if (Turn != null)
         {
             Turn.CancelTurn();
+        }
+
+        if (HeavyAura != null)
+        {
+            HeavyAura.Stop();
         }
     }
 

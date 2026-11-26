@@ -8,6 +8,27 @@ public class EliteRageAuraVisual : MonoBehaviour
     private static readonly int AppearId = Shader.PropertyToID("_Appear");
     private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
+    [Header("표시")]
+    [Tooltip("바닥 문양을 보여줄지")]
+    [SerializeField] private bool _showSigil = true;
+
+    [Tooltip("몸 윤곽을 태우는 불꽃 껍질을 보여줄지")]
+    [SerializeField] private bool _showShell = true;
+
+    [Tooltip("몸에서 피어오르는 불길(BodyWisps)을 보여줄지")]
+    [SerializeField] private bool _showBodyWisps = true;
+
+    [Tooltip("발밑에서 피어오르는 불길(FootWisps)을 보여줄지")]
+    [SerializeField] private bool _showFootWisps = true;
+
+    [Tooltip("흩날리는 불티(Embers)를 보여줄지")]
+    [SerializeField] private bool _showEmbers = true;
+
+    [Header("구성")]
+    [SerializeField] private ParticleSystem _bodyWisps;
+    [SerializeField] private ParticleSystem _footWisps;
+    [SerializeField] private ParticleSystem _embers;
+
     [Tooltip("등장 정도에 따라 방출량이 늘어나는 파티클들")]
     [SerializeField] private ParticleSystem[] _particles;
 
@@ -46,12 +67,65 @@ public class EliteRageAuraVisual : MonoBehaviour
     {
         _block = new MaterialPropertyBlock();
         _flickerSeed = Random.value * 100f;
+        HideDisabledParts();
 
         _baseRates = new float[_particles.Length];
         for (int i = 0; i < _particles.Length; i++)
         {
             _baseRates[i] = _particles[i].emission.rateOverTimeMultiplier;
         }
+    }
+
+    // 끈 부분은 오브젝트를 끄고 목록에서 빼서, 재생·방출량 조절·남은 불꽃 확인에서 모두 빠지게 한다.
+    private void HideDisabledParts()
+    {
+        if (!_showSigil && _sigil != null)
+        {
+            _sigil.gameObject.SetActive(false);
+            _sigil = null;
+        }
+
+        if (!_showShell)
+        {
+            _shellMaterial = null;
+        }
+
+        var hidden = new List<ParticleSystem>();
+        CollectHidden(_bodyWisps, _showBodyWisps, hidden);
+        CollectHidden(_footWisps, _showFootWisps, hidden);
+        CollectHidden(_embers, _showEmbers, hidden);
+        if (hidden.Count == 0)
+            return;
+
+        foreach (ParticleSystem particle in hidden)
+        {
+            particle.gameObject.SetActive(false);
+        }
+
+        _particles = Without(_particles, hidden);
+        _bodyParticles = Without(_bodyParticles, hidden);
+    }
+
+    private static void CollectHidden(ParticleSystem particle, bool show, List<ParticleSystem> hidden)
+    {
+        if (!show && particle != null)
+        {
+            hidden.Add(particle);
+        }
+    }
+
+    private static ParticleSystem[] Without(ParticleSystem[] particles, List<ParticleSystem> removed)
+    {
+        var kept = new List<ParticleSystem>(particles.Length);
+        foreach (ParticleSystem particle in particles)
+        {
+            if (!removed.Contains(particle))
+            {
+                kept.Add(particle);
+            }
+        }
+
+        return kept.ToArray();
     }
 
     // appear: 처음 등장 정도 (0 = 보이지 않음, 1 = 다 자람)
