@@ -68,7 +68,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (IsDead) return;
 
-        _grayHealth = 0f;
         ReduceHealth(damageInfo.Damage);
         SetInvincible(_hitInvincibleDuration);
         Debug.Log(
