@@ -24,6 +24,7 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _fanAngle;
     private SerializedProperty _projectileSpeed;
     private SerializedProperty _projectileRange;
+    private SerializedProperty _areaScale;
     private SerializedProperty _parryable;
     private SerializedProperty _isHeavy;
     private SerializedProperty _heavyAuraLeadTime;
@@ -82,6 +83,7 @@ public class EliteAttackDataEditor : Editor
         _fanAngle = serializedObject.FindProperty("_fanAngle");
         _projectileSpeed = serializedObject.FindProperty("_projectileSpeed");
         _projectileRange = serializedObject.FindProperty("_projectileRange");
+        _areaScale = serializedObject.FindProperty("_areaScale");
         _parryable = serializedObject.FindProperty("_parryable");
         _isHeavy = serializedObject.FindProperty("_isHeavy");
         _heavyAuraLeadTime = serializedObject.FindProperty("_heavyAuraLeadTime");
@@ -198,6 +200,11 @@ public class EliteAttackDataEditor : Editor
             if (ShapeIs(EliteAttack.AttackShape.Fan))
             {
                 Field(_fanAngle, "부채꼴 각도");
+            }
+
+            if (UsesHitArea)
+            {
+                Field(_areaScale, "범위 배율 (판정 + 효과)");
             }
         }
 

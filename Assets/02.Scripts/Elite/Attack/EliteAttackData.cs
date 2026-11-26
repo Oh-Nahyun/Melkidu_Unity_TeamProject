@@ -34,6 +34,9 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("투사체·빔이 닿는 거리 (m). 예고 표시 길이도 같다.")]
     [SerializeField] private float _projectileRange = 6f;
 
+    [Tooltip("범위 배율. 반지름(Radius)과 사거리(ProjectileRange)에 곱해 판정 범위를 키우고, 효과 크기도 반지름을 따라 함께 커진다. 거리(Distance)·높이·각도는 그대로다.")]
+    [SerializeField, Min(0.01f)] private float _areaScale = 1f;
+
     // 패링 / 강 공격 / 공격 풀
     [Tooltip("패링 가능한 공격인지. 기획상 모든 공격은 패링할 수 있다.")]
     [SerializeField] private bool _parryable = true;
@@ -139,13 +142,13 @@ public class EliteAttackData : ScriptableObject
     public EliteAttack.AttackShape Shape => _shape;
     public float Damage => _damage;
     public float Distance => _distance;
-    public float Radius => _radius;
+    public float Radius => _radius * _areaScale;
     public float Height => _height;
     public float FanAngle => _fanAngle;
     public EliteAttackData Finisher => _finisher;
     public float FinisherDelay => _finisherDelay;
     public float ProjectileSpeed => _projectileSpeed;
-    public float ProjectileRange => _projectileRange;
+    public float ProjectileRange => _projectileRange * _areaScale;
     public bool Parryable => _parryable;
     public bool IsHeavy => _isHeavy;
     public float HeavyAuraLeadTime => _heavyAuraLeadTime;
