@@ -10,7 +10,6 @@ public class PlayerDualBlade : MonoBehaviour
     [SerializeField] private GameObject _weaponSocketRDualBlade;
 
     [Header("쌍검 게이지 설정값")]
-    [SerializeField] private float _maxDualBladeGauge = 150f;
     [SerializeField] private float _maxGauge = 100f;
     [SerializeField] private float _gaugePerSecond = 10f;
 
@@ -108,8 +107,7 @@ public class PlayerDualBlade : MonoBehaviour
     private void SetGauge(float value, bool debug = true)
     {
         float previous = _gauge;
-        float maxLimit = _isDualBladeMode ? _maxDualBladeGauge : _maxGauge;
-        _gauge = Mathf.Clamp(value, 0f, maxLimit);
+        _gauge = Mathf.Clamp(value, 0f, _maxGauge);
 
         if (Mathf.Approximately(previous, _gauge)) return;
 
