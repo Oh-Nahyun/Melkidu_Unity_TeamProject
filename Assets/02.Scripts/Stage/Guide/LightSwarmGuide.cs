@@ -12,7 +12,9 @@ using UnityEngine;
 // 훈련장 → 스테이지 1: 훈련장은 결계를 닫지 않아 정화 순간이 없으므로, 플레이어가 훈련장 밖으로 나가면(StageZone.PlayerExited)
 //       _delayAfterLeave 뒤 플레이어 앞 길 위에서 바로 피어오른다 (카메라는 비추지 않는다, 길마다 GuideRoute에서 정한다)
 // 이어하기로 정화한 구역 입구에서 시작하면 GuideFromCleared로 그 구역 출구에서 바로 피어오른다 (StageProgress).
-// 다시 부르는 키는 없다. 플레이어가 죽으면(구역 재시작) 빛무리를 바로 없애고, 그 구역을 다시 정화하면 다시 나온다.
+// 다시 부르는 키는 없다. 플레이어가 죽으면(구역 재시작) 빛무리를 바로 없앤다.
+// 부활하면(StageRespawn이 GuideAfterRevive를 부른다) 카메라를 비추지 않고 플레이어 앞에서 다시 피어올라 안내한다:
+//   아직 정화하지 않은 구역이면 그 구역의 웨이브 시작 공간(몹이 나오는 곳)까지, 정화한 구역이면 다음 구역으로 가는 길을.
 // 보스 처치 뒤(게임 클리어)와 전투 중에는 쓰지 않는다 → 길(GuideRoute)을 훈련장 → 스테이지 1, 스테이지 1 → 2, 스테이지 2 → 보스에만 둔다.
 public class LightSwarmGuide : MonoBehaviour
 {
@@ -46,6 +48,9 @@ public class LightSwarmGuide : MonoBehaviour
     // 이어하기로 정화한 구역 입구에서 시작했을 때, 씬이 뜨고 빛무리가 나타날 때까지
     [SerializeField] private float _delayAfterContinue = 1.5f;
 
+    // 부활한 뒤 빛무리가 나타날 때까지 (사망 화면이 걷히는 동안)
+    [SerializeField] private float _delayAfterRevive = 1f;
+
     // 카메라가 빛무리를 비추는 시간. 원래 시점으로 돌아오는 시간은 PlayerCamera에서 정한다
     // (11/18 1.5초 → 3초. 씬에 저장된 이전 값을 쓰지 않도록 필드 이름을 바꿨다)
     [SerializeField] private float _cameraFocusTime = 3f;
@@ -58,6 +63,9 @@ public class LightSwarmGuide : MonoBehaviour
     [SerializeField] private SoundCue _loopCue;
 
     private GuideRoute _activeRoute;
+
+    // 부활했을 때 웨이브 시작 공간까지 안내하는 길. 처음 쓸 때 만든다
+    private GuideRoute _reviveRoute;
     private Coroutine _startRoutine;
     private int _rewardHiddenCount;
     private SoundHandle _loopHandle;
@@ -164,6 +172,43 @@ public class LightSwarmGuide : MonoBehaviour
         _startRoutine = StartCoroutine(StartAfterContinue(route));
     }
 
+    // 부활: from(부활 위치)에서 플레이어 앞에 다시 피어올라 안내한다. 카메라는 비추지 않는다
+    // 정화하지 않은 구역이면 그 구역의 웨이브 시작 공간까지, 정화한 구역이면 다음 구역으로 가는 길을 안내한다
+    public void GuideAfterRevive(WaveStartArea area, bool isCleared, Vector3 from)
+    {
+        if (area == null)
+            return;
+
+        GuideRoute route = isCleared ? FindRoute(area) : GetReviveRoute(area, from);
+        if (route == null)
+            return;
+
+        StopGuide();
+        _startRoutine = StartCoroutine(StartAfterRevive(route));
+    }
+
+    private IEnumerator StartAfterRevive(GuideRoute route)
+    {
+        yield return UnpausedTime.Wait(_delayAfterRevive);
+        _startRoutine = null;
+        BeginRoute(route, true, false);
+    }
+
+    // 부활 위치에서 웨이브 시작 공간(트리거 바닥 가운데)까지 곧게 잇는 길
+    private GuideRoute GetReviveRoute(WaveStartArea area, Vector3 from)
+    {
+        if (!area.TryGetComponent(out Collider trigger))
+            return null;
+
+        if (_reviveRoute == null)
+            _reviveRoute = gameObject.AddComponent<GuideRoute>();
+
+        Bounds bounds = trigger.bounds;
+        var target = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        _reviveRoute.SetPoints(new[] { from, target });
+        return _reviveRoute;
+    }
+
     private IEnumerator StartAfterContinue(GuideRoute route)
     {
         yield return UnpausedTime.Wait(_delayAfterContinue);
@@ -222,8 +267,8 @@ public class LightSwarmGuide : MonoBehaviour
     }
 
     // 플레이어가 죽었으면 띄우지 않는다.
-    // startAheadOfPlayer: 출구 앞이 아니라 플레이어 앞에서 시작한다. 카메라 비추기는 길(GuideRoute) 설정을 따른다
-    private void BeginRoute(GuideRoute route, bool startAheadOfPlayer)
+    // startAheadOfPlayer: 출구 앞이 아니라 플레이어 앞에서 시작한다. 카메라 비추기는 길(GuideRoute) 설정을 따르고, canFocusCamera가 false면 비추지 않는다
+    private void BeginRoute(GuideRoute route, bool startAheadOfPlayer, bool canFocusCamera = true)
     {
         bool isDead = _playerHealth != null && _playerHealth.IsDead;
         if (isDead || _swarm == null || _playerHealth == null)
@@ -235,7 +280,7 @@ public class LightSwarmGuide : MonoBehaviour
         _activeRoute = route;
         PlaySounds();
 
-        if (route.FocusCamera && _playerCamera != null)
+        if (canFocusCamera && route.FocusCamera && _playerCamera != null)
             _playerCamera.FocusOn(_swarm.transform, _cameraFocusTime);
     }
 
