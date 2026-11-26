@@ -605,6 +605,8 @@ GameObject:
   - component: {fileID: 2473438652252618588}
   - component: {fileID: 4998443982919306795}
   - component: {fileID: 8876996152729506501}
+  - component: {fileID: 5488980694940372513}
+  - component: {fileID: -3466483308224661484}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -984,6 +986,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterSpawnPillar
   _pillarPrefab: {fileID: 6305471072182457912, guid: 2092b5e74a9737c44852dae24d3fdf7b, type: 3}
+--- !u!114 &5488980694940372513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
+  _tier: 0
+--- !u!114 &-3466483308224661484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
