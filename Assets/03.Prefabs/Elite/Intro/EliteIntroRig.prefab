@@ -51,7 +51,7 @@ MonoBehaviour:
     m_Value: -100
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 0}
@@ -129,7 +129,7 @@ MonoBehaviour:
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: 720.62537, y: 225.33118, z: 352.89642}
 --- !u!1 &1582695445889098651
 GameObject:
   m_ObjectHideFlags: 0
@@ -286,7 +286,7 @@ MonoBehaviour:
     m_Value: -100
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 0}
@@ -335,7 +335,7 @@ MonoBehaviour:
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: -186.9675, y: -760.62134, z: 557.0836}
 --- !u!1 &2657191423034373787
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,6 +446,8 @@ MonoBehaviour:
   _stompVfxPrefab: {fileID: 2404958929423562117, guid: 25781054eca88a24eb02ecf56880b4fe, type: 3}
   _stompVfxLifetime: 3
   _crushFlattenScale: 0.5
+  _flipCrushedVictims: 1
+  _crushedFlipLift: 0
   _canHideGrass: 1
   _crushedLeadPosition: {x: -0.7, y: 0, z: 3.66}
   _crushedLeadYaw: -90
@@ -572,7 +574,7 @@ MonoBehaviour:
     m_Value: -100
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 0}
@@ -650,7 +652,7 @@ MonoBehaviour:
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: -399.61447, y: 98.19446, z: -793.2396}
 --- !u!1 &4686018677994860088
 GameObject:
   m_ObjectHideFlags: 0
@@ -843,7 +845,7 @@ MonoBehaviour:
     m_Value: -100
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 0}
@@ -921,4 +923,4 @@ MonoBehaviour:
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: 995.9691, y: 505.7945, z: 286.9897}

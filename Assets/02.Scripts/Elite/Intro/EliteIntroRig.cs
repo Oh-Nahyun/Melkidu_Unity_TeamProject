@@ -107,6 +107,14 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
     [SerializeField, Range(0.05f, 1f)]
     private float _crushFlattenScale = 0.5f;
 
+    [Tooltip("밟힌 잡몹을 뒤집어 엎드리게 할지. 사망 모션이 등을 대고 눕기 때문이다")]
+    [SerializeField]
+    private bool _flipCrushedVictims = true;
+
+    [Tooltip("뒤집은 잡몹을 땅에 묻히지 않게 올리는 높이(m). 누워 있는 몸 두께에 맞춘다")]
+    [SerializeField, Min(0f)]
+    private float _crushedFlipLift = 0.3f;
+
     [Tooltip("HideGrass 신호에서 지형 풀을 실제로 숨길지. 끄면 신호를 무시한다")]
     [SerializeField]
     private bool _canHideGrass = true;
@@ -667,7 +675,7 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
     {
         for (int i = 0; i < _victims.Count; i++)
         {
-            _victims[i].Crush(_crushFlattenScale);
+            _victims[i].Crush(_crushFlattenScale, _flipCrushedVictims ? _crushedFlipLift : -1f);
         }
     }
 

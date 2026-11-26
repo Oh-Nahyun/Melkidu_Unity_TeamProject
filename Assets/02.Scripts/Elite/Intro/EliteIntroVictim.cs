@@ -95,7 +95,8 @@ public class EliteIntroVictim
     // 사망 모션은 처음부터 재생하지 않고 이미 쓰러진 자세로 건너뛰며, 디졸브도 이벤트를 기다리지 않고 바로 시작한다.
     // flattenScale(0~1)만큼 몸을 위아래로 눌러 납작하게 보이게 한다. 1이면 누르지 않는다.
     // 풀에서 다시 꺼내면 NormalMonster.OnEnable이 크기를 다시 정하므로 눌린 크기는 남지 않는다.
-    public void Crush(float flattenScale)
+    // flipLift가 0 이상이면 모델을 뒤집어 엎드리게 하고 그만큼(m, 누르기 전 크기 기준) 올린다. 음수면 뒤집지 않는다.
+    public void Crush(float flattenScale, float flipLift)
     {
         if (!IsCaptured)
             return;
@@ -111,6 +112,11 @@ public class EliteIntroVictim
         Vector3 scale = Body.localScale;
         scale.y *= Mathf.Clamp01(flattenScale);
         Body.localScale = scale;
+
+        if (flipLift >= 0f && _animator != null && _animator.transform != Body)
+        {
+            EliteIntroCrushedFlip.Apply(_animator.transform, flipLift);
+        }
 
         if (_dissolve != null)
         {
