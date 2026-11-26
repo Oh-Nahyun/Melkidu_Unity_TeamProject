@@ -2112,8 +2112,7 @@ Transform:
   m_LocalPosition: {x: 0.018, y: -0.3, z: 0.57}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9143255689566364753}
+  m_Children: []
   m_Father: {fileID: 2676598845314246098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2896170762744675072
@@ -4419,6 +4418,9 @@ MonoBehaviour:
   - {fileID: 8561732239088499305}
   - {fileID: 5763211380610319315}
   _traceRadius: 0.5
+  _slashPivotHeight: 1.3
+  _slashInnerInset: 0.35
+  _slashReach: 1.3
   _traceMaxHeight: 5
   _traceGroundMargin: 0.5
 --- !u!114 &4415492410384707021
@@ -4631,8 +4633,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3be2034d172b0494faad9023b77b70c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponTrail
-  _trail: {fileID: 387828312159914874}
-  _width: 0.6
+  _slashPrefab: {fileID: 6868598116981706019, guid: cc7f7111339124442886b7cb0090101c, type: 3}
 --- !u!114 &4156306491597747787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7459,70 +7460,3 @@ Transform:
   - {fileID: 4255570189127550706}
   m_Father: {fileID: 5671930492421079898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &8293236019208857392
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 8561732239088499305}
-    m_Modifications:
-    - target: {fileID: 787169428690360041, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_Name
-      value: EliteScytheTrail
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
---- !u!96 &387828312159914874 stripped
-TrailRenderer:
-  m_CorrespondingSourceObject: {fileID: 8536197008615713866, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-  m_PrefabInstance: {fileID: 8293236019208857392}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &9143255689566364753 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-  m_PrefabInstance: {fileID: 8293236019208857392}
-  m_PrefabAsset: {fileID: 0}
