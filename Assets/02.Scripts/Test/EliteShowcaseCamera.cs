@@ -16,6 +16,9 @@ public class EliteShowcaseCamera : MonoBehaviour
     private const float GuiWidth = 520f;
     private const float GuiLineHeight = 24f;
 
+    // 카메라가 꺼질 때 되돌릴 기본 재생 속도
+    private const float NormalTimeScale = 1f;
+
     [Header("시작")]
     [Tooltip("처음 보여줄 공격 번호 (0 = Attack01)")]
     [SerializeField] private int _startIndex;
@@ -52,6 +55,17 @@ public class EliteShowcaseCamera : MonoBehaviour
     [Tooltip("켜면 버튼을 누르지 않고 마우스를 움직이기만 해도 회전한다.")]
     [SerializeField] private bool _rotateWithoutButton;
 
+    [Header("공격 반복")]
+    [Tooltip("켜면 씬의 모든 시연 엘리트가 아래 공통 간격을 쓴다. 끄면 엘리트마다 정한 간격을 쓴다.")]
+    [SerializeField] private bool _useSharedInterval = true;
+
+    [Tooltip("공격이 끝나고 다음 예고까지 기다리는 시간(초). 플레이 중에 바꾸면 다음 반복부터 적용된다.")]
+    [SerializeField, Min(0f)] private float _sharedInterval = 3f;
+
+    [Header("재생 속도")]
+    [Tooltip("시연 씬 전체 재생 속도 (Time.timeScale). 1 = 정상, 0.25 = 4배 느리게. 플레이 중에 바꾸면 바로 적용된다.")]
+    [SerializeField, Range(0.05f, 2f)] private float _playbackSpeed = 1f;
+
     private readonly List<EliteAttackShowcase> _targets = new List<EliteAttackShowcase>();
 
     private int _index;
@@ -74,6 +88,8 @@ public class EliteShowcaseCamera : MonoBehaviour
             return;
         }
 
+        ApplySharedInterval();
+        ApplyPlaybackSpeed();
         _index = Mathf.Clamp(_startIndex, 0, _targets.Count - 1);
 
         // 엘리트 정면에서 바라보며 시작한다.
@@ -82,6 +98,37 @@ public class EliteShowcaseCamera : MonoBehaviour
         _pivot = GetPivot(_targets[_index]);
         _sizeScale = _targets[_index].SizeScale;
         ApplyTransform();
+    }
+
+    // 플레이 중 인스펙터에서 바꾼 값을 바로 넘겨준다.
+    private void OnValidate()
+    {
+        if (Application.isPlaying)
+        {
+            ApplySharedInterval();
+            ApplyPlaybackSpeed();
+        }
+    }
+
+    private void OnDisable()
+    {
+        Time.timeScale = NormalTimeScale;
+    }
+
+    private void ApplyPlaybackSpeed()
+    {
+        Time.timeScale = _playbackSpeed;
+    }
+
+    private void ApplySharedInterval()
+    {
+        foreach (EliteAttackShowcase target in _targets)
+        {
+            if (target != null)
+            {
+                target.SetIntervalOverride(_useSharedInterval, _sharedInterval);
+            }
+        }
     }
 
     private void Update()
@@ -94,7 +141,8 @@ public class EliteShowcaseCamera : MonoBehaviour
     private void LateUpdate()
     {
         EliteAttackShowcase target = _targets[_index];
-        float t = 1f - Mathf.Exp(-_followSharpness * Time.deltaTime);
+        // 느린 재생 중에도 카메라는 정상 속도로 따라간다.
+        float t = 1f - Mathf.Exp(-_followSharpness * Time.unscaledDeltaTime);
         _pivot = Vector3.Lerp(_pivot, GetPivot(target), t);
         _sizeScale = Mathf.Lerp(_sizeScale, target.SizeScale, t);
         ApplyTransform();
@@ -171,6 +219,6 @@ public class EliteShowcaseCamera : MonoBehaviour
         string title = string.IsNullOrEmpty(current.Label) ? current.name : current.Label;
 
         GUI.Label(new Rect(GuiMargin, GuiMargin, GuiWidth, GuiLineHeight), $"[{_index + 1}/{_targets.Count}] {title}", _guiStyle);
-        GUI.Label(new Rect(GuiMargin, GuiMargin + GuiLineHeight, GuiWidth, GuiLineHeight), "A/D, ←/→: 공격 전환   마우스 드래그: 회전   휠: 줌", _guiStyle);
+        GUI.Label(new Rect(GuiMargin, GuiMargin + GuiLineHeight, GuiWidth, GuiLineHeight), $"A/D, ←/→: 공격 전환   마우스 드래그: 회전   휠: 줌   재생 속도 x{Time.timeScale:0.##}", _guiStyle);
     }
 }
