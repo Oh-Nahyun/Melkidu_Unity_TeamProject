@@ -51,6 +51,19 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
   _projectileDelay: 0.04
+  _projectileEndScale: 1
+  _projectileHomingSpeed: 30
+  _projectileHomingMaxAngle: 30
   _contactDelays:
   - 0.05
   _releasesSwordWave: 1
+  _tracking:
+    _enabled: 1
+    _turnSpeed: 240
+    _maxTurnPerHit: 60
+    _lungeDistances: []
+    _keepDistance: 1.6
+    _lungeDuration: 0.25
+    _aimProjectile: 1
+    _leadRatio: 1
+    _maxAimAngle: 25
