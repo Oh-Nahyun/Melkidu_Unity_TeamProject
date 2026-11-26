@@ -4309,7 +4309,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 5
-  m_Acceleration: 8
+  m_Acceleration: 0
   avoidancePriority: 50
   m_AngularSpeed: 360
   m_StoppingDistance: 2
@@ -4367,39 +4367,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ece40c076fe31c4499cb7c5623c57cd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteMonsterAI
-  _aggroRange: 15
-  _loseRange: 20
-  _targetSearchInterval: 1
-  _attackRange: 2.5
-  _facingAngle: 35
-  _attackCooldown: 1.5
+  _facingAngle: 20
+  _normalAttackCooldown: 1.4
+  _rageAttackCooldown: 0.6
   _attackEntryTimeout: 2
-  _telegraphDuration: 0.3
-  _telegraphCancelRange: 4
-  _rageTelegraphMultiplier: 0.75
-  _parryRecoveryTime: 0.5
-  _strafeSpeed: 1.5
-  _minStrafeTime: 0.4
-  _strafeMinDistance: 1.8
-  _rageSpeedMultiplier: 1.25
-  _rageAttackCooldownMultiplier: 2
   _rageDuration: 20
-  _dodgeChance: 1
+  _jumpCooldown: 4
+  _dodgeChance: 0.5
   _dodgeMinRemainingCooldown: 0.2
-  _dodgeCooldown: 1
   _dodgeDistance: 6
-  _dodgeArcHeight: 0.6
-  _leapMinDistance: 6
-  _leapMaxDistance: 13
+  _dodgeArcHeight: 0.2
   _leapChance: 0.5
-  _leapDecisionInterval: 1
-  _leapCooldown: 8
-  _leapLandDistance: 1.6
-  _leapArcHeight: 2.5
-  _leapMeleeMaxDistance: 3
-  _leapTakeoffNormalizedTime: 0.24
-  _leapLandNormalizedTime: 0.59
-  _leapExitNormalizedTime: 0.85
+  _leapArcHeight: 1
+  _leapMeleeMaxDistance: 6
 --- !u!114 &1913223565635578056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4433,12 +4413,7 @@ MonoBehaviour:
   - {fileID: 3119803269441375419}
   - {fileID: 8561732239088499305}
   - {fileID: 5763211380610319315}
-  _traceRadius: 0.5
-  _slashPivotHeight: 1.3
-  _slashInnerInset: 0.35
   _slashReach: 1.3
-  _traceMaxHeight: 5
-  _traceGroundMargin: 0.5
   _rageTrackingMultiplier: 1.3
   _parriedTrackingMultiplier: 0.5
 --- !u!114 &4415492410384707021
@@ -4454,9 +4429,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
   _maxHealth: 1000
-  _normalDamageTakenMultiplier: 1
-  _rageDamageTakenMultiplier: 1.3
-  _corpseLayer: 14
+  _normalDamageTakenMultiplier: 0.8
+  _rageDamageTakenMultiplier: 1.2
 --- !u!114 &7970878621073773715
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4469,9 +4443,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParryStack
-  _threshold: 3
   _groggyDuration: 3
-  _resistDuration: 0
 --- !u!114 &3509513979191690476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4484,8 +4456,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8185d7b1124ab764bae42f761e9756a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteParryable
-  _proxyRadius: 0.3
-  _proxyOffset: 0.5
 --- !u!114 &6672558607993872714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4566,9 +4536,8 @@ MonoBehaviour:
   _attackWarningCue: {fileID: 11400000, guid: 00c325bfb0bde254684dd24e02c7daf2, type: 2}
   _swordWaveFlyCue: {fileID: 11400000, guid: 09c646a3730b9f64589526088dcadf80, type: 2}
   _projectileFadeOutTime: 0.35
-  _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
-  _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
-  _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
+  _groggyLoopCue: {fileID: 11400000, guid: f56219959b8201d41a31b21a611c1df2, type: 2}
+  _groggyLoopFadeOutTime: 0.4
   _groggyHitCue: {fileID: 11400000, guid: 2feb6e98183d387448ee21823c4612db, type: 2}
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
@@ -4652,8 +4621,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteBgm
   _normalClip: {fileID: 8300000, guid: a7d8002984633544ba29cd794c5ce718, type: 3}
   _rageClip: {fileID: 8300000, guid: 5a7dc7847e59c664c80237cd58d8d422, type: 3}
-  _normalVolume: 0.3
-  _rageVolume: 0.3
+  _normalVolume: 0.5
+  _rageVolume: 0.5
   _output: {fileID: 7744561334799488101, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
   _fullVolumeDistance: 12
   _silentDistance: 20
