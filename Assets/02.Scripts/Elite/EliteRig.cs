@@ -28,7 +28,6 @@ public class EliteRig : MonoBehaviour
     public ParryStack ParryStack { get; private set; }
 
     public EliteWeaponGlow WeaponGlow { get; private set; }
-    public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
@@ -60,7 +59,6 @@ public class EliteRig : MonoBehaviour
         ParryStack = GetComponent<ParryStack>();
 
         WeaponGlow = GetComponent<EliteWeaponGlow>();
-        MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();

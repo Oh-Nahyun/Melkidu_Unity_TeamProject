@@ -4227,7 +4227,6 @@ GameObject:
   - component: {fileID: 4415492410384707021}
   - component: {fileID: 7970878621073773715}
   - component: {fileID: 3509513979191690476}
-  - component: {fileID: 5541346345484304249}
   - component: {fileID: 6672558607993872714}
   - component: {fileID: 8420517475278064573}
   - component: {fileID: 3322944530454682480}
@@ -4468,22 +4467,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteParryable
   _proxyRadius: 0.3
   _proxyOffset: 0.5
---- !u!114 &5541346345484304249
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0afdad1af5d8a64ba63ec508ce2d713, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteMaterialSwapper
-  _bodyMaterial: {fileID: 2100000, guid: 8cd81c26955b2ea4d964e1ebb3b34f33, type: 2}
-  _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
-  _blendMaterial: {fileID: 2100000, guid: e45878d495863b64ea91ab98f3ee7fb5, type: 2}
-  _revertDuration: 1.5
 --- !u!114 &6672558607993872714
 MonoBehaviour:
   m_ObjectHideFlags: 0
