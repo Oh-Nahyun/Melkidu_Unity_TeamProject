@@ -54,4 +54,12 @@ public class GuideRoute : MonoBehaviour
     {
         return _points[index];
     }
+
+    // 실행 중에 만든 길(부활했을 때 웨이브 시작 공간까지 안내 등)의 경유점을 정한다
+    public void SetPoints(IReadOnlyList<Vector3> points)
+    {
+        _points.Clear();
+        foreach (Vector3 point in points)
+            _points.Add(point);
+    }
 }
