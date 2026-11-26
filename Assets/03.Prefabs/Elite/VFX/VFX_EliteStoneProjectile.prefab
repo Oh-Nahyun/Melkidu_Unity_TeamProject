@@ -14649,6 +14649,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5962419441121017808}
   - component: {fileID: 5320460548139110893}
+  - component: {fileID: 1383324071451346035}
   m_Layer: 0
   m_Name: VFX_EliteStoneProjectile
   m_TagString: Untagged
@@ -14687,3 +14688,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce2f8c879ed3ae04f80279e7f8f3ddaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteVfxTrailRelease
+--- !u!114 &1383324071451346035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8534699142912235269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe0aaf02b3ffeb4458c3ff3987740a5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteVfxParticleIntensity
+  _dustIntensity: 0.5
+  _rockIntensity: 1
+  _dustParticles:
+  - {fileID: 4980953643355489677}
+  _rockParticles:
+  - {fileID: 3265960362691650412}
+  - {fileID: 6550272775822327958}

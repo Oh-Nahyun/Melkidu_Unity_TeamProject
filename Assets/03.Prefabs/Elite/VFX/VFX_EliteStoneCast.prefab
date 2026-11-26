@@ -4855,6 +4855,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2251409532332069130}
   - component: {fileID: 5020087120535468186}
+  - component: {fileID: 7480198631258524283}
   m_Layer: 0
   m_Name: VFX_EliteStoneCast
   m_TagString: Untagged
@@ -4895,6 +4896,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea7e48f21a3303449b42e3331c241ff6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteVfxFollowSource
+--- !u!114 &7480198631258524283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 578993083848054595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe0aaf02b3ffeb4458c3ff3987740a5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteVfxParticleIntensity
+  _dustIntensity: 0.5
+  _rockIntensity: 1
+  _dustParticles:
+  - {fileID: 1983301577310116051}
+  - {fileID: 3896254137803262839}
+  _rockParticles:
+  - {fileID: 785186691861388044}
+  - {fileID: 3209153671151659830}
+  - {fileID: 5465917693097484071}
 --- !u!1 &1349580692271018913
 GameObject:
   m_ObjectHideFlags: 0
