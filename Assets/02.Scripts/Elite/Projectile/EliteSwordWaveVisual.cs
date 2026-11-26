@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public class EliteSwordWaveVisual
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    private static readonly Color NormalColor = new Color(1f, 0.78f, 0.3f, 1f);
+    private static readonly Color NormalColor = new Color(0.36f, 1f, 0.34f, 1f);
     private static readonly Color DangerColor = new Color(1f, 0.24f, 0.18f, 1f);
 
     private const int Segments = 10;

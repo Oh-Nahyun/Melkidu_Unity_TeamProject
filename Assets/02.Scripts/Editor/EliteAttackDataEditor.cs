@@ -24,6 +24,7 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _fanAngle;
     private SerializedProperty _projectileSpeed;
     private SerializedProperty _projectileRange;
+    private SerializedProperty _areaScale;
     private SerializedProperty _parryable;
     private SerializedProperty _isHeavy;
     private SerializedProperty _heavyAuraLeadTime;
@@ -55,6 +56,10 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _projectileDelay;
     private SerializedProperty _releasesSwordWave;
     private SerializedProperty _contactDelays;
+    private SerializedProperty _tracking;
+    private SerializedProperty _projectileEndScale;
+    private SerializedProperty _projectileHomingSpeed;
+    private SerializedProperty _projectileHomingMaxAngle;
 
     private bool IsShapeMixed => _shape.hasMultipleDifferentValues;
     private EliteAttack.AttackShape Shape => (EliteAttack.AttackShape)_shape.intValue;
@@ -82,6 +87,7 @@ public class EliteAttackDataEditor : Editor
         _fanAngle = serializedObject.FindProperty("_fanAngle");
         _projectileSpeed = serializedObject.FindProperty("_projectileSpeed");
         _projectileRange = serializedObject.FindProperty("_projectileRange");
+        _areaScale = serializedObject.FindProperty("_areaScale");
         _parryable = serializedObject.FindProperty("_parryable");
         _isHeavy = serializedObject.FindProperty("_isHeavy");
         _heavyAuraLeadTime = serializedObject.FindProperty("_heavyAuraLeadTime");
@@ -113,6 +119,10 @@ public class EliteAttackDataEditor : Editor
         _projectileDelay = serializedObject.FindProperty("_projectileDelay");
         _releasesSwordWave = serializedObject.FindProperty("_releasesSwordWave");
         _contactDelays = serializedObject.FindProperty("_contactDelays");
+        _tracking = serializedObject.FindProperty("_tracking");
+        _projectileEndScale = serializedObject.FindProperty("_projectileEndScale");
+        _projectileHomingSpeed = serializedObject.FindProperty("_projectileHomingSpeed");
+        _projectileHomingMaxAngle = serializedObject.FindProperty("_projectileHomingMaxAngle");
 
         SyncFirstHitTime();
     }
@@ -131,6 +141,7 @@ public class EliteAttackDataEditor : Editor
         DrawHitArea();
         DrawParryAndAi();
         DrawProjectile();
+        DrawTracking();
         DrawFinisher();
         DrawSound();
         DrawCameraShake();
@@ -183,8 +194,8 @@ public class EliteAttackDataEditor : Editor
                 EditorGUILayout.PropertyField(_contactDelays, new GUIContent("맞는 순간 (판정 시작 후 초)", _contactDelays.tooltip), true);
 
                 string message = ReleasesSwordWave
-                    ? "낫은 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
-                    : "낫이 지나간 자리로 판정하므로 거리·반지름·높이를 쓰지 않습니다.";
+                    ? "낫은 궤적 띠가 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
+                    : "낫보다 바깥으로 넓힌 궤적 띠가 지나간 자리로 판정하므로 거리·반지름·높이를 쓰지 않습니다. 띠 크기는 엘리트 프리팹의 EliteAttack(낫 궤적 판정)에서 정합니다.";
                 EditorGUILayout.HelpBox(message, MessageType.Info);
             }
 
@@ -198,6 +209,11 @@ public class EliteAttackDataEditor : Editor
             if (ShapeIs(EliteAttack.AttackShape.Fan))
             {
                 Field(_fanAngle, "부채꼴 각도");
+            }
+
+            if (UsesHitArea)
+            {
+                Field(_areaScale, "범위 배율 (판정 + 효과)");
             }
         }
 
@@ -288,6 +304,14 @@ public class EliteAttackDataEditor : Editor
                 Field(_projectilePierce, "관통");
                 Field(_projectileVisual, "외형 프리팹");
                 Field(_projectileHitVfx, "명중 효과");
+                Field(_projectileEndScale, "도착 크기 배율");
+                Field(_projectileHomingSpeed, "유도 속도 (도/초)");
+
+                if (_projectileHomingSpeed.hasMultipleDifferentValues || _projectileHomingSpeed.floatValue > 0f)
+                {
+                    Field(_projectileHomingMaxAngle, "최대 유도 각도");
+                    EditorGUILayout.HelpBox("유도는 공격 중 추적(추적 켜기)이 켜진 공격에서만 플레이어를 쫓습니다.", MessageType.Info);
+                }
 
                 // 땅 속성 효과가 없으면 효과 묶음이 접히므로, 투사체에도 쓰이는 두 값은 여기서 보여 준다.
                 if (!HasElementVfx)
@@ -299,6 +323,42 @@ public class EliteAttackDataEditor : Editor
             else
             {
                 Field(_projectileRange, "빔 길이");
+            }
+        }
+
+        EndGroup();
+    }
+
+    // 타격 사이에 다시 조준하고 내딛는 설정. 투사체 조준 항목은 투사체를 쏘는 공격에만 보여 준다.
+    private void DrawTracking()
+    {
+        if (BeginGroup("Tracking", "공격 중 추적"))
+        {
+            SerializedProperty enabled = _tracking.FindPropertyRelative("_enabled");
+            Field(enabled, "추적");
+
+            if (enabled.hasMultipleDifferentValues || enabled.boolValue)
+            {
+                Field(_tracking.FindPropertyRelative("_turnSpeed"), "회전 속도 (도/초)");
+                Field(_tracking.FindPropertyRelative("_maxTurnPerHit"), "타격당 최대 회전");
+
+                SerializedProperty lunges = _tracking.FindPropertyRelative("_lungeDistances");
+                EditorGUILayout.PropertyField(lunges, new GUIContent("타격별 내딛기 거리", lunges.tooltip), true);
+                Field(_tracking.FindPropertyRelative("_keepDistance"), "유지 거리");
+                Field(_tracking.FindPropertyRelative("_lungeDuration"), "내딛는 시간");
+
+                if (FiresProjectile)
+                {
+                    SerializedProperty aim = _tracking.FindPropertyRelative("_aimProjectile");
+                    Field(aim, "투사체 조준");
+                    if (aim.hasMultipleDifferentValues || aim.boolValue)
+                    {
+                        Field(_tracking.FindPropertyRelative("_leadRatio"), "예측 비율");
+                        Field(_tracking.FindPropertyRelative("_maxAimAngle"), "최대 조준 각도");
+                    }
+                }
+
+                EditorGUILayout.HelpBox("휘두르는 중(판정 창)에는 추적하지 않고, 이전 타격이 끝난 뒤 다음 타격 전까지만 돕니다. 격노·패링 배율은 엘리트 프리팹의 EliteAttack 에서 정합니다.", MessageType.Info);
             }
         }
 

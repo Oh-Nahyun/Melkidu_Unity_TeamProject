@@ -19,7 +19,7 @@ public class EliteAttack : MonoBehaviour
         // 정면으로 뻗는 직선(빔). Distance 에서 시작해 ProjectileRange 길이, Radius 반폭의 캡슐로 판정한다.
         Line = 4,
 
-        // 낫 궤적. 낫이 지나간 자리로 판정하고 Distance / Radius / Height 와 바닥 예고를 쓰지 않는다.
+        // 낫 궤적. 낫보다 바깥으로 넓힌 궤적 띠(EliteSlashBand)가 지나간 자리로 판정하고 Distance / Radius / Height 와 바닥 예고를 쓰지 않는다.
         WeaponTrace = 5,
 
         // 정면 부채꼴. Distance 지점이 꼭짓점, Radius 가 길이, FanAngle 이 각도다.
@@ -43,8 +43,8 @@ public class EliteAttack : MonoBehaviour
     [SerializeField] private EliteAttackData[] _attacks = Array.Empty<EliteAttackData>();
 
     [Header("판정")]
-    [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
-    [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
+    [Tooltip("맞는 대상 레이어. 기본값은 Player 와 Destructible(맵의 부서지는 소품).")]
+    [SerializeField] private LayerMask _targetMask = (1 << Layers.Player) | (1 << Layers.Destructible);
 
     [Header("효과 기준점")]
     [Tooltip("왼손 시전 위치 (hand_l/weapon_l). VfxSource 가 LeftHand 인 공격이 쓴다.")]
@@ -57,15 +57,20 @@ public class EliteAttack : MonoBehaviour
     [Header("낫 궤적 판정")]
     [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
     [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
+    private float _traceRadius = 0.5f;
+    private float _slashPivotHeight = 1.3f;
+    private float _slashInnerInset = 0.35f;
+    [Tooltip("궤적 띠가 낫 날 끝보다 바깥으로 뻗는 거리 (m). 공격 범위와 궤적 효과가 함께 커진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _slashReach = 1.3f;
+    private float _traceMaxHeight = 5f;
+    private float _traceGroundMargin = 0.5f;
 
-    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceRadius = 0.5f;
+    [Header("공격 중 추적")]
+    [Tooltip("격노 중 추적(회전 속도·타격당 회전 각도·내딛기 거리)에 곱하는 배율")]
+    [SerializeField, Min(0f)] private float _rageTrackingMultiplier = 1.3f;
 
-    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceMaxHeight = 5f;
-
-    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceGroundMargin = 0.5f;
+    [Tooltip("패링당한 뒤 남은 타격의 추적에 곱하는 배율. 패링 성공의 보상이 줄지 않게 약하게 한다.")]
+    [SerializeField, Range(0f, 1f)] private float _parriedTrackingMultiplier = 0.5f;
 
     private EliteRig _rig;
     private EliteAttackStates _states;
@@ -73,7 +78,9 @@ public class EliteAttack : MonoBehaviour
     private EliteAttackEffects _effects;
     private EliteHitCue _hitCue;
     private EliteVfxLeadCue _vfxLeadCue;
+    private EliteComboTracker _tracker;
     private EliteWeaponTrace _trace;
+    private EliteSlashBand _slashBand;
 
     // 맞는 순간의 피해를 한 프레임 보류해 그 사이에 패링을 받는다. 패링 가능 여부는 보류 중인 피해가 있는지로 정한다.
     private readonly EliteHitQueue _hitQueue = new EliteHitQueue();
@@ -101,6 +108,9 @@ public class EliteAttack : MonoBehaviour
     public event Action<Vector3> ContactQueued;
 
     public EliteAttackData Current => _current;
+
+    // 낫 궤적 공격의 판정 창이 열려 있는지. 궤적 효과가 이 동안 띠를 그린다.
+    public bool IsSlashing => _hitWindowOpen && _current != null && _current.Shape == AttackShape.WeaponTrace;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
     // 기획: 공격이 맞는 순간에만 패링할 수 있다. 맞는 순간의 피해를 보류한 한 프레임 동안 true 다.
@@ -145,13 +155,15 @@ public class EliteAttack : MonoBehaviour
 
         _states = new EliteAttackStates(_attacks, animator);
         _timeline = new EliteHitTimeline(animator);
-        _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask);
+        _tracker = new EliteComboTracker(_rig, _states, _timeline, _rageTrackingMultiplier, _parriedTrackingMultiplier);
+        _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask, _tracker);
         _hitCue = new EliteHitCue(_rig, _states, _timeline, _effects);
         _vfxLeadCue = new EliteVfxLeadCue(_rig, _states, _timeline, _effects);
 
+        _slashBand = CreateSlashBand();
         _trace = new EliteWeaponTrace(
             transform,
-            _tracePoints,
+            _slashBand,
             _traceRadius,
             _traceMaxHeight,
             _traceGroundMargin,
@@ -162,6 +174,12 @@ public class EliteAttack : MonoBehaviour
         {
             Debug.LogError("[EliteAttack] 낫 궤적 공격이 있는데 궤적 기준점(Trace Points)이 비어 있습니다. 궤적 공격은 데미지를 주지 못합니다.", this);
         }
+    }
+
+    // 플레이 중 _slashReach 를 바꾸면 판정 범위와 궤적 효과가 바로 따라간다.
+    private void OnValidate()
+    {
+        _slashBand?.SetReach(_slashReach);
     }
 
     private void OnDisable()
@@ -176,6 +194,7 @@ public class EliteAttack : MonoBehaviour
     {
         _hitCue.Tick();
         _vfxLeadCue.Tick();
+        _tracker.Tick();
 
         if (_hitWindowOpen && _states.HasLeftState(_attackStateHash))
         {
@@ -211,11 +230,13 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    public void BeginAttack()
+    // target 을 넘기면 공격 데이터의 추적 설정대로 타격 사이에 다시 조준하고 내딛는다. null 이면 추적하지 않는다.
+    public void BeginAttack(Transform target = null, bool isRaging = false)
     {
         _attackCancelled = false;
         _hitCue.Arm();
         _vfxLeadCue.Arm();
+        _tracker.Begin(target, isRaging);
     }
 
     public void AnimEvent_HitOn()
@@ -311,7 +332,8 @@ public class EliteAttack : MonoBehaviour
     // 패링할 수 있는 공격은 맞는 순간의 피해를 한 프레임 보류하고, 아니면 바로 넣는다.
     private void QueueHit(EliteAttackData attack, IDamageable target, DamageInfo info)
     {
-        if (attack == null || !attack.Parryable)
+        // 소품처럼 패링할 수 없는 대상은 보류하지 않고 바로 부순다. 보류하면 소품 자리에 패링 판정이 생긴다.
+        if (attack == null || !attack.Parryable || !EliteAttackHitbox.IsParryTarget(target))
         {
             target.TakeDamage(info);
             return;
@@ -321,10 +343,6 @@ public class EliteAttack : MonoBehaviour
         ContactQueued?.Invoke(info.HitPoint);
     }
 
-    public void StopActiveVfx()
-    {
-        _effects?.StopActiveVfx();
-    }
 
     // 패링된 타격은 피해만 막는다. 휘두르기 궤적·마무리 효과·검기는 끊지 않고 재생한다(끊는 것은 그로기 진입과 투사체 패링뿐).
     // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다.
@@ -333,6 +351,7 @@ public class EliteAttack : MonoBehaviour
         _parriedThisWindow = true;
         _hitQueue.Clear();
         _trace.End();
+        _tracker.NotifyParried();
     }
 
     public void CancelAttack()
@@ -341,6 +360,7 @@ public class EliteAttack : MonoBehaviour
         _hitQueue.Clear();
         _hitCue.Disarm();
         _vfxLeadCue.Disarm();
+        _tracker.Stop();
         StopFinisherFeedback();
         StopSwordWaveRelease();
         CloseHitWindow();
@@ -483,6 +503,31 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
+    // 판정과 같은 궤적 띠의 이번 프레임 양 끝. 애니메이터가 뼈대를 움직인 뒤(LateUpdate)에 부른다.
+    public bool TryGetSlashBand(out Vector3 inner, out Vector3 outer)
+    {
+        inner = outer = Vector3.zero;
+        if (_slashBand == null || !_slashBand.IsUsable)
+            return false;
+
+        _slashBand.Evaluate(_rig.SizeScale, out inner, out outer);
+        return true;
+    }
+
+    private EliteSlashBand CreateSlashBand()
+    {
+        var points = new List<Transform>();
+        foreach (Transform point in _tracePoints)
+        {
+            if (point != null)
+            {
+                points.Add(point);
+            }
+        }
+
+        return new EliteSlashBand(transform, points.ToArray(), _slashPivotHeight, _slashInnerInset, _slashReach);
+    }
+
     private bool HasWeaponTraceAttack()
     {
         for (int i = 0; i < AttackCount; i++)
@@ -508,5 +553,25 @@ public class EliteAttack : MonoBehaviour
 
         EliteAttackGizmos.DrawRange(transform, attack, sizeScale);
         EliteAttackGizmos.DrawTrace(_tracePoints, _traceRadius * sizeScale);
+
+        // 지금 자세에서 궤적 띠(공격 범위)를 그린다.
+        EliteSlashBand band = _slashBand ?? CreateSlashBand();
+        if (band.IsUsable)
+        {
+            band.Evaluate(sizeScale, out Vector3 inner, out Vector3 outer);
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(band.GetPivot(sizeScale), inner);
+            Gizmos.DrawWireSphere(inner, _traceRadius * sizeScale);
+            Gizmos.DrawWireSphere(outer, _traceRadius * sizeScale);
+            Gizmos.DrawLine(inner, outer);
+        }
+
+        // 플레이 중 마지막 투사체 조준 지점 (예측한 플레이어 자리)
+        if (_tracker != null && _tracker.HasAimPoint)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawLine(transform.position, _tracker.LastAimPoint);
+            Gizmos.DrawWireSphere(_tracker.LastAimPoint, _traceRadius * sizeScale);
+        }
     }
 }

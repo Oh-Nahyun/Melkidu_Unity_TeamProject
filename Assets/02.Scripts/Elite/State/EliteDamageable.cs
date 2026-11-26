@@ -6,16 +6,20 @@ using UnityEngine;
 [RequireComponent(typeof(EliteMotor))]
 public class EliteDamageable : MonoBehaviour, IDamageable
 {
-    [Header("체력")]
     [SerializeField] private float _maxHealth = 300f;
+    [Tooltip("일반 상태에서 받는 데미지 배율")]
+    [Range(0f, 3f)]
+    [SerializeField] private float _normalDamageTakenMultiplier = 1f;
+    [Tooltip("격노 상태에서 받는 데미지 배율")]
+    [Range(0f, 3f)]
+    [SerializeField] private float _rageDamageTakenMultiplier = 1.3f;
 
-    [Header("사망")]
-    [Tooltip("사망 후 변경할 레이어. Layers.Corpse")]
-    [SerializeField] private int _corpseLayer = Layers.Corpse;
+    private int _corpseLayer = Layers.Corpse;
 
     private static readonly int DeathHash = Animator.StringToHash("Death");
 
     private EliteRig _rig;
+    private EliteMonsterAI _ai;
 
     private float _health;
     private bool _dead;
@@ -30,6 +34,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
+        _ai = GetComponent<EliteMonsterAI>();
 
         _health = _maxHealth;
     }
@@ -40,6 +45,16 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         {
             return;
         }
+
+        // 공격 대기 중이면 AI 가 뒤로 점프해 피할 수 있다. 피하면 이 타격은 들어가지 않는다.
+        if (_ai != null && _ai.TryDodge())
+        {
+            return;
+        }
+
+        // 배율을 적용한 값으로 Damaged 에도 넘긴다.
+        bool isRaging = _ai != null && _ai.IsRaging;
+        damageInfo.Damage *= isRaging ? _rageDamageTakenMultiplier : _normalDamageTakenMultiplier;
 
         _health = Mathf.Max(0f, _health - damageInfo.Damage);
         Damaged?.Invoke(damageInfo);

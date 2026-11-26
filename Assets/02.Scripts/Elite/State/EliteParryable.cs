@@ -7,12 +7,8 @@ using UnityEngine;
 [RequireComponent(typeof(ParryStack))]
 public class EliteParryable : MonoBehaviour, IParryable
 {
-    [Header("대리 패링 판정")]
-    [Tooltip("대리 패링 판정의 반지름 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0.05f)] private float _proxyRadius = 0.3f;
-
-    [Tooltip("대리 패링 판정을 플레이어 몸에서 엘리트 쪽으로 띄우는 거리 (m). 플레이어가 엘리트를 바라보고 패링해야 성공하게 한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _proxyOffset = 0.5f;
+    private float _proxyRadius = 0.3f;
+    private float _proxyOffset = 0.5f;
 
     private EliteRig _rig;
     private EliteParryProxy _proxy;

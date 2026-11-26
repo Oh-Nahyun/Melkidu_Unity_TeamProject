@@ -2112,8 +2112,7 @@ Transform:
   m_LocalPosition: {x: 0.018, y: -0.3, z: 0.57}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9143255689566364753}
+  m_Children: []
   m_Father: {fileID: 2676598845314246098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2896170762744675072
@@ -4228,7 +4227,6 @@ GameObject:
   - component: {fileID: 4415492410384707021}
   - component: {fileID: 7970878621073773715}
   - component: {fileID: 3509513979191690476}
-  - component: {fileID: 5541346345484304249}
   - component: {fileID: 6672558607993872714}
   - component: {fileID: 8420517475278064573}
   - component: {fileID: 3322944530454682480}
@@ -4247,6 +4245,7 @@ GameObject:
   - component: {fileID: 46609282812445322}
   - component: {fileID: 4666584754398312799}
   - component: {fileID: 6336419640682698398}
+  - component: {fileID: 9144471599034399899}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -4309,8 +4308,8 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 8
-  m_Acceleration: 8
+  m_Speed: 5
+  m_Acceleration: 0
   avoidancePriority: 50
   m_AngularSpeed: 360
   m_StoppingDistance: 2
@@ -4368,23 +4367,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ece40c076fe31c4499cb7c5623c57cd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteMonsterAI
-  _aggroRange: 15
-  _loseRange: 20
-  _targetSearchInterval: 1
-  _attackRange: 2.5
-  _facingAngle: 35
-  _attackCooldown: 1.5
+  _facingAngle: 20
+  _normalAttackCooldown: 1.4
+  _rageAttackCooldown: 0.6
   _attackEntryTimeout: 2
-  _telegraphDuration: 0.3
-  _telegraphCancelRange: 4
-  _rageTelegraphMultiplier: 0.75
-  _parryRecoveryTime: 0.5
-  _strafeSpeed: 1.5
-  _minStrafeTime: 0.4
-  _strafeMinDistance: 1.8
-  _rageSpeedMultiplier: 1.25
-  _rageAttackCooldownMultiplier: 2
   _rageDuration: 20
+  _jumpCooldown: 4
+  _dodgeChance: 0.5
+  _dodgeMinRemainingCooldown: 0.2
+  _dodgeDistance: 6
+  _dodgeArcHeight: 0.2
+  _leapChance: 0.5
+  _leapArcHeight: 1
+  _leapMeleeMaxDistance: 6
 --- !u!114 &1913223565635578056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4407,9 +4402,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2c781d653cf75b74992d764c439c956e, type: 2}
   - {fileID: 11400000, guid: e01d2cfd0b0916740a1f59d669933f5a, type: 2}
   - {fileID: 11400000, guid: b0ca607708f1ac1478f010789b13a6fe, type: 2}
+  - {fileID: 11400000, guid: df627f9bd7af80544b3f21fbd4971796, type: 2}
   _targetMask:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 4352
   _leftHandAnchor: {fileID: 8542434402850488600}
   _weaponTipAnchor: {fileID: 7152942444319026096}
   _tracePoints:
@@ -4417,9 +4413,9 @@ MonoBehaviour:
   - {fileID: 3119803269441375419}
   - {fileID: 8561732239088499305}
   - {fileID: 5763211380610319315}
-  _traceRadius: 0.5
-  _traceMaxHeight: 5
-  _traceGroundMargin: 0.5
+  _slashReach: 1.3
+  _rageTrackingMultiplier: 1.3
+  _parriedTrackingMultiplier: 0.5
 --- !u!114 &4415492410384707021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4432,8 +4428,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3e542f79cab6fa409add8d435689915, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
-  _maxHealth: 500
-  _corpseLayer: 14
+  _maxHealth: 1000
+  _normalDamageTakenMultiplier: 0.8
+  _rageDamageTakenMultiplier: 1.2
 --- !u!114 &7970878621073773715
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4446,9 +4443,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParryStack
-  _threshold: 3
   _groggyDuration: 3
-  _resistDuration: 0
 --- !u!114 &3509513979191690476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4461,24 +4456,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8185d7b1124ab764bae42f761e9756a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteParryable
-  _proxyRadius: 0.3
-  _proxyOffset: 0.5
---- !u!114 &5541346345484304249
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0afdad1af5d8a64ba63ec508ce2d713, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EliteMaterialSwapper
-  _bodyMaterial: {fileID: 2100000, guid: 8cd81c26955b2ea4d964e1ebb3b34f33, type: 2}
-  _weaponMaterial: {fileID: 2100000, guid: a3004ea1d410965419696f3a351f420f, type: 2}
-  _blendMaterial: {fileID: 2100000, guid: e45878d495863b64ea91ab98f3ee7fb5, type: 2}
-  _revertDuration: 1.5
 --- !u!114 &6672558607993872714
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4491,7 +4468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e23a92a4b1c6b0249aa4d853f3b44a1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponGlow
-  _normalColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
+  _normalColor: {r: 0.016999999, g: 0.3825, b: 0.12698992, a: 1}
   _dangerColor: {r: 0.45, g: 0.02, b: 0.05, a: 1}
   _flashDuration: 0.15
   _flashIntensity: 6
@@ -4559,9 +4536,8 @@ MonoBehaviour:
   _attackWarningCue: {fileID: 11400000, guid: 00c325bfb0bde254684dd24e02c7daf2, type: 2}
   _swordWaveFlyCue: {fileID: 11400000, guid: 09c646a3730b9f64589526088dcadf80, type: 2}
   _projectileFadeOutTime: 0.35
-  _hitReactionCue: {fileID: 11400000, guid: 72b4d50c0fd1286459e94b3028776ed4, type: 2}
-  _groggyEnterCue: {fileID: 11400000, guid: c04192795ae635f4f9a99a6d96c9f094, type: 2}
-  _groggyRecoverCue: {fileID: 11400000, guid: e55ac5a92724de24f9d2385061155a7e, type: 2}
+  _groggyLoopCue: {fileID: 11400000, guid: f56219959b8201d41a31b21a611c1df2, type: 2}
+  _groggyLoopFadeOutTime: 0.4
   _groggyHitCue: {fileID: 11400000, guid: 2feb6e98183d387448ee21823c4612db, type: 2}
   _rageRoarCue: {fileID: 11400000, guid: f76324bc1a591ec43bd35ffff13f8d55, type: 2}
   _rageAuraLoopCue: {fileID: 11400000, guid: cb58cffc210b86841854d8f7e194deed, type: 2}
@@ -4630,8 +4606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3be2034d172b0494faad9023b77b70c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteWeaponTrail
-  _trail: {fileID: 387828312159914874}
-  _width: 0.6
+  _slashPrefab: {fileID: 6868598116981706019, guid: cc7f7111339124442886b7cb0090101c, type: 3}
 --- !u!114 &4156306491597747787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4646,8 +4621,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteBgm
   _normalClip: {fileID: 8300000, guid: a7d8002984633544ba29cd794c5ce718, type: 3}
   _rageClip: {fileID: 8300000, guid: 5a7dc7847e59c664c80237cd58d8d422, type: 3}
-  _normalVolume: 0.3
-  _rageVolume: 0.3
+  _normalVolume: 0.5
+  _rageVolume: 0.5
   _output: {fileID: 7744561334799488101, guid: b8c653f1d0877b244aefdeab43030328, type: 2}
   _fullVolumeDistance: 12
   _silentDistance: 20
@@ -4725,6 +4700,8 @@ MonoBehaviour:
   _endFrame: 54
   _pulseCount: 6
   _focusHeight: 1.5
+  _gatherPrefab: {fileID: 9009122777546478244, guid: 9659bd68e3b080e4d8e4fa67ea878ee1, type: 3}
+  _gatherScale: 1.5
   _firstPulseFeedback: {fileID: 11400000, guid: f60d769f1a13c9d4dab15cdf58353183, type: 2}
   _pulseFeedback: {fileID: 11400000, guid: 1a000828eb4fa0c48ae12611efcef0f6, type: 2}
 --- !u!114 &1469509150599718506
@@ -4806,23 +4783,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e24ef7980eb599742a365c1f7d0b8c3e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteHeavyAura
-  _shellMaterial: {fileID: 2100000, guid: a0041a19d065fea47ab47e9912f59ab6, type: 2}
-  _rimMaterial: {fileID: 2100000, guid: 657c08714b495fb4aa529961f99a6658, type: 2}
-  _rimIntensity: 3
-  _bodyRenderers:
-  - {fileID: 4039509040199404167}
-  - {fileID: 438696144057091679}
-  _coreColor: {r: 2.4, g: 0.12, b: 0.08, a: 1}
-  _midColor: {r: 1.5, g: 0.01, b: 0.02, a: 1}
-  _edgeColor: {r: 0.25, g: 0, b: 0.01, a: 1}
+  _smokePrefab: {fileID: 6238746049382978894, guid: 95a77fe2f1796194f8cd199e6cb9c5c7, type: 3}
+  _rageDimWhileHeavy: 0.3
+  _smokeIntensity: 0.5
   _fadeInTime: 0.35
   _fadeOutTime: 0.3
-  _pulseSpeed: 2.5
-  _pulseAmount: 0.25
-  _lightColor: {r: 1, g: 0.08, b: 0.05, a: 1}
-  _lightIntensity: 4
-  _lightRange: 4
-  _lightHeight: 1.5
+--- !u!114 &9144471599034399899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b0860b65a0443f4aa5bde3b7a90aac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteLeapFeedback
+  _dustVfx: {fileID: 2404958929423562117, guid: 25781054eca88a24eb02ecf56880b4fe, type: 3}
+  _leapTakeoffCue: {fileID: 11400000, guid: 08eb5334f084fb342a16e67178820a32, type: 2}
+  _leapLandCue: {fileID: 11400000, guid: 4c1d8324c86795d44bf3e5b9f8f5e49a, type: 2}
+  _leapTakeoffDustScale: 0.7
+  _leapLandDustScale: 1.4
+  _leapLandShake: {fileID: 11400000, guid: 3ec3030dc9dfc8b47b78f6d0dfd56510, type: 2}
+  _leapLandShakeStrength: 1.5
+  _leapLandHitStop: 0.06
+  _dodgeCue: {fileID: 11400000, guid: ce8458e86ffb8f74ab235b8f4c6f04dd, type: 2}
+  _dodgeLandDustScale: 0.6
+  _dodgeLandShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+  _dodgeLandShakeStrength: 1
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
@@ -7458,70 +7447,3 @@ Transform:
   - {fileID: 4255570189127550706}
   m_Father: {fileID: 5671930492421079898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &8293236019208857392
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 8561732239088499305}
-    m_Modifications:
-    - target: {fileID: 787169428690360041, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_Name
-      value: EliteScytheTrail
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
---- !u!96 &387828312159914874 stripped
-TrailRenderer:
-  m_CorrespondingSourceObject: {fileID: 8536197008615713866, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-  m_PrefabInstance: {fileID: 8293236019208857392}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &9143255689566364753 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1005464501669528417, guid: 625c76d6f1faa37458d8d2f9bee41f7c, type: 3}
-  m_PrefabInstance: {fileID: 8293236019208857392}
-  m_PrefabAsset: {fileID: 0}

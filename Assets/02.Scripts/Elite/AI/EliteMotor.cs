@@ -10,6 +10,9 @@ public class EliteMotor : MonoBehaviour
     private float _strafeBlendSpeed = 5f;
     private float _strafeProbeDistance = 0.8f;
 
+    // 이보다 짧은 방향·이동은 무시한다 (제곱 길이).
+    private const float MinDirectionSqr = 0.0001f;
+
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int StrafeHash = Animator.StringToHash("Strafe");
 
@@ -212,6 +215,42 @@ public class EliteMotor : MonoBehaviour
         }
 
         transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+    }
+
+    // 공격 중에 턴 애니메이션 없이 maxDegrees 까지만 돈다. 실제로 돈 각도(도)를 돌려준다.
+    public float RotateToward(Vector3 worldDirection, float maxDegrees)
+    {
+        worldDirection.y = 0f;
+        if (worldDirection.sqrMagnitude < MinDirectionSqr || maxDegrees <= 0f)
+        {
+            return 0f;
+        }
+
+        float signedAngle = Vector3.SignedAngle(transform.forward, worldDirection, Vector3.up);
+        float step = Mathf.Clamp(signedAngle, -maxDegrees, maxDegrees);
+        transform.rotation = Quaternion.AngleAxis(step, Vector3.up) * transform.rotation;
+        return Mathf.Abs(step);
+    }
+
+    // 공격 중에 짧게 내딛는다. NavMesh 경계(벽·낭떠러지)에 막히면 그 앞에서 멈춘다.
+    public void Step(Vector3 delta)
+    {
+        delta.y = 0f;
+        if (!_agent.isOnNavMesh || delta.sqrMagnitude < MinDirectionSqr)
+        {
+            return;
+        }
+
+        Vector3 from = transform.position;
+        Vector3 to = from + delta;
+        if (NavMesh.Raycast(from, to, out NavMeshHit hit, _agent.areaMask))
+        {
+            to = hit.position;
+        }
+
+        Vector3 move = to - from;
+        move.y = 0f;
+        _agent.Move(move);
     }
 
     public bool IsFacing(Vector3 worldPosition, float angleDeg)

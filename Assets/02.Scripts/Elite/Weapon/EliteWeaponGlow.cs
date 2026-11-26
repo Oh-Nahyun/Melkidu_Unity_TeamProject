@@ -7,9 +7,9 @@ using UnityEngine.Serialization;
 public class EliteWeaponGlow : MonoBehaviour
 {
     [Header("색")]
-    [Tooltip("일반 공격의 빛 색 (검붉은 색). 섬광 재질은 알파 블렌딩이라 어두운 색도 그대로 보인다.")]
+    [Tooltip("일반 공격의 빛 색 (진녹색). 섬광 재질은 알파 블렌딩이라 어두운 색도 그대로 보인다.")]
     [FormerlySerializedAs("_parryableColor")]
-    [SerializeField] private Color _normalColor = new Color(0.45f, 0.02f, 0.05f, 1f);
+    [SerializeField] private Color _normalColor = new Color(0.02f, 0.38f, 0.13f, 1f);
 
     [Tooltip("강 공격(대시 무적 불가)의 빛 색 (검붉은 색). 일반 공격과 다르게 하면 섬광으로도 구분할 수 있다.")]
     [SerializeField] private Color _dangerColor = new Color(0.45f, 0.02f, 0.05f, 1f);

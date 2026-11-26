@@ -8,7 +8,7 @@ Shader "Melkidu/VFX/EliteRoarShockwave"
         _Radius ("Radius (0~1)", Range(0, 1)) = 0.5
         _Width ("Ring Width", Range(0.01, 0.5)) = 0.06
         _Strength ("Distortion Strength (화면 UV)", Range(0, 0.1)) = 0.035
-        _RimColor ("Rim Color", Color) = (1, 0.55, 0.35, 1)
+        _RimColor ("Rim Color", Color) = (0.255, 0.85, 0.284, 1)
         _RimIntensity ("Rim Intensity", Range(0, 2)) = 0.1
         _Fade ("Fade", Range(0, 1)) = 1
         // 처치 파동처럼 땅에 묻히지 않아야 하면 Always로 둔다.

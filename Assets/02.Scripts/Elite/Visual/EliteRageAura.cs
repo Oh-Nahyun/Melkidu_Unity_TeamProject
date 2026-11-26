@@ -22,6 +22,9 @@ public class EliteRageAura : MonoBehaviour
     private EliteRig _rig;
     private EliteRageAuraVisual _current;
 
+    // 다른 연출(강 공격 증기)이 잠시 오라를 낮출 때의 배율. 새로 켜는 오라에도 그대로 적용한다.
+    private float _dim = 1f;
+
     private void Awake()
     {
         _rig = GetComponent<EliteRig>();
@@ -47,7 +50,18 @@ public class EliteRageAura : MonoBehaviour
         _current = Instantiate(_auraPrefab, transform);
         _current.transform.localPosition = _localOffset;
         _current.Play(appear, _bodyRenderer, _shellRenderers);
+        _current.SetDim(_dim);
         FollowBone();
+    }
+
+    // dim: 1 = 그대로, 0 = 보이지 않음. 방출량·껍질·빛을 함께 낮춘다.
+    public void SetDim(float dim)
+    {
+        _dim = Mathf.Clamp01(dim);
+        if (_current != null)
+        {
+            _current.SetDim(_dim);
+        }
     }
 
     // 애니메이터가 뼈대를 움직인 뒤에 따라가야 이번 프레임의 몸 위치에 맞는다.

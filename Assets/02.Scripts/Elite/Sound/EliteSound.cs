@@ -18,13 +18,12 @@ public class EliteSound : MonoBehaviour
     [Tooltip("투사체가 사라질 때 비행음을 줄이는 시간(초)")]
     [SerializeField, Min(0f)] private float _projectileFadeOutTime = 0.35f;
 
-    [Header("피격·그로기")]
-    [Tooltip("피격 모션이 재생될 때의 신음. 패링 경직에서도 재생된다.")]
-    [SerializeField] private SoundCue _hitReactionCue;
+    [Header("그로기")]
+    [Tooltip("그로기 동안 따라다니는 반복 소리. 그로기가 풀리거나 사망하면 줄이며 멈춘다.")]
+    [SerializeField] private SoundCue _groggyLoopCue;
 
-    [SerializeField] private SoundCue _groggyEnterCue;
-
-    [SerializeField] private SoundCue _groggyRecoverCue;
+    [Tooltip("그로기 반복 소리를 줄이며 멈추는 시간(초)")]
+    [SerializeField, Min(0f)] private float _groggyLoopFadeOutTime = 0.4f;
 
     [Tooltip("그로기 중 피격 때 맞은 자리에서 나는 금속음.")]
     [SerializeField] private SoundCue _groggyHitCue;
@@ -40,6 +39,7 @@ public class EliteSound : MonoBehaviour
     private EliteRig _rig;
     private ParryStack _parryStack;
     private SoundHandle _rageAuraHandle;
+    private SoundHandle _groggyLoopHandle;
 
     // 패링으로 공격을 끊을 때 바로 멈추기 위한 핸들.
     private SoundHandle _attackWarningHandle;
@@ -72,6 +72,7 @@ public class EliteSound : MonoBehaviour
         }
 
         _rageAuraHandle.Stop();
+        _groggyLoopHandle.Stop();
     }
 
     public void PlayAttackWarning(EliteAttackData attack)
@@ -113,11 +114,6 @@ public class EliteSound : MonoBehaviour
         EliteProjectileLoopSound.Play(cue, wave, _projectileFadeOutTime);
     }
 
-    public void PlayHitReaction()
-    {
-        Play(_hitReactionCue, transform.position);
-    }
-
     public void PlayGroggyHit(Vector3 position)
     {
         Play(_groggyHitCue, position);
@@ -141,15 +137,17 @@ public class EliteSound : MonoBehaviour
 
     private void OnGroggyChanged(bool isGroggy)
     {
-        if (_rig.IsDead)
+        _groggyLoopHandle.Stop(_groggyLoopFadeOutTime);
+        if (!isGroggy || _rig.IsDead || _groggyLoopCue == null || SoundManager.Instance == null)
             return;
 
-        Play(isGroggy ? _groggyEnterCue : _groggyRecoverCue, transform.position);
+        _groggyLoopHandle = SoundManager.Instance.Play(_groggyLoopCue, transform);
     }
 
     private void OnDied()
     {
         _rageAuraHandle.Stop();
+        _groggyLoopHandle.Stop(_groggyLoopFadeOutTime);
         Play(_deathCue, transform.position);
     }
 
