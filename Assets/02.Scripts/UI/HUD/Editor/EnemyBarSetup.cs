@@ -26,17 +26,18 @@ public static class EnemyBarSetup
         "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab"
     };
 
-    // 캔버스 단위(px). 실제 크기는 UI_EnemyHealthBar._worldScale(기본 0.008 m/px)을 곱한다 → 바 폭 약 1.1m
-    private const float BarWidth = 140f;
-    private const float BarHeight = 6f;
-    private const float DamageGap = 3f;
+    // 캔버스 단위(px). 실제 크기는 UI_EnemyHealthBar._worldScale(기본 0.008 m/px)을 곱한다 → 바 폭 약 0.77m, 두께 약 2cm
+    private const float BarWidth = 96f;
+    private const float BarHeight = 2.5f;
+    private const float DamageGap = 2f;
     private const float DamageWidth = 100f;
-    private const float DamageHeight = 24f;
-    private const int DamageFontSize = 18;
+    private const float DamageHeight = 16f;
+    private const int DamageFontSize = 12;
     private const float CanvasPixelsPerUnit = 4f;
 
     // 테두리: 바보다 이만큼(px) 바깥으로 넓힌 어두운 판 + 외곽선
-    private const float FramePadding = 1.5f;
+    private const float FramePadding = 1f;
+    private const float FrameOutlineDistance = 0.75f;
     private static readonly Color FrameColor = new Color(0.04f, 0.03f, 0.03f, 0.9f);
     private static readonly Color FrameOutlineColor = new Color(0.62f, 0.52f, 0.36f, 0.85f);
 
@@ -104,7 +105,7 @@ public static class EnemyBarSetup
         frame.color = FrameColor;
         Outline outline = frame.gameObject.AddComponent<Outline>();
         outline.effectColor = FrameOutlineColor;
-        outline.effectDistance = new Vector2(1f, 1f);
+        outline.effectDistance = new Vector2(FrameOutlineDistance, FrameOutlineDistance);
         outline.useGraphicAlpha = true;
 
         AddImage(barRect, "Track", track, material, false);
