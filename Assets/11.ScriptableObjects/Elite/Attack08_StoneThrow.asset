@@ -19,7 +19,7 @@ MonoBehaviour:
   _radius: 0.8
   _height: 0.3
   _fanAngle: 70
-  _projectileSpeed: 16
+  _projectileSpeed: 18
   _projectileRange: 10
   _parryable: 1
   _isHeavy: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   _firstHitTime: 0.9615385
   _useInNormal: 1
   _useInRage: 0
-  _minUseDistance: 0
+  _minUseDistance: 2
   _maxUseDistance: 8
   _knockback: 0
   _finisher: {fileID: 0}

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack9
   _shape: 3
-  _damage: 30
+  _damage: 40
   _distance: 1
   _radius: 0.5
   _height: 1.1
   _fanAngle: 70
-  _projectileSpeed: 12
+  _projectileSpeed: 18
   _projectileRange: 12
   _parryable: 1
   _isHeavy: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   _firstHitTime: 1.3000001
   _useInNormal: 0
   _useInRage: 1
-  _minUseDistance: 0
+  _minUseDistance: 2
   _maxUseDistance: 10
   _knockback: 0
   _finisher: {fileID: 0}
