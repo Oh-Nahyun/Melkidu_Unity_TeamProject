@@ -9,8 +9,8 @@ using UnityEngine.UI;
 // - "Cinematics" 오브젝트에 CinematicManager · EliteIntroDirector · EliteIntroCinematicTrigger를 붙인다 (이미 있으면 그것)
 // - EliteIntroDirector에는 엘리트 담당이 만든 연출 리그 · Timeline 2개 · 연출용 잡몹 프리팹을 넣는다 (비어 있는 칸만)
 // - 슬로모션 · 히트 스톱용 GameTimeController가 없으면 만든다
-// - 연출 건너뛰기 안내(우하단 "[ESC] 스킵하기") 프리팹을 03.Prefabs/UI/Cinematic/HUD_CinematicSkip으로 만들고(다시 실행하면 덮어쓴다, GUID 유지)
-//   "Cinematics" 아래에 두어 CinematicManager에 연결한다 (이미 연결돼 있으면 그대로)
+// - 연출 건너뛰기 화면(우하단 "[ESC] 스킵하기" 안내 + 화면 전체 검은 막) 프리팹을 03.Prefabs/UI/Cinematic/HUD_CinematicSkip으로 만들고
+//   (다시 실행하면 덮어쓴다, GUID 유지) "Cinematics" 아래에 두어 CinematicManager에 연결한다 (씬에 이미 있으면 그것을 연결)
 // - 씬의 구역(BattleZone)이 쓰는 웨이브 설정(StageWaveData)의 엘리트 등장 조건을 "남은 잡몹 0"으로 맞춘다 (잡몹을 모두 잡으면 엘리트가 나온다)
 // 엘리트 담당 파일은 고치지 않는다. 게임 빌드에는 포함되지 않는다.
 public static class CinematicSetup
@@ -21,7 +21,7 @@ public static class CinematicSetup
     private const string ShortTimelinePath = "Assets/07.Animations/Elite/Intro/TL_EliteIntro_Short.playable";
     private const string MobPrefabPath = "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab";
 
-    // 건너뛰기 안내 (일시정지 메뉴의 키 안내와 같은 그림 · 글꼴 · 색)
+    // 건너뛰기 화면 (안내는 일시정지 메뉴의 키 안내와 같은 그림 · 글꼴 · 색)
     private const string SkipPromptFolder = "Assets/03.Prefabs/UI/Cinematic";
     private const string SkipPromptPath = SkipPromptFolder + "/HUD_CinematicSkip.prefab";
     private const string KeyCapSpritePath = "Assets/04.Images/UI/Menu/Menu_KeyCap.png";
@@ -88,7 +88,7 @@ public static class CinematicSetup
 
     // ---------------- 건너뛰기 안내 ----------------
 
-    // 화면 우하단의 [ESC] 키 그림 + "스킵하기". 처음에는 투명하다 (UI_CinematicSkipPrompt가 띄운다)
+    // 화면 전체 검은 막(Fade) + 화면 우하단의 [ESC] 키 그림과 "스킵하기"(Hint). 처음에는 둘 다 보이지 않는다 (UI_CinematicSkipPrompt가 띄운다)
     private static GameObject BuildSkipPromptPrefab()
     {
         var root = new GameObject("HUD_CinematicSkip", typeof(RectTransform));
@@ -100,18 +100,26 @@ public static class CinematicSetup
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
         scaler.matchWidthOrHeight = 0.5f;
+        UI_CinematicSkipPrompt prompt = root.AddComponent<UI_CinematicSkipPrompt>();
 
-        CanvasGroup group = root.AddComponent<CanvasGroup>();
-        group.alpha = 0f;
-        group.interactable = false;
-        group.blocksRaycasts = false;
-        root.AddComponent<UI_CinematicSkipPrompt>();
+        // 검은 막 (안내보다 뒤)
+        var fadeRect = (RectTransform)new GameObject("Fade", typeof(RectTransform)).transform;
+        fadeRect.SetParent(root.transform, false);
+        Stretch(fadeRect);
+        Image fade = fadeRect.gameObject.AddComponent<Image>();
+        fade.color = new Color(0f, 0f, 0f, 0f);
+        fade.raycastTarget = false;
+        fade.enabled = false;
 
         Font korean = LoadFont(KoreanFontPath);
         Font latin = LoadFont(LatinFontPath);
 
         var hint = (RectTransform)new GameObject("Hint", typeof(RectTransform)).transform;
         hint.SetParent(root.transform, false);
+        CanvasGroup hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
+        hintGroup.alpha = 0f;
+        hintGroup.interactable = false;
+        hintGroup.blocksRaycasts = false;
 
         Text label = CreateText(hint, "Text", "스킵하기", korean, 22, LabelColor, TextAnchor.MiddleLeft);
         var keyCap = (RectTransform)new GameObject("Key_ESC", typeof(RectTransform)).transform;
@@ -134,10 +142,15 @@ public static class CinematicSetup
         cap.type = Image.Type.Sliced;
         cap.color = KeyCapColor;
         cap.raycastTarget = false;
-        cap.transform.SetAsFirstSibling();
+        keyCap.SetAsFirstSibling();
         Stretch(key.rectTransform);
 
         PlaceLeft(label.rectTransform, keyWidth + KeyLabelGap, labelWidth, 40f);
+
+        var serialized = new SerializedObject(prompt);
+        serialized.FindProperty("_hint").objectReferenceValue = hintGroup;
+        serialized.FindProperty("_fade").objectReferenceValue = fade;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
 
         EnsureFolder(SkipPromptFolder);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, SkipPromptPath);
@@ -145,7 +158,7 @@ public static class CinematicSetup
         return prefab;
     }
 
-    // 관리자에 안내가 연결돼 있지 않을 때만 "Cinematics" 아래에 두고 연결한다
+    // 관리자에 건너뛰기 화면을 연결한다. 씬에 이미 있으면 그것을, 없으면 "Cinematics" 아래에 새로 둔다
     private static void LinkSkipPrompt(CinematicManager manager, GameObject prefab)
     {
         var serialized = new SerializedObject(manager);
@@ -153,9 +166,15 @@ public static class CinematicSetup
         if (property.objectReferenceValue != null || prefab == null)
             return;
 
-        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, manager.transform);
-        Undo.RegisterCreatedObjectUndo(instance, "Cinematic Setup");
-        property.objectReferenceValue = instance.GetComponent<UI_CinematicSkipPrompt>();
+        UI_CinematicSkipPrompt prompt = Object.FindAnyObjectByType<UI_CinematicSkipPrompt>(FindObjectsInactive.Include);
+        if (prompt == null)
+        {
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, manager.transform);
+            Undo.RegisterCreatedObjectUndo(instance, "Cinematic Setup");
+            prompt = instance.GetComponent<UI_CinematicSkipPrompt>();
+        }
+
+        property.objectReferenceValue = prompt;
         serialized.ApplyModifiedProperties();
     }
 

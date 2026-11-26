@@ -809542,6 +809542,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CinematicManager
   _skipPrompt: {fileID: 787887260}
   _skipPromptDuration: 3
+  _skipFadeOutDuration: 0.25
+  _skipFadeInDuration: 0.6
+  _skipMaxWait: 3
 --- !u!4 &2114672971
 Transform:
   m_ObjectHideFlags: 0

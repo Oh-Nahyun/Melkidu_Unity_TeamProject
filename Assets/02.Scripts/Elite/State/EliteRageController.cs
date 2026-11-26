@@ -129,6 +129,12 @@ public class EliteRageController
     {
         _rig.Motor.StopMoving();
 
+        // 플레이어가 격노 컷신을 건너뛰면 레터박스도 함께 걷는다 (표효는 그대로 이어서 한다)
+        if (_letterbox != null && _rig.RageCinematic != null && _rig.RageCinematic.WasSkipped)
+        {
+            HideLetterbox();
+        }
+
         // 컷신 카메라가 엘리트로 이동하는 동안 플레이어 쪽으로 돌아선다.
         if (_isWaitingForCinematic)
         {

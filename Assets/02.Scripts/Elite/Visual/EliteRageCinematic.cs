@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 // 씬에 연출 관리자(CinematicManager)가 있으면 시작할 때 바로 재생(PlayImmediately)으로 알리고, 입력 잠금 · HUD 숨김은 관리자에게 맡긴다
 // (다른 기능이 연출 중임을 알고, 다른 연출과 겹치지 않는다). 플레이어 시점으로 다 돌아가면(Release) 관리자에 끝났다고 알린다.
 // 관리자가 없는 씬(테스트 씬 등)에서는 지금처럼 직접 입력을 잠근다.
+// 관리자를 거치면 ESC 두 번으로 건너뛸 수 있다(Skip). 관리자가 화면을 검게 덮은 뒤 부르므로 카메라를 바로 플레이어 시점으로 돌리고,
+// 표효는 게임 화면에서 이어서 한다.
 // 실행 순서: PlayerController(0)가 제자리 회전을 정한 뒤, CinemachineBrain(100)보다 먼저 그 회전을 취소한다.
 [DefaultExecutionOrder(ExecutionOrder)]
 public class EliteRageCinematic : MonoBehaviour
@@ -74,6 +76,12 @@ public class EliteRageCinematic : MonoBehaviour
     // 카메라가 엘리트로 이동 중이면 true. 도착하면 표효를 시작한다.
     public bool IsHoldingRoar => _phase == Phase.BlendIn;
 
+    // 이번 컷신을 플레이어가 건너뛰었는지. EliteRageController가 보고 레터박스를 걷는다
+    public bool WasSkipped { get; private set; }
+
+    // 건너뛸 수 있는 동안 (카메라가 엘리트로 가거나 엘리트를 보고 있을 때)
+    public bool CanSkip => _phase == Phase.BlendIn || _phase == Phase.Roar;
+
     private void Awake()
     {
         _playerActions = InputSystem.actions != null ? InputSystem.actions.FindActionMap(PlayerActionMapName) : null;
@@ -113,9 +121,10 @@ public class EliteRageCinematic : MonoBehaviour
         if (IsPlaying)
             return;
 
+        WasSkipped = false;
         if (CinematicManager.Instance != null)
         {
-            _entry = new RageCinematicEntry();
+            _entry = new RageCinematicEntry(this);
             CinematicManager.Instance.PlayImmediately(_entry);
         }
         else
@@ -156,6 +165,22 @@ public class EliteRageCinematic : MonoBehaviour
         }
 
         SetPhase(Phase.BlendOut);
+    }
+
+    // 건너뛰기. 화면이 검게 덮인 뒤 불리므로 블렌드 없이 바로 플레이어 시점으로 돌아간다 (표효 · 무적은 EliteRageController가 그대로 진행한다)
+    public void Skip()
+    {
+        if (!CanSkip)
+            return;
+
+        WasSkipped = true;
+        Release();
+
+        // 레터박스도 검은 화면 동안 걷는다 (EliteRageController가 만든 것. 화면이 밝아질 때 남아 있지 않게)
+        foreach (EliteRageLetterbox letterbox in FindObjectsByType<EliteRageLetterbox>(FindObjectsSortMode.None))
+        {
+            letterbox.Hide();
+        }
     }
 
     // 사망 등으로 중단되면 바로 되돌린다.
@@ -317,15 +342,21 @@ public class EliteRageCinematic : MonoBehaviour
         }
     }
 
-    // 연출 관리자에 알리는 격노 컷신. 입력 잠금 · HUD 숨김은 관리자가 한다. 전투 중 짧은 연출이라 건너뛰지 않는다
+    // 연출 관리자에 알리는 격노 컷신. 입력 잠금 · HUD 숨김은 관리자가 한다
     private sealed class RageCinematicEntry : ICinematic
     {
+        private readonly EliteRageCinematic _owner;
         private System.Action _onFinished;
+
+        public RageCinematicEntry(EliteRageCinematic owner)
+        {
+            _owner = owner;
+        }
 
         public string Name => "엘리트 격노";
         public bool LocksPlayerInput => true;
         public bool HidesHud => true;
-        public bool CanSkip => false;
+        public bool CanSkip => _owner != null && _owner.CanSkip;
 
         public void Play(System.Action onFinished)
         {
@@ -334,6 +365,8 @@ public class EliteRageCinematic : MonoBehaviour
 
         public void Skip()
         {
+            if (_owner != null)
+                _owner.Skip();
         }
 
         // 플레이어 시점으로 다 돌아갔거나 중단됐을 때 부른다

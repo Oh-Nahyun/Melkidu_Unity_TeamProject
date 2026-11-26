@@ -12,7 +12,10 @@ using UnityEngine.InputSystem;
 //   숨기는 것은 HUD 층(정렬 순서 10~29: HUD 10 · 튜토리얼 20)의 화면 캔버스뿐이다.
 //   화면 효과(5) · 일시정지(30) · 사망(100) · 연출 레터박스(105 이상) 등은 그대로 둔다
 // - 건너뛰기: 건너뛸 수 있는 연출(ICinematic.CanSkip) 중에 ESC를 누르면 화면 우하단에 "[ESC] 스킵하기" 안내(UI_CinematicSkipPrompt)를 띄우고,
-//   안내가 떠 있는 동안(_skipPromptDuration) ESC를 한 번 더 누르면 그 연출을 건너뛴다(ICinematic.Skip)
+//   안내가 떠 있는 동안(_skipPromptDuration) ESC를 한 번 더 누르면 그 연출을 건너뛴다(ICinematic.Skip).
+//   건너뛸 때는 화면을 검게 덮은 뒤(페이드 아웃) 건너뛰고, 연출이 정리되면 페이드 인으로 게임을 다시 보여 준다.
+//   페이드 인 동안은 시간은 그대로 흐르되 모두 제자리에서 기다린다: 플레이어 조작을 막고, 엘리트는 AI를 잠시 꺼 이동 · 공격 없이
+//   대기 자세로 두고, 잡몹은 공격을 막는다. 다 밝아지면 되돌린다
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
 // - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
 //   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
@@ -34,10 +37,23 @@ public class CinematicManager : MonoBehaviour
     [SerializeField, Min(0.5f)]
     private float _skipPromptDuration = 3f;
 
+    [Tooltip("건너뛸 때 화면이 검게 덮이는 시간 (초, 실제 시간)")]
+    [SerializeField, Min(0.01f)]
+    private float _skipFadeOutDuration = 0.25f;
+
+    [Tooltip("건너뛴 뒤 화면이 다시 밝아지는 시간 (초, 실제 시간). 이 동안 모두 제자리에서 기다린다")]
+    [SerializeField, Min(0.01f)]
+    private float _skipFadeInDuration = 0.6f;
+
+    [Tooltip("검은 화면에서 연출이 정리되기를 기다리는 최대 시간 (초, 실제 시간). 넘으면 그냥 밝힌다")]
+    [SerializeField, Min(0.1f)]
+    private float _skipMaxWait = 3f;
+
     private readonly Queue<ICinematic> _queue = new Queue<ICinematic>();
     private readonly List<ICinematic> _immediatePlaying = new List<ICinematic>();
     private readonly List<Func<bool>> _externalChecks = new List<Func<bool>>();
     private readonly List<Canvas> _hiddenCanvases = new List<Canvas>();
+    private readonly List<EliteMonsterAI> _heldElites = new List<EliteMonsterAI>();
     private InputActionMap _playerActions;
     private ICinematic _current;
     private int _inputLockCount;
@@ -45,6 +61,20 @@ public class CinematicManager : MonoBehaviour
     private bool _hasDisabledInput;
     private ICinematic _skipTarget;
     private float _skipPromptEndTime;
+    private bool _isWaitingForSkipKeyRelease;
+    private SkipPhase _skipPhase;
+    private ICinematic _skipping;
+    private bool _hasSkippingEnded;
+    private float _skipPhaseStartTime;
+
+    // 건너뛰기 화면 전환 단계
+    private enum SkipPhase
+    {
+        None,
+        FadingOut,
+        WaitingForEnd,
+        FadingIn
+    }
 
     public static CinematicManager Instance { get; private set; }
 
@@ -74,6 +104,8 @@ public class CinematicManager : MonoBehaviour
         _hudHideCount = 0;
         RestoreInput();
         ShowHud();
+        SetSkipFade(0f);
+        ReleaseEnemies();
         if (Instance == this)
             Instance = null;
     }
@@ -83,6 +115,7 @@ public class CinematicManager : MonoBehaviour
         if (_queue.Count > 0 && !IsBusy())
             PlayNext();
 
+        UpdateSkipFade();
         UpdateSkip();
     }
 
@@ -132,7 +165,7 @@ public class CinematicManager : MonoBehaviour
 
     private bool IsBusy()
     {
-        return _current != null || _immediatePlaying.Count > 0 || IsExternalPlaying();
+        return _current != null || _immediatePlaying.Count > 0 || _skipPhase != SkipPhase.None || IsExternalPlaying();
     }
 
     private void PlayNext()
@@ -168,21 +201,32 @@ public class CinematicManager : MonoBehaviour
 
     // ---------------- 건너뛰기 ----------------
 
-    // 첫 ESC는 안내를 띄우고, 안내가 떠 있는 동안 두 번째 ESC는 연출을 건너뛴다
+    // 첫 ESC는 안내를 띄우고, 안내가 떠 있는 동안 두 번째 ESC는 연출을 건너뛴다.
+    // 두 번째 ESC는 첫 ESC를 뗀 뒤에 새로 누른 것만 친다 (한 번 누른 것이 두 프레임에 걸쳐 잡혀 바로 건너뛰지 않게)
     private void UpdateSkip()
     {
+        if (_skipPhase != SkipPhase.None)
+            return;
+
         ICinematic skippable = FindSkippable();
         if (_skipTarget != null && (_skipTarget != skippable || Time.unscaledTime > _skipPromptEndTime))
             CancelSkipPrompt();
 
         Keyboard keyboard = Keyboard.current;
-        if (skippable == null || keyboard == null || !MenuInput.BackPressed(keyboard))
+        if (keyboard == null)
+            return;
+
+        if (_isWaitingForSkipKeyRelease && !keyboard.escapeKey.isPressed)
+            _isWaitingForSkipKeyRelease = false;
+
+        if (skippable == null || !MenuInput.BackPressed(keyboard))
             return;
 
         if (_skipTarget == null)
         {
             _skipTarget = skippable;
             _skipPromptEndTime = Time.unscaledTime + _skipPromptDuration;
+            _isWaitingForSkipKeyRelease = true;
             MenuSound.PlayMove();
             if (_skipPrompt != null)
                 _skipPrompt.Show();
@@ -190,8 +234,105 @@ public class CinematicManager : MonoBehaviour
             return;
         }
 
+        if (_isWaitingForSkipKeyRelease)
+            return;
+
         CancelSkipPrompt();
-        skippable.Skip();
+        BeginSkip(skippable);
+    }
+
+    // 화면을 검게 덮기 시작한다. 다 덮이면 연출을 건너뛴다
+    private void BeginSkip(ICinematic cinematic)
+    {
+        _skipping = cinematic;
+        _hasSkippingEnded = false;
+        SetSkipPhase(SkipPhase.FadingOut);
+    }
+
+    // 페이드 아웃 → (검은 화면에서) 건너뛰고 정리 기다리기 → 페이드 인 (게임 멈춤)
+    private void UpdateSkipFade()
+    {
+        if (_skipPhase == SkipPhase.None)
+            return;
+
+        float elapsed = Time.unscaledTime - _skipPhaseStartTime;
+        switch (_skipPhase)
+        {
+            case SkipPhase.FadingOut:
+                SetSkipFade(Mathf.Clamp01(elapsed / _skipFadeOutDuration));
+                if (elapsed < _skipFadeOutDuration)
+                    break;
+
+                SetSkipPhase(SkipPhase.WaitingForEnd);
+                if (!_hasSkippingEnded)
+                    _skipping.Skip();
+
+                break;
+            case SkipPhase.WaitingForEnd:
+                if (_hasSkippingEnded || elapsed >= _skipMaxWait)
+                    BeginSkipFadeIn();
+
+                break;
+            case SkipPhase.FadingIn:
+                SetSkipFade(1f - Mathf.Clamp01(elapsed / _skipFadeInDuration));
+                if (elapsed < _skipFadeInDuration)
+                    break;
+
+                SetSkipPhase(SkipPhase.None);
+                _skipping = null;
+                ReleaseEnemies();
+                UnlockInput();
+                break;
+        }
+    }
+
+    // 조작을 막고 적을 제자리에 세운 채 화면을 밝힌다 (시간은 그대로 흘러 대기 동작은 계속 움직인다)
+    private void BeginSkipFadeIn()
+    {
+        SetSkipPhase(SkipPhase.FadingIn);
+        LockInput();
+        HoldEnemies();
+    }
+
+    // 엘리트: AI를 끄고 이동을 멈춘다 (등장 연출 리그와 같은 방식). 잡몹: 페이드 인 동안 공격을 막는다
+    private void HoldEnemies()
+    {
+        foreach (EliteMonsterAI elite in FindObjectsByType<EliteMonsterAI>(FindObjectsSortMode.None))
+        {
+            if (!elite.enabled)
+                continue;
+
+            elite.enabled = false;
+            _heldElites.Add(elite);
+            if (elite.TryGetComponent(out EliteMotor motor))
+                motor.StopMoving();
+        }
+
+        foreach (NormalMonsterAI mob in FindObjectsByType<NormalMonsterAI>(FindObjectsSortMode.None))
+            mob.BlockAttackFor(_skipFadeInDuration);
+    }
+
+    private void ReleaseEnemies()
+    {
+        foreach (EliteMonsterAI elite in _heldElites)
+        {
+            if (elite != null)
+                elite.enabled = true;
+        }
+
+        _heldElites.Clear();
+    }
+
+    private void SetSkipPhase(SkipPhase phase)
+    {
+        _skipPhase = phase;
+        _skipPhaseStartTime = Time.unscaledTime;
+    }
+
+    private void SetSkipFade(float alpha)
+    {
+        if (_skipPrompt != null)
+            _skipPrompt.SetFade(alpha);
     }
 
     // 지금 건너뛸 수 있는 연출. 줄 선 연출을 먼저 본다
@@ -221,14 +362,7 @@ public class CinematicManager : MonoBehaviour
     private void Begin(ICinematic cinematic)
     {
         if (cinematic.LocksPlayerInput)
-        {
-            _inputLockCount++;
-            if (_inputLockCount == 1 && _playerActions != null && _playerActions.enabled)
-            {
-                _playerActions.Disable();
-                _hasDisabledInput = true;
-            }
-        }
+            LockInput();
 
         if (cinematic.HidesHud)
         {
@@ -243,11 +377,7 @@ public class CinematicManager : MonoBehaviour
     private void End(ICinematic cinematic)
     {
         if (cinematic.LocksPlayerInput)
-        {
-            _inputLockCount = Mathf.Max(0, _inputLockCount - 1);
-            if (_inputLockCount == 0)
-                RestoreInput();
-        }
+            UnlockInput();
 
         if (cinematic.HidesHud)
         {
@@ -259,7 +389,28 @@ public class CinematicManager : MonoBehaviour
         if (_skipTarget == cinematic)
             CancelSkipPrompt();
 
+        if (_skipping == cinematic)
+            _hasSkippingEnded = true;
+
         Ended?.Invoke(cinematic);
+    }
+
+    // 여러 곳(연출 · 건너뛰기 페이드 인)이 겹쳐 막아도 마지막이 풀 때 한 번만 되돌린다
+    private void LockInput()
+    {
+        _inputLockCount++;
+        if (_inputLockCount == 1 && _playerActions != null && _playerActions.enabled)
+        {
+            _playerActions.Disable();
+            _hasDisabledInput = true;
+        }
+    }
+
+    private void UnlockInput()
+    {
+        _inputLockCount = Mathf.Max(0, _inputLockCount - 1);
+        if (_inputLockCount == 0)
+            RestoreInput();
     }
 
     private void RestoreInput()
