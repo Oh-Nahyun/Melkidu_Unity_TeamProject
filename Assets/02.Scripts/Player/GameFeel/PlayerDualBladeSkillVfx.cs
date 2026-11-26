@@ -35,6 +35,7 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
     // 맞은 적 위의 직선 슬래시와 금속 불꽃. 화면에서 돌진 방향을 따라 그어지도록 파티클 회전을 정해 재생한다
     [SerializeField] private ParticleSystem _hitSlashVfx;
     [SerializeField] private float _hitSlashAngleJitter = 12f; // 매번 같은 각도가 되지 않게 흔드는 범위 (도)
+    [SerializeField] private float _hitSlashCameraOffset = 0.7f; // 맞은 적의 몸에 가려지지 않게 카메라 쪽으로 당겨 그리는 거리
 
     // 상수
     private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
@@ -260,7 +261,11 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
     {
         if (_hitSlashVfx == null) return;
 
-        ParticleSystem slash = Instantiate(_hitSlashVfx, hitPoint, Quaternion.identity);
+        Vector3 position = hitPoint;
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null) position += (mainCamera.transform.position - hitPoint).normalized * _hitSlashCameraOffset;
+
+        ParticleSystem slash = Instantiate(_hitSlashVfx, position, Quaternion.identity);
         slash.transform.localScale = Vector3.one * scale;
 
         ParticleSystem.MainModule main = slash.main;
