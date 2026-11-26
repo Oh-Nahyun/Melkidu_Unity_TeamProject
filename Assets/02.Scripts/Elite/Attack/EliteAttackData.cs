@@ -108,7 +108,7 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("효과 색 덮어쓰기를 켰을 때 쓸 색. 알파는 원래 파티클 값을 유지한다.")]
     [SerializeField] private Color _vfxColor = Color.white;
 
-    [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다.")]
+    [Tooltip("효과 크기. 판정 반지름(Radius)에 곱한다. 장판형 효과와 기준 반지름이 적힌 효과(EliteVfxRadiusScale)에 쓰인다.")]
     [SerializeField] private float _vfxRadiusMultiplier = 1f;
 
     [Tooltip("효과 프리팹 전체의 크기 배율. 효과 프리팹은 사람 크기 기준이라 엘리트 덩치와 바닥 예고 범위에 맞게 키울 때 쓴다. 장판형 효과는 반지름에, 빔은 굵기에, 시전·투사체·명중 효과는 전체 크기에 곱한다. 판정 범위는 바뀌지 않는다.")]

@@ -28,6 +28,13 @@ public static class EliteVfx
 
         GameObject instance = Object.Instantiate(prefab, position, rotation);
 
+        // 기준 반지름이 적힌 효과는 공격 반지름에 맞춰 키운다. data.Radius 에는 효과 크기 배율이 이미 곱해져 있다.
+        if (instance.TryGetComponent(out EliteVfxRadiusScale radiusScale) && data != null && data.Radius > 0f)
+        {
+            scale = radiusScale.GetScale(data.Radius);
+            radiusScale.Apply(scale);
+        }
+
         // 빔은 재생을 시작할 때 몸통 굵기를 읽어 가므로 재생 전에 키워야 한다.
         ApplyScale(instance, scale);
 
