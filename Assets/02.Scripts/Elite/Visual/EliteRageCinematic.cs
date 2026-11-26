@@ -3,6 +3,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 격노 컷신. 카메라를 엘리트로 옮기고 플레이어 입력을 잠근 뒤, 표효가 끝나면 플레이어 시점으로 돌려 잠금을 푼다.
+// 씬에 연출 관리자(CinematicManager)가 있으면 시작할 때 바로 재생(PlayImmediately)으로 알리고, 입력 잠금 · HUD 숨김은 관리자에게 맡긴다
+// (다른 기능이 연출 중임을 알고, 다른 연출과 겹치지 않는다). 플레이어 시점으로 다 돌아가면(Release) 관리자에 끝났다고 알린다.
+// 관리자가 없는 씬(테스트 씬 등)에서는 지금처럼 직접 입력을 잠근다.
 // 실행 순서: PlayerController(0)가 제자리 회전을 정한 뒤, CinemachineBrain(100)보다 먼저 그 회전을 취소한다.
 [DefaultExecutionOrder(ExecutionOrder)]
 public class EliteRageCinematic : MonoBehaviour
@@ -63,6 +66,9 @@ public class EliteRageCinematic : MonoBehaviour
     private Phase _phase;
     private float _phaseStartTime;
 
+    // 연출 관리자에 알린 이번 컷신. 관리자가 없으면 null
+    private RageCinematicEntry _entry;
+
     public bool IsPlaying => _phase != Phase.None;
 
     // 카메라가 엘리트로 이동 중이면 true. 도착하면 표효를 시작한다.
@@ -107,7 +113,16 @@ public class EliteRageCinematic : MonoBehaviour
         if (IsPlaying)
             return;
 
-        SetPlayerInputEnabled(false);
+        if (CinematicManager.Instance != null)
+        {
+            _entry = new RageCinematicEntry();
+            CinematicManager.Instance.PlayImmediately(_entry);
+        }
+        else
+        {
+            SetPlayerInputEnabled(false);
+        }
+
         _playerTurn = player != null ? player.GetComponentInChildren<PlayerTurn>() : null;
 
         _brain = FindBrain();
@@ -174,7 +189,17 @@ public class EliteRageCinematic : MonoBehaviour
 
         _playerTurn = null;
         _phase = Phase.None;
-        SetPlayerInputEnabled(true);
+
+        if (_entry != null)
+        {
+            RageCinematicEntry entry = _entry;
+            _entry = null;
+            entry.Finish();
+        }
+        else
+        {
+            SetPlayerInputEnabled(true);
+        }
     }
 
     private CinemachineCamera CreateCamera(Transform player, CinemachineImpulseListener playerListener)
@@ -289,6 +314,34 @@ public class EliteRageCinematic : MonoBehaviour
         else
         {
             _playerActions.Disable();
+        }
+    }
+
+    // 연출 관리자에 알리는 격노 컷신. 입력 잠금 · HUD 숨김은 관리자가 한다. 전투 중 짧은 연출이라 건너뛰지 않는다
+    private sealed class RageCinematicEntry : ICinematic
+    {
+        private System.Action _onFinished;
+
+        public string Name => "엘리트 격노";
+        public bool LocksPlayerInput => true;
+        public bool HidesHud => true;
+        public bool CanSkip => false;
+
+        public void Play(System.Action onFinished)
+        {
+            _onFinished = onFinished;
+        }
+
+        public void Skip()
+        {
+        }
+
+        // 플레이어 시점으로 다 돌아갔거나 중단됐을 때 부른다
+        public void Finish()
+        {
+            System.Action onFinished = _onFinished;
+            _onFinished = null;
+            onFinished?.Invoke();
         }
     }
 }

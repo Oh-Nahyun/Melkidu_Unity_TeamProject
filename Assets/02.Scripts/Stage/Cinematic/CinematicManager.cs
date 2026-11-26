@@ -5,16 +5,17 @@ using UnityEngine.InputSystem;
 
 // 연출을 총괄한다. 씬에 하나 둔다.
 // - Request: 한 번에 하나만 재생한다. 다른 연출이 재생 중이면 줄을 세웠다가 끝나면 차례로 재생한다 (엘리트 등장 · 보스 처치 · 엔딩 등)
-// - PlayImmediately: 줄을 서지 않고 바로 재생한다. 전투 중 그 순간에 나와야 하는 짧은 연출용이다 (엘리트 격노 등).
+// - PlayImmediately: 줄을 서지 않고 바로 재생한다. 전투 중 그 순간에 나와야 하는 짧은 연출용이다 (엘리트 격노: EliteRageCinematic).
 //   이것이 재생 중인 동안에는 줄 선 연출을 시작하지 않는다
 // - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud).
 //   여러 연출이 겹쳐도 마지막 연출이 끝날 때 한 번만 되돌린다
 //   숨기는 것은 HUD 층(정렬 순서 10~29: HUD 10 · 튜토리얼 20)의 화면 캔버스뿐이다.
 //   화면 효과(5) · 일시정지(30) · 사망(100) · 연출 레터박스(105 이상) 등은 그대로 둔다
+// - 건너뛰기: 건너뛸 수 있는 연출(ICinematic.CanSkip) 중에 ESC를 누르면 화면 우하단에 "[ESC] 스킵하기" 안내(UI_CinematicSkipPrompt)를 띄우고,
+//   안내가 떠 있는 동안(_skipPromptDuration) ESC를 한 번 더 누르면 그 연출을 건너뛴다(ICinematic.Skip)
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
 // - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
 //   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
-//   · 엘리트 격노 연출(EliteRageCinematic)은 EliteIntroCinematicTrigger가 재생을 감지해 PlayImmediately로 대신 알린다. 엘리트 담당이 맞출 예정
 public class CinematicManager : MonoBehaviour
 {
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름
@@ -23,6 +24,15 @@ public class CinematicManager : MonoBehaviour
     // 연출 중 숨기는 HUD 층의 캔버스 정렬 순서 범위
     private const int HudMinSortingOrder = 10;
     private const int HudMaxSortingOrder = 29;
+
+    [Header("건너뛰기")]
+    [Tooltip("ESC를 한 번 누르면 띄우는 안내. 비어 있으면 안내 없이 ESC 두 번으로 건너뛴다")]
+    [SerializeField]
+    private UI_CinematicSkipPrompt _skipPrompt;
+
+    [Tooltip("안내가 떠 있는 시간 (초, 실제 시간). 이 안에 ESC를 한 번 더 누르면 건너뛴다")]
+    [SerializeField, Min(0.5f)]
+    private float _skipPromptDuration = 3f;
 
     private readonly Queue<ICinematic> _queue = new Queue<ICinematic>();
     private readonly List<ICinematic> _immediatePlaying = new List<ICinematic>();
@@ -33,6 +43,8 @@ public class CinematicManager : MonoBehaviour
     private int _inputLockCount;
     private int _hudHideCount;
     private bool _hasDisabledInput;
+    private ICinematic _skipTarget;
+    private float _skipPromptEndTime;
 
     public static CinematicManager Instance { get; private set; }
 
@@ -70,6 +82,8 @@ public class CinematicManager : MonoBehaviour
     {
         if (_queue.Count > 0 && !IsBusy())
             PlayNext();
+
+        UpdateSkip();
     }
 
     // 연출을 요청한다. 비어 있으면 바로, 아니면 앞 연출이 끝난 뒤 재생한다
@@ -152,6 +166,56 @@ public class CinematicManager : MonoBehaviour
         };
     }
 
+    // ---------------- 건너뛰기 ----------------
+
+    // 첫 ESC는 안내를 띄우고, 안내가 떠 있는 동안 두 번째 ESC는 연출을 건너뛴다
+    private void UpdateSkip()
+    {
+        ICinematic skippable = FindSkippable();
+        if (_skipTarget != null && (_skipTarget != skippable || Time.unscaledTime > _skipPromptEndTime))
+            CancelSkipPrompt();
+
+        Keyboard keyboard = Keyboard.current;
+        if (skippable == null || keyboard == null || !MenuInput.BackPressed(keyboard))
+            return;
+
+        if (_skipTarget == null)
+        {
+            _skipTarget = skippable;
+            _skipPromptEndTime = Time.unscaledTime + _skipPromptDuration;
+            MenuSound.PlayMove();
+            if (_skipPrompt != null)
+                _skipPrompt.Show();
+
+            return;
+        }
+
+        CancelSkipPrompt();
+        skippable.Skip();
+    }
+
+    // 지금 건너뛸 수 있는 연출. 줄 선 연출을 먼저 본다
+    private ICinematic FindSkippable()
+    {
+        if (_current != null && _current.CanSkip)
+            return _current;
+
+        foreach (ICinematic cinematic in _immediatePlaying)
+        {
+            if (cinematic.CanSkip)
+                return cinematic;
+        }
+
+        return null;
+    }
+
+    private void CancelSkipPrompt()
+    {
+        _skipTarget = null;
+        if (_skipPrompt != null)
+            _skipPrompt.Hide();
+    }
+
     // ---------------- 공통 처리 ----------------
 
     private void Begin(ICinematic cinematic)
@@ -191,6 +255,9 @@ public class CinematicManager : MonoBehaviour
             if (_hudHideCount == 0)
                 ShowHud();
         }
+
+        if (_skipTarget == cinematic)
+            CancelSkipPrompt();
 
         Ended?.Invoke(cinematic);
     }
