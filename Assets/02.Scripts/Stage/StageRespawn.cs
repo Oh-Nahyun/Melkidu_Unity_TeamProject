@@ -9,6 +9,9 @@ using UnityEngine;
 // - 아직 어느 구역에도 들어가지 않았으면 게임을 시작한 위치에서 되살린다
 // 사망 화면(UI_DeathScreen)이 있으면 그것을 띄우고, 플레이어가 키를 눌러 화면이 불타 가려졌을 때 되살린다. 없으면 바로 되살린다.
 // 되살리기(체력·상태·애니메이션 초기화)는 PlayerController.Revive가 한다.
+// 구역 입구에서 되살리거나 옮길 때는 그 구역의 웨이브 시작 공간(WaveStartArea 트리거, 몹이 나오기 시작하는 곳) 쪽을 바라보게 한다.
+// 카메라 시점은 몸과 따로 돌므로 PlayerCamera.LookTowards로 같은 쪽을 보게 맞춘다(위아래는 수평으로).
+// 되살린 뒤 빛무리 길잡이(LightSwarmGuide)가 플레이어 앞에서 다시 나와 갈 곳을 안내한다.
 // 이어하기로 시작하면 StageProgress가 저장된 정화 구역을 RestoreCleared로 넣고, 마지막 구역 입구로 플레이어를 옮긴다(PlaceAtEntrance).
 // 씬에 하나만 둔다.
 public class StageRespawn : MonoBehaviour
@@ -18,6 +21,9 @@ public class StageRespawn : MonoBehaviour
 
     // 바닥을 찾는 최대 거리 (m)
     private const float GroundProbeDistance = 60f;
+
+    // 웨이브 시작 공간이 이보다 가까우면(재시작 위치가 그 안에 있으면) 방향을 정하지 않고 재시작 위치의 방향을 쓴다 (m)
+    private const float MinFacingDistance = 0.5f;
 
     // 죽은 플레이어. 비어 있으면 씬에서 찾는다
     [SerializeField] private PlayerHealth _playerHealth;
@@ -30,6 +36,8 @@ public class StageRespawn : MonoBehaviour
 
     private readonly HashSet<WaveStartArea> _clearedAreas = new HashSet<WaveStartArea>();
     private PlayerController _playerController;
+    private PlayerCamera _playerCamera;
+    private LightSwarmGuide _guide;
     private WaveStartArea[] _waveStartAreas;
     private WaveStartArea _currentArea;
     private Vector3 _startPosition;
@@ -42,10 +50,15 @@ public class StageRespawn : MonoBehaviour
             _playerHealth = FindAnyObjectByType<PlayerHealth>();
 
         if (_playerHealth != null)
+        {
             _playerController = _playerHealth.GetComponent<PlayerController>();
+            _playerCamera = _playerHealth.GetComponent<PlayerCamera>();
+        }
 
         if (_deathScreen == null)
             _deathScreen = FindAnyObjectByType<UI_DeathScreen>();
+
+        _guide = FindAnyObjectByType<LightSwarmGuide>();
 
         _waveStartAreas = FindObjectsByType<WaveStartArea>(FindObjectsSortMode.None);
     }
@@ -114,7 +127,10 @@ public class StageRespawn : MonoBehaviour
             return;
 
         Transform point = area.Zone.SpawnPoint;
-        movement.Teleport(FindGroundPosition(point.position), point.rotation);
+        Vector3 position = FindGroundPosition(point.position);
+        Quaternion facing = GetFacing(area, position, point.rotation);
+        movement.Teleport(position, facing);
+        LookCamera(facing);
     }
 
     private void HandleWaveStartRequested(WaveStartArea area)
@@ -155,14 +171,37 @@ public class StageRespawn : MonoBehaviour
             return;
         }
 
-        if (!_clearedAreas.Contains(_currentArea))
+        bool isCleared = _clearedAreas.Contains(_currentArea);
+        if (!isCleared)
         {
             _currentArea.ResetArea();
             _currentArea.Zone.OpenGates();
         }
 
         Transform point = _currentArea.Zone.SpawnPoint;
-        _playerController.Revive(FindGroundPosition(point.position), point.rotation);
+        Vector3 position = FindGroundPosition(point.position);
+        Quaternion facing = GetFacing(_currentArea, position, point.rotation);
+        _playerController.Revive(position, facing);
+        LookCamera(facing);
+
+        if (_guide != null)
+            _guide.GuideAfterRevive(_currentArea, isCleared, position);
+    }
+
+    // 카메라 시점을 몸과 같은 쪽으로 돌린다
+    private void LookCamera(Quaternion facing)
+    {
+        if (_playerCamera != null)
+            _playerCamera.LookTowards(facing * Vector3.forward);
+    }
+
+    // position에서 구역의 웨이브 시작 공간(트리거 가운데) 쪽을 수평으로 바라보는 방향. 너무 가까우면 fallback을 쓴다
+    private static Quaternion GetFacing(WaveStartArea area, Vector3 position, Quaternion fallback)
+    {
+        Vector3 target = area.TryGetComponent(out Collider trigger) ? trigger.bounds.center : area.transform.position;
+        Vector3 direction = target - position;
+        direction.y = 0f;
+        return direction.sqrMagnitude > MinFacingDistance * MinFacingDistance ? Quaternion.LookRotation(direction) : fallback;
     }
 
     // 재시작 위치 바로 위에서 아래로 지면을 찾는다. 못 찾으면 재시작 위치를 그대로 쓴다

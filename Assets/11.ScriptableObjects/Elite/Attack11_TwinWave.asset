@@ -19,14 +19,16 @@ MonoBehaviour:
   _radius: 1.6
   _height: 1.1
   _fanAngle: 70
-  _projectileSpeed: 14
-  _projectileRange: 12
+  _projectileSpeed: 18
+  _projectileRange: 18
   _parryable: 1
   _isHeavy: 0
+  _heavyAuraLeadTime: 1.5
+  _firstHitTime: 0.5914084
   _useInNormal: 0
   _useInRage: 1
-  _minUseDistance: 3
-  _maxUseDistance: 9
+  _minUseDistance: 2
+  _maxUseDistance: 10
   _knockback: 3
   _finisher: {fileID: 0}
   _finisherDelay: 0

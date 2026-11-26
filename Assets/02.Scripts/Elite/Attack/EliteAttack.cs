@@ -85,6 +85,9 @@ public class EliteAttack : MonoBehaviour
 
     private EliteAttackData _activeFinisher;
 
+    // 지금 판정 창이 이 공격의 마지막 타격인지. 강 공격의 붉은 기운을 마지막 타격이 끝날 때 걷는다.
+    private bool _isLastHitWindow;
+
     // 크로스페이드 중에는 끊긴 클립의 이벤트가 더 올 수 있어, 다음 공격 전까지 남은 이벤트를 무시한다.
     private bool _attackCancelled;
 
@@ -137,6 +140,8 @@ public class EliteAttack : MonoBehaviour
         {
             Debug.LogError("[EliteAttack] 같은 오브젝트에 Animator 가 없습니다.", this);
         }
+
+        WarnUnmeasuredHeavyAttacks();
 
         _states = new EliteAttackStates(_attacks, animator);
         _timeline = new EliteHitTimeline(animator);
@@ -230,7 +235,8 @@ public class EliteAttack : MonoBehaviour
         OpenHitWindow(attack, stateHash);
 
         float nextHitDelay = _timeline.GetNextHitDelay(stateHash, out bool isNextHitFinal);
-        _activeFinisher = nextHitDelay <= 0f ? attack.Finisher : null;
+        _isLastHitWindow = nextHitDelay <= 0f;
+        _activeFinisher = _isLastHitWindow ? attack.Finisher : null;
 
         if (attack.Shape == AttackShape.Projectile)
         {
@@ -273,6 +279,11 @@ public class EliteAttack : MonoBehaviour
         _hitWindowOpen = false;
         _activeFinisher = null;
 
+        if (_isLastHitWindow && attack != null && attack.IsHeavy && _rig.HeavyAura != null)
+        {
+            _rig.HeavyAura.Stop();
+        }
+
         if (attack == null || _parriedThisWindow)
         {
             return;
@@ -286,8 +297,14 @@ public class EliteAttack : MonoBehaviour
 
         if (finisher != null)
         {
+            // 강 공격의 마무리 범위(충격파 등)도 대시 무적으로 피할 수 없다. 마무리 데이터는 다른 공격과 같이 쓰므로 여기서 정한다.
+            bool ignoresDash = attack.IsHeavy;
             EliteAttackHitbox.DealDamage(
-                transform, finisher, _targetMask, _rig.SizeScale, damaged, (target, info) => QueueHit(finisher, target, info));
+                transform, finisher, _targetMask, _rig.SizeScale, damaged, (target, info) =>
+                {
+                    info.IgnoresDashInvincibility |= ignoresDash;
+                    QueueHit(finisher, target, info);
+                });
         }
     }
 
@@ -451,6 +468,19 @@ public class EliteAttack : MonoBehaviour
 
         StopCoroutine(_swordWaveRoutine);
         _swordWaveRoutine = null;
+    }
+
+    // 첫 판정 시간을 측정하지 못한 강 공격은 붉은 기운 시간을 맞추지 못하고 기본 예고 시간을 쓴다.
+    private void WarnUnmeasuredHeavyAttacks()
+    {
+        for (int i = 0; i < AttackCount; i++)
+        {
+            EliteAttackData attack = GetAttack(i);
+            if (attack != null && attack.IsHeavy && attack.FirstHitTime < 0f)
+            {
+                Debug.LogWarning($"[EliteAttack] 강 공격 {attack.name} 의 첫 판정 시간이 없어 기본 예고 시간을 씁니다. 메뉴 Tools > Elite > 첫 판정 시간 다시 측정을 실행하세요.", this);
+            }
+        }
     }
 
     private bool HasWeaponTraceAttack()

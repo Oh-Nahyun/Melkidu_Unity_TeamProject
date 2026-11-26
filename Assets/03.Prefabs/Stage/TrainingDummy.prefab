@@ -399,6 +399,9 @@ GameObject:
   - component: {fileID: 5101898015686497902}
   - component: {fileID: 488690971997377050}
   - component: {fileID: 2600339308340793560}
+  - component: {fileID: 829569064724930929}
+  - component: {fileID: 7468634053933412522}
+  - component: {fileID: 7836836899657233379}
   m_Layer: 9
   m_Name: TrainingDummy
   m_TagString: Enemy
@@ -483,7 +486,63 @@ MonoBehaviour:
   _telegraphEffectPrefab: {fileID: 7956960163677007167, guid: 67cd23464afe5ac4a820341f767a40ac, type: 3}
   _telegraphAnchor: {fileID: 532610041458421862}
   _redTelegraphColor: {r: 0.9, g: 0.08, b: 0.05, a: 1}
-  _telegraphDuration: 0.6
+  _telegraphDuration: 0.4
+  _hitSoundCue: {fileID: 11400000, guid: df416ffd9eb43154a8884dfdf2988db9, type: 2}
+  _telegraphSoundCue: {fileID: 11400000, guid: b901e947096b8b140a1f59339554bed1, type: 2}
+  _swingSoundCue: {fileID: 11400000, guid: cf38028b72bd9e14ba3df7b4d14e33fe, type: 2}
+  _hitFlashColor: {r: 1.1, g: 1, b: 0.9, a: 1}
+  _hitFlashFill: 0.1
+  _hitFlashDuration: 0.18
+--- !u!114 &829569064724930929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521700268943725067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11883b692c9917646bb28a80e9b6b24f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBloodEffect
+  _sprayPrefab: {fileID: 2698306779264371116, guid: dd14df209289ca94cabc12e2572cb997, type: 3}
+  _bodyCollider: {fileID: 488690971997377050}
+  _surfaceInset: 0.1
+  _minSprayHeight: 1.8
+  _upwardBias: 0.9
+  _strongHitMultiplier: 1.6
+  _killMultiplier: 1.8
+--- !u!114 &7468634053933412522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521700268943725067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85073a6494529f64b9b89443e1965fb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterBodyFlash
+  _bodyRenderer: {fileID: 9195255656439353180}
+  _flashMaterial: {fileID: 2100000, guid: da9aeb7facc1e894cb645d3581b241c8, type: 2}
+--- !u!114 &7836836899657233379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521700268943725067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b9ebafb3e2c3734488d9f7ab6878ac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterClawTrail
+  _trails:
+  - {fileID: 5091423429636795930}
+  - {fileID: 8425692268229727291}
+  - {fileID: 3431372271400101109}
+  _maxEmitDuration: 0.4
 --- !u!1 &1564866527871436231
 GameObject:
   m_ObjectHideFlags: 0

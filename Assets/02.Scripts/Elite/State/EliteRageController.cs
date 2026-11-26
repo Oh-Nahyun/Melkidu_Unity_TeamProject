@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 그로기 모션과 격노 전환. 그로기 종료 → 격노 컷신(카메라 이동) → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
+// 그로기 모션과 격노 전환. 그로기 종료 → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
+// 격노 컷신(카메라 이동 · 레터박스, EliteRageCinematic)은 연결을 끊어 나오지 않는다. 다시 쓰려면 EnterRage의 주석을 참고한다.
 public class EliteRageController
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
@@ -77,16 +78,9 @@ public class EliteRageController
         _rig.Motor.SetSpeedMultiplier(_rageSpeedMultiplier);
         _rig.SetInvulnerable(true);
 
-        _letterbox = EliteRageLetterbox.Create();
-        _letterbox.Show();
-
-        if (_rig.RageCinematic != null)
-        {
-            _rig.RageCinematic.Begin(target);
-            _isWaitingForCinematic = true;
-            return;
-        }
-
+        // 격노 컷신은 쓰지 않는다 (연결 해제). 다시 쓰려면 표효 전에 아래를 되살린다:
+        //   _letterbox = EliteRageLetterbox.Create(); _letterbox.Show();
+        //   _rig.RageCinematic.Begin(target); _isWaitingForCinematic = true; return;
         StartRoar();
     }
 
@@ -128,6 +122,12 @@ public class EliteRageController
     public bool TickRoar()
     {
         _rig.Motor.StopMoving();
+
+        // 플레이어가 격노 컷신을 건너뛰면 레터박스도 함께 걷는다 (표효는 그대로 이어서 한다)
+        if (_letterbox != null && _rig.RageCinematic != null && _rig.RageCinematic.WasSkipped)
+        {
+            HideLetterbox();
+        }
 
         // 컷신 카메라가 엘리트로 이동하는 동안 플레이어 쪽으로 돌아선다.
         if (_isWaitingForCinematic)

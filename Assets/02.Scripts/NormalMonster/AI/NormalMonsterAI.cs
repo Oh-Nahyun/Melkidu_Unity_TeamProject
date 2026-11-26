@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 일반 몬스터의 상태 패턴 AI. 상태 머신과 9개 상태를 소유하고, 외부와 각 상태의 전환 요청을 검사한다.
@@ -204,9 +205,15 @@ public class NormalMonsterAI : MonoBehaviour
         return toTarget.sqrMagnitude <= distance * distance;
     }
 
-    // 웨이브에 사망을 알린다. Dead 상태가 들어갈 때 호출한다. WaveMember가 한 번만 알리게 막는다.
+    // 사망한 순간 발생한다. Dead 상태에 들어갈 때(ReportDeathToWave) 한 생애에 한 번 호출된다.
+    // 처치 알림(KillBroadcaster)처럼 웨이브 밖에서 잡몹 사망을 받아야 하는 쪽이 구독한다.
+    public event Action Died;
+
+    // 사망을 알린다. Dead 상태가 들어갈 때 호출한다. 웨이브에는 WaveMember가 한 번만 알리게 막는다.
     public void ReportDeathToWave()
     {
+        Died?.Invoke();
+
         if (_waveMember != null)
         {
             _waveMember.NotifyDied();

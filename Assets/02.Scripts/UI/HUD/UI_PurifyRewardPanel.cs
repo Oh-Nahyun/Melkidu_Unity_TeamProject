@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // 정화 보상 화면. 소울류의 "적 처치" 문구처럼 화면 가운데에 크게 떠올랐다가 천천히 사라진다.
 // 순서: 어두운 띠가 위아래로 펼쳐짐 → 금빛 선이 가운데에서 양옆으로 뻗음 → 제목("DAWN RETURNS")이 살짝 줄어들며 떠오르고,
 //       같은 글자의 금빛 잔상이 커지며 흩어짐 → 스토리 한 줄이 늦게 떠오름 → 머문 뒤 전체가 천천히 사라짐
-// 조작을 막지 않는다. 정화 연출이 게임 속도를 늦추므로 실제 시간으로 움직인다.
+// 조작을 막지 않는다. 정화 연출이 게임 속도를 늦추므로 실제 시간으로 움직이되, 일시정지 중에는 멈춘다 (UnpausedTime).
 // 제목이 떠오르기 시작할 때 정화 소리(_showSound)를 한 번 낸다 (UI 소리라 일시정지 중에도 들린다).
 public class UI_PurifyRewardPanel : MonoBehaviour
 {
@@ -158,7 +158,7 @@ public class UI_PurifyRewardPanel : MonoBehaviour
         float revealDuration = Mathf.Max(_bandOpenDuration + _titleDuration, _ghostDuration, _detailDelay + _detailFadeDuration);
         while (elapsed < revealDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += UnpausedTime.DeltaTime;
             if (!hasPlayedSound && elapsed >= _showSoundDelay)
             {
                 hasPlayedSound = true;
@@ -170,12 +170,12 @@ public class UI_PurifyRewardPanel : MonoBehaviour
         }
 
         UpdateReveal(revealDuration);
-        yield return new WaitForSecondsRealtime(_holdDuration);
+        yield return UnpausedTime.Wait(_holdDuration);
 
         elapsed = 0f;
         while (elapsed < _fadeOutDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += UnpausedTime.DeltaTime;
             float t = Mathf.Clamp01(elapsed / _fadeOutDuration);
             SetGroupAlpha(_canvasGroup, 1f - EaseInOut(t));
             SetScale(_titleLabel, Mathf.Lerp(1f, _titleExitScale, t));

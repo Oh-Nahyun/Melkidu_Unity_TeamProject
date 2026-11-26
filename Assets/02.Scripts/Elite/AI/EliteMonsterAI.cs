@@ -313,6 +313,21 @@ public class EliteMonsterAI : MonoBehaviour
         _state = State.Chase;
     }
 
+    // 테스트용. 그로기 없이 바로 격노한다. 격노에 들어갈 수 없거나 사망·그로기·격노 중이면 무시한다.
+    public void ForceRage()
+    {
+        if (_rageController == null || !_rageController.CanEnterRage) return;
+        if (_state == State.Dead || _state == State.Groggy || _state == State.Rage) return;
+
+        if (_state == State.Telegraph || _state == State.Attack)
+        {
+            _rig.InterruptAttack(false);
+        }
+
+        _rageController.EnterRage(Target);
+        _state = State.Rage;
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

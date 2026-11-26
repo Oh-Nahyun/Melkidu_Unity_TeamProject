@@ -19,7 +19,7 @@ public class EliteAttackShowcase : MonoBehaviour
     [Tooltip("공격 전에 예고를 보여주는 시간(초)")]
     [SerializeField] private float _telegraphDuration = 0.4f;
 
-    [Tooltip("공격이 끝나고 다음 예고까지 기다리는 시간(초)")]
+    [Tooltip("공격이 끝나고 다음 예고까지 기다리는 시간(초). 시연 카메라의 공통 간격을 켜면 그 값을 쓴다.")]
     [SerializeField] private float _interval = 1.5f;
 
     [Tooltip("공격 상태로 들어가지 못하면 이 시간 뒤에 다음 반복으로 넘어간다(초)")]
@@ -66,6 +66,12 @@ public class EliteAttackShowcase : MonoBehaviour
         _loopRoutine = StartCoroutine(ShowcaseLoop());
     }
 
+    // 시연 카메라가 모든 엘리트에 같은 간격을 줄 때 부른다. use 가 false 면 이 엘리트의 간격으로 돌아간다.
+    public void SetIntervalOverride(bool use, float seconds)
+    {
+        _intervalWait = new WaitForSeconds(Mathf.Max(0f, use ? seconds : _interval));
+    }
+
     private void OnDisable()
     {
         if (_loopRoutine != null)
@@ -95,10 +101,15 @@ public class EliteAttackShowcase : MonoBehaviour
             ShowRageVisual();
         }
 
+        // 강 공격은 AI 와 같이 공격 데이터의 예고 시간을 쓴다.
+        WaitForSeconds telegraphWait = attack.TryGetHeavyTelegraphDuration(out float heavyDuration)
+            ? new WaitForSeconds(heavyDuration)
+            : _telegraphWait;
+
         while (true)
         {
             BeginTelegraph(attack);
-            yield return _telegraphWait;
+            yield return telegraphWait;
 
             _rig.Attack.BeginAttack();
             _rig.Animator.SetTrigger(stateHash);
@@ -109,13 +120,18 @@ public class EliteAttackShowcase : MonoBehaviour
         }
     }
 
-    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 경고음)을 보여준다.
+    // AI 가 공격을 고를 때와 같은 예고 연출(바닥 예고, 경고음, 강 공격의 붉은 기운)을 보여준다.
     // 타격 직전의 무기 번쩍임은 BeginAttack 뒤에 EliteAttack 이 알아서 재생한다.
     private void BeginTelegraph(EliteAttackData attack)
     {
         if (_rig.Sound != null)
         {
             _rig.Sound.PlayAttackWarning(attack);
+        }
+
+        if (attack.IsHeavy && _rig.HeavyAura != null)
+        {
+            _rig.HeavyAura.Play();
         }
     }
 
