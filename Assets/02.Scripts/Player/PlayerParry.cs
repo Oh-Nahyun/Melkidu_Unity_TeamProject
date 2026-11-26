@@ -11,6 +11,9 @@ public class PlayerParry : MonoBehaviour
     [SerializeField] private float _parryCenterHeight = 1f;
     [SerializeField] private float _reparryLockDuration = 0.3f;
 
+    [Header("강공격 패링 설정값")]
+    [SerializeField] private float _attackParryDuration = 0.2f;
+
     [Header("가드 설정값")]
     [SerializeField] private float _guardAngle = 180f;
 
@@ -22,6 +25,7 @@ public class PlayerParry : MonoBehaviour
     private readonly Collider[] _parryTargets = new Collider[MaxParryTargets];
     private readonly List<IParryable> _parriedTargets = new List<IParryable>(MaxParryTargets);
     private float _parryStartTime;
+    private float _attackParryStartTime = float.NegativeInfinity;
     private float _guardReleaseTime = float.NegativeInfinity;
     private bool _isParryWindowOpen;
     private bool _isParrySucceeded;
@@ -85,6 +89,24 @@ public class PlayerParry : MonoBehaviour
     {
         if (IsParryWindowOver) return 0;
 
+        return ParryTargetsInRange();
+    }
+
+    public void BeginAttackParry()
+    {
+        _attackParryStartTime = Time.time;
+        _parriedTargets.Clear();
+    }
+
+    public int TryParryDuringAttack()
+    {
+        if (Time.time - _attackParryStartTime >= _attackParryDuration) return 0;
+
+        return ParryTargetsInRange();
+    }
+
+    private int ParryTargetsInRange()
+    {
         Vector3 center = transform.position + Vector3.up * _parryCenterHeight;
         int count = Physics.OverlapSphereNonAlloc(
             center,

@@ -14,6 +14,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [Header("무적 시간 설정값")]
     [SerializeField] private float _hitInvincibleDuration = 0.5f;
     [SerializeField] private float _parryInvincibleDuration = 0.3f;
+    [SerializeField] private float _attackParryInvincibleDuration = 0.5f;
     [SerializeField] private float _dashInvincibleDuration = 0.3f;
     [SerializeField] private float _reviveInvincibleDuration = 1f;
     [SerializeField] private float _skillEndInvincibleDuration = 0.2f; // 스킬이 끝난 뒤 이어지는 무적 시간
@@ -86,9 +87,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void ApplyParryReward()
     {
+        ApplyParryReward(_parryInvincibleDuration);
+    }
+
+    public void ApplyAttackParryReward()
+    {
+        ApplyParryReward(_attackParryInvincibleDuration);
+    }
+
+    private void ApplyParryReward(float invincibleDuration)
+    {
         if (IsDead) return;
 
-        SetInvincible(_parryInvincibleDuration);
+        SetInvincible(invincibleDuration);
 
         float recovered = Mathf.Min(_parryGrayHealthRecovery, _grayHealth);
         if (recovered <= 0f) return;

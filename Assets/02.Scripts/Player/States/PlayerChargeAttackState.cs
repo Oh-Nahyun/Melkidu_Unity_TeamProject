@@ -9,6 +9,7 @@ public class PlayerChargeAttackState : PlayerStateBase
     {
         _context.PlayerCombat.StartChargeAttack();
         _context.PlayerMovement.BeginAttackRotation();
+        _context.PlayerParry.BeginAttackParry();
     }
 
     public override void Exit()
@@ -19,6 +20,14 @@ public class PlayerChargeAttackState : PlayerStateBase
     public override void Tick()
     {
         _context.PlayerMovement.HoldPosition();
+
+        int parriedCount = _context.PlayerParry.TryParryDuringAttack();
+
+        for (int i = 0; i < parriedCount; i++)
+        {
+            _context.PlayerHealth.ApplyAttackParryReward();
+            _context.PlayerDualBlade.ApplyParryReward();
+        }
     }
 
     // 타격이 들어간 뒤에는 대시·패링·가드로 공격을 끊을 수 있다
