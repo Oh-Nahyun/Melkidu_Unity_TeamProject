@@ -49629,6 +49629,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3738777637912493543}
   - component: {fileID: 2758459114762820457}
+  - component: {fileID: 1494997365441013410}
   m_Layer: 0
   m_Name: VFX_EliteJumpSlamImpact
   m_TagString: Untagged
@@ -49683,6 +49684,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteVfxRadiusScale
   _designRadius: 3.5
+--- !u!114 &1494997365441013410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4802718046155861037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe0aaf02b3ffeb4458c3ff3987740a5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EliteVfxParticleIntensity
+  _dustIntensity: 0.5
+  _rockIntensity: 0.5
+  _dustParticles:
+  - {fileID: 976429354334024598}
+  - {fileID: 503942413691730059}
+  - {fileID: 814786875630074427}
+  - {fileID: 4517977418765149965}
+  - {fileID: 4658556386570325362}
+  - {fileID: 2224435331271501469}
+  - {fileID: 3691272332894434709}
+  - {fileID: 1157203945863352115}
+  _rockParticles:
+  - {fileID: 7336707704824293113}
+  - {fileID: 509684161783037040}
+  - {fileID: 239843361271373890}
+  - {fileID: 8463530370320196701}
+  - {fileID: 6971291155455097506}
+  - {fileID: 4464224989793705256}
 --- !u!1 &5444610665423579437
 GameObject:
   m_ObjectHideFlags: 0
