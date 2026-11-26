@@ -30,7 +30,7 @@ public class LightSwarmGuide : MonoBehaviour
 
     [SerializeField] private PlayerCamera _playerCamera;
 
-    [Header("시간 (초, 실제 시간)")]
+    [Header("시간 (초, 실제 시간. 일시정지 중에는 멈춘다)")]
     // 정화 보상 화면이 완전히 사라진 뒤 빛무리가 나타날 때까지
     [SerializeField] private float _delayAfterReward = 0.5f;
 
@@ -166,7 +166,7 @@ public class LightSwarmGuide : MonoBehaviour
 
     private IEnumerator StartAfterContinue(GuideRoute route)
     {
-        yield return new WaitForSecondsRealtime(_delayAfterContinue);
+        yield return UnpausedTime.Wait(_delayAfterContinue);
         _startRoutine = null;
         BeginRoute(route, false);
     }
@@ -184,7 +184,7 @@ public class LightSwarmGuide : MonoBehaviour
 
     private IEnumerator StartAfterLeave(GuideRoute route)
     {
-        yield return new WaitForSecondsRealtime(_delayAfterLeave);
+        yield return UnpausedTime.Wait(_delayAfterLeave);
         _startRoutine = null;
 
         // 그 사이 훈련장으로 돌아갔으면 띄우지 않는다 (다시 나가면 그때 띄운다)
@@ -196,20 +196,23 @@ public class LightSwarmGuide : MonoBehaviour
 
     private IEnumerator StartAfterReward(GuideRoute route)
     {
-        // 정화 보상 화면이 뜨고 완전히 사라질 때까지 기다린다 (정화 연출이 게임 속도를 늦추므로 실제 시간)
+        // 정화 보상 화면이 뜨고 완전히 사라질 때까지 기다린다 (정화 연출이 게임 속도를 늦추므로 실제 시간, 일시정지 중에는 멈춘다)
         if (_rewardPanel != null)
         {
             int hiddenCount = _rewardHiddenCount;
-            float waitUntil = Time.unscaledTime + _rewardWaitTimeout;
-            while (_rewardHiddenCount == hiddenCount && Time.unscaledTime < waitUntil)
+            float waited = 0f;
+            while (_rewardHiddenCount == hiddenCount && waited < _rewardWaitTimeout)
+            {
+                waited += UnpausedTime.DeltaTime;
                 yield return null;
+            }
         }
         else
         {
-            yield return new WaitForSecondsRealtime(_noPanelDelay);
+            yield return UnpausedTime.Wait(_noPanelDelay);
         }
 
-        yield return new WaitForSecondsRealtime(_delayAfterReward);
+        yield return UnpausedTime.Wait(_delayAfterReward);
         _startRoutine = null;
 
         // 그 사이 정화한 구역을 이미 나갔으면 출구 앞에서 기다리지 않고 플레이어 앞에서 시작한다

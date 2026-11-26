@@ -12,6 +12,11 @@ using Object = UnityEngine.Object;
 // 메뉴: Tools > Stage > 훈련장 튜토리얼 생성 + 씬 연결
 // - 더미 프리팹(03.Prefabs/Stage/TrainingDummy): 잡몹 프리팹을 풀어 모델 · 애니메이터 · 충돌체 · NormalMonsterAnimation만 남기고
 //   TrainingDummy와 TrainingDummyAnimationRelay를 붙인다. 예고 이펙트와 위치는 잡몹 설정을 그대로 가져온다. 없을 때만 만든다
+// - 메뉴: Tools > Stage > 훈련장 더미 최신화 (잡몹 효과 · 소리)
+//   잡몹 프리팹의 최신 연출을 더미 프리팹에 다시 가져온다 (씬 · 튜토리얼 문구는 건드리지 않는다. 더미를 처음 만들 때도 한다)
+//   · 컴포넌트: 피(NormalMonsterBloodEffect) · 몸 섬광(NormalMonsterBodyFlash) · 할퀴기 궤적(NormalMonsterClawTrail). 잡몹 안을 가리키던 참조는 더미 안의 같은 자리로 바꾼다
+//   · TrainingDummy 값: 피격음 · 피격 섬광(NormalMonsterHealth), 예고음 · 휘두르는 소리 · 예고 이펙트와 위치(NormalMonsterAttack),
+//     예고 시간(NormalMonsterStat._attackTelegraphDuration)
 // - 그림: 안내 띠 · 팝업 띠 · 금빛 선 · 가장자리 어둠 · 키캡 · 마름모 · 막대 (04.Images/UI/Tutorial, 코드로 그린다)
 //   글꼴: 08.Fonts/NanumMyeongjo (나눔명조, SIL OFL)
 // - 씬: TrainingTutorial 오브젝트 아래에 안내 · 팝업 캔버스와 더미를 만들고 훈련장 구역 · 플레이어와 연결한다.
@@ -22,6 +27,14 @@ public static class TrainingTutorialSetup
 {
     private const string NormalMonsterPrefabPath = "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab";
     private const string DummyPrefabPath = "Assets/03.Prefabs/Stage/TrainingDummy.prefab";
+
+    // 더미에 잡몹 것을 그대로 붙이는 연출 컴포넌트
+    private static readonly Type[] CopiedEffectTypes =
+    {
+        typeof(NormalMonsterBloodEffect),
+        typeof(NormalMonsterBodyFlash),
+        typeof(NormalMonsterClawTrail),
+    };
     private const string RootName = "TrainingTutorial";
     private const string CanvasName = "Tutorial_Canvas";
     private const string LegacyFontName = "LegacyRuntime.ttf";
@@ -114,7 +127,145 @@ public static class TrainingTutorialSetup
         Object.DestroyImmediate(instance);
 
         Debug.Log($"[TrainingTutorialSetup] 더미 프리팹을 만들었습니다: {DummyPrefabPath}", prefab);
+        RefreshDummyPrefab();
         return prefab;
+    }
+
+    [MenuItem("Tools/Stage/훈련장 더미 최신화 (잡몹 효과 · 소리)")]
+    private static void RefreshDummyMenu()
+    {
+        if (RefreshDummyPrefab())
+            Debug.Log($"[TrainingTutorialSetup] 더미 프리팹에 잡몹의 최신 효과 · 소리를 가져왔습니다: {DummyPrefabPath}");
+    }
+
+    // 잡몹 프리팹의 연출 컴포넌트와 값을 더미 프리팹에 다시 가져온다. 더미 프리팹 안의 기존 오브젝트 · 컴포넌트는 지우지 않는다
+    private static bool RefreshDummyPrefab()
+    {
+        GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(NormalMonsterPrefabPath);
+        if (source == null || AssetDatabase.LoadAssetAtPath<GameObject>(DummyPrefabPath) == null)
+        {
+            Debug.LogWarning($"[TrainingTutorialSetup] {NormalMonsterPrefabPath} 또는 {DummyPrefabPath}가 없어 더미를 최신화하지 못했습니다.");
+            return false;
+        }
+
+        GameObject root = PrefabUtility.LoadPrefabContents(DummyPrefabPath);
+        try
+        {
+            foreach (Type type in CopiedEffectTypes)
+                CopyComponent(source.transform, root.transform, type);
+
+            TrainingDummy dummy = root.GetComponent<TrainingDummy>();
+            if (dummy != null)
+                CopyDummySettings(source, root.transform, dummy);
+
+            PrefabUtility.SaveAsPrefabAsset(root, DummyPrefabPath);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        return true;
+    }
+
+    // 잡몹의 컴포넌트를 더미의 같은 자리(같은 경로의 오브젝트)에 붙이고 값을 복사한다
+    private static void CopyComponent(Transform sourceRoot, Transform dummyRoot, Type type)
+    {
+        Component from = sourceRoot.GetComponentInChildren(type, true);
+        if (from == null)
+            return;
+
+        Transform host = FindSamePath(from.transform, sourceRoot, dummyRoot);
+        if (host == null)
+        {
+            Debug.LogWarning($"[TrainingTutorialSetup] 더미에서 {type.Name}를 붙일 자리를 찾지 못했습니다.");
+            return;
+        }
+
+        Component to = host.GetComponent(type);
+        if (to == null)
+            to = host.gameObject.AddComponent(type);
+
+        EditorUtility.CopySerialized(from, to);
+        RemapReferences(to, sourceRoot, dummyRoot);
+    }
+
+    // 복사한 값 중 잡몹 프리팹 안을 가리키는 참조(렌더러 · 궤적 · 충돌체 등)를 더미 안의 같은 경로로 바꾼다
+    private static void RemapReferences(Component component, Transform sourceRoot, Transform dummyRoot)
+    {
+        var serialized = new SerializedObject(component);
+        SerializedProperty property = serialized.GetIterator();
+        while (property.Next(true))
+        {
+            if (property.propertyType != SerializedPropertyType.ObjectReference || property.name.StartsWith("m_", StringComparison.Ordinal))
+                continue;
+
+            property.objectReferenceValue = MapReference(property.objectReferenceValue, sourceRoot, dummyRoot);
+        }
+
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 잡몹 프리팹 안의 오브젝트 · 컴포넌트면 더미 안의 같은 것으로, 그 밖(에셋 등)이면 그대로 돌려준다
+    private static Object MapReference(Object value, Transform sourceRoot, Transform dummyRoot)
+    {
+        Transform target = value is Component component ? component.transform : value is GameObject gameObject ? gameObject.transform : null;
+        if (target == null || !target.IsChildOf(sourceRoot))
+            return value;
+
+        Transform mapped = FindSamePath(target, sourceRoot, dummyRoot);
+        if (mapped == null)
+            return null;
+
+        return value is GameObject ? mapped.gameObject : mapped.GetComponent(value.GetType());
+    }
+
+    private static Transform FindSamePath(Transform target, Transform sourceRoot, Transform dummyRoot)
+    {
+        string path = AnimationUtility.CalculateTransformPath(target, sourceRoot);
+        return string.IsNullOrEmpty(path) ? dummyRoot : dummyRoot.Find(path);
+    }
+
+    // 피격음 · 피격 섬광 · 예고음 · 휘두르는 소리 · 예고 이펙트와 위치 · 예고 시간을 잡몹과 같게 맞춘다
+    private static void CopyDummySettings(GameObject source, Transform dummyRoot, TrainingDummy dummy)
+    {
+        var serializedDummy = new SerializedObject(dummy);
+
+        NormalMonsterHealth health = source.GetComponent<NormalMonsterHealth>();
+        if (health != null)
+            CopyProperties(new SerializedObject(health), serializedDummy, "_hitSoundCue", "_hitFlashColor", "_hitFlashFill", "_hitFlashDuration");
+
+        NormalMonsterAttack attack = source.GetComponent<NormalMonsterAttack>();
+        if (attack != null)
+        {
+            var serializedAttack = new SerializedObject(attack);
+            CopyProperties(serializedAttack, serializedDummy, "_telegraphSoundCue", "_swingSoundCue", "_telegraphEffectPrefab");
+            Object anchor = serializedAttack.FindProperty("_telegraphAnchor").objectReferenceValue;
+            serializedDummy.FindProperty("_telegraphAnchor").objectReferenceValue = MapReference(anchor, source.transform, dummyRoot);
+        }
+
+        NormalMonster monster = source.GetComponent<NormalMonster>();
+        Object stat = monster != null ? new SerializedObject(monster).FindProperty("_stat").objectReferenceValue : null;
+        if (stat != null)
+        {
+            SerializedProperty duration = new SerializedObject(stat).FindProperty("_attackTelegraphDuration");
+            if (duration != null)
+                serializedDummy.FindProperty("_telegraphDuration").floatValue = duration.floatValue;
+        }
+
+        serializedDummy.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void CopyProperties(SerializedObject from, SerializedObject to, params string[] names)
+    {
+        foreach (string name in names)
+        {
+            SerializedProperty property = from.FindProperty(name);
+            if (property != null)
+                to.CopyFromSerializedProperty(property);
+            else
+                Debug.LogWarning($"[TrainingTutorialSetup] {from.targetObject.GetType().Name}.{name} 칸을 찾지 못했습니다.");
+        }
     }
 
     // 잡몹 기능(AI · 이동 · 체력 · 공격 · 웨이브 · 소리 · 이펙트 · 길찾기)을 지운다. 모델 · 애니메이터 · 충돌체 · NormalMonsterAnimation만 남긴다.

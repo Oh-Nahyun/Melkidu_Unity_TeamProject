@@ -7,6 +7,7 @@ using UnityEngine.UI;
 //   카운트다운 중에 ESC를 누르면 다시 메뉴로 돌아간다
 // - 타이틀로: 확인 창. "타이틀로"면 멈춤을 풀고 로딩 씬을 거쳐(SceneLoader) 타이틀 씬을 불러오고, "계속하기"나 ESC면 메뉴로 돌아간다
 // - 조작법: 조작법 화면. ESC · Space · Enter · 마우스 왼쪽 버튼으로 메뉴에 돌아간다
+// - 설정: 타이틀과 같은 설정 화면(UI_SettingsPanel, 사운드). 키 입력은 설정 화면이 받고, ESC · "돌아가기"로 닫히면 메뉴로 돌아간다
 // - 게임 종료: 종료 확인 창. "확인"이면 게임을 끄고, "계속하기"나 ESC면 메뉴로 돌아간다
 // 이어하기 안내: 메뉴 제목 아래에 마지막 저장 지점을, 타이틀로 · 종료 확인 창에 어디부터 이어서 할 수 있는지를 보여 준다 (SaveSystem · SaveInfoText)
 // 열려 있는 동안(카운트다운 포함) 게임을 멈추고(GameTimeController.Pause, 소리도 멈춘다), 플레이어 입력(Player 액션 맵)을 끄고,
@@ -23,6 +24,7 @@ public class UI_PauseMenu : MonoBehaviour
         Closed,
         Menu,
         Controls,
+        Settings,
         TitleConfirm,
         QuitConfirm,
         Countdown,
@@ -46,6 +48,9 @@ public class UI_PauseMenu : MonoBehaviour
     private UI_MenuItem _controlsItem;
 
     [SerializeField]
+    private UI_MenuItem _settingsItem;
+
+    [SerializeField]
     private UI_MenuItem _quitItem;
 
     [Tooltip("메뉴 제목 아래 마지막 저장 지점 줄")]
@@ -59,6 +64,10 @@ public class UI_PauseMenu : MonoBehaviour
     [Tooltip("누르면 메뉴로 돌아가는 영역 (조작법 화면 전체)")]
     [SerializeField]
     private UI_PointerTarget _controlsBack;
+
+    [Header("설정")]
+    [SerializeField]
+    private UI_SettingsPanel _settings;
 
     [Header("타이틀로 확인")]
     [SerializeField]
@@ -144,6 +153,9 @@ public class UI_PauseMenu : MonoBehaviour
 
         if (_controlsBack != null)
             _controlsBack.Clicked += HandleControlsBackClicked;
+
+        if (_settings != null)
+            _settings.Closed += HandleSettingsClosed;
     }
 
     private void OnDisable()
@@ -159,6 +171,9 @@ public class UI_PauseMenu : MonoBehaviour
 
         if (_controlsBack != null)
             _controlsBack.Clicked -= HandleControlsBackClicked;
+
+        if (_settings != null)
+            _settings.Closed -= HandleSettingsClosed;
 
         // 씬이 바뀌거나 꺼지면 멈춤 · 입력 · 커서를 되돌린다
         ReleaseGame(true);
@@ -253,6 +268,17 @@ public class UI_PauseMenu : MonoBehaviour
         ShowOnly(_controlsPanel);
     }
 
+    // 설정 화면은 키 입력을 스스로 받는다. 닫히면 HandleSettingsClosed가 메뉴로 돌린다
+    private void ShowSettings()
+    {
+        if (_settings == null)
+            return;
+
+        SetState(PauseState.Settings);
+        ShowOnly(null);
+        _settings.Open();
+    }
+
     private void ShowTitleConfirm()
     {
         SetState(PauseState.TitleConfirm);
@@ -322,6 +348,10 @@ public class UI_PauseMenu : MonoBehaviour
         SetPanelActive(_controlsPanel, panel);
         SetPanelActive(_titlePanel, panel);
         SetPanelActive(_quitPanel, panel);
+
+        // 설정 화면은 ShowSettings에서만 연다. 다른 화면으로 넘어가면 닫는다
+        if (_settings != null && _state != PauseState.Settings)
+            _settings.Close();
     }
 
     private static void SetPanelActive(GameObject target, GameObject activePanel)
@@ -343,6 +373,8 @@ public class UI_PauseMenu : MonoBehaviour
             ShowTitleConfirm();
         else if (item == _controlsItem)
             ShowControls();
+        else if (item == _settingsItem)
+            ShowSettings();
         else if (item == _quitItem)
             ShowQuitConfirm();
     }
@@ -381,6 +413,13 @@ public class UI_PauseMenu : MonoBehaviour
             MenuSound.PlayCancel();
             ShowMenu();
         }
+    }
+
+    // 설정 화면이 ESC · "돌아가기"로 닫혔을 때 (취소음은 설정 화면이 낸다)
+    private void HandleSettingsClosed()
+    {
+        if (_state == PauseState.Settings)
+            ShowMenu();
     }
 
     // ---------------- 멈춤 · 입력 · 커서 ----------------

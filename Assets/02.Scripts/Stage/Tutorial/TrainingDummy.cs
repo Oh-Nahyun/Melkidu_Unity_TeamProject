@@ -8,6 +8,9 @@ using UnityEngine;
 // - RedAttack : 빨간 공격(붉은 예고, DamageInfo.IsParryable)을 한다 (빨간 공격 단계)
 // 공격 판정은 잡몹과 같다: Punch2 애니메이션 이벤트가 판정 구간을 열고(패링 가능), 구간이 끝날 때까지 패링되지 않으면 피해를 준다.
 // 피해는 약하게 주고, 플레이어 체력이 낮으면 피해를 0으로 해 죽지 않게 한다.
+// 잡몹과 같은 연출: 맞으면 피격음 · 피(NormalMonsterBloodEffect) · 몸 섬광(NormalMonsterBodyFlash),
+// 공격하면 예고음 · 휘두르는 소리 · 할퀴기 궤적(NormalMonsterClawTrail). 값과 컴포넌트는 "훈련장 더미 최신화" 메뉴가 잡몹 프리팹에서 가져온다.
+// TODO: 빨간 공격 연출은 지금 일반 예고 이펙트를 붉게 물들여 쓴다. 잡몹 쪽 빨간 공격이 정해지면 그에 맞춰 수정한다 (추후 수정 예정).
 [RequireComponent(typeof(NormalMonsterAnimation))]
 public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 {
@@ -65,10 +68,32 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 
     [SerializeField] private Color _redTelegraphColor = new Color(0.9f, 0.08f, 0.05f, 1f);
 
-    [SerializeField, Min(0f)] private float _telegraphDuration = 0.6f;
+    [Tooltip("예고 이펙트를 보여 주는 시간 (초). 잡몹 설정(NormalMonsterStat)과 같게 맞춘다")]
+    [SerializeField, Min(0f)] private float _telegraphDuration = 0.4f;
+
+    [Header("소리 · 피격 (잡몹과 같은 값)")]
+    [SerializeField] private SoundCue _hitSoundCue;
+
+    [SerializeField] private SoundCue _telegraphSoundCue;
+
+    [SerializeField] private SoundCue _swingSoundCue;
+
+    [Tooltip("맞았을 때 몸이 빛나는 색(HDR)")]
+    [SerializeField, ColorUsage(false, true)] private Color _hitFlashColor = new Color(1.1f, 1f, 0.9f);
+
+    [SerializeField, Range(0f, 1f)] private float _hitFlashFill = 0.1f;
+
+    [SerializeField, Min(0.01f)] private float _hitFlashDuration = 0.18f;
 
     private NormalMonsterAnimation _animation;
     private PlayerHealth _playerHealth;
+
+    // 잡몹과 같은 연출 컴포넌트. 없으면 그 연출 없이 동작한다
+    private NormalMonsterBloodEffect _bloodEffect;
+    private NormalMonsterBodyFlash _bodyFlash;
+    private NormalMonsterClawTrail _clawTrail;
+    private SoundHandle _telegraphSoundHandle;
+    private SoundHandle _swingSoundHandle;
 
     private GameObject _normalTelegraph;
     private GameObject _redTelegraph;
@@ -95,6 +120,9 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
     private void Awake()
     {
         _animation = GetComponent<NormalMonsterAnimation>();
+        _bloodEffect = GetComponent<NormalMonsterBloodEffect>();
+        _bodyFlash = GetComponent<NormalMonsterBodyFlash>();
+        _clawTrail = GetComponent<NormalMonsterClawTrail>();
 
         if (_player == null)
         {
@@ -112,6 +140,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 
     private void OnDisable()
     {
+        StopAttackSounds();
         EndAttack();
     }
 
@@ -126,6 +155,8 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         if (behaviour == DummyBehaviour.Passive)
         {
             _animation.CancelAttack();
+            StopAttackSounds();
+            EndClawTrail();
             EndAttack();
         }
     }
@@ -166,6 +197,29 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _isRedAttack = _behaviour == DummyBehaviour.RedAttack;
         _attackStartTime = Time.time;
         ShowTelegraph(_isRedAttack ? _redTelegraph : _normalTelegraph);
+        _telegraphSoundHandle = PlaySound(_telegraphSoundCue, transform.position);
+    }
+
+    // Punch2 이벤트: 휘두르는 소리 (TrainingDummyAnimationRelay)
+    public void PlaySwingSound()
+    {
+        if (!_isAttacking)
+            return;
+
+        _swingSoundHandle = PlaySound(_swingSoundCue, transform.position);
+    }
+
+    // Punch2 이벤트: 할퀴기 궤적 켜기 · 끄기 (TrainingDummyAnimationRelay)
+    public void BeginClawTrail()
+    {
+        if (_isAttacking && _clawTrail != null)
+            _clawTrail.Begin();
+    }
+
+    public void EndClawTrail()
+    {
+        if (_clawTrail != null)
+            _clawTrail.End();
     }
 
     // Punch2 이벤트: 판정 구간 시작. 이때부터 패링할 수 있다 (TrainingDummyAnimationRelay)
@@ -196,6 +250,10 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         bool wasRed = _isRedAttack;
         _isParryWindowOpen = false;
         _animation.PlayParried();
+
+        // 잡몹처럼 패링당하면 휘두르는 소리와 궤적을 끊는다 (예고음은 이미 끝나 있다)
+        StopSound(ref _swingSoundHandle);
+        EndClawTrail();
         EndAttack();
         AttackParried?.Invoke(wasRed);
         return ParryResult.Staggered;
@@ -238,6 +296,8 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         if (_isAttacking && !_isParryWindowOpen)
         {
             HideTelegraph();
+            StopAttackSounds();
+            EndClawTrail();
             EndAttack();
         }
 
@@ -246,6 +306,13 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
             _animation.PlayHit();
             _stopHitTime = Time.time + HitRecoveryTime;
         }
+
+        PlaySound(_hitSoundCue, damageInfo.HitPoint);
+        if (_bloodEffect != null)
+            _bloodEffect.Spray(damageInfo, false);
+
+        if (_bodyFlash != null)
+            _bodyFlash.Play(_hitFlashColor, _hitFlashFill, _hitFlashDuration);
 
         Damaged?.Invoke(damageInfo);
     }
@@ -257,6 +324,28 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 
         _stopHitTime = -1f;
         _animation.StopHit();
+    }
+
+    // ---------------- 소리 ----------------
+
+    private static SoundHandle PlaySound(SoundCue cue, Vector3 position)
+    {
+        if (cue == null || SoundManager.Instance == null)
+            return SoundHandle.None;
+
+        return SoundManager.Instance.Play(cue, position);
+    }
+
+    private static void StopSound(ref SoundHandle handle)
+    {
+        handle.Stop();
+        handle = SoundHandle.None;
+    }
+
+    private void StopAttackSounds()
+    {
+        StopSound(ref _telegraphSoundHandle);
+        StopSound(ref _swingSoundHandle);
     }
 
     // ---------------- 예고 ----------------
