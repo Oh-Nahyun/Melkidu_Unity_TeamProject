@@ -5,6 +5,7 @@ using UnityEngine;
 // _battleZones(잡몹 담당 BattleZone)가 엘리트를 내보내면 그 엘리트에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
 // 씬에 미리 놓은 엘리트는 _startTarget에 넣으면 시작할 때 연결한다.
 // 엘리트 등장 연출(EliteIntroCinematicTrigger)이 씬에 있으면, 나오자마자가 아니라 연출 중 포효하는 순간에 바를 띄운다.
+// 맞을 때마다 실제로 깎인 체력(맞기 전 - 맞은 뒤)을 누적 데미지로 넘긴다. 광폭화 중이면 강조 대상으로 표시한다.
 public class UI_EliteBarBinder : MonoBehaviour
 {
     [SerializeField]
@@ -28,6 +29,8 @@ public class UI_EliteBarBinder : MonoBehaviour
     private EliteRig _target;
     private EliteDamageable _damageable;
     private ParryStack _parryStack;
+    private EliteMonsterAI _ai;
+    private float _lastHealth;
 
     // EliteRig가 Awake에서 부품을 찾으므로 Start에서 연결한다
     private void Start()
@@ -74,6 +77,8 @@ public class UI_EliteBarBinder : MonoBehaviour
         _target = target;
         _damageable = target.Damageable;
         _parryStack = target.ParryStack;
+        _ai = target.GetComponent<EliteMonsterAI>();
+        _lastHealth = _damageable != null ? _damageable.Health : 0f;
 
         _target.Died += HandleDied;
         if (_damageable != null)
@@ -109,6 +114,7 @@ public class UI_EliteBarBinder : MonoBehaviour
         _target = null;
         _damageable = null;
         _parryStack = null;
+        _ai = null;
     }
 
     // 엘리트 부품은 Awake에서 준비되고, 구역은 엘리트를 만든 직후에 알리므로 바로 연결해도 된다
@@ -133,6 +139,10 @@ public class UI_EliteBarBinder : MonoBehaviour
     private void HandleDamaged(DamageInfo damageInfo)
     {
         _bar.SetHp(GetHealthRatio(), true);
+
+        float health = _damageable.Health;
+        _bar.AddDamage(_lastHealth - health, _ai != null && _ai.IsRaging);
+        _lastHealth = health;
     }
 
     private void HandleStackChanged(int current, int threshold)

@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 화면 위 체력바(이름 + 체력 + 그로기 포인트). 엘리트 바와 보스 바(1.5배, 칭호 + 그로기 5칸)가 함께 쓴다.
+// 화면 위 체력바(이름 + 체력 + 그로기 포인트 + 누적 데미지). 엘리트 바와 보스 바(1.5배, 칭호 + 그로기 5칸)가 함께 쓴다.
+// 누적 데미지(UI_DamageCounter)는 체력바 오른쪽 아래에 마지막 타격 뒤 2초 동안 이어서 쌓인 데미지를 보여 준다.
 // 등장(가운데에서 타들어가며 나타남)과 처치(불타서 사라짐)는 애니메이션 클립이 담당하고, 여기서는 트리거만 보낸다.
 public class UI_EliteBar : MonoBehaviour
 {
@@ -14,6 +15,10 @@ public class UI_EliteBar : MonoBehaviour
 
     [SerializeField]
     private UI_GroggyPoints _groggyPoints;
+
+    [Tooltip("체력바 오른쪽 아래 누적 데미지 숫자")]
+    [SerializeField]
+    private UI_DamageCounter _damageCounter;
 
     [Tooltip("이름. 폰트가 정해지면 TextMeshPro로 바꾼다")]
     [SerializeField]
@@ -60,6 +65,9 @@ public class UI_EliteBar : MonoBehaviour
             _groggyPoints.SetStack(0, groggyThreshold);
         }
 
+        if (_damageCounter != null)
+            _damageCounter.Clear();
+
         if (_animator == null)
             return;
 
@@ -89,6 +97,13 @@ public class UI_EliteBar : MonoBehaviour
         _hpBar.SetValue(normalized);
         if (playHit)
             _hpBar.PlayHitShake();
+    }
+
+    // 실제로 깎인 체력만큼 누적 데미지에 더한다. isBoosted: 광폭화처럼 더 받는 상태에서 들어간 데미지인지
+    public void AddDamage(float amount, bool isBoosted)
+    {
+        if (_damageCounter != null)
+            _damageCounter.Add(amount, isBoosted);
     }
 
     // ParryStack.StackChanged에 연결한다.

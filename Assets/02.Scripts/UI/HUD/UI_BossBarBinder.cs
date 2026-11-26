@@ -6,6 +6,7 @@ using UnityEngine;
 // 보스가 일어나 2페이즈가 시작되면 바가 다시 나타나 차오르고, 칭호와 체력 색이 2페이즈 것으로 바뀐다.
 // _battleZones(잡몹 담당 BattleZone)가 보스를 만들면 그 보스에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
 // 씬에 미리 놓은 보스는 _startTarget에 넣으면 시작할 때 연결한다.
+// 체력이 줄 때마다 실제로 깎인 양을 누적 데미지로 넘긴다 (2페이즈에 다시 차오르는 것은 세지 않는다).
 public class UI_BossBarBinder : MonoBehaviour
 {
     [SerializeField]
@@ -140,6 +141,9 @@ public class UI_BossBarBinder : MonoBehaviour
 
         float ratio = GetRatio(current, max);
         _bar.SetHp(ratio, ratio < _lastHpRatio);
+        if (ratio < _lastHpRatio)
+            _bar.AddDamage((_lastHpRatio - ratio) * max, false);
+
         _lastHpRatio = ratio;
     }
 
