@@ -41,6 +41,24 @@ public class EliteScytheSlash : MonoBehaviour
     [Tooltip("방출 위치가 띠 바깥 끝에서 안쪽으로 퍼지는 비율 (0 = 바깥 끝만)")]
     [SerializeField, Range(0f, 1f)] private float _emitSpread = 0.35f;
 
+    // 일반 공격은 머티리얼·파티클에 저장된 색(녹색)을 그대로 쓰고, 강 공격만 아래 색으로 덮어쓴다.
+    [Header("강 공격 색")]
+    [Tooltip("궤적 가운데 가장 밝은 심 색 (머티리얼 _CoreColor)")]
+    [SerializeField, ColorUsage(false, true)] private Color _heavyCoreColor = new Color(6f, 2.1f, 0.6f, 1f);
+
+    [Tooltip("궤적 본체 색 (머티리얼 _MainColor)")]
+    [SerializeField, ColorUsage(false, true)] private Color _heavyMainColor = new Color(1.8f, 0.1f, 0.05f, 1f);
+
+    [Tooltip("궤적 어두운 가장자리 색 (머티리얼 _DarkColor)")]
+    [SerializeField, ColorUsage(false, true)] private Color _heavyDarkColor = new Color(0.16f, 0.01f, 0.01f, 1f);
+
+    [SerializeField] private Color _heavySparkColor = new Color(1f, 0.55f, 0.35f, 1f);
+    [SerializeField] private Color _heavyEmberColor = new Color(1f, 0.3f, 0.12f, 1f);
+
+    private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
+    private static readonly int MainColorId = Shader.PropertyToID("_MainColor");
+    private static readonly int DarkColorId = Shader.PropertyToID("_DarkColor");
+
     private readonly struct Key
     {
         public readonly Vector3 Inner;
@@ -83,7 +101,8 @@ public class EliteScytheSlash : MonoBehaviour
     }
 
     // 파티클 크기를 엘리트 크기에 맞춘다. 메시는 월드 좌표로 그리므로 루트는 키우지 않는다.
-    public void Begin(float sizeScale)
+    // 강 공격이면 궤적과 불티·불씨를 빨간색으로 바꾼다.
+    public void Begin(float sizeScale, bool isHeavy)
     {
         foreach (ParticleSystem particle in new[] { _sparks, _embers, _smoke })
         {
@@ -92,6 +111,49 @@ public class EliteScytheSlash : MonoBehaviour
                 particle.transform.localScale = Vector3.one * sizeScale;
             }
         }
+
+        if (isHeavy)
+        {
+            ApplyHeavyColors();
+        }
+    }
+
+    // 효과마다 새로 만드는 인스턴스라 공유 머티리얼 대신 프로퍼티 블록과 이 인스턴스의 파티클 설정만 바꾼다.
+    private void ApplyHeavyColors()
+    {
+        var block = new MaterialPropertyBlock();
+        block.SetColor(CoreColorId, _heavyCoreColor);
+        block.SetColor(MainColorId, _heavyMainColor);
+        block.SetColor(DarkColorId, _heavyDarkColor);
+        GetComponent<MeshRenderer>().SetPropertyBlock(block);
+
+        Recolor(_sparks, _heavySparkColor);
+        Recolor(_embers, _heavyEmberColor);
+    }
+
+    // 시작 색을 바꾸고, 수명 색 변화는 밝기·투명도만 남기도록 흰색으로 바꿔 시작 색이 그대로 보이게 한다.
+    private static void Recolor(ParticleSystem particle, Color color)
+    {
+        if (particle == null)
+            return;
+
+        ParticleSystem.MainModule main = particle.main;
+        main.startColor = color;
+
+        ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particle.colorOverLifetime;
+        if (!colorOverLifetime.enabled || colorOverLifetime.color.mode != ParticleSystemGradientMode.Gradient)
+            return;
+
+        Gradient source = colorOverLifetime.color.gradient;
+        GradientColorKey[] keys = source.colorKeys;
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i].color = Color.white;
+        }
+
+        var whiteGradient = new Gradient();
+        whiteGradient.SetKeys(keys, source.alphaKeys);
+        colorOverLifetime.color = whiteGradient;
     }
 
     public void AddSample(Vector3 inner, Vector3 outer)

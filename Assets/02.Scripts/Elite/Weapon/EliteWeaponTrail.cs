@@ -42,7 +42,7 @@ public class EliteWeaponTrail : MonoBehaviour
         if (_active == null)
         {
             _active = Instantiate(_slashPrefab, Vector3.zero, Quaternion.identity);
-            _active.Begin(_rig.SizeScale);
+            _active.Begin(_rig.SizeScale, attack.Current != null && attack.Current.IsHeavy);
         }
 
         _active.AddSample(inner, outer);
