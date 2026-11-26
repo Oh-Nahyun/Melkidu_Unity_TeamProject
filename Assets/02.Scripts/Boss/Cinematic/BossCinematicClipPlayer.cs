@@ -7,10 +7,18 @@ using UnityEngine.Playables;
 // 클립 사이는 섞어서 넘어가고, 반복하지 않는 클립은 마지막 자세에서 멈춘다 (클립 자체가 반복 설정이어도)
 public class BossCinematicClipPlayer
 {
+    /// <summary>
+    /// 클립 프레임 레이트를 모를 때 쓰는 최소값 (끝에서 한 프레임 앞을 셀 때)
+    /// </summary>
+    private const float MinFrameRate = 30f;
+
     private PlayableGraph _graph;
     private AnimationMixerPlayable _mixer;
     private readonly AnimationClipPlayable[] _clips;
     private readonly bool[] _isLooping;
+
+    // 반복하지 않는 클립을 멈춰 둘 시간 (음수면 끝에서 한 프레임 앞)
+    private readonly float[] _holdTimes;
 
     // 지금 클립과 섞여 사라지는 이전 클립 (없으면 -1)
     private int _current = -1;
@@ -22,6 +30,7 @@ public class BossCinematicClipPlayer
     {
         _clips = new AnimationClipPlayable[clips.Length];
         _isLooping = new bool[clips.Length];
+        _holdTimes = new float[clips.Length];
 
         _graph = PlayableGraph.Create(name);
         _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -46,8 +55,8 @@ public class BossCinematicClipPlayer
 
     public int CurrentIndex => _current;
 
-    // index 클립을 처음부터 재생하며 fadeDuration 초 동안 섞어 넘어간다
-    public void Play(int index, float fadeDuration, bool isLooping)
+    // index 클립을 처음부터 재생하며 fadeDuration 초 동안 섞어 넘어간다. 반복하지 않으면 holdTime 초 (음수면 끝)에서 멈춘다
+    public void Play(int index, float fadeDuration, bool isLooping, float holdTime = -1f)
     {
         if (!HasClip(index)) return;
 
@@ -57,6 +66,7 @@ public class BossCinematicClipPlayer
         _previous = (_current != index) ? _current : -1;
         _current = index;
         _isLooping[index] = isLooping;
+        _holdTimes[index] = holdTime;
         _fadeDuration = fadeDuration;
         _fadeElapsed = 0f;
 
@@ -121,14 +131,17 @@ public class BossCinematicClipPlayer
             _graph.Destroy();
     }
 
+    // 정해 둔 시간에서 멈춘다. 정하지 않았으면, 반복 설정 클립은 끝 시간에서 첫 자세로 돌아가 보이므로 끝에서 한 프레임 앞 자세에 멈춘다
     private void HoldAtEnd(int index)
     {
         AnimationClipPlayable clip = _clips[index];
-        double length = clip.GetAnimationClip().length;
+        AnimationClip source = clip.GetAnimationClip();
+        double lastFrame = source.length - 1d / Mathf.Max(source.frameRate, MinFrameRate);
+        double holdTime = (_holdTimes[index] >= 0f) ? System.Math.Min(_holdTimes[index], lastFrame) : lastFrame;
 
-        if (clip.GetTime() < length) return;
+        if (clip.GetTime() < holdTime) return;
 
-        clip.SetTime(length);
+        clip.SetTime(holdTime);
         clip.Pause();
     }
 

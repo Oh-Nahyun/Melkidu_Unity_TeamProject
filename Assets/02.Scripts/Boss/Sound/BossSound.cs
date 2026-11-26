@@ -57,7 +57,7 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged += HandleDamaged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
-        _bossHealth.Died += HandleDied;
+        _bossHealth.Defeated += HandleDied;
 
         if (_parryStack != null)
             _parryStack.GroggyChanged += HandleGroggyChanged;
@@ -77,7 +77,7 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged -= HandleDamaged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
-        _bossHealth.Died -= HandleDied;
+        _bossHealth.Defeated -= HandleDied;
 
         if (_parryStack != null)
             _parryStack.GroggyChanged -= HandleGroggyChanged;

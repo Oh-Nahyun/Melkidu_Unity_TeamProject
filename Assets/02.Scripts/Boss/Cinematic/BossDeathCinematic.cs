@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -31,6 +32,16 @@ public class BossDeathCinematic : MonoBehaviour
     [SerializeField] private AnimationClip _executionClip;
     [SerializeField] private AnimationClip _standClip;
 
+    [Header("쌍검 전환 VFX : 플레이어와 같은 응축(VFX_WeaponSwitch_Charge) · 해방(VFX_WeaponSwitch_Release) · 몸 기운(VFX_WeaponSwitch_BuffAura). " +
+        "검 꼬리·검 기운은 대역(플레이어 모델 복제)의 검에 붙은 것을 쓴다")]
+    [SerializeField] private GameObject _switchChargePrefab;
+
+    [SerializeField] private GameObject _switchReleasePrefab;
+    [SerializeField] private GameObject _switchBuffAuraPrefab;
+
+    [Tooltip("쌍검 전환 클립에서 힘이 터지는 시점 (초, OnWeaponReveal 이벤트 시점). 이때 응축을 멈추고 해방을 터뜨리며 검·몸 기운을 켠다")]
+    [SerializeField, Min(0f)] private float _weaponRevealTime = 0.88f;
+
     [Header("보스 클립 : 처형당하기(Target_02)")]
     [SerializeField] private AnimationClip _bossTargetClip;
 
@@ -43,7 +54,7 @@ public class BossDeathCinematic : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _runSpeed = 5f;
 
     [SerializeField, Min(0f)] private float _runBlendDuration = 0.2f;
-    [SerializeField, Min(0f)] private float _executionBlendDuration = 0.1f;
+    [SerializeField, Min(0f)] private float _executionBlendDuration = 0.3f;
     [SerializeField, Min(0f)] private float _standBlendDuration = 0.4f;
 
     [Header("1컷 : 쌍검으로 바꾼 뒤 보스를 향해 달리는 플레이어를 옆에서 찍는다 (플레이어는 화면 왼쪽)")]
@@ -61,18 +72,23 @@ public class BossDeathCinematic : MonoBehaviour
     [SerializeField] private float _shot1LookHeight = 1f;
     [SerializeField, Range(10f, 90f)] private float _shot1Fov = 45f;
 
-    [Header("2컷 : 보스 등 뒤에서, 달려온 플레이어가 보스를 처형한다")]
-    [SerializeField, Min(0.1f)] private float _shot2Duration = 5f;
+    [Header("2컷 : 옆에서, 달려온 플레이어가 멈추지 않고 그대로 보스와 처형 동작(연무)을 함께 한다")]
+    [SerializeField, Min(0.1f)] private float _shot2Duration = 4f;
 
-    [Tooltip("처형을 시작하는 보스와의 거리 (m)와, 컷이 시작할 때 거기서 더 떨어져 달려오는 거리 (m)")]
-    [SerializeField, Min(0f)] private float _executionDistance = 1.5f;
+    [Tooltip("처형을 시작할 때 대역이 서는 자리 = 보스 루트에서 두 처형 클립이 함께 쓰는 루트 방향 기준 (x = 오른쪽, y = 앞, m). " +
+        "대역은 보스 등 뒤 몇 m 에서 뛰어올라 보스를 덮치고, 둘이 함께 앞으로 나가 대역이 쓰러진 보스 위에 올라탄 자세로 끝난다. " +
+        "끝에 대역이 보스 위에 오도록 Play Mode 에서 맞춘다. 그리고 컷이 시작할 때 그 자리에서 더 떨어져 달려오는 거리 (m)")]
+    [SerializeField] private Vector2 _executionOffset = new Vector2(-1f, -2.7f);
 
-    [SerializeField, Min(0f)] private float _shot2RunDistance = 4f;
+    [SerializeField, Min(0f)] private float _shot2RunDistance = 5f;
 
-    [Tooltip("처형 클립 방향 보정 (도). 대역은 보스를, 보스는 대역을 바라본 방향에서 이만큼 더 돈다. 두 클립이 맞물리게 Play Mode 에서 맞춘다")]
-    [SerializeField] private float _executionPlayerYaw;
+    [Tooltip("처형 두 클립(Execution_02 · Target_02)이 함께 쓰는 루트 방향 = 달려오는 방향에서 돈 각도 (도). " +
+        "두 클립은 같은 루트 방향에서 대역이 보스 등 뒤에 붙어 함께 앞으로 나가도록 만들어졌고, 몸은 루트보다 약 50도 오른쪽을 본다. " +
+        "그래서 몸이 달려오는 방향을 보도록 루트를 그만큼 왼쪽으로 돌린다")]
+    [SerializeField] private float _executionRootYaw = -49.5f;
 
-    [SerializeField] private float _executionBossYaw;
+    [Tooltip("처형당하기 클립(Target_02)을 멈춰 둘 시점 (초). 클립 끝 부분은 반복을 위해 처음 선 자세로 돌아가므로, 그 앞의 누운 자세에서 멈춘다")]
+    [SerializeField, Min(0f)] private float _bossTargetHoldTime = 2.05f;
 
     [Tooltip("처형 클립의 루트 모션으로 대역·보스를 움직일지 여부")]
     [SerializeField] private bool _executionPlayerRootMotion = true;
@@ -86,33 +102,38 @@ public class BossDeathCinematic : MonoBehaviour
     [SerializeField, Min(0.01f)] private float _impactShakeDuration = 0.4f;
     [SerializeField] private SoundCue _executionImpactCue;
 
-    [Tooltip("카메라 : 보스 뒤로 떨어진 거리, 높이, 보스 오른쪽으로 비켜선 거리 (m), 바라보는 곳 = 보스 앞 거리·높이 (m), 화각, 컷 동안 다가가는 거리 (m)")]
-    [SerializeField, Min(0.3f)] private float _shot2BackDistance = 2.2f;
+    [Tooltip("카메라 : 1컷과 같은 쪽 옆에서 대역과 보스 가운데를 본다. 가운데에서 떨어진 거리·높이 (m, 덤불 위로 조금 내려다본다), 바라보는 높이 (m), 화각, " +
+        "컷 동안 다가가는 거리 (m), 가운데를 따라가는 부드러움 (초)")]
+    [SerializeField, Min(0.5f)] private float _shot2SideDistance = 5f;
 
-    [SerializeField] private float _shot2Height = 1.7f;
-    [SerializeField] private float _shot2SideOffset = 0.7f;
-    [SerializeField] private float _shot2LookAhead = 3f;
-    [SerializeField] private float _shot2LookHeight = 1f;
-    [SerializeField, Range(10f, 90f)] private float _shot2Fov = 50f;
-    [SerializeField, Min(0f)] private float _shot2Push = 0.3f;
+    [SerializeField] private float _shot2Height = 2.1f;
+    [SerializeField] private float _shot2LookHeight = 0.8f;
+    [SerializeField, Range(10f, 90f)] private float _shot2Fov = 42f;
+    [SerializeField, Min(0f)] private float _shot2Push = 0.8f;
+    [SerializeField, Min(0.01f)] private float _shot2FollowSmoothTime = 0.35f;
 
     [Header("3컷 : 보스의 영혼(얼굴 VFX)이 꺼지고 길잡이가 빠져나와 날아간다 (보스 몸은 화면 왼쪽 위, 얼굴은 가운데)")]
-    [SerializeField, Min(0.1f)] private float _shot3Duration = 3f;
+    [SerializeField, Min(0.1f)] private float _shot3Duration = 3.5f;
 
     [Tooltip("카메라 : 얼굴에서 떨어진 거리·높이 (m), 화각, 컷 동안 다가가는 거리 (m)")]
-    [SerializeField, Min(0.2f)] private float _shot3Distance = 1.6f;
+    [SerializeField, Min(0.2f)] private float _shot3Distance = 0.9f;
 
-    [SerializeField] private float _shot3Height = 1.4f;
-    [SerializeField, Range(10f, 90f)] private float _shot3Fov = 40f;
+    [SerializeField] private float _shot3Height = 0.85f;
+    [SerializeField, Range(10f, 90f)] private float _shot3Fov = 34f;
     [SerializeField, Min(0f)] private float _shot3Push = 0.2f;
 
     [Tooltip("몸이 화면 왼쪽 위로 가도록 카메라를 돌리는 각도 (도). 0 이면 몸이 화면 위쪽 가운데, 90 이면 왼쪽 가운데")]
     [SerializeField, Range(0f, 90f)] private float _shot3BodyScreenAngle = 45f;
 
-    [Tooltip("영혼 VFX 가 꺼지기 시작하는 시점과 길잡이가 빠져나오는 시점 (컷 시작부터 초)")]
+    [Tooltip("영혼(얼굴 VFX)이 꺼지기 시작하는 시점과 꺼지는 시간 (초). 마지막으로 한 번 부풀었다가 깜빡이며 오그라들어 꺼진다")]
     [SerializeField, Min(0f)] private float _soulFadeTime = 0.3f;
 
-    [SerializeField, Min(0f)] private float _guideEmergeTime = 0.8f;
+    [SerializeField, Min(0.05f)] private float _soulFadeDuration = 0.9f;
+
+    [Tooltip("길잡이가 빠져나오는 시점 (컷 시작부터 초)과, 빠져나오는 자리를 머리에서 정수리 쪽으로 옮기는 거리 (m)")]
+    [SerializeField, Min(0f)] private float _guideEmergeTime = 1f;
+
+    [SerializeField, Min(0f)] private float _guideEmergeHeadOffset = 0.25f;
 
     [Tooltip("길잡이가 날아오르는 높이와 화면 오른쪽으로 가는 거리 (m)")]
     [SerializeField] private float _guideEscapeHeight = 3.5f;
@@ -171,7 +192,7 @@ public class BossDeathCinematic : MonoBehaviour
     {
         None,
         Side,
-        BehindBoss,
+        SideExecution,
         BossFace,
         Moon
     }
@@ -194,6 +215,41 @@ public class BossDeathCinematic : MonoBehaviour
     private const int StandClip = 3;
 
     private const int BossTargetClip = 0;
+
+    // 대역 검에 붙은 쌍검 전환 VFX 이름 (플레이어 프리팹의 검 아래)
+    private const string BladeTrailName = "VFX_WeaponSwitch_BladeTrail";
+    private const string BladeAuraName = "VFX_WeaponSwitch_BladeAura";
+
+    /// <summary>
+    /// 쌍검 전환 응축·몸 기운 VFX 를 대역 발밑에서 띄우는 높이 (m, 플레이어 프리팹과 같게)
+    /// </summary>
+    private const float SwitchChargeHeight = 1f;
+
+    private const float SwitchGroundHeight = 0.05f;
+
+    /// <summary>
+    /// 2컷에서 대역·보스 바깥으로 화면에 남기는 여유 (m)와, 화면 비율을 모를 때 쓰는 값
+    /// </summary>
+    private const float ExecutionFrameMargin = 1.2f;
+
+    private const float DefaultAspect = 16f / 9f;
+
+    /// <summary>
+    /// 2컷 카메라가 가리면 돌려 볼 각도 (도, 처음 옆자리 기준. 180 은 반대쪽 옆), 처형하며 둘이 함께 달려오던 쪽으로 나가는 어림 거리
+    /// (m, Execution_02·Target_02 루트 모션), 시야를 가린다고 볼 레이어와 소품 메시 범위의 최대 크기 (m)
+    /// </summary>
+    private static readonly float[] ExecutionSideAngles = { 0f, 30f, -30f, 60f, -60f, 180f, 150f, -150f, 120f, -120f };
+
+    private const float ExecutionTravelEstimate = 3.5f;
+
+    private static readonly int ViewBlockMask = (1 << Layers.Environment) | (1 << Layers.Destructible) | (1 << Layers.Barrier);
+
+    private const float MaxViewBlockerSize = 12f;
+
+    /// <summary>
+    /// 멈춘 응축·터진 해방 VFX 를 지우기까지 기다리는 시간 (초)
+    /// </summary>
+    private const float EffectCleanupDelay = 2.5f;
 
     /// <summary>
     /// 이 거리(m)보다 가까우면 달려가던 자리에 닿은 것으로 본다
@@ -225,9 +281,9 @@ public class BossDeathCinematic : MonoBehaviour
     private const float FallbackHipsHeight = 0.9f;
 
     /// <summary>
-    /// 길잡이가 처음 나타나는 자리를 머리에서 띄우는 높이 (m)
+    /// 길잡이가 처음 나타나는 자리를 얼굴에서 띄우는 높이 (m)
     /// </summary>
-    private const float GuideEmergeLift = 0.15f;
+    private const float GuideEmergeLift = 0.05f;
 
     /// <summary>
     /// 3컷 길잡이가 날아가며 처음에 반대쪽으로 살짝 휘는 정도 (오르는 높이·옆 거리 비율)
@@ -237,9 +293,14 @@ public class BossDeathCinematic : MonoBehaviour
     private const float GuideEscapeCurveSide = -0.4f;
 
     /// <summary>
-    /// 영혼 VFX 가 사그라들기 시작한 뒤 꺼 버리기까지 기다리는 시간 (초)
+    /// 영혼이 꺼질 때 : 부푸는 구간 비율과 부푸는 정도, 깜빡이기 시작하는 비율과 깜빡이는 빠르기 (초당), 가장 작게 줄어드는 크기 비율
     /// </summary>
-    private const float SoulDisableDelay = 1.5f;
+    private const float SoulSwellRatio = 0.25f;
+
+    private const float SoulSwellAmount = 0.35f;
+    private const float SoulFlickerStart = 0.35f;
+    private const float SoulFlickerRate = 14f;
+    private const float SoulMinScale = 0.01f;
 
     /// <summary>
     /// 4컷 길잡이가 플레이어 주위를 돌기 시작하는 각도 (카메라에서 본 플레이어 왼쪽 아래, 도)
@@ -289,6 +350,24 @@ public class BossDeathCinematic : MonoBehaviour
     private GameObject _leftBlade;
     private GameObject _rightBlade;
     private GameObject _rightDualBlade;
+
+    // 대역의 쌍검 전환 VFX : 검 꼬리·검 기운 (대역 검에 붙어 있다)과, 응축 VFX (힘이 터질 때 멈춘다)
+    private ParticleSystem[] _bladeTrails;
+    private ParticleSystem[] _bladeAuras;
+    private GameObject _switchCharge;
+
+    // 처형을 시작할 때 대역을 처형 자리·방향으로 섞는 동안 옮길 거리·각도
+    private Vector3 _alignOffset;
+    private float _alignYaw;
+    private float _alignDuration;
+    private float _alignElapsed;
+
+    // 2컷 카메라가 따라가는 대역·보스 가운데
+    private Vector3 _shot2Focus;
+    private Vector3 _shot2FocusVelocity;
+    private Vector3 _shot2Side;
+    private float _shot2Distance;
+    private float _shot2DistanceVelocity;
 
     // 대역이 달려가는 자리. 닿으면 멈추고, standOnArrive 면 서 있기 클립으로 바꾼다
     private bool _isRunning;
@@ -369,6 +448,7 @@ public class BossDeathCinematic : MonoBehaviour
         if (!_isPlaying) return;
 
         UpdateRun();
+        UpdateAlign();
         KeepStandInOnGround();
         UpdateCamera();
 
@@ -437,8 +517,8 @@ public class BossDeathCinematic : MonoBehaviour
         CreateStandIn(start, Quaternion.LookRotation(_runDirection));
         HidePlayer();
 
-        // 보스는 쓰러지지 않고 플레이어 쪽을 바라보며 선 채 멈춰 있다
-        _bossTransform.rotation = Quaternion.LookRotation(-_runDirection);
+        // 보스는 쓰러지지 않고 선 채 멈춰 있다. 처형 클립이 대역을 보스 등 뒤에 붙도록 만들어져, 달려오는 플레이어에게 등을 보이고 선다
+        _bossTransform.rotation = Quaternion.LookRotation(_runDirection);
 
         if (_bossAnimator != null)
             _bossAnimator.CrossFade(IdleHash, 0f, 0, 0f);
@@ -451,13 +531,13 @@ public class BossDeathCinematic : MonoBehaviour
     {
         float switchLength = (_weaponSwitchClip != null) ? _weaponSwitchClip.length : 0f;
         float runTime = Mathf.Max(0f, _shot1Duration - Mathf.Max(0f, switchLength - _runBlendDuration));
-        float distance = _executionDistance + _shot2RunDistance + _runSpeed * runTime;
+        float distance = GetExecutionDistance() + _shot2RunDistance + _runSpeed * runTime;
         distance = Mathf.Min(distance, _maxRunStartDistance);
 
         Vector3 origin = _bossTransform.position + Vector3.up * RunBlockCheckHeight;
 
         if (Physics.Raycast(origin, -_runDirection, out RaycastHit hit, distance, RunBlockMask, QueryTriggerInteraction.Ignore))
-            distance = Mathf.Max(_executionDistance + _shot2RunDistance, hit.distance - RunBlockMargin);
+            distance = Mathf.Max(GetExecutionDistance() + _shot2RunDistance, hit.distance - RunBlockMargin);
 
         return SnapToGround(_bossTransform.position - _runDirection * distance);
     }
@@ -468,13 +548,16 @@ public class BossDeathCinematic : MonoBehaviour
         BeginShot(Shot.Side);
 
         _standInClips.Play(SwitchClip, 0f, false);
+        PlaySwitchCharge();
 
         float switchLength = _standInClips.HasClip(SwitchClip) ? _standInClips.GetLength(SwitchClip) : 0f;
         float runStartTime = Mathf.Max(0f, switchLength - _runBlendDuration);
         Vector3 shot2Start = GetShot2Start();
         bool isRunStarted = false;
+        bool hasRevealed = false;
 
-        while (_shotElapsed < _shot1Duration)
+        // 달려가던 대역이 2컷 시작 자리에 닿으면 (멈추는 모습이 보이기 전에) 바로 끊는다
+        while (_shotElapsed < _shot1Duration && !(isRunStarted && !_isRunning))
         {
             if (_shotElapsed >= _leftBladeDrawTime || switchLength <= 0f)
                 SetActive(_leftBlade, true);
@@ -482,10 +565,17 @@ public class BossDeathCinematic : MonoBehaviour
             if (_shotElapsed >= _rightBladeDrawTime || switchLength <= 0f)
                 ShowRightDualBlade();
 
+            // 플레이어 쌍검 전환과 같이 : 힘이 터지는 순간 응축을 멈추고 해방을 터뜨리며 검·몸 기운을 켠다
+            if (!hasRevealed && (_shotElapsed >= _weaponRevealTime || switchLength <= 0f))
+            {
+                hasRevealed = true;
+                PlaySwitchRelease();
+            }
+
             if (!isRunStarted && _shotElapsed >= runStartTime)
             {
                 isRunStarted = true;
-                StartRun(shot2Start, true);
+                StartRun(shot2Start, false);
             }
 
             yield return null;
@@ -495,15 +585,98 @@ public class BossDeathCinematic : MonoBehaviour
         ShowRightDualBlade();
     }
 
-    // 2컷 : 보스 등 뒤에서 본다. 대역이 처형 자리까지 달려와 처형하고, 보스는 처형당하는 동작을 함께 재생한다
+    // 쌍검 전환 시작 : 대역 몸에 힘이 모이고 두 검에 빛 꼬리가 생긴다
+    private void PlaySwitchCharge()
+    {
+        _switchCharge = SpawnOnStandIn(_switchChargePrefab, Vector3.up * SwitchChargeHeight);
+        PlayParticles(_bladeTrails, true);
+    }
+
+    // 쌍검 전환 해방 : 응축·빛 꼬리를 멈추고 발밑에서 해방이 터지며, 검 기운·몸 기운이 피어오른다 (연출이 끝날 때까지 유지)
+    private void PlaySwitchRelease()
+    {
+        StopEffect(_switchCharge);
+        _switchCharge = null;
+        PlayParticles(_bladeTrails, false);
+
+        GameObject release = SpawnOnStandIn(_switchReleasePrefab, Vector3.up * SwitchGroundHeight);
+
+        if (release != null)
+        {
+            release.transform.SetParent(null, true);
+            Destroy(release, GetEffectDuration(release) + EffectCleanupDelay);
+        }
+
+        SpawnOnStandIn(_switchBuffAuraPrefab, Vector3.up * SwitchGroundHeight);
+        PlayParticles(_bladeAuras, true);
+    }
+
+    // 대역 아래에 VFX 를 띄우고 재생한다 (대역과 함께 사라진다)
+    private GameObject SpawnOnStandIn(GameObject prefab, Vector3 localPosition)
+    {
+        if (prefab == null || _standIn == null) return null;
+
+        GameObject effect = Instantiate(prefab, _standIn.transform);
+        effect.transform.SetLocalPositionAndRotation(localPosition, Quaternion.identity);
+
+        foreach (ParticleSystem particle in effect.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            particle.Play(false);
+        }
+
+        return effect;
+    }
+
+    private static float GetEffectDuration(GameObject effect)
+    {
+        float duration = 0f;
+
+        foreach (ParticleSystem particle in effect.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            duration = Mathf.Max(duration, particle.main.duration + particle.main.startLifetime.constantMax);
+        }
+
+        return duration;
+    }
+
+    // 반복 VFX 를 새로 뿜지 않게 멈추고, 남은 입자가 사라진 뒤 지운다
+    private static void StopEffect(GameObject effect)
+    {
+        if (effect == null) return;
+
+        foreach (ParticleSystem particle in effect.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            particle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        effect.transform.SetParent(null, true);
+        Destroy(effect, EffectCleanupDelay);
+    }
+
+    private static void PlayParticles(ParticleSystem[] particles, bool isPlaying)
+    {
+        if (particles == null) return;
+
+        foreach (ParticleSystem particle in particles)
+        {
+            if (particle == null) continue;
+
+            if (isPlaying)
+                particle.Play(true);
+            else
+                particle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+    }
+
+    // 2컷 : 옆에서 본다. 대역이 보스 등 뒤로 달려와 멈추지 않고 그대로 보스와 함께 처형 동작(연무)을 한다
     private IEnumerator ExecutionShot()
     {
-        Vector3 executionPoint = SnapToGround(_bossTransform.position - _runDirection * _executionDistance);
+        Vector3 executionPoint = GetExecutionPoint();
 
         // 컷이 바뀌는 순간 대역을 달려오는 자리에 둔다
         _standIn.transform.SetPositionAndRotation(GetShot2Start(), Quaternion.LookRotation(_runDirection));
-        _bossTransform.rotation = Quaternion.LookRotation(-_runDirection);
-        BeginShot(Shot.BehindBoss);
+        _bossTransform.rotation = Quaternion.LookRotation(_runDirection);
+        BeginShot(Shot.SideExecution);
 
         StartRun(executionPoint, false);
 
@@ -535,11 +708,12 @@ public class BossDeathCinematic : MonoBehaviour
         Vector3 head = GetBonePosition(HumanBodyBones.Head, FallbackHeadHeight);
         BeginShot(Shot.BossFace);
 
+        // 길잡이는 영혼이 꺼진 머리에서, 몸이 아니라 정수리 쪽으로 빠져나와 날아간다
+        Vector3 emergePoint = GetHeadTop(head) + Vector3.up * GuideEmergeLift;
         Vector3 right = _shotRotation * Vector3.right;
-        Vector3 escapeEnd = head + Vector3.up * _guideEscapeHeight + Flatten(right) * _guideEscapeSide;
-        Vector3 escapeControl = head + Vector3.up * (_guideEscapeHeight * GuideEscapeCurveHeight)
+        Vector3 escapeEnd = emergePoint + Vector3.up * _guideEscapeHeight + Flatten(right) * _guideEscapeSide;
+        Vector3 escapeControl = emergePoint + Vector3.up * (_guideEscapeHeight * GuideEscapeCurveHeight)
             + Flatten(right) * (_guideEscapeSide * GuideEscapeCurveSide);
-        Vector3 emergePoint = head + Vector3.up * GuideEmergeLift;
 
         bool hasFadedSoul = false;
         float flightDuration = Mathf.Max(_shot3Duration - _guideEmergeTime, Mathf.Epsilon);
@@ -549,7 +723,7 @@ public class BossDeathCinematic : MonoBehaviour
             if (!hasFadedSoul && _shotElapsed >= _soulFadeTime)
             {
                 hasFadedSoul = true;
-                FadeOutSoul();
+                StartCoroutine(ExtinguishSoul());
             }
 
             if (_shotElapsed >= _guideEmergeTime)
@@ -569,9 +743,6 @@ public class BossDeathCinematic : MonoBehaviour
 
             yield return null;
         }
-
-        if (!hasFadedSoul)
-            FadeOutSoul();
     }
 
     // 4컷 : 달을 화면 가운데 위에 두고 플레이어 등 뒤에서 본다. 길잡이가 플레이어 주위를 돌며 날아오르다 달 쪽으로 떠난다
@@ -657,8 +828,8 @@ public class BossDeathCinematic : MonoBehaviour
 
         switch (shot)
         {
-            case Shot.BehindBoss:
-                PrepareBehindBossShot();
+            case Shot.SideExecution:
+                PrepareSideExecutionShot();
                 break;
             case Shot.BossFace:
                 PrepareBossFaceShot();
@@ -669,15 +840,117 @@ public class BossDeathCinematic : MonoBehaviour
         }
     }
 
-    // 2컷 카메라 : 보스 등 뒤 조금 오른쪽 위에서 보스 앞(달려오는 플레이어 쪽)을 바라본다
-    private void PrepareBehindBossShot()
+    // 2컷 카메라 : 1컷과 같은 쪽 옆에서 (화면 왼쪽 = 대역, 오른쪽 = 보스) 둘의 가운데를 본다.
+    // 덤불·소품이 사이를 가리면 둘레로 돌려 가리지 않는 쪽을 고른다
+    private void PrepareSideExecutionShot()
     {
-        Vector3 bossForward = -_runDirection;
-        var bossRight = Vector3.Cross(Vector3.up, bossForward);
-        Vector3 bossPosition = _bossTransform.position;
+        _shot2Side = FindClearExecutionSide(-Vector3.Cross(_runDirection, Vector3.up));
+        _shot2Focus = GetExecutionFocus();
+        _shot2FocusVelocity = Vector3.zero;
+        _shot2Distance = GetExecutionCameraDistance(GetStandInDistance());
+        _shot2DistanceVelocity = 0f;
+    }
 
-        _shotCameraStart = bossPosition - bossForward * _shot2BackDistance + Vector3.up * _shot2Height + bossRight * _shot2SideOffset;
-        _shotLookAt = bossPosition + bossForward * _shot2LookAhead + Vector3.up * _shot2LookHeight;
+    // preferred 쪽부터 둘레로 돌려 가며, 대역이 달려오는 자리·처형 자리·둘이 함께 앞으로 나가 쓰러질 자리를 모두 가리지 않고 보는 쪽 (모두 가리면 preferred).
+    // 카메라는 보스를 따라가므로 보스가 처음 선 자리와 쓰러질 자리 둘 다에서 본다
+    private Vector3 FindClearExecutionSide(Vector3 preferred)
+    {
+        Vector3 boss = _bossTransform.position;
+        Vector3 bossEnd = boss + _runDirection * ExecutionTravelEstimate;
+        Vector3 lookUp = Vector3.up * _shot2LookHeight;
+
+        Vector3[] targets =
+        {
+            GetShot2Start() + lookUp,
+            boss + lookUp,
+            bossEnd + lookUp
+        };
+        MeshRenderer[] sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+
+        foreach (float angle in ExecutionSideAngles)
+        {
+            Vector3 side = Quaternion.AngleAxis(angle, Vector3.up) * preferred;
+            Vector3 offset = side * GetExecutionCameraDistance(Vector3.Distance(GetShot2Start(), boss)) + Vector3.up * _shot2Height;
+            Vector3 atStart = boss + offset;
+            Vector3 atEnd = bossEnd + side * _shot2SideDistance + Vector3.up * _shot2Height;
+
+            if (!targets.Any(target => IsViewBlocked(atStart, target, sceneRenderers) || IsViewBlocked(atEnd, target, sceneRenderers))) return side;
+        }
+
+        return preferred;
+    }
+
+    // from → to 사이를 지형·환경 콜라이더나 (콜라이더 없는 덤불·소품의) 메시 범위가 가리는지. 보스·대역·플레이어 자신은 빼고 본다
+    private bool IsViewBlocked(Vector3 from, Vector3 to, MeshRenderer[] sceneRenderers)
+    {
+        if (Physics.Linecast(from, to, ViewBlockMask, QueryTriggerInteraction.Ignore)) return true;
+
+        var ray = new Ray(from, to - from);
+        float length = Vector3.Distance(from, to);
+
+        foreach (MeshRenderer sceneRenderer in sceneRenderers)
+        {
+            if (sceneRenderer == null || !sceneRenderer.enabled || !sceneRenderer.gameObject.activeInHierarchy) continue;
+            if (IsCinematicActor(sceneRenderer.transform)) continue;
+
+            // 건물·바닥처럼 아주 큰 메시는 범위 상자가 시야를 다 덮어 버려 빼고 본다
+            Bounds bounds = sceneRenderer.bounds;
+
+            if (bounds.size.sqrMagnitude > MaxViewBlockerSize * MaxViewBlockerSize) continue;
+
+            if (bounds.IntersectRay(ray, out float distance) && distance < length) return true;
+        }
+
+        return false;
+    }
+
+    private bool IsCinematicActor(Transform target)
+    {
+        return target.IsChildOf(_bossTransform)
+            || (_player != null && target.IsChildOf(_player))
+            || (_standIn != null && target.IsChildOf(_standIn.transform));
+    }
+
+    // 화면 가운데에 둘 보스(엉덩이) 아래 바닥 자리
+    private Vector3 GetExecutionFocus()
+    {
+        Vector3 focus = GetBonePosition(HumanBodyBones.Hips, FallbackHipsHeight);
+        focus.y = _bossTransform.position.y;
+        return focus;
+    }
+
+    // 2컷 카메라 : 보스를 화면 가운데에 두고 부드럽게 따라가며 천천히 다가간다. 달려오는 대역도 화면 안에 들도록 필요하면 물러난다
+    private void UpdateSideExecutionCamera()
+    {
+        _shot2Focus = Vector3.SmoothDamp(_shot2Focus, GetExecutionFocus(), ref _shot2FocusVelocity, _shot2FollowSmoothTime);
+
+        float push = _shot2Push * SmoothStep01(_shotElapsed / Mathf.Max(_shot2Duration, Mathf.Epsilon));
+        float targetDistance = GetExecutionCameraDistance(GetStandInDistance()) - push;
+        _shot2Distance = Mathf.SmoothDamp(_shot2Distance, targetDistance, ref _shot2DistanceVelocity, _shot2FollowSmoothTime);
+
+        Vector3 lookAt = _shot2Focus + Vector3.up * _shot2LookHeight;
+        Vector3 position = _shot2Focus + _shot2Side * _shot2Distance + Vector3.up * _shot2Height;
+
+        _camera.Set(position, lookAt, _shot2Fov);
+    }
+
+    // 보스(엉덩이)와 대역 사이 수평 거리
+    private float GetStandInDistance()
+    {
+        if (_standIn == null) return 0f;
+
+        Vector3 boss = GetBonePosition(HumanBodyBones.Hips, FallbackHipsHeight);
+        return Vector3.ProjectOnPlane(boss - _standIn.transform.position, Vector3.up).magnitude;
+    }
+
+    // 보스를 가운데 둔 채, standInDistance 만큼 떨어진 대역이 여유를 두고 화면 가로에 들어오는 카메라 거리 (기본 거리보다 가깝지 않게)
+    private float GetExecutionCameraDistance(float standInDistance)
+    {
+        float aspect = (Screen.height > 0) ? (float)Screen.width / Screen.height : DefaultAspect;
+        float halfFov = Mathf.Atan(Mathf.Tan(_shot2Fov * 0.5f * Mathf.Deg2Rad) * aspect);
+        float fitDistance = (standInDistance + ExecutionFrameMargin) / Mathf.Tan(halfFov);
+
+        return Mathf.Max(_shot2SideDistance, fitDistance);
     }
 
     // 3컷 카메라 : 얼굴을 가운데 두고, 얼굴 → 엉덩이(몸) 방향이 화면 왼쪽 위로 가도록 얼굴 위에서 비스듬히 내려다본다
@@ -724,8 +997,8 @@ public class BossDeathCinematic : MonoBehaviour
             case Shot.Side:
                 UpdateSideCamera();
                 break;
-            case Shot.BehindBoss:
-                _camera.Set(PushTowards(_shotCameraStart, _shotLookAt, _shot2Push, _shot2Duration), _shotLookAt, _shot2Fov);
+            case Shot.SideExecution:
+                UpdateSideExecutionCamera();
                 break;
             case Shot.BossFace:
                 _camera.Set(PushTowards(_shotCameraStart, _shotLookAt, _shot3Push, _shot3Duration), _shotLookAt, _shot3Fov);
@@ -754,10 +1027,23 @@ public class BossDeathCinematic : MonoBehaviour
         return start + (lookAt - start).normalized * (push * t);
     }
 
-    // 2컷이 시작할 때 대역이 서 있는 자리 (처형 자리에서 더 떨어진 곳)
+    // 2컷이 시작할 때 대역이 서 있는 자리 (처형 자리에서 달려오는 방향 뒤로 더 떨어진 곳)
     private Vector3 GetShot2Start()
     {
-        return SnapToGround(_bossTransform.position - _runDirection * (_executionDistance + _shot2RunDistance));
+        return SnapToGround(GetExecutionPoint() - _runDirection * _shot2RunDistance);
+    }
+
+    // 처형을 시작할 때 대역이 서는 자리 (보스 루트 + 처형 루트 방향 기준 오프셋)
+    private Vector3 GetExecutionPoint()
+    {
+        Vector3 offset = GetExecutionRootRotation() * new Vector3(_executionOffset.x, 0f, _executionOffset.y);
+        return SnapToGround(_bossTransform.position + offset);
+    }
+
+    // 처형 자리가 보스에서 달려오는 방향 뒤로 떨어진 거리
+    private float GetExecutionDistance()
+    {
+        return Mathf.Max(0f, Vector3.Dot(_bossTransform.position - GetExecutionPoint(), _runDirection));
     }
 
     private void StartRun(Vector3 target, bool standOnArrive)
@@ -797,27 +1083,54 @@ public class BossDeathCinematic : MonoBehaviour
         standIn.position += direction * Mathf.Min(_runSpeed * Time.deltaTime, distance);
     }
 
-    // 대역은 처형 자리에서 보스를, 보스는 대역을 바라보고 두 클립을 함께 처음부터 재생한다
+    // 두 처형 클립은 같은 루트(자리·방향)를 함께 쓰도록 만들어졌다 : 대역은 보스 등 뒤 처형 자리에서, 보스는 제자리에서
+    // 같은 루트 방향으로 두 클립을 함께 처음부터 재생한다. 달려온 대역이 처형 자리와 조금 어긋나 있을 수 있어,
+    // 클립을 섞는 동안 처형 자리·방향으로 천천히 맞춘다 (순간 이동하지 않게)
     private void StartExecution(Vector3 executionPoint)
     {
         _isRunning = false;
 
-        _standIn.transform.SetPositionAndRotation(
-            executionPoint,
-            Quaternion.LookRotation(_runDirection) * Quaternion.Euler(0f, _executionPlayerYaw, 0f)
-        );
+        Transform standIn = _standIn.transform;
+        Quaternion executionRotation = GetExecutionRootRotation();
+        _alignOffset = executionPoint - standIn.position;
+        _alignOffset.y = 0f;
+        _alignYaw = Mathf.DeltaAngle(standIn.eulerAngles.y, executionRotation.eulerAngles.y);
+        _alignDuration = Mathf.Max(_executionBlendDuration, Mathf.Epsilon);
+        _alignElapsed = 0f;
+
         _standInAnimator.applyRootMotion = _executionPlayerRootMotion;
         _standInClips.Play(ExecutionClip, _executionBlendDuration, false);
 
         if (_bossAnimator == null || _bossTargetClip == null) return;
 
-        _bossTransform.rotation = Quaternion.LookRotation(-_runDirection) * Quaternion.Euler(0f, _executionBossYaw, 0f);
+        // 처형당하기 클립의 첫 자세는 몸이 루트보다 오른쪽을 보므로, 루트를 돌려도 등을 보이고 선 몸 방향은 그대로다
+        _bossTransform.rotation = executionRotation;
         _bossAnimator.applyRootMotion = _executionBossRootMotion;
 
         if (_bossClips == null)
             _bossClips = new BossCinematicClipPlayer(_bossAnimator, BossGraphName, new[] { _bossTargetClip });
 
-        _bossClips.Play(BossTargetClip, 0f, false);
+        _bossClips.Play(BossTargetClip, 0f, false, _bossTargetHoldTime);
+    }
+
+    // 두 처형 클립이 함께 쓰는 루트 방향 (몸이 달려오는 방향을 보도록 돌린 방향)
+    private Quaternion GetExecutionRootRotation()
+    {
+        return Quaternion.LookRotation(_runDirection) * Quaternion.Euler(0f, _executionRootYaw, 0f);
+    }
+
+    // StartExecution 이 정한 어긋남을 섞는 시간 동안 나눠서 옮긴다 (루트 모션 위에 더한다)
+    private void UpdateAlign()
+    {
+        if (_standIn == null || _alignElapsed >= _alignDuration) return;
+
+        float before = SmoothStep01(_alignElapsed / _alignDuration);
+        _alignElapsed += Time.deltaTime;
+        float step = SmoothStep01(_alignElapsed / _alignDuration) - before;
+
+        Transform standIn = _standIn.transform;
+        standIn.position += _alignOffset * step;
+        standIn.rotation = Quaternion.Euler(0f, _alignYaw * step, 0f) * standIn.rotation;
     }
 
     private void PlayImpact()
@@ -828,32 +1141,78 @@ public class BossDeathCinematic : MonoBehaviour
         BossSound.Play(_executionImpactCue, GetBonePosition(HumanBodyBones.Chest, FallbackHipsHeight));
     }
 
-    // 보스의 영혼(얼굴 VFX)이 새 불꽃을 더 내지 않고 사그라들게 한 뒤 끈다
-    private void FadeOutSoul()
+    // 보스의 영혼(얼굴 VFX)이 꺼진다 : 새 불꽃을 더 내지 않고, 마지막으로 한 번 부풀었다가 점점 잦게 깜빡이며 오그라들어 사라진다
+    private IEnumerator ExtinguishSoul()
     {
         GameObject soul = _boss.FaceEffect;
 
-        if (soul == null || !soul.activeInHierarchy) return;
+        if (soul == null || !soul.activeInHierarchy) yield break;
+
+        Transform soulTransform = soul.transform;
+        Vector3 baseScale = soulTransform.localScale;
+        ParticleSystemRenderer[] renderers = soul.GetComponentsInChildren<ParticleSystemRenderer>();
+        Light[] lights = soul.GetComponentsInChildren<Light>();
+        float[] baseIntensities = lights.Select(light => light.intensity).ToArray();
 
         foreach (ParticleSystem particle in soul.GetComponentsInChildren<ParticleSystem>())
         {
             particle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
-        foreach (Light light in soul.GetComponentsInChildren<Light>())
+        float elapsed = 0f;
+
+        while (elapsed < _soulFadeDuration && soul != null)
         {
-            light.enabled = false;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / _soulFadeDuration);
+
+            // 앞쪽에 한 번 부풀고, 뒤쪽은 오그라든다
+            float swell = (t < SoulSwellRatio) ? Mathf.Sin(t / SoulSwellRatio * Mathf.PI) * SoulSwellAmount : 0f;
+            float shrink = 1f - SmoothStep01((t - SoulSwellRatio) / (1f - SoulSwellRatio));
+            soulTransform.localScale = baseScale * Mathf.Max(SoulMinScale, shrink + swell);
+
+            // 뒤로 갈수록 꺼져 있는 시간이 길어지는 깜빡임
+            bool isVisible = t < SoulFlickerStart || Mathf.Repeat(elapsed * SoulFlickerRate, 1f) > (t - SoulFlickerStart) / (1f - SoulFlickerStart);
+            SetRenderersEnabled(renderers, isVisible);
+
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (lights[i] != null)
+                    lights[i].intensity = isVisible ? baseIntensities[i] * (shrink + swell) : 0f;
+            }
+
+            yield return null;
         }
 
-        StartCoroutine(DisableAfter(soul, SoulDisableDelay));
+        if (soul == null) yield break;
+
+        soul.SetActive(false);
+        soulTransform.localScale = baseScale;
+        SetRenderersEnabled(renderers, true);
+
+        for (int i = 0; i < lights.Length; i++)
+        {
+            if (lights[i] != null)
+                lights[i].intensity = baseIntensities[i];
+        }
     }
 
-    private static IEnumerator DisableAfter(GameObject target, float delay)
+    private static void SetRenderersEnabled(ParticleSystemRenderer[] renderers, bool isEnabled)
     {
-        yield return new WaitForSeconds(delay);
+        foreach (ParticleSystemRenderer particleRenderer in renderers)
+        {
+            if (particleRenderer != null)
+                particleRenderer.enabled = isEnabled;
+        }
+    }
 
-        if (target != null)
-            target.SetActive(false);
+    // 머리에서 목 반대쪽(정수리 쪽)으로 옮긴 자리. 쓰러져 있어도 몸이 아니라 머리 끝에서 빠져나오게 한다
+    private Vector3 GetHeadTop(Vector3 head)
+    {
+        Transform neck = (_bossAnimator != null && _bossAnimator.isHuman) ? _bossAnimator.GetBoneTransform(HumanBodyBones.Neck) : null;
+        Vector3 crown = (neck != null) ? head - neck.position : Vector3.up;
+
+        return head + crown.normalized * _guideEmergeHeadOffset;
     }
 
     private void SpawnGuide(Vector3 position)
@@ -958,8 +1317,16 @@ public class BossDeathCinematic : MonoBehaviour
         _leftBlade = FindChild(copy.transform, LeftBladeName);
         _rightBlade = FindChild(copy.transform, RightBladeName);
         _rightDualBlade = FindChild(copy.transform, RightDualBladeName);
+        _bladeTrails = FindParticles(copy.transform, BladeTrailName);
+        _bladeAuras = FindParticles(copy.transform, BladeAuraName);
 
         copy.SetActive(true);
+
+        // 진짜 플레이어가 쌍검 상태였더라도 연출의 쌍검 전환에서 다시 켠다
+        foreach (ParticleSystem particle in _bladeTrails.Concat(_bladeAuras))
+        {
+            particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
 
         _standIn = copy;
         _standInAnimator = copy.GetComponent<Animator>();
@@ -974,6 +1341,14 @@ public class BossDeathCinematic : MonoBehaviour
             StandInName,
             new[] { _weaponSwitchClip, _runClip, _executionClip, _standClip }
         );
+    }
+
+    // root 아래에서 이름이 같은 VFX 의 맨 위 파티클들
+    private static ParticleSystem[] FindParticles(Transform root, string effectName)
+    {
+        return root.GetComponentsInChildren<ParticleSystem>(true)
+            .Where(particle => particle.name == effectName)
+            .ToArray();
     }
 
     private void ShowRightDualBlade()
@@ -1059,6 +1434,10 @@ public class BossDeathCinematic : MonoBehaviour
             _screen = null;
         }
 
+        // 연출이 다 끝난 뒤에야 보스 사망을 다른 시스템에 알려, 클리어 연출·엔딩 화면이 그 뒤에 뜨게 한다
+        if (_boss != null)
+            _boss.ReleaseDeathNotice();
+
         if (isCompleted)
             Finished?.Invoke();
     }
@@ -1079,6 +1458,13 @@ public class BossDeathCinematic : MonoBehaviour
         _leftBlade = null;
         _rightBlade = null;
         _rightDualBlade = null;
+        _bladeTrails = null;
+        _bladeAuras = null;
+
+        if (_switchCharge != null)
+            Destroy(_switchCharge);
+
+        _switchCharge = null;
     }
 
     private void UnlockPlayer()
