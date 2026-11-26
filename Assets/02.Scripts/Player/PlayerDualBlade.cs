@@ -97,7 +97,7 @@ public class PlayerDualBlade : MonoBehaviour
 
         _isDualBladeMode = !_isDualBladeMode;
 
-        if (!_isDualBladeMode) SetGauge(Mathf.Min(_gauge, _maxGauge));
+        if (!_isDualBladeMode) SetGauge(0f);
 
         _weaponSocketR.SetActive(!_isDualBladeMode);
         _weaponSocketL.SetActive(_isDualBladeMode);
