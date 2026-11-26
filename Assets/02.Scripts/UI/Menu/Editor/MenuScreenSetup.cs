@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 // 일시정지 메뉴와 타이틀 설정 화면을 만드는 에디터 전용 도구.
 // 메뉴: Tools > HUD > 일시정지 · 설정 화면 생성
 // - 그림: 04.Images/UI/Menu에 띠 · 금빛 선 · 빛 띠 · 마름모 · 키캡 · 테두리 · 화살표 · 원 · 마우스 그림을 코드로 그린다 (흰색 + 투명도, 색은 Image 색)
-// - 일시정지: 03.Prefabs/UI/Menu/HUD_PauseMenu (가운데 띠 메뉴 · 조작법 · 종료 확인 · 계속하기 카운트다운).
+// - 일시정지: 03.Prefabs/UI/Menu/HUD_PauseMenu (가운데 띠 메뉴 · 조작법 · 설정 · 종료 확인 · 계속하기 카운트다운).
 //   지금 열린 씬이 게임 씬이면(타이틀이 아니면) 프리팹을 두고, 엔딩 화면을 "열지 않을 화면"으로 연결한다. EventSystem이 없으면 만든다.
 //   이어하기 저장 · 불러오기(StageProgress)도 씬에 없으면 만든다
 // - 일시정지 메뉴에는 마지막 저장 지점 줄, 타이틀로 확인 창, 종료 확인 창의 이어하기 안내가 들어간다 (내용은 실행 중에 채운다)
@@ -44,12 +44,12 @@ public static class MenuScreenSetup
     private const int PauseSortingOrder = 30;
 
     // 일시정지 메뉴 (1080p 기준 px, 화면 가운데가 0)
-    private const float MenuBandHeight = 580f;
+    private const float MenuBandHeight = 640f;
     private const float MenuLineWidth = 1400f;
     private const float MenuItemWidth = 520f;
     private const float MenuItemHeight = 64f;
-    private const float MenuFirstItemY = 18f;
-    private const float LastSaveY = 76f;
+    private const float MenuFirstItemY = 48f;
+    private const float LastSaveY = 106f;
     private const float MenuItemGap = 72f;
     private const float HintY = -403f;
 
@@ -131,7 +131,7 @@ public static class MenuScreenSetup
     private static readonly Color Clear = new Color(0f, 0f, 0f, 0f);
     private static readonly Vector2 ShadowDistance = new Vector2(2f, -2f);
 
-    private static readonly string[] PauseLabels = { "계속하기", "타이틀로", "조작법", "게임 종료" };
+    private static readonly string[] PauseLabels = { "계속하기", "조작법", "설정", "타이틀로", "게임 종료" };
 
     // 조작법 줄: 이름과 내용. 내용 조각은 [키] · {L} 마우스 왼쪽 · {R} 마우스 오른쪽 · {M} 마우스 이동 · 나머지는 글
     private static readonly string[][] BasicControls =
@@ -477,7 +477,7 @@ public static class MenuScreenSetup
 
         // 메뉴
         RectTransform menuPanel = CreatePanel("Menu", root, assets, DimColor, MenuBandHeight, MenuLineWidth, Gold, BandColor);
-        AddHeader(menuPanel, assets, "PAUSED", "일시정지", 234f, 170f, 120f, 60, Gold);
+        AddHeader(menuPanel, assets, "PAUSED", "일시정지", 264f, 200f, 150f, 60, Gold);
         Text lastSave = CreateText(menuPanel, "LastSave", "저장된 진행 없음", assets.KoreanRegular, 19, SubColor, TextAnchor.MiddleCenter, 0f, false);
         Place(lastSave.rectTransform, 0f, LastSaveY, 900f, 30f);
 
@@ -497,9 +497,10 @@ public static class MenuScreenSetup
         serialized.FindProperty("_menuPanel").objectReferenceValue = menuPanel.gameObject;
         serialized.FindProperty("_menuList").objectReferenceValue = list;
         serialized.FindProperty("_resumeItem").objectReferenceValue = items[0];
-        serialized.FindProperty("_titleItem").objectReferenceValue = items[1];
-        serialized.FindProperty("_controlsItem").objectReferenceValue = items[2];
-        serialized.FindProperty("_quitItem").objectReferenceValue = items[3];
+        serialized.FindProperty("_controlsItem").objectReferenceValue = items[1];
+        serialized.FindProperty("_settingsItem").objectReferenceValue = items[2];
+        serialized.FindProperty("_titleItem").objectReferenceValue = items[3];
+        serialized.FindProperty("_quitItem").objectReferenceValue = items[4];
         serialized.FindProperty("_lastSave").objectReferenceValue = lastSave;
 
         // 조작법
@@ -516,6 +517,10 @@ public static class MenuScreenSetup
 
         serialized.FindProperty("_controlsPanel").objectReferenceValue = controlsPanel.gameObject;
         serialized.FindProperty("_controlsBack").objectReferenceValue = controlsBack;
+
+        // 설정 (타이틀과 같은 화면. 메뉴는 UI_PauseMenu가 꺼 두므로 가릴 화면은 없다)
+        UI_SettingsPanel settings = BuildSettings(root, null, assets);
+        serialized.FindProperty("_settings").objectReferenceValue = settings;
 
         // 타이틀로 확인 (설명은 실행 중에 저장 상태에 맞춰 채운다)
         ConfirmPanel titlePanel = BuildConfirmPanel(root, assets, "TitleConfirm", "RETURN TO TITLE", "타이틀로 돌아갈까요?",

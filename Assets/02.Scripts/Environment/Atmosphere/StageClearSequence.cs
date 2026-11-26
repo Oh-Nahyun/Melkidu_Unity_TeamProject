@@ -7,6 +7,7 @@ using UnityEngine.Playables;
 // 다음 구역의 첫 웨이브가 시작되면 ResetToCombat()을, 보스가 나타나면 PlayBossEntry()를 부른다.
 // 처치 순간 잠깐 느려지는 연출: Timeline이 _timeScale을 움직이고 이 스크립트가 Time.timeScale에 넣는다.
 // Timeline은 실제 시간(Unscaled)으로 흐르므로 느려지는 동안에도 연출 길이는 그대로다.
+// 일시정지(일시정지 메뉴 · 카운트다운 · 튜토리얼 팝업) 중에는 Timeline을 멈추고 게임 속도도 건드리지 않는다 (멈춘 게임이 다시 움직이지 않게).
 // 보스 1페이즈는 고요한 밤에서 싸운다. 보스가 나타날 때 핏빛 밤이면 연출 없이 바로 고요한 밤으로 맞춘다(SetCalmImmediate).
 // 보스가 가짜 사망(1페이즈 체력 0)했다가 일어나 2페이즈 전투를 시작할 때 핏빛 밤으로 돌아간다
 // (BossController.Phase2CombatStarted → PlayBossEntry, TL_BossEntry). 쓰러져 있는 동안은 고요한 밤을 유지한다.
@@ -40,6 +41,8 @@ public class StageClearSequence : MonoBehaviour
     private float _timeScale = 1f;
 
     private bool _isDrivingTimeScale;
+    private bool _isPausedByGame;
+    private bool _hasPausedDirector;
     private BossController _boss;
 
     public bool IsCleared { get; private set; }
@@ -71,8 +74,33 @@ public class StageClearSequence : MonoBehaviour
         if (_useTestKeys)
             HandleTestKeys();
 
+        if (UpdatePause())
+            return;
+
         if (_isDrivingTimeScale)
             Time.timeScale = _timeScale;
+    }
+
+    // 일시정지 동안 Timeline을 멈춰 두고, 풀리면 이어서 재생한다. 일시정지 중이면 true
+    private bool UpdatePause()
+    {
+        bool isPaused = UnpausedTime.IsPaused;
+        if (isPaused == _isPausedByGame || _director == null)
+            return isPaused;
+
+        _isPausedByGame = isPaused;
+        if (isPaused && _director.state == PlayState.Playing)
+        {
+            _director.Pause();
+            _hasPausedDirector = true;
+        }
+        else if (!isPaused && _hasPausedDirector)
+        {
+            _hasPausedDirector = false;
+            _director.Resume();
+        }
+
+        return isPaused;
     }
 
     private void OnDisable()

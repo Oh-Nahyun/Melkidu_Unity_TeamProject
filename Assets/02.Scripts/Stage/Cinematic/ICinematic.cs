@@ -15,4 +15,10 @@ public interface ICinematic
 
     // 재생을 시작한다. 끝나면(또는 재생하지 못했으면) onFinished를 꼭 한 번 부른다
     void Play(Action onFinished);
+
+    // 지금 플레이어가 건너뛸 수 있는지 (ESC 두 번). 건너뛸 수 없는 연출은 늘 false
+    bool CanSkip { get; }
+
+    // 건너뛴다. 정리를 마치면 onFinished를 부른다 (바로 또는 몇 프레임 뒤)
+    void Skip();
 }
