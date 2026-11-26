@@ -23,19 +23,15 @@ public class PlayerParryState : PlayerStateBase
         _context.PlayerMovement.HoldPosition();
 
         int parriedCount = _context.PlayerParry.TryParry();
-        if (parriedCount > 0)
+        if (parriedCount > 0 && !_context.PlayerParry.IsInParrySuccess)
         {
-            if (!_context.PlayerParry.IsParrySucceeded) _context.PlayerParry.PlayParrySuccess();
-
-            for (int i = 0; i < parriedCount; i++)
-            {
-                _context.PlayerHealth.ApplyParryReward();
-                _context.PlayerDualBlade.ApplyParryReward();
-            }
+            _context.PlayerParry.PlayParrySuccess();
+            _context.PlayerHealth.ApplyParryReward();
+            _context.PlayerDualBlade.ApplyParryReward(_context.PlayerParry.SucceededTier);
         }
 
         // 패링 성공 후에는 무적이 끝나는 순간부터 다음 행동을 할 수 있다
-        if (_context.PlayerParry.IsParrySucceeded)
+        if (_context.PlayerParry.IsInParrySuccess)
         {
             if (_context.PlayerParry.ParrySuccessElapsed >= _context.PlayerHealth.ParryInvincibleDuration) EndParrySuccess();
             return;

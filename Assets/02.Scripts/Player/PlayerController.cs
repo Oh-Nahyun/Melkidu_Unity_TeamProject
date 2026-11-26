@@ -212,7 +212,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnGuardDown()
     {
-        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsParrySucceeded)
+        if (_playerStateMachine.CurrentState == PlayerState.Parry && _playerParry.IsInParrySuccess)
         {
             _playerParry.BeginParry();
             return;
@@ -502,7 +502,7 @@ public class PlayerController : MonoBehaviour
 
     private bool IsGuardingState()
     {
-        if (_playerParry.IsParrySucceeded) return false;
+        if (_playerParry.IsInParrySuccess) return false;
 
         return _playerStateMachine.CurrentState is PlayerState.Parry or PlayerState.Guard;
     }

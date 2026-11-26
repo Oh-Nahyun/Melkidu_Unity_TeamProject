@@ -10,13 +10,16 @@ public class PlayerDualBlade : MonoBehaviour
     [SerializeField] private GameObject _weaponSocketRDualBlade;
 
     [Header("쌍검 게이지 설정값")]
+    [SerializeField] private float _maxDualBladeGauge = 150f;
     [SerializeField] private float _maxGauge = 100f;
+    [SerializeField] private float _gaugePerSecond = 10f;
 
-    [SerializeField] private float _parryGaugeReward = 10f;
+    [Header("쌍검 게이지 증감값")]
+    [SerializeField] private float _normalParryGaugeReward = 15f;
+    [SerializeField] private float _eliteParryGaugeReward = 20f;
+    [SerializeField] private float _dualBladeParryGaugeReward = 20f;
     [SerializeField] private float _attackHitGaugeReward = 1f;
     [SerializeField] private float _hitGaugePenalty = 10f;
-    [SerializeField] private float _maxDualBladeTime = 15f;
-    [SerializeField] private float _initialDualBladeTime = 10f;
 
     private PlayerAnimation _playerAnimation;
 
@@ -24,14 +27,14 @@ public class PlayerDualBlade : MonoBehaviour
     private static readonly int WeaponSwitchTagHash = Animator.StringToHash("WeaponSwitch");
     private float _gauge;
     private bool _hasEnteredWeaponSwitch;
-    private float _currentDualBladeTime;
     private bool _isDualBladeMode;
 
     public float Gauge => _gauge;
     public float MaxGauge => _maxGauge;
     public bool IsGaugeFull => _gauge >= _maxGauge;
     public bool IsDualBladeMode => _isDualBladeMode;
-    public bool IsDualBladeTimeOver => IsDualBladeMode && _currentDualBladeTime <= 0;
+    public bool IsDualBladeTimeOver => IsDualBladeMode && _gauge <= 0;
+    public float DualBladeRemainingTime => _gauge / _gaugePerSecond;
 
     public event Action<float, float> GaugeChangedEvent;
 
@@ -44,12 +47,18 @@ public class PlayerDualBlade : MonoBehaviour
     {
         if (!IsDualBladeMode) return;
 
-        _currentDualBladeTime = Mathf.Max(0f, _currentDualBladeTime - Time.deltaTime);
+        SetGauge(_gauge - _gaugePerSecond * Time.deltaTime, false);
     }
 
-    public void ApplyParryReward()
+    public void ApplyParryReward(EnemyTier tier)
     {
-        ChangeGauge(_parryGaugeReward);
+        if (_isDualBladeMode)
+        {
+            ChangeGauge(_dualBladeParryGaugeReward);
+            return;
+        }
+
+        ChangeGauge(tier == EnemyTier.Normal ? _normalParryGaugeReward : _eliteParryGaugeReward);
     }
 
     // 한 번의 판정에 맞은 적 수만큼 게이지를 채운다
@@ -67,13 +76,19 @@ public class PlayerDualBlade : MonoBehaviour
 
     private void ChangeGauge(float amount)
     {
+        SetGauge(_gauge + amount);
+    }
+
+    private void SetGauge(float value, bool debug = true)
+    {
         float previous = _gauge;
-        _gauge = Mathf.Clamp(_gauge + amount, 0f, _maxGauge);
+        float maxLimit = _isDualBladeMode ? _maxDualBladeGauge : _maxGauge;
+        _gauge = Mathf.Clamp(value, 0f, maxLimit);
 
         if (Mathf.Approximately(previous, _gauge)) return;
 
         GaugeChangedEvent?.Invoke(_gauge, _maxGauge);
-        Debug.Log($"[PlayerDualBlade] 게이지 {amount:+0;-0} → {_gauge:0}/{_maxGauge:0}");
+        if (debug) Debug.Log($"[PlayerDualBlade] 게이지 {_gauge - previous:+0;-0} → {_gauge:0}/{_maxGauge:0}");
     }
 
     public void StartWeaponSwitch()
@@ -81,6 +96,8 @@ public class PlayerDualBlade : MonoBehaviour
         _hasEnteredWeaponSwitch = false;
 
         _isDualBladeMode = !_isDualBladeMode;
+
+        if (!_isDualBladeMode) SetGauge(Mathf.Min(_gauge, _maxGauge));
 
         _weaponSocketR.SetActive(!_isDualBladeMode);
         _weaponSocketL.SetActive(_isDualBladeMode);
@@ -111,21 +128,18 @@ public class PlayerDualBlade : MonoBehaviour
         _hasEnteredWeaponSwitch = false;
         _playerAnimation.SetAnimatorControllerOfWeaponMode(_isDualBladeMode);
 
-        if (IsDualBladeMode) _currentDualBladeTime = _initialDualBladeTime;
+        if (IsDualBladeMode) SetGauge(_maxGauge);
     }
 
     public void ResetDualBlade()
     {
         _isDualBladeMode = false;
         _hasEnteredWeaponSwitch = false;
-        _currentDualBladeTime = 0f;
-        _gauge = 0f;
+        SetGauge(0f);
 
         _weaponSocketL.SetActive(false);
         _weaponSocketR.SetActive(true);
         _weaponSocketRDualBlade.SetActive(false);
         _playerAnimation.SetAnimatorControllerOfWeaponMode(false);
-
-        GaugeChangedEvent?.Invoke(_gauge, _maxGauge);
     }
 }
