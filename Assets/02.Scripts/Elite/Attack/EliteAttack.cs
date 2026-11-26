@@ -19,7 +19,7 @@ public class EliteAttack : MonoBehaviour
         // 정면으로 뻗는 직선(빔). Distance 에서 시작해 ProjectileRange 길이, Radius 반폭의 캡슐로 판정한다.
         Line = 4,
 
-        // 낫 궤적. 낫이 지나간 자리로 판정하고 Distance / Radius / Height 와 바닥 예고를 쓰지 않는다.
+        // 낫 궤적. 낫보다 바깥으로 넓힌 궤적 띠(EliteSlashBand)가 지나간 자리로 판정하고 Distance / Radius / Height 와 바닥 예고를 쓰지 않는다.
         WeaponTrace = 5,
 
         // 정면 부채꼴. Distance 지점이 꼭짓점, Radius 가 길이, FanAngle 이 각도다.
@@ -58,8 +58,17 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
     [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
 
-    [Tooltip("궤적 판정 두께의 절반 (m). 낫이 지나간 자리에서 좌우로 이만큼 넓게 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [Tooltip("궤적 판정 두께의 절반 (m). 궤적 띠가 지나간 자리에서 좌우로 이만큼 넓게 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceRadius = 0.5f;
+
+    [Tooltip("궤적 띠의 중심점 높이 (m). 이 점에서 낫 머리 쪽으로 띠를 뻗는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _slashPivotHeight = 1.3f;
+
+    [Tooltip("궤적 띠가 낫 날 끝보다 안쪽에서 시작하는 거리 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _slashInnerInset = 0.35f;
+
+    [Tooltip("궤적 띠가 낫 날 끝보다 바깥으로 뻗는 거리 (m). 공격 범위와 궤적 효과가 함께 커진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField] private float _slashReach = 1.3f;
 
     [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceMaxHeight = 5f;
@@ -74,6 +83,7 @@ public class EliteAttack : MonoBehaviour
     private EliteHitCue _hitCue;
     private EliteVfxLeadCue _vfxLeadCue;
     private EliteWeaponTrace _trace;
+    private EliteSlashBand _slashBand;
 
     // 맞는 순간의 피해를 한 프레임 보류해 그 사이에 패링을 받는다. 패링 가능 여부는 보류 중인 피해가 있는지로 정한다.
     private readonly EliteHitQueue _hitQueue = new EliteHitQueue();
@@ -101,6 +111,9 @@ public class EliteAttack : MonoBehaviour
     public event Action<Vector3> ContactQueued;
 
     public EliteAttackData Current => _current;
+
+    // 낫 궤적 공격의 판정 창이 열려 있는지. 궤적 효과가 이 동안 띠를 그린다.
+    public bool IsSlashing => _hitWindowOpen && _current != null && _current.Shape == AttackShape.WeaponTrace;
     public int AttackCount => _attacks != null ? _attacks.Length : 0;
     public bool IsHitWindowOpen => _hitWindowOpen;
     // 기획: 공격이 맞는 순간에만 패링할 수 있다. 맞는 순간의 피해를 보류한 한 프레임 동안 true 다.
@@ -149,9 +162,10 @@ public class EliteAttack : MonoBehaviour
         _hitCue = new EliteHitCue(_rig, _states, _timeline, _effects);
         _vfxLeadCue = new EliteVfxLeadCue(_rig, _states, _timeline, _effects);
 
+        _slashBand = CreateSlashBand();
         _trace = new EliteWeaponTrace(
             transform,
-            _tracePoints,
+            _slashBand,
             _traceRadius,
             _traceMaxHeight,
             _traceGroundMargin,
@@ -483,6 +497,31 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
+    // 판정과 같은 궤적 띠의 이번 프레임 양 끝. 애니메이터가 뼈대를 움직인 뒤(LateUpdate)에 부른다.
+    public bool TryGetSlashBand(out Vector3 inner, out Vector3 outer)
+    {
+        inner = outer = Vector3.zero;
+        if (_slashBand == null || !_slashBand.IsUsable)
+            return false;
+
+        _slashBand.Evaluate(_rig.SizeScale, out inner, out outer);
+        return true;
+    }
+
+    private EliteSlashBand CreateSlashBand()
+    {
+        var points = new List<Transform>();
+        foreach (Transform point in _tracePoints)
+        {
+            if (point != null)
+            {
+                points.Add(point);
+            }
+        }
+
+        return new EliteSlashBand(transform, points.ToArray(), _slashPivotHeight, _slashInnerInset, _slashReach);
+    }
+
     private bool HasWeaponTraceAttack()
     {
         for (int i = 0; i < AttackCount; i++)
@@ -508,5 +547,17 @@ public class EliteAttack : MonoBehaviour
 
         EliteAttackGizmos.DrawRange(transform, attack, sizeScale);
         EliteAttackGizmos.DrawTrace(_tracePoints, _traceRadius * sizeScale);
+
+        // 지금 자세에서 궤적 띠(공격 범위)를 그린다.
+        EliteSlashBand band = _slashBand ?? CreateSlashBand();
+        if (band.IsUsable)
+        {
+            band.Evaluate(sizeScale, out Vector3 inner, out Vector3 outer);
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(band.GetPivot(sizeScale), inner);
+            Gizmos.DrawWireSphere(inner, _traceRadius * sizeScale);
+            Gizmos.DrawWireSphere(outer, _traceRadius * sizeScale);
+            Gizmos.DrawLine(inner, outer);
+        }
     }
 }

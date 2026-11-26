@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 낫 궤적 판정. 엘리트가 커서 낫이 머리 위로 지나가므로, 낫이 지나간 자리에서 지면까지 내린 세로 막으로 검사한다.
+// 낫 궤적 판정. 낫보다 바깥으로 넓힌 띠(EliteSlashBand)가 지나간 자리에서 지면까지 내린 세로 막으로 검사한다.
+// 궤적 효과(EliteWeaponTrail)도 같은 띠를 그리므로 보이는 범위가 곧 맞는 범위다.
 public class EliteWeaponTrace
 {
     private const int MaxHitsPerSample = 8;
@@ -13,7 +14,7 @@ public class EliteWeaponTrace
     private const float MinSizeScale = 0.01f;
 
     private readonly Transform _owner;
-    private readonly Transform[] _points;
+    private readonly EliteSlashBand _band;
 
     // 낫이 닿은 대상에 피해를 넣는 곳. EliteAttack 이 맞는 순간을 한 프레임 보류했다가 넣는다(EliteHitQueue).
     private readonly Action<IDamageable, DamageInfo> _deliver;
@@ -21,8 +22,6 @@ public class EliteWeaponTrace
     private readonly float _baseRadius;
     private readonly float _baseMaxHeight;
     private readonly float _baseGroundMargin;
-
-    private readonly int[] _segmentSteps;
 
     private readonly Collider[] _hits = new Collider[MaxHitsPerSample];
     private readonly List<Collider> _checked = new List<Collider>();
@@ -46,7 +45,7 @@ public class EliteWeaponTrace
     // 같은 타격의 마무리 범위 판정과 공유한다. Begin 에서 비워진다.
     public List<IDamageable> DamagedThisWindow => _damaged;
 
-    public bool IsUsable => _points.Length > 0;
+    public bool IsUsable => _band.IsUsable;
 
     private float Radius => _baseRadius * _sizeScale;
     private float MaxHeight => _baseMaxHeight * _sizeScale;
@@ -54,7 +53,7 @@ public class EliteWeaponTrace
 
     public EliteWeaponTrace(
         Transform owner,
-        Transform[] points,
+        EliteSlashBand band,
         float radius,
         float maxHeight,
         float groundMargin,
@@ -63,24 +62,15 @@ public class EliteWeaponTrace
     )
     {
         _owner = owner;
+        _band = band;
         _deliver = deliver;
-        _points = CollectValidPoints(points);
         _baseRadius = Mathf.Max(0.05f, radius);
         _baseMaxHeight = maxHeight;
         _baseGroundMargin = Mathf.Max(0f, groundMargin);
         _sizeScale = Mathf.Max(MinSizeScale, sizeScale);
 
-        _segmentSteps = new int[Mathf.Max(0, _points.Length - 1)];
-        int sampleCount = _points.Length > 0 ? 1 : 0;
-
-        for (int i = 0; i < _segmentSteps.Length; i++)
-        {
-            // 표본 간격이 판정 두께보다 넓으면 표본 사이로 대상이 빠져나간다.
-            float length = Vector3.Distance(_points[i].position, _points[i + 1].position);
-            _segmentSteps[i] = Mathf.Max(1, Mathf.CeilToInt(length / Radius));
-            sampleCount += _segmentSteps[i];
-        }
-
+        // 표본 간격이 판정 두께보다 넓으면 표본 사이로 대상이 빠져나간다. 띠 길이와 두께는 같은 크기 배율을 받으므로 표본 수는 일정하다.
+        int sampleCount = Mathf.Max(1, Mathf.CeilToInt(_band.BaseLength / _baseRadius)) + 1;
         _previous = new Vector3[sampleCount];
         _current = new Vector3[sampleCount];
     }
@@ -143,19 +133,12 @@ public class EliteWeaponTrace
 
     private void Sample(Vector3[] buffer)
     {
-        int index = 0;
-        buffer[index++] = _points[0].position;
+        _band.Evaluate(_sizeScale, out Vector3 inner, out Vector3 outer);
+        int last = buffer.Length - 1;
 
-        for (int i = 0; i < _segmentSteps.Length; i++)
+        for (int i = 0; i <= last; i++)
         {
-            Vector3 start = _points[i].position;
-            Vector3 end = _points[i + 1].position;
-            int steps = _segmentSteps[i];
-
-            for (int step = 1; step <= steps; step++)
-            {
-                buffer[index++] = Vector3.Lerp(start, end, (float)step / steps);
-            }
+            buffer[i] = last > 0 ? Vector3.Lerp(inner, outer, (float)i / last) : outer;
         }
     }
 
@@ -218,23 +201,5 @@ public class EliteWeaponTrace
         _deliver(damageable, new DamageInfo(
             _damage, hit.bounds.center, direction, false, _ignoresDashInvincibility, _knockback, _isParryable));
         return true;
-    }
-
-    private static Transform[] CollectValidPoints(Transform[] points)
-    {
-        var valid = new List<Transform>();
-
-        if (points != null)
-        {
-            foreach (Transform point in points)
-            {
-                if (point != null)
-                {
-                    valid.Add(point);
-                }
-            }
-        }
-
-        return valid.ToArray();
     }
 }

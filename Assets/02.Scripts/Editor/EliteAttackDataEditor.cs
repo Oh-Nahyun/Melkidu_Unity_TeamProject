@@ -185,8 +185,8 @@ public class EliteAttackDataEditor : Editor
                 EditorGUILayout.PropertyField(_contactDelays, new GUIContent("맞는 순간 (판정 시작 후 초)", _contactDelays.tooltip), true);
 
                 string message = ReleasesSwordWave
-                    ? "낫은 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
-                    : "낫이 지나간 자리로 판정하므로 거리·반지름·높이를 쓰지 않습니다.";
+                    ? "낫은 궤적 띠가 지나간 자리로 판정합니다. 아래 값은 검기의 시작 위치와 폭에 쓰입니다."
+                    : "낫보다 바깥으로 넓힌 궤적 띠가 지나간 자리로 판정하므로 거리·반지름·높이를 쓰지 않습니다. 띠 크기는 엘리트 프리팹의 EliteAttack(낫 궤적 판정)에서 정합니다.";
                 EditorGUILayout.HelpBox(message, MessageType.Info);
             }
 

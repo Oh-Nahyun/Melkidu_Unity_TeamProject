@@ -10,7 +10,7 @@ public class EliteAttackData : ScriptableObject
     [SerializeField] private string _stateName = "Attack1";
 
     // 판정
-    [Tooltip("공격 형태. WeaponTrace(낫 궤적)는 낫이 실제로 지나간 자리로 판정하므로 아래 거리·반지름·높이를 쓰지 않고 바닥 예고도 그리지 않는다.")]
+    [Tooltip("공격 형태. WeaponTrace(낫 궤적)는 낫보다 바깥으로 넓힌 궤적 띠가 지나간 자리로 판정하므로 아래 거리·반지름·높이를 쓰지 않고 바닥 예고도 그리지 않는다.")]
     [SerializeField] private EliteAttack.AttackShape _shape = EliteAttack.AttackShape.ForwardCircle;
 
     [Tooltip("한 번 맞았을 때 들어가는 데미지")]
