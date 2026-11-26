@@ -61,6 +61,9 @@ public class EliteRageAuraVisual : MonoBehaviour
     private float _flickerSeed;
     private float _appear = 1f;
     private float _fade = 1f;
+
+    // 다른 연출이 잠시 낮출 때의 배율 (1 = 그대로). 방출량·껍질·문양·빛에 함께 곱한다.
+    private float _dim = 1f;
     private bool _isStopping;
 
     private void Awake()
@@ -150,10 +153,16 @@ public class EliteRageAuraVisual : MonoBehaviour
         for (int i = 0; i < _particles.Length; i++)
         {
             ParticleSystem.EmissionModule emission = _particles[i].emission;
-            emission.rateOverTimeMultiplier = _baseRates[i] * _appear;
+            emission.rateOverTimeMultiplier = _baseRates[i] * _appear * _dim;
         }
 
         ApplyVisuals();
+    }
+
+    public void SetDim(float dim)
+    {
+        _dim = Mathf.Clamp01(dim);
+        SetAppear(_appear);
     }
 
     // 방출을 멈추고 남은 불꽃이 다 꺼지면 스스로 지운다.
@@ -248,7 +257,7 @@ public class EliteRageAuraVisual : MonoBehaviour
 
     private void ApplyVisuals()
     {
-        float strength = _appear * _fade;
+        float strength = _appear * _fade * _dim;
 
         ApplyAppear(_sigil);
         foreach (Renderer shell in _shells)
@@ -270,7 +279,7 @@ public class EliteRageAuraVisual : MonoBehaviour
 
         target.GetPropertyBlock(_block);
         _block.SetFloat(AppearId, _appear);
-        _block.SetFloat(FadeId, _fade);
+        _block.SetFloat(FadeId, _fade * _dim);
         target.SetPropertyBlock(_block);
     }
 
