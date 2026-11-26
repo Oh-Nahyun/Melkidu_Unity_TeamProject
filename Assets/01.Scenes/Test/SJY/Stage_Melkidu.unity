@@ -41407,6 +41407,7 @@ MonoBehaviour:
   _noPanelDelay: 8.5
   _delayAfterLeave: 0.3
   _delayAfterContinue: 1.5
+  _delayAfterRevive: 1
   _cameraFocusTime: 3
   _appearCue: {fileID: 0}
   _loopCue: {fileID: 0}
@@ -50850,7 +50851,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -50898,79 +50899,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50991,7 +50992,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -51039,79 +51040,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51132,7 +51133,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -51180,79 +51181,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51273,7 +51274,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -51321,79 +51322,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51414,7 +51415,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -51462,79 +51463,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51555,7 +51556,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -51603,79 +51604,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -407248,7 +407249,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -407296,79 +407297,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -407389,7 +407390,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972164, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972165, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_RootOrder
@@ -407437,79 +407438,79 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030972167, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972170, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972173, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972176, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972179, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972182, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972185, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972188, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972192, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972196, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972200, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1030972204, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1118677439205383062, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2094536655325875270, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3716161470660220457, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4372936769636218267, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4656509555835595517, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7459422799489034273, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8563179081726282221, guid: abc00000000015217594212189988458, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -784041,7 +784042,6 @@ MonoBehaviour:
   _staminaBar: {fileID: 987930982}
   _gauge: {fileID: 1856193851}
   _screenBorder: {fileID: 1394662653}
-  _dualDuration: 10
   _lowHpThreshold: 0.3
 --- !u!4 &1620187200
 Transform:
