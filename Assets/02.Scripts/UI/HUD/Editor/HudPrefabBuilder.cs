@@ -1142,8 +1142,9 @@ public static class HudPrefabBuilder
         return SavePrefab(root, spec.PrefabName);
     }
 
-    // 이미 만든 엘리트 · 보스 바 프리팹에 누적 데미지 숫자만 더한다 (다른 부분은 건드리지 않는다). 이미 있으면 다시 만든다
-    [MenuItem("Tools/HUD/누적 데미지 표시 추가 (엘리트 · 보스 바)")]
+    // 이미 만든 엘리트 · 보스 바 프리팹에 누적 데미지 숫자만 더한다 (다른 부분은 건드리지 않는다).
+    // 이미 있으면 새로 만들지 않고 글자 꾸밈(DamageTextStyle)만 맞춘다. 씬에서 옮긴 위치 등 덮어쓴 값이 그대로 남는다
+    [MenuItem("Tools/HUD/누적 데미지 표시 추가 · 갱신 (엘리트 · 보스 바)")]
     private static void AddDamageCounterToPrefabs()
     {
         int count = 0;
@@ -1167,9 +1168,15 @@ public static class HudPrefabBuilder
                     continue;
                 }
 
-                Transform old = reveal.Find(DamageCounterName);
-                if (old != null)
-                    Object.DestroyImmediate(old.gameObject);
+                Transform existing = reveal.Find(DamageCounterName);
+                if (existing != null)
+                {
+                    DamageTextStyle.Apply(existing.GetComponent<Text>());
+                    Wire(bar, "_damageCounter", existing.GetComponent<UI_DamageCounter>());
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    count++;
+                    continue;
+                }
 
                 Text nameText = reveal.Find("Name") != null ? reveal.Find("Name").GetComponent<Text>() : null;
                 if (nameText != null)
@@ -1187,7 +1194,7 @@ public static class HudPrefabBuilder
         }
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"[HudPrefabBuilder] 바 프리팹 {count}개에 누적 데미지 표시를 더했습니다.");
+        Debug.Log($"[HudPrefabBuilder] 바 프리팹 {count}개에 누적 데미지 표시를 더하거나 갱신했습니다.");
     }
 
     // 체력바 오른쪽 끝 아래 누적 데미지 숫자 (처음엔 비어 있고, 맞을 때 UI_DamageCounter가 켠다)
@@ -1199,6 +1206,7 @@ public static class HudPrefabBuilder
             spec.Size(TopBarDamageHeight), fontSize, NameColor, string.Empty);
         text.alignment = TextAnchor.UpperRight;
         text.enabled = false;
+        DamageTextStyle.Apply(text);
 
         UI_DamageCounter counter = text.gameObject.AddComponent<UI_DamageCounter>();
         Wire(counter, "_text", text);

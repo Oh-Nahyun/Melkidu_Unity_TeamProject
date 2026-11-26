@@ -4357,6 +4357,7 @@ GameObject:
   - component: {fileID: 1369013272943382297}
   - component: {fileID: 1992675878520107634}
   - component: {fileID: 904182734808524519}
+  - component: {fileID: 1128957355423559326}
   - component: {fileID: 3118874558241608}
   - component: {fileID: 8983946137276422277}
   m_Layer: 5
@@ -4427,6 +4428,21 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
+--- !u!114 &1128957355423559326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8776421592356188313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.02, g: 0.016, b: 0.016, a: 0.9}
+  m_EffectDistance: {x: 1, y: 1}
+  m_UseGraphicAlpha: 1
 --- !u!114 &3118874558241608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4439,7 +4455,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.02, g: 0.016, b: 0.016, a: 0.85}
+  m_EffectColor: {r: 0.02, g: 0.016, b: 0.016, a: 0.45}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &8983946137276422277
@@ -4456,6 +4472,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_DamageCounter
   _text: {fileID: 904182734808524519}
   _holdTime: 2
+  _fadeInDuration: 0.1
+  _fadeOutDuration: 0.4
   _color: {r: 0.9, g: 0.84, b: 0.74, a: 1}
   _highlightBoosted: 0
   _highlightColor: {r: 0.95, g: 0.55, b: 0.3, a: 1}
