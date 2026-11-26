@@ -415,7 +415,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         _nextDodgeTime = Time.time + _dodgeCooldown;
         _rig.SetInvulnerable(true);
-        _leap.Begin(DodgeHash, landing, _dodgeArcHeight * sizeScale, _targetFinder.Target);
+        _leap.Begin(DodgeHash, landing, _dodgeArcHeight * sizeScale, _targetFinder.Target, true);
         _state = State.Dodge;
         return true;
     }
@@ -439,7 +439,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (!TryGetLeapLanding(out Vector3 landing) || !IsLeapPathClear(landing)) return false;
 
         _nextLeapTime = Time.time + _leapCooldown;
-        _leap.Begin(LeapHash, landing, _leapArcHeight * Mathf.Max(MinSizeScale, _rig.SizeScale), _targetFinder.Target);
+        _leap.Begin(LeapHash, landing, _leapArcHeight * Mathf.Max(MinSizeScale, _rig.SizeScale), _targetFinder.Target, false);
         _state = State.Leap;
         return true;
     }

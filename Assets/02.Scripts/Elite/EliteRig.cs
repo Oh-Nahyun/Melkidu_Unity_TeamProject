@@ -34,6 +34,7 @@ public class EliteRig : MonoBehaviour
     public EliteHeavyAura HeavyAura { get; private set; }
     public EliteRoarPulse RoarPulse { get; private set; }
     public EliteParryFeedback ParryFeedback { get; private set; }
+    public EliteLeapFeedback LeapFeedback { get; private set; }
 
     // 없으면 격노 컷신 없이 바로 표효한다.
     public EliteRageCinematic RageCinematic { get; private set; }
@@ -63,6 +64,7 @@ public class EliteRig : MonoBehaviour
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();
         HeavyAura = GetComponent<EliteHeavyAura>();
+        LeapFeedback = GetComponent<EliteLeapFeedback>();
         RoarPulse = GetComponent<EliteRoarPulse>();
         ParryFeedback = GetComponent<EliteParryFeedback>();
         RageCinematic = GetComponent<EliteRageCinematic>();

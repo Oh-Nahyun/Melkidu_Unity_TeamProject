@@ -23,7 +23,11 @@ public class EliteLeap
     private Transform _faceTarget;
     private float _beginTime;
     private bool _hasEntered;
+    private bool _hasTakenOff;
     private bool _hasLanded;
+
+    // 뒤로 회피인지. 이륙·착지 연출(EliteLeapFeedback)을 고를 때 쓴다.
+    private bool _isDodge;
 
     public bool IsLeaping { get; private set; }
 
@@ -40,9 +44,11 @@ public class EliteLeap
     }
 
     // stateHash: 도약 상태이자 트리거 이름(Leap / Dodge). faceTarget 을 넘기면 도약하는 동안 그쪽을 바라본다.
-    public void Begin(int stateHash, Vector3 landing, float arcHeight, Transform faceTarget)
+    public void Begin(int stateHash, Vector3 landing, float arcHeight, Transform faceTarget, bool isDodge)
     {
         _stateHash = stateHash;
+        _isDodge = isDodge;
+        _hasTakenOff = false;
         _start = _rig.transform.position;
         _landing = landing;
         _arcHeight = arcHeight;
@@ -89,6 +95,12 @@ public class EliteLeap
 
         if (!_hasLanded)
         {
+            if (!_hasTakenOff && normalizedTime >= _takeoffNormalizedTime)
+            {
+                _hasTakenOff = true;
+                _rig.LeapFeedback?.PlayTakeoff(_isDodge);
+            }
+
             float progress = Mathf.InverseLerp(_takeoffNormalizedTime, _landNormalizedTime, normalizedTime);
             MoveAlong(progress);
 
@@ -96,6 +108,7 @@ public class EliteLeap
             {
                 _hasLanded = true;
                 _rig.Agent.baseOffset = _baseOffset;
+                _rig.LeapFeedback?.PlayLanding(_isDodge);
             }
         }
 
