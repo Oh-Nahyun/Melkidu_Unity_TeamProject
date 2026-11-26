@@ -92,13 +92,14 @@ public class EliteAttackSelector
         return Time.time - _telegraphEnterTime >= _telegraphDurationCurrent;
     }
 
-    public void StartAttack()
+    // target 은 공격 중 다시 조준하고 내딛을 대상이다.
+    public void StartAttack(Transform target, bool isRaging)
     {
         ResetAttackTriggers();
 
         if (_rig.Attack != null)
         {
-            _rig.Attack.BeginAttack();
+            _rig.Attack.BeginAttack(target, isRaging);
         }
 
         _rig.Animator.SetTrigger(_rig.Attack.GetStateHash(_telegraphIndex));

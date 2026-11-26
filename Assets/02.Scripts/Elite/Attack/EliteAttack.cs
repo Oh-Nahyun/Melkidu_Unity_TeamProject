@@ -76,12 +76,20 @@ public class EliteAttack : MonoBehaviour
     [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _traceGroundMargin = 0.5f;
 
+    [Header("공격 중 추적")]
+    [Tooltip("격노 중 추적(회전 속도·타격당 회전 각도·내딛기 거리)에 곱하는 배율")]
+    [SerializeField, Min(0f)] private float _rageTrackingMultiplier = 1.3f;
+
+    [Tooltip("패링당한 뒤 남은 타격의 추적에 곱하는 배율. 패링 성공의 보상이 줄지 않게 약하게 한다.")]
+    [SerializeField, Range(0f, 1f)] private float _parriedTrackingMultiplier = 0.5f;
+
     private EliteRig _rig;
     private EliteAttackStates _states;
     private EliteHitTimeline _timeline;
     private EliteAttackEffects _effects;
     private EliteHitCue _hitCue;
     private EliteVfxLeadCue _vfxLeadCue;
+    private EliteComboTracker _tracker;
     private EliteWeaponTrace _trace;
     private EliteSlashBand _slashBand;
 
@@ -158,7 +166,8 @@ public class EliteAttack : MonoBehaviour
 
         _states = new EliteAttackStates(_attacks, animator);
         _timeline = new EliteHitTimeline(animator);
-        _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask);
+        _tracker = new EliteComboTracker(_rig, _states, _timeline, _rageTrackingMultiplier, _parriedTrackingMultiplier);
+        _effects = new EliteAttackEffects(_rig, _leftHandAnchor, _weaponTipAnchor, _targetMask, _tracker);
         _hitCue = new EliteHitCue(_rig, _states, _timeline, _effects);
         _vfxLeadCue = new EliteVfxLeadCue(_rig, _states, _timeline, _effects);
 
@@ -190,6 +199,7 @@ public class EliteAttack : MonoBehaviour
     {
         _hitCue.Tick();
         _vfxLeadCue.Tick();
+        _tracker.Tick();
 
         if (_hitWindowOpen && _states.HasLeftState(_attackStateHash))
         {
@@ -225,11 +235,13 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
-    public void BeginAttack()
+    // target 을 넘기면 공격 데이터의 추적 설정대로 타격 사이에 다시 조준하고 내딛는다. null 이면 추적하지 않는다.
+    public void BeginAttack(Transform target = null, bool isRaging = false)
     {
         _attackCancelled = false;
         _hitCue.Arm();
         _vfxLeadCue.Arm();
+        _tracker.Begin(target, isRaging);
     }
 
     public void AnimEvent_HitOn()
@@ -344,6 +356,7 @@ public class EliteAttack : MonoBehaviour
         _parriedThisWindow = true;
         _hitQueue.Clear();
         _trace.End();
+        _tracker.NotifyParried();
     }
 
     public void CancelAttack()
@@ -352,6 +365,7 @@ public class EliteAttack : MonoBehaviour
         _hitQueue.Clear();
         _hitCue.Disarm();
         _vfxLeadCue.Disarm();
+        _tracker.Stop();
         StopFinisherFeedback();
         StopSwordWaveRelease();
         CloseHitWindow();
@@ -555,6 +569,14 @@ public class EliteAttack : MonoBehaviour
             Gizmos.DrawWireSphere(inner, _traceRadius * sizeScale);
             Gizmos.DrawWireSphere(outer, _traceRadius * sizeScale);
             Gizmos.DrawLine(inner, outer);
+        }
+
+        // 플레이 중 마지막 투사체 조준 지점 (예측한 플레이어 자리)
+        if (_tracker != null && _tracker.HasAimPoint)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawLine(transform.position, _tracker.LastAimPoint);
+            Gizmos.DrawWireSphere(_tracker.LastAimPoint, _traceRadius * sizeScale);
         }
     }
 }

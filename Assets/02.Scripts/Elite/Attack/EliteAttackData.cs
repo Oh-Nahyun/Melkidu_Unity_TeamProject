@@ -138,6 +138,10 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("낫 궤적(WeaponTrace) 공격이 판정이 열릴 때 검기도 함께 날릴지. 검기는 투사체 설정(속도·사거리·발사 지연·외형·명중 효과)과 거리·반지름(폭의 절반)·높이를 쓴다. 낫에 이미 맞은 대상은 검기에 다시 맞지 않는다.")]
     [SerializeField] private bool _releasesSwordWave;
 
+    // 공격 중 추적
+    [Tooltip("공격 중 플레이어를 다시 조준하고 내딛는 설정. 콤보와 투사체 공격에 쓴다.")]
+    [SerializeField] private EliteComboTrackingSettings _tracking = new EliteComboTrackingSettings();
+
     public string StateName => _stateName;
     public EliteAttack.AttackShape Shape => _shape;
     public float Damage => _damage;
@@ -198,6 +202,7 @@ public class EliteAttackData : ScriptableObject
     public bool ProjectilePierce => _projectilePierce;
     public bool ReleasesSwordWave => _shape == EliteAttack.AttackShape.WeaponTrace && _releasesSwordWave;
     public float ProjectileDelay => _projectileDelay;
+    public EliteComboTrackingSettings Tracking => _tracking;
 
     // 타격 하나가 플레이어에게 맞는 순간 (클립 기준 초). 낫 끝 패링 전조(번쩍임)를 이 순간에 맞춘다.
     // 범위 공격은 피해가 들어가는 판정 끝, 낫 궤적은 판정 시작 + ContactDelay. 투사체는 투사체가 직접 번쩍이므로 false.

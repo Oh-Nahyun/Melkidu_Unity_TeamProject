@@ -11,12 +11,14 @@ public class EliteAttackEffects
     private readonly Transform _leftHandAnchor;
     private readonly Transform _weaponTipAnchor;
     private readonly LayerMask _targetMask;
+    private readonly EliteComboTracker _tracker;
 
     public EliteAttackEffects(
         EliteRig rig,
         Transform leftHandAnchor,
         Transform weaponTipAnchor,
-        LayerMask targetMask
+        LayerMask targetMask,
+        EliteComboTracker tracker
     )
     {
         _rig = rig;
@@ -24,6 +26,7 @@ public class EliteAttackEffects
         _leftHandAnchor = leftHandAnchor;
         _weaponTipAnchor = weaponTipAnchor;
         _targetMask = targetMask;
+        _tracker = tracker;
     }
 
     // 지면에서 시작하는 효과이거나 기준점이 비어 있으면 null.
@@ -48,11 +51,13 @@ public class EliteAttackEffects
         if (anchor == null)
         {
             Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(_owner, attack, sizeScale);
-            _rig.SpawnSwordWave(attack, origin, _owner.rotation, _targetMask, sharedDamaged);
+            Vector3 forward = _tracker.GetProjectileDirection(attack, origin, _owner.forward);
+            _rig.SpawnSwordWave(attack, origin, Quaternion.LookRotation(forward), _targetMask, sharedDamaged);
             return;
         }
 
         Vector3 direction = EliteAttackHitbox.GetAttackEnd(_owner, attack, sizeScale) - anchor.position;
+        direction = _tracker.GetProjectileDirection(attack, anchor.position, direction);
         Quaternion rotation = direction.sqrMagnitude > MinDirectionSqr
             ? Quaternion.LookRotation(direction)
             : _owner.rotation;

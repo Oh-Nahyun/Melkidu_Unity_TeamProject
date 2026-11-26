@@ -270,7 +270,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (_attackSelector.IsTelegraphCompleted())
         {
-            _attackSelector.StartAttack();
+            _attackSelector.StartAttack(_targetFinder.Target, IsRaging);
             _state = State.Attack;
         }
     }
