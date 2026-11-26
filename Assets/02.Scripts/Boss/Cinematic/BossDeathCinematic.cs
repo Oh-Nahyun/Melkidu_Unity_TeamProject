@@ -1107,6 +1107,10 @@ public class BossDeathCinematic : MonoBehaviour
         _bossTransform.rotation = executionRotation;
         _bossAnimator.applyRootMotion = _executionBossRootMotion;
 
+        // 숨겨 둔 진짜 플레이어 자리에 처형당하는 동작이 막히지 않게 한다
+        if (_boss.TryGetComponent(out BossMove bossMove))
+            bossMove.SetPlayerDistanceKept(false);
+
         if (_bossClips == null)
             _bossClips = new BossCinematicClipPlayer(_bossAnimator, BossGraphName, new[] { _bossTargetClip });
 
