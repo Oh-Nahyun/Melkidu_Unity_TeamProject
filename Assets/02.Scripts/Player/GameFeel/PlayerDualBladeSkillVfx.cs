@@ -4,7 +4,7 @@ using UnityEngine;
 // 쌍검 스킬 연출: 분신, 돌진, 타격.
 // 스킬 자세에 들어간 순간 플레이어 메시를 스냅샷(BakeMesh)으로 떠서 분신 자리마다 검은 실루엣 분신을 세운다.
 // 플레이어가 분신 자리에 도착하면 그 분신은 몸 모양의 검붉은 연기로 풀어지며 불씨를 남기고 사라진다.
-// 돌진할 때마다 출발점에 잔상·연기를 남기고 경로에 속도선을 긋고, 적을 벨 때 교차 베기와 핏빛 파편을 터뜨린다
+// 돌진할 때마다 출발점에 잔상·연기를 남기고 경로에 속도선을 긋고, 적을 벨 때 직선 슬래시·금속 불꽃과 핏빛 파편을 터뜨린다
 public class PlayerDualBladeSkillVfx : MonoBehaviour
 {
     [Header("분신")]
@@ -30,16 +30,11 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
 
     [Header("타격")]
     [SerializeField] private ParticleSystem _hitPrefab;        // 섬광과 핏빛 파편
-    [SerializeField] private SwordSlashTrail _hitSlashPrefab; // 맞은 적 위에서 교차하는 베기 (쌍검 크림슨 슬래시 재사용)
-    [SerializeField] private float _hitSlashAnchorLifetime = 1f;
     [SerializeField] private float _finishScale = 1.8f; // 일괄 절단 때 타격 연출을 키우는 배율
 
-    [SerializeField]
-    private SlashTrailData[] _hitSlashes =
-    {
-        SlashTrailData.FixedArc("교차 베기 1", 0.07f, 0.18f, 1.3f, 0.9f, Vector3.zero, 75f, -75f, 50f, 0f),
-        SlashTrailData.FixedArc("교차 베기 2", 0.07f, 0.18f, 1.3f, 0.9f, Vector3.zero, -75f, 75f, -50f, 0f)
-    };
+    // 맞은 적 위의 직선 슬래시와 금속 불꽃. 화면에서 돌진 방향을 따라 그어지도록 파티클 회전을 정해 재생한다
+    [SerializeField] private ParticleSystem _hitSlashVfx;
+    [SerializeField] private float _hitSlashAngleJitter = 12f; // 매번 같은 각도가 되지 않게 흔드는 범위 (도)
 
     // 상수
     private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
@@ -231,41 +226,61 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
         }
     }
 
-    // 적을 벨 때: 맞은 지점에서 교차 베기 두 줄과 섬광·파편
+    // 적을 벨 때: 맞은 지점에서 직선 슬래시·금속 불꽃과 섬광·파편
     public void PlayHit(Vector3 hitPoint, Vector3 dashDirection)
     {
         dashDirection.y = 0f;
         Quaternion facing = dashDirection.sqrMagnitude > Mathf.Epsilon ? Quaternion.LookRotation(dashDirection) : transform.rotation;
 
         if (_hitPrefab != null) Instantiate(_hitPrefab, hitPoint, facing);
-        if (_hitSlashPrefab == null) return;
-
-        // 고정 호 슬래시는 기준 Transform을 중심으로 그려지므로, 맞은 지점에 잠깐 쓸 기준점을 둔다
-        var anchor = new GameObject("DualBladeSkillHitSlashAnchor");
-        anchor.transform.SetPositionAndRotation(hitPoint, facing);
-
-        foreach (SlashTrailData slash in _hitSlashes)
-        {
-            SwordSlashTrail trail = Instantiate(_hitSlashPrefab, Vector3.zero, Quaternion.identity);
-            trail.Play(null, anchor.transform, slash);
-        }
-
-        Destroy(anchor, _hitSlashAnchorLifetime);
+        PlayHitSlash(hitPoint, dashDirection, 1f);
     }
 
-    // 일괄 절단: 벤 적마다 타격 연출을 크게 한 번 더 터뜨린다
+    // 일괄 절단: 벤 적마다 직선 슬래시를 크게 긋고 타격 연출을 크게 한 번 더 터뜨린다
     public void PlayFinish(IReadOnlyList<Vector3> finishPoints)
     {
         foreach (Vector3 point in finishPoints)
         {
             Vector3 toTarget = point - transform.position;
-            PlayHit(point, toTarget);
+            toTarget.y = 0f;
+            Quaternion facing = toTarget.sqrMagnitude > Mathf.Epsilon ? Quaternion.LookRotation(toTarget) : transform.rotation;
+
+            PlayHitSlash(point, toTarget, _finishScale);
 
             if (_hitPrefab == null) continue;
 
+            Instantiate(_hitPrefab, point, facing);
             ParticleSystem burst = Instantiate(_hitPrefab, point, Quaternion.identity);
             burst.transform.localScale = Vector3.one * _finishScale;
         }
+    }
+
+    // 직선 슬래시는 카메라를 향한 판이라, 회전값이 곧 화면 위 각도다. 돌진 방향을 화면에 투영한 각도로 긋는다
+    private void PlayHitSlash(Vector3 hitPoint, Vector3 direction, float scale)
+    {
+        if (_hitSlashVfx == null) return;
+
+        ParticleSystem slash = Instantiate(_hitSlashVfx, hitPoint, Quaternion.identity);
+        slash.transform.localScale = Vector3.one * scale;
+
+        ParticleSystem.MainModule main = slash.main;
+        main.startRotation = GetSlashScreenAngle(hitPoint, direction) * Mathf.Deg2Rad;
+        slash.Play(true);
+    }
+
+    // 월드 방향을 화면에 투영한 각도(도). 화면 각도는 반시계 방향이 양수지만 파티클 회전은 시계 방향이 양수라 부호를 뒤집는다
+    private float GetSlashScreenAngle(Vector3 hitPoint, Vector3 direction)
+    {
+        float jitter = Random.Range(-_hitSlashAngleJitter, _hitSlashAngleJitter);
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null || direction.sqrMagnitude <= Mathf.Epsilon) return jitter;
+
+        Vector2 from = mainCamera.WorldToScreenPoint(hitPoint);
+        Vector2 to = mainCamera.WorldToScreenPoint(hitPoint + direction.normalized);
+        Vector2 onScreen = to - from;
+        if (onScreen.sqrMagnitude <= Mathf.Epsilon) return jitter;
+
+        return (-Mathf.Atan2(onScreen.y, onScreen.x) * Mathf.Rad2Deg) + jitter;
     }
 
     private void SpawnAfterimage()
