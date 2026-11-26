@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 강 공격(대시 무적 불가) 예고. 예고가 시작되면 몸을 붉은 기운으로 감싸고, 마지막 타격이 끝나거나 공격이 끊기면 걷어낸다.
-// 기운은 몸 메시를 같은 뼈대로 한 번 더 그리는 껍질(격노 오라와 같은 셰이더)과 몸을 비추는 붉은 빛이다.
+// 기운은 몸 메시를 같은 뼈대로 한 번 더 그리는 껍질 두 겹(불꽃·테두리)과 몸을 비추는 붉은 빛이다.
+// 테두리는 후처리 뒤에 그려지므로 격노 불꽃에 덮여도 윤곽이 보인다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteHeavyAura : MonoBehaviour
 {
@@ -14,9 +15,16 @@ public class EliteHeavyAura : MonoBehaviour
     private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
     private static readonly int MidColorId = Shader.PropertyToID("_MidColor");
     private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
+    private static readonly int IntensityId = Shader.PropertyToID("_Intensity");
 
     [Tooltip("몸을 감쌀 껍질 머티리얼 (M_EliteRageShell). 색은 아래 색으로 덮어쓴다.")]
     [SerializeField] private Material _shellMaterial;
+
+    [Tooltip("몸 윤곽을 빛낼 테두리 머티리얼 (M_EliteHeavyRim)")]
+    [SerializeField] private Material _rimMaterial;
+
+    [Tooltip("테두리 밝기. 기운이 다 퍼졌을 때 값이다.")]
+    [SerializeField, Min(0f)] private float _rimIntensity = 3f;
 
     [Tooltip("기운을 두를 몸 렌더러 (body2, tentacles 등). 비우면 자식의 모든 SkinnedMeshRenderer 를 쓴다.")]
     [SerializeField] private SkinnedMeshRenderer[] _bodyRenderers;
@@ -51,9 +59,11 @@ public class EliteHeavyAura : MonoBehaviour
 
     // 껍질은 엘리트 자식이 아닌 별도 오브젝트에 둔다. 피격 번쩍임·격노 머티리얼 교체·사망 디졸브가 자식 렌더러를 모아 바꾸기 때문이다.
     private readonly List<Renderer> _shells = new List<Renderer>();
+    private readonly List<Renderer> _rims = new List<Renderer>();
 
     private EliteRig _rig;
     private MaterialPropertyBlock _block;
+    private MaterialPropertyBlock _rimBlock;
     private GameObject _shellRoot;
     private Light _light;
     private bool _isActive;
@@ -68,6 +78,7 @@ public class EliteHeavyAura : MonoBehaviour
         _block.SetColor(MidColorId, _midColor);
         _block.SetColor(EdgeColorId, _edgeColor);
         _block.SetFloat(FadeId, 1f);
+        _rimBlock = new MaterialPropertyBlock();
 
         // 다른 컴포넌트가 만든 껍질(격노 오라 등)이 섞이기 전에 몸 렌더러를 정해 둔다.
         if (_bodyRenderers == null || _bodyRenderers.Length == 0)
@@ -75,12 +86,13 @@ public class EliteHeavyAura : MonoBehaviour
             _bodyRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
         }
 
-        if (_shellMaterial == null)
+        if (_shellMaterial == null && _rimMaterial == null)
         {
-            Debug.LogWarning("[EliteHeavyAura] 껍질 머티리얼이 없어 붉은 빛만 켭니다. M_EliteRageShell 을 넣으세요.", this);
+            Debug.LogWarning("[EliteHeavyAura] 껍질·테두리 머티리얼이 없어 붉은 빛만 켭니다.", this);
         }
 
-        CreateShells();
+        CreateShells(_shellMaterial, "_HeavyShell", _shells);
+        CreateShells(_rimMaterial, "_HeavyRim", _rims);
         CreateLight();
         SetVisible(false);
     }
@@ -142,13 +154,9 @@ public class EliteHeavyAura : MonoBehaviour
         float appear = _strength * (1f - _pulseAmount * wave);
 
         _block.SetFloat(AppearId, appear);
-        foreach (Renderer shell in _shells)
-        {
-            if (shell != null)
-            {
-                shell.SetPropertyBlock(_block);
-            }
-        }
+        _rimBlock.SetFloat(IntensityId, _rimIntensity * appear);
+        SetPropertyBlock(_shells, _block);
+        SetPropertyBlock(_rims, _rimBlock);
 
         if (_light != null)
         {
@@ -161,14 +169,8 @@ public class EliteHeavyAura : MonoBehaviour
     {
         _isVisible = visible;
 
-        // 씬을 내릴 때는 따로 둔 껍질이 엘리트보다 먼저 지워질 수 있다.
-        foreach (Renderer shell in _shells)
-        {
-            if (shell != null)
-            {
-                shell.enabled = visible;
-            }
-        }
+        SetEnabled(_shells, visible);
+        SetEnabled(_rims, visible);
 
         if (_light != null)
         {
@@ -176,20 +178,46 @@ public class EliteHeavyAura : MonoBehaviour
         }
     }
 
-    // 껍질은 몸과 같은 뼈대를 쓰므로 자기 위치와 상관없이 몸에 겹쳐 그려진다.
-    private void CreateShells()
+    // 씬을 내릴 때는 따로 둔 껍질이 엘리트보다 먼저 지워질 수 있어 null 을 건너뛴다.
+    private static void SetEnabled(List<Renderer> renderers, bool enabled)
     {
-        if (_shellMaterial == null)
+        foreach (Renderer target in renderers)
+        {
+            if (target != null)
+            {
+                target.enabled = enabled;
+            }
+        }
+    }
+
+    private static void SetPropertyBlock(List<Renderer> renderers, MaterialPropertyBlock block)
+    {
+        foreach (Renderer target in renderers)
+        {
+            if (target != null)
+            {
+                target.SetPropertyBlock(block);
+            }
+        }
+    }
+
+    // 껍질은 몸과 같은 뼈대를 쓰므로 자기 위치와 상관없이 몸에 겹쳐 그려진다.
+    private void CreateShells(Material material, string suffix, List<Renderer> shells)
+    {
+        if (material == null)
             return;
 
-        _shellRoot = new GameObject(name + "_HeavyAura");
+        if (_shellRoot == null)
+        {
+            _shellRoot = new GameObject(name + "_HeavyAura");
+        }
 
         foreach (SkinnedMeshRenderer body in _bodyRenderers)
         {
             if (body == null || body.sharedMesh == null)
                 continue;
 
-            var shellObject = new GameObject(body.name + "_HeavyShell");
+            var shellObject = new GameObject(body.name + suffix);
             shellObject.layer = body.gameObject.layer;
             shellObject.transform.SetParent(_shellRoot.transform, false);
 
@@ -204,11 +232,11 @@ public class EliteHeavyAura : MonoBehaviour
             var materials = new Material[body.sharedMesh.subMeshCount];
             for (int i = 0; i < materials.Length; i++)
             {
-                materials[i] = _shellMaterial;
+                materials[i] = material;
             }
 
             shell.sharedMaterials = materials;
-            _shells.Add(shell);
+            shells.Add(shell);
         }
     }
 
