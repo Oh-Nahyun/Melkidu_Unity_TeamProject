@@ -4422,6 +4422,8 @@ MonoBehaviour:
   _slashReach: 1.3
   _traceMaxHeight: 5
   _traceGroundMargin: 0.5
+  _rageTrackingMultiplier: 1.3
+  _parriedTrackingMultiplier: 0.5
 --- !u!114 &4415492410384707021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4712,6 +4714,8 @@ MonoBehaviour:
   _endFrame: 54
   _pulseCount: 6
   _focusHeight: 1.5
+  _gatherPrefab: {fileID: 9009122777546478244, guid: 9659bd68e3b080e4d8e4fa67ea878ee1, type: 3}
+  _gatherScale: 1.5
   _firstPulseFeedback: {fileID: 11400000, guid: f60d769f1a13c9d4dab15cdf58353183, type: 2}
   _pulseFeedback: {fileID: 11400000, guid: 1a000828eb4fa0c48ae12611efcef0f6, type: 2}
 --- !u!114 &1469509150599718506

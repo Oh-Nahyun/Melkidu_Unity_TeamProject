@@ -2,6 +2,7 @@ using UnityEngine;
 
 // 격노 포효 때 머리 높이에서 포효 파동을 몇 번 내보내고, 파동마다 화면 반응을 낸다.
 // 표효 애니메이션 프레임에 맞춰 _startFrame ~ _endFrame 구간에 파동을 고르게 나눠 낸다.
+// 표효를 시작하면 붉은 기운이 소용돌이치며 모이고(응축), 첫 파동이 터지는 순간 모이기를 멈춘다.
 [RequireComponent(typeof(EliteRig))]
 public class EliteRoarPulse : MonoBehaviour
 {
@@ -20,6 +21,13 @@ public class EliteRoarPulse : MonoBehaviour
     [Tooltip("파동 중심 높이(m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다")]
     [SerializeField, Min(0f)] private float _focusHeight = 1.5f;
 
+    [Header("응축")]
+    [Tooltip("표효 시작부터 첫 파동까지 발밑으로 모이는 붉은 기운 (VFX_EliteRageGather). 비우면 없다")]
+    [SerializeField] private ParticleSystem _gatherPrefab;
+
+    [Tooltip("응축 효과 크기 배율. 플레이어 크기로 만든 효과라 엘리트 덩치에 맞춰 키운다. 엘리트 크기 배율이 함께 곱해진다")]
+    [SerializeField, Min(0.01f)] private float _gatherScale = 1.5f;
+
     [Header("화면 반응")]
     [Tooltip("첫 파동 반응: 짧은 멈춤 · 주변 어둡게 · 강한 흔들림 (FB_EliteRageRoar)")]
     [SerializeField] private FeedbackPreset _firstPulseFeedback;
@@ -30,6 +38,7 @@ public class EliteRoarPulse : MonoBehaviour
     private EliteRig _rig;
     private bool _isPlaying;
     private int _spawnedCount;
+    private ParticleSystem _gather;
 
     private void Awake()
     {
@@ -52,11 +61,13 @@ public class EliteRoarPulse : MonoBehaviour
     {
         _isPlaying = _shockwavePrefab != null;
         _spawnedCount = 0;
+        StartGather();
     }
 
     public void Stop()
     {
         _isPlaying = false;
+        ReleaseGather();
     }
 
     // clipFrame: 표효 클립의 현재 프레임
@@ -67,6 +78,11 @@ public class EliteRoarPulse : MonoBehaviour
 
         while (_spawnedCount < _pulseCount && clipFrame >= GetPulseFrame(_spawnedCount))
         {
+            if (_spawnedCount == 0)
+            {
+                ReleaseGather();
+            }
+
             Vector3 focus = SpawnShockwave();
             PlayFeedback(_spawnedCount == 0 ? _firstPulseFeedback : _pulseFeedback, focus);
             _spawnedCount++;
@@ -76,6 +92,40 @@ public class EliteRoarPulse : MonoBehaviour
         {
             _isPlaying = false;
         }
+    }
+
+    // 엘리트 자식으로 두지 않는다(피격 번쩍임·사망 디졸브가 자식 렌더러를 모아 바꾸므로). 표효 중에는 엘리트가 제자리에 있다.
+    private void StartGather()
+    {
+        ReleaseGather();
+        if (_gatherPrefab == null)
+            return;
+
+        _gather = Instantiate(_gatherPrefab, transform.position, Quaternion.identity);
+        _gather.transform.localScale = Vector3.one * (_gatherScale * _rig.SizeScale);
+        _gather.Play(true);
+    }
+
+    // 모이기를 멈추고 남은 파티클이 다 사라지면 지운다.
+    private void ReleaseGather()
+    {
+        if (_gather == null)
+            return;
+
+        _gather.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        Destroy(_gather.gameObject, GetMaxLifetime(_gather));
+        _gather = null;
+    }
+
+    private static float GetMaxLifetime(ParticleSystem root)
+    {
+        float max = 0f;
+        foreach (ParticleSystem particle in root.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            max = Mathf.Max(max, particle.main.startLifetime.constantMax);
+        }
+
+        return max;
     }
 
     private float GetPulseFrame(int index)
