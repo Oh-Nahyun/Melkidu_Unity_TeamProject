@@ -21,6 +21,7 @@ MonoBehaviour:
   _fanAngle: 70
   _projectileSpeed: 18
   _projectileRange: 10
+  _areaScale: 1
   _parryable: 1
   _isHeavy: 0
   _heavyAuraLeadTime: 1.5
@@ -38,16 +39,16 @@ MonoBehaviour:
   _projectileHitCue: {fileID: 11400000, guid: c1931e0a44bc96745b271c5c5c0fd7b6, type: 2}
   _cameraShake: {fileID: 0}
   _cameraShakeStrength: 1
-  _elementVfx: {fileID: 1859788161857157337, guid: 8c4a61e68fcbe594bb98a889a5e2f1de, type: 3}
+  _elementVfx: {fileID: 578993083848054595, guid: 09c929a8e64a68b4685c6e0eb9e5c2d2, type: 3}
   _vfxSource: 2
-  _vfxDuration: 1
+  _vfxDuration: 1.6
   _vfxLeadTime: 0.6
   _overrideVfxColor: 0
   _vfxColor: {r: 1, g: 1, b: 1, a: 1}
   _vfxRadiusMultiplier: 1
-  _vfxScale: 4
-  _projectileVisual: {fileID: 2748903383225329118, guid: 1b20ddc6768dbba409e3f2a891c43ef2, type: 3}
-  _projectileHitVfx: {fileID: 4205106322830315077, guid: c3e084fe7f2622843a30f9871b1c01ca, type: 3}
+  _vfxScale: 1
+  _projectileVisual: {fileID: 8534699142912235269, guid: 1628009653aad7742958dcf07a2615db, type: 3}
+  _projectileHitVfx: {fileID: 1225292384247306702, guid: aa2462d22ff458647ac3250776991457, type: 3}
   _projectilePierce: 0
   _projectileDelay: 0
   _contactDelays: []
