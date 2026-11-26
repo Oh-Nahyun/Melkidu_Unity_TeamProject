@@ -29,11 +29,13 @@ public class PlayerParry : MonoBehaviour
     private float _guardReleaseTime = float.NegativeInfinity;
     private bool _isParryWindowOpen;
     private bool _isInParrySuccess;
+    private bool _isAttackParrySucceeded;
     private float _parrySuccessTime;
 
     public bool IsParryWindowOver => !_isParryWindowOpen || Time.time - _parryStartTime >= _parryWaitDuration;
     public bool IsReparryLocked => Time.time - _guardReleaseTime < _reparryLockDuration;
     public bool IsInParrySuccess => _isInParrySuccess;
+    public bool IsAttackParrySucceeded => _isAttackParrySucceeded;
     public EnemyTier SucceededTier { get; private set; }
 
     // 마지막 패링 성공 후 지난 시간
@@ -96,7 +98,13 @@ public class PlayerParry : MonoBehaviour
     public void BeginAttackParry()
     {
         _attackParryStartTime = Time.time;
+        _isAttackParrySucceeded = false;
         _parriedTargets.Clear();
+    }
+
+    public void MarkAttackParrySucceeded()
+    {
+        _isAttackParrySucceeded = true;
     }
 
     public int TryParryDuringAttack()

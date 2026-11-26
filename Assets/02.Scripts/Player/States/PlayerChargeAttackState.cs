@@ -22,8 +22,9 @@ public class PlayerChargeAttackState : PlayerStateBase
         _context.PlayerMovement.HoldPosition();
 
         int parriedCount = _context.PlayerParry.TryParryDuringAttack();
-        if (parriedCount > 0)
+        if (parriedCount > 0 && !_context.PlayerParry.IsAttackParrySucceeded)
         {
+            _context.PlayerParry.MarkAttackParrySucceeded();
             _context.PlayerHealth.ApplyAttackParryReward();
             _context.PlayerDualBlade.ApplyParryReward(_context.PlayerParry.SucceededTier);
         }
