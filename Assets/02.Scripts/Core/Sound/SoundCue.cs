@@ -30,6 +30,10 @@ public class SoundCue : ScriptableObject
     [SerializeField]
     private Vector2 _pitchRange = new Vector2(0.95f, 1.05f);
 
+    [Tooltip("켜면 SoundManager의 카테고리 피치 배율(예: 보스 2페이즈에 올린 피치)을 받지 않고 위 피치 범위 그대로 재생한다. 발소리처럼 올리지 않을 소리에 켠다")]
+    [SerializeField]
+    private bool _ignoreCategoryPitch;
+
     [Tooltip("0이면 2D(UI·BGM), 1이면 3D")]
     [Range(0f, 1f)]
     [SerializeField]
@@ -73,6 +77,7 @@ public class SoundCue : ScriptableObject
     public int MaxInstances => _maxInstances;
     public float Cooldown => _cooldown;
     public bool Loop => _loop;
+    public bool IgnoreCategoryPitch => _ignoreCategoryPitch;
 
     // 재생할 클립을 무작위로 고른다. 클립이 2개 이상이면 직전에 고른 클립은 빼고 고른다.
     // 비어 있거나 고른 칸이 비어 있으면 null을 돌려준다.

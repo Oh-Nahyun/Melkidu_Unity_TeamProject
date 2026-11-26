@@ -327,6 +327,7 @@ public class SoundManager : MonoBehaviour
     // 카테고리 효과음의 피치 배율을 정한다 (1 = 원래 피치). 큐가 고른 피치에 곱하고, 지금 재생 중인 그 카테고리 소리에도 바로 적용한다.
     // 반음 단위로 올리려면 Mathf.Pow(2f, 반음 / 12f)를 넘긴다 (1반음 ≈ 1.06, 2반음 ≈ 1.12).
     // AudioSource 피치라서 높일수록 소리가 빨라지고 짧아진다. BGM은 PlayBGM 전용 소스라 영향받지 않는다.
+    // 큐에서 '카테고리 피치 배율 무시'(IgnoreCategoryPitch)를 켠 소리는 배율을 받지 않는다.
     // 씬이 바뀌면 모든 카테고리가 1로 돌아간다.
     public void SetPitchMultiplier(SoundCategory category, float multiplier)
     {
@@ -378,11 +379,17 @@ public class SoundManager : MonoBehaviour
 
         foreach (Slot slot in _slots)
         {
-            if (slot.IsActive && slot.Cue != null && slot.Cue.Category == category)
+            if (slot.IsActive && slot.Cue != null && slot.Cue.Category == category && !slot.Cue.IgnoreCategoryPitch)
             {
                 slot.Source.pitch = slot.BasePitch * multiplier;
             }
         }
+    }
+
+    // 큐에 곱할 피치 배율. 배율을 받지 않기로 한 큐(발소리 등)는 1이다.
+    private float GetPitchMultiplierFor(SoundCue cue)
+    {
+        return cue.IgnoreCategoryPitch ? DefaultPitchMultiplier : GetPitchMultiplier(cue.Category);
     }
 
     // 다른 씬으로 넘어가면 이전 씬에서 바꾼 피치(예: 보스 2페이즈)가 남지 않게 되돌린다.
@@ -429,7 +436,7 @@ public class SoundManager : MonoBehaviour
         source.outputAudioMixerGroup = GetGroup(cue.Category);
         source.volume = cue.Volume;
         slot.BasePitch = cue.PickPitch();
-        source.pitch = slot.BasePitch * GetPitchMultiplier(cue.Category);
+        source.pitch = slot.BasePitch * GetPitchMultiplierFor(cue);
         source.loop = cue.Loop;
         source.priority = cue.Priority;
         source.spatialBlend = isUI ? 0f : cue.SpatialBlend;
