@@ -6,7 +6,8 @@ using UnityEngine;
 public class PlayerSkill : MonoBehaviour
 {
     [Header("쿨타임")]
-    [SerializeField] private float _cooldown = 8f;
+    [SerializeField] private float _cooldown = 15f;
+    [SerializeField] private float _parryCooldownReduction = 2f;
 
     [Header("칼끝 (내려찍기 판정 중심)")]
     [SerializeField] private Transform _bladeTip;
@@ -35,6 +36,8 @@ public class PlayerSkill : MonoBehaviour
     private bool _hasEnteredSkill;
 
     public bool IsReady => Time.time >= _readyTime;
+    public float MaxCooldown => _cooldown;
+    public float RemainingCooldown => Mathf.Max(0f, _readyTime - Time.time);
 
     private void Awake()
     {
@@ -47,6 +50,11 @@ public class PlayerSkill : MonoBehaviour
         _readyTime = Time.time + _cooldown;
         _hasEnteredSkill = false;
         _playerAnimation.PlaySkillAnimation();
+    }
+
+    public void ReduceCooldown()
+    {
+        _readyTime -= _parryCooldownReduction;
     }
 
     // 스킬 클립(회전 베기 → 내려찍기)에 들어갔다가 빠져나오면 끝난 것으로 본다
