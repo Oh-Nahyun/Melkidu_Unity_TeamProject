@@ -432,6 +432,9 @@ public static class HudPrefabBuilder
     private const float TopBarDamageWidth = 200f;
     private const float TopBarDamageHeight = 28f;
     private const int TopBarDamageFontSize = 20;
+
+    // 보스 바(1.5배)에서 숫자가 너무 커지지 않도록 글자 배율은 여기까지만 키운다 (엘리트 20 → 보스 24)
+    private const float TopBarDamageMaxFontScale = 1.2f;
     private const string DamageCounterName = "DamageCounter";
 
     // 불타서 사라지는 연출 공통: 마지막 불티가 끝난 뒤 묶음 전체를 끄기까지 걸리는 시간(초)
@@ -1201,7 +1204,7 @@ public static class HudPrefabBuilder
     private static UI_DamageCounter AddDamageCounter(Transform reveal, TopBarSpec spec)
     {
         float width = spec.Size(TopBarDamageWidth);
-        int fontSize = Mathf.RoundToInt(TopBarDamageFontSize * spec.Scale);
+        int fontSize = Mathf.RoundToInt(TopBarDamageFontSize * Mathf.Min(spec.Scale, TopBarDamageMaxFontScale));
         Text text = AddLabel(reveal, DamageCounterName, spec.X(TopBarDamageRightX) - width, spec.Y(TopBarDamageY), width,
             spec.Size(TopBarDamageHeight), fontSize, NameColor, string.Empty);
         text.alignment = TextAnchor.UpperRight;
