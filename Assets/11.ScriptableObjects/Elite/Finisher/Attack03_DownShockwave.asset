@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: Attack03_DownShockwave
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: 
-  _shape: 6
+  _shape: 4
   _damage: 30
   _distance: 1.8
-  _radius: 5
+  _radius: 1.3
   _height: 1.1
   _fanAngle: 70
   _projectileSpeed: 13
-  _projectileRange: 6
+  _projectileRange: 8.6
+  _areaScale: 1
   _parryable: 1
   _isHeavy: 0
+  _heavyAuraLeadTime: 1.5
+  _firstHitTime: -1
   _useInNormal: 0
   _useInRage: 0
   _minUseDistance: 0
@@ -36,14 +39,14 @@ MonoBehaviour:
   _projectileHitCue: {fileID: 0}
   _cameraShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
   _cameraShakeStrength: 1
-  _elementVfx: {fileID: 7907260701345176331, guid: e959b337f1fcf5b4d91ddcfc34a23dd9, type: 3}
+  _elementVfx: {fileID: 4802718046155861037, guid: f55936bebf135064e8e2fd53d64dcb7a, type: 3}
   _vfxSource: 0
-  _vfxDuration: 2.5
+  _vfxDuration: 4.8
   _vfxLeadTime: 0
   _overrideVfxColor: 0
   _vfxColor: {r: 1, g: 1, b: 1, a: 1}
-  _vfxRadiusMultiplier: 0.32
-  _vfxScale: 2.5
+  _vfxRadiusMultiplier: 1
+  _vfxScale: 1
   _projectileVisual: {fileID: 0}
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
