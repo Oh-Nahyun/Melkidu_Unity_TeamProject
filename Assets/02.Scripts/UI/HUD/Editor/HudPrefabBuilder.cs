@@ -425,6 +425,15 @@ public static class HudPrefabBuilder
     private const float TopBarRevealSoftness = 12f;
     private const float TopBarBarSoftness = 6f;
 
+    // 누적 데미지 숫자: 체력바 오른쪽 끝 아래, 오른쪽 정렬 (그로기 포인트는 왼쪽 아래라 겹치지 않는다)
+    // 위치는 씬에서 직접 맞춘 값 (엘리트 81.5, 보스는 1.5배 + 칭호 칸 = 148.25)
+    private const float TopBarDamageRightX = 600f;
+    private const float TopBarDamageY = 81.5f;
+    private const float TopBarDamageWidth = 200f;
+    private const float TopBarDamageHeight = 28f;
+    private const int TopBarDamageFontSize = 20;
+    private const string DamageCounterName = "DamageCounter";
+
     // 불타서 사라지는 연출 공통: 마지막 불티가 끝난 뒤 묶음 전체를 끄기까지 걸리는 시간(초)
     private const float BurnHideDelay = 0.05f;
 
@@ -1091,6 +1100,7 @@ public static class HudPrefabBuilder
         int nameFontSize = Mathf.RoundToInt(TopBarNameFontSize * scale);
         Text nameText = AddLabel(reveal, "Name", spec.X(TopBarNameX), spec.Y(TopBarNameY), spec.Size(TopBarNameWidth),
             spec.Size(TopBarNameHeight), nameFontSize, NameColor, spec.DefaultName);
+        UI_DamageCounter damageCounter = AddDamageCounter(reveal, spec);
 
         int pointCount = spec.PointCount;
         float pointGap = spec.Size(TopBarPointGap);
@@ -1125,10 +1135,74 @@ public static class HudPrefabBuilder
         UI_EliteBar bar = root.gameObject.AddComponent<UI_EliteBar>();
         Wire(bar, "_hpBar", hpBar);
         Wire(bar, "_groggyPoints", groggyPoints);
+        Wire(bar, "_damageCounter", damageCounter);
         Wire(bar, "_nameText", nameText);
         Wire(bar, "_titleText", titleText);
         Wire(bar, "_animator", animator);
         return SavePrefab(root, spec.PrefabName);
+    }
+
+    // 이미 만든 엘리트 · 보스 바 프리팹에 누적 데미지 숫자만 더한다 (다른 부분은 건드리지 않는다). 이미 있으면 다시 만든다
+    [MenuItem("Tools/HUD/누적 데미지 표시 추가 (엘리트 · 보스 바)")]
+    private static void AddDamageCounterToPrefabs()
+    {
+        int count = 0;
+        foreach (TopBarSpec spec in new[] { EliteSpec, BossSpec })
+        {
+            string path = $"{PrefabRoot}/{spec.PrefabName}.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+            {
+                Debug.LogWarning($"[HudPrefabBuilder] {path} 가 없어 건너뜁니다.");
+                continue;
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Transform reveal = root.transform.Find("Reveal");
+                UI_EliteBar bar = root.GetComponent<UI_EliteBar>();
+                if (reveal == null || bar == null)
+                {
+                    Debug.LogWarning($"[HudPrefabBuilder] {path} 에서 Reveal 또는 UI_EliteBar를 찾지 못해 건너뜁니다.");
+                    continue;
+                }
+
+                Transform old = reveal.Find(DamageCounterName);
+                if (old != null)
+                    Object.DestroyImmediate(old.gameObject);
+
+                Text nameText = reveal.Find("Name") != null ? reveal.Find("Name").GetComponent<Text>() : null;
+                if (nameText != null)
+                    _defaultMaterial = nameText.material;
+
+                UI_DamageCounter counter = AddDamageCounter(reveal, spec);
+                Wire(bar, "_damageCounter", counter);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                count++;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        Debug.Log($"[HudPrefabBuilder] 바 프리팹 {count}개에 누적 데미지 표시를 더했습니다.");
+    }
+
+    // 체력바 오른쪽 끝 아래 누적 데미지 숫자 (처음엔 비어 있고, 맞을 때 UI_DamageCounter가 켠다)
+    private static UI_DamageCounter AddDamageCounter(Transform reveal, TopBarSpec spec)
+    {
+        float width = spec.Size(TopBarDamageWidth);
+        int fontSize = Mathf.RoundToInt(TopBarDamageFontSize * spec.Scale);
+        Text text = AddLabel(reveal, DamageCounterName, spec.X(TopBarDamageRightX) - width, spec.Y(TopBarDamageY), width,
+            spec.Size(TopBarDamageHeight), fontSize, NameColor, string.Empty);
+        text.alignment = TextAnchor.UpperRight;
+        text.enabled = false;
+
+        UI_DamageCounter counter = text.gameObject.AddComponent<UI_DamageCounter>();
+        Wire(counter, "_text", text);
+        return counter;
     }
 
     // 이름·칭호 글자 (투명하게 시작해서 등장 클립이 보이게 한다)
