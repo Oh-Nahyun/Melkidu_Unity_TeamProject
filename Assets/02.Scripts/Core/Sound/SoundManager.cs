@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 // 게임 전체의 효과음·BGM 재생을 맡는 싱글톤.
 // 씬에 배치하지 않는다. 플레이가 시작되면 Resources/SoundManager 프리팹(없으면 빈 오브젝트)으로 자동 생성된다.
@@ -26,6 +27,11 @@ public class SoundManager : MonoBehaviour
 
     private const float MaxLinearVolume = 1f;
 
+    // 카테고리 피치 배율의 기본값과 허용 범위. AudioSource 피치는 3까지라 배율도 그 안에서만 받는다.
+    private const float DefaultPitchMultiplier = 1f;
+    private const float MinPitchMultiplier = 0.1f;
+    private const float MaxPitchMultiplier = 3f;
+
     // AudioMixer의 Exposed Parameter 이름. 카테고리별 이름은 GetVolumeParameter에 있다.
     private const string MasterVolumeParameter = "Vol_Master";
     private const string SfxVolumeParameter = "Vol_SFX";
@@ -47,6 +53,9 @@ public class SoundManager : MonoBehaviour
     private Slot[] _slots;
     private AudioMixerGroup[] _groupByCategory;
     private float[] _categoryVolumes;
+
+    // 카테고리별 피치 배율. 큐가 고른 피치에 곱한다 (예: 보스 2페이즈에 Boss만 높인다).
+    private float[] _categoryPitchMultipliers;
     private float _masterVolume = MaxLinearVolume;
     private float _sfxVolume = MaxLinearVolume;
 
@@ -107,14 +116,23 @@ public class SoundManager : MonoBehaviour
         CreateBgmSources();
 
         _categoryVolumes = new float[CategoryCount];
+        _categoryPitchMultipliers = new float[CategoryCount];
         for (int i = 0; i < CategoryCount; i++)
         {
             _categoryVolumes[i] = MaxLinearVolume;
+            _categoryPitchMultipliers[i] = DefaultPitchMultiplier;
         }
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+
         if (_bgmFadeRoutine == null)
             return;
 
@@ -306,6 +324,76 @@ public class SoundManager : MonoBehaviour
         return ReadVolume(SfxVolumeParameter, _sfxVolume);
     }
 
+    // 카테고리 효과음의 피치 배율을 정한다 (1 = 원래 피치). 큐가 고른 피치에 곱하고, 지금 재생 중인 그 카테고리 소리에도 바로 적용한다.
+    // 반음 단위로 올리려면 Mathf.Pow(2f, 반음 / 12f)를 넘긴다 (1반음 ≈ 1.06, 2반음 ≈ 1.12).
+    // AudioSource 피치라서 높일수록 소리가 빨라지고 짧아진다. BGM은 PlayBGM 전용 소스라 영향받지 않는다.
+    // 씬이 바뀌면 모든 카테고리가 1로 돌아간다.
+    public void SetPitchMultiplier(SoundCategory category, float multiplier)
+    {
+        int index = (int)category;
+        if (index < 0 || index >= CategoryCount)
+            return;
+
+        _categoryPitchMultipliers[index] = Mathf.Clamp(multiplier, MinPitchMultiplier, MaxPitchMultiplier);
+        ApplyPitchToPlaying(category);
+    }
+
+    // 카테고리 피치 배율을 돌려준다.
+    public float GetPitchMultiplier(SoundCategory category)
+    {
+        int index = (int)category;
+        if (index < 0 || index >= CategoryCount)
+            return DefaultPitchMultiplier;
+
+        return _categoryPitchMultipliers[index];
+    }
+
+    // 모든 카테고리 피치 배율을 1로 되돌린다.
+    public void ResetPitchMultipliers()
+    {
+        for (int i = 0; i < CategoryCount; i++)
+        {
+            _categoryPitchMultipliers[i] = DefaultPitchMultiplier;
+        }
+
+        if (_slots == null)
+            return;
+
+        foreach (Slot slot in _slots)
+        {
+            if (slot.IsActive)
+            {
+                slot.Source.pitch = slot.BasePitch;
+            }
+        }
+    }
+
+    // 재생 중인 소리는 큐가 처음 고른 피치(BasePitch)에 새 배율을 곱해 다시 맞춘다.
+    private void ApplyPitchToPlaying(SoundCategory category)
+    {
+        if (_slots == null)
+            return;
+
+        float multiplier = GetPitchMultiplier(category);
+
+        foreach (Slot slot in _slots)
+        {
+            if (slot.IsActive && slot.Cue != null && slot.Cue.Category == category)
+            {
+                slot.Source.pitch = slot.BasePitch * multiplier;
+            }
+        }
+    }
+
+    // 다른 씬으로 넘어가면 이전 씬에서 바꾼 피치(예: 보스 2페이즈)가 남지 않게 되돌린다.
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode != LoadSceneMode.Single || _slots == null)
+            return;
+
+        ResetPitchMultipliers();
+    }
+
     private SoundHandle PlayInternal(SoundCue cue, Vector3 position, Transform follow, bool isUI)
     {
         if (cue == null)
@@ -340,7 +428,8 @@ public class SoundManager : MonoBehaviour
         source.clip = clip;
         source.outputAudioMixerGroup = GetGroup(cue.Category);
         source.volume = cue.Volume;
-        source.pitch = cue.PickPitch();
+        slot.BasePitch = cue.PickPitch();
+        source.pitch = slot.BasePitch * GetPitchMultiplier(cue.Category);
         source.loop = cue.Loop;
         source.priority = cue.Priority;
         source.spatialBlend = isUI ? 0f : cue.SpatialBlend;
@@ -691,6 +780,9 @@ public class SoundManager : MonoBehaviour
         public bool IsActive;
         public bool IsFollowing;
         public float StartTime;
+
+        // 큐가 고른 피치 (카테고리 배율을 곱하기 전). 배율이 바뀌면 이 값에 다시 곱한다.
+        public float BasePitch = 1f;
 
         // Stop(handle, fadeTime)으로 줄이며 멈추는 중이면 true. 슬롯을 돌려받을 때 false가 된다.
         public bool IsFadingOut;
