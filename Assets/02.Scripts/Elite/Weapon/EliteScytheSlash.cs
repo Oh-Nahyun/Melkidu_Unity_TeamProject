@@ -55,9 +55,16 @@ public class EliteScytheSlash : MonoBehaviour
     [SerializeField] private Color _heavySparkColor = new Color(1f, 0.55f, 0.35f, 1f);
     [SerializeField] private Color _heavyEmberColor = new Color(1f, 0.3f, 0.12f, 1f);
 
+    [Tooltip("불티 머티리얼(M_EliteFireballSpark)의 가운데 색. 머티리얼이 녹색이라 강 공격일 때 덮어쓴다")]
+    [SerializeField, ColorUsage(false, true)] private Color _heavyParticleCoreColor = new Color(4f, 2.2f, 0.8f, 1f);
+
+    [Tooltip("불티 머티리얼(M_EliteFireballSpark)의 번짐 색 (_GlowColor)")]
+    [SerializeField, ColorUsage(false, true)] private Color _heavyParticleGlowColor = new Color(2.5f, 0.5f, 0.05f, 1f);
+
     private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
     private static readonly int MainColorId = Shader.PropertyToID("_MainColor");
     private static readonly int DarkColorId = Shader.PropertyToID("_DarkColor");
+    private static readonly int GlowColorId = Shader.PropertyToID("_GlowColor");
 
     private readonly struct Key
     {
@@ -129,6 +136,21 @@ public class EliteScytheSlash : MonoBehaviour
 
         Recolor(_sparks, _heavySparkColor);
         Recolor(_embers, _heavyEmberColor);
+
+        // 파티클 시작 색은 머티리얼 색에 곱해지므로, 녹색 머티리얼 색도 이 인스턴스에서만 빨갛게 덮어쓴다.
+        var particleBlock = new MaterialPropertyBlock();
+        particleBlock.SetColor(CoreColorId, _heavyParticleCoreColor);
+        particleBlock.SetColor(GlowColorId, _heavyParticleGlowColor);
+        SetParticleBlock(_sparks, particleBlock);
+        SetParticleBlock(_embers, particleBlock);
+    }
+
+    private static void SetParticleBlock(ParticleSystem particle, MaterialPropertyBlock block)
+    {
+        if (particle != null && particle.TryGetComponent(out ParticleSystemRenderer particleRenderer))
+        {
+            particleRenderer.SetPropertyBlock(block);
+        }
     }
 
     // 시작 색을 바꾸고, 수명 색 변화는 밝기·투명도만 남기도록 흰색으로 바꿔 시작 색이 그대로 보이게 한다.
