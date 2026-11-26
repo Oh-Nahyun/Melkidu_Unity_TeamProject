@@ -115,7 +115,6 @@ public class PlayerStateMachine
     private static bool CanCancel(PlayerState playerState)
     {
         return playerState is PlayerState.Locomotion
-            or PlayerState.Charge
             or PlayerState.Parry
             or PlayerState.Guard;
     }

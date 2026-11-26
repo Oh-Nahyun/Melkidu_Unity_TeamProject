@@ -19,7 +19,7 @@ public class PlayerChargeState : PlayerStateBase
 
     public override void Tick()
     {
-        _context.PlayerMovement.Move(_context.PlayerInputReader.MoveInput, false);
+        _context.PlayerMovement.HoldPosition();
         _context.PlayerCombat.UpdateCharge();
 
         // 준비 중에는 회복만 멈추고, 준비가 끝난 뒤부터 스태미나를 쓴다
