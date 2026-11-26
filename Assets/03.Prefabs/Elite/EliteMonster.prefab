@@ -4810,12 +4810,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e24ef7980eb599742a365c1f7d0b8c3e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteHeavyAura
-  _shellMaterial: {fileID: 2100000, guid: a0041a19d065fea47ab47e9912f59ab6, type: 2}
+  _smokePrefab: {fileID: 6238746049382978894, guid: 95a77fe2f1796194f8cd199e6cb9c5c7, type: 3}
+  _rageDimWhileHeavy: 0.3
+  _smokeIntensity: 0.5
+  _shellMaterial: {fileID: 0}
   _rimMaterial: {fileID: 2100000, guid: 657c08714b495fb4aa529961f99a6658, type: 2}
-  _rimIntensity: 3
+  _rimIntensity: 0.4
   _bodyRenderers:
   - {fileID: 4039509040199404167}
   - {fileID: 438696144057091679}
+  _useBodyTint: 0
   _coreColor: {r: 2.4, g: 0.12, b: 0.08, a: 1}
   _midColor: {r: 1.5, g: 0.01, b: 0.02, a: 1}
   _edgeColor: {r: 0.25, g: 0, b: 0.01, a: 1}
@@ -4823,8 +4827,9 @@ MonoBehaviour:
   _fadeOutTime: 0.3
   _pulseSpeed: 2.5
   _pulseAmount: 0.25
+  _useLight: 0
   _lightColor: {r: 1, g: 0.08, b: 0.05, a: 1}
-  _lightIntensity: 4
+  _lightIntensity: 0.6
   _lightRange: 4
   _lightHeight: 1.5
 --- !u!1 &6448842813248647888
