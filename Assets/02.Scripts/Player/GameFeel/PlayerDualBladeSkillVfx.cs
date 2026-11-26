@@ -32,9 +32,11 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
     [SerializeField] private ParticleSystem _hitPrefab;        // 섬광과 핏빛 파편
     [SerializeField] private float _finishScale = 1.8f; // 일괄 절단 때 타격 연출을 키우는 배율
 
-    // 맞은 적 위의 직선 슬래시와 금속 불꽃. 화면에서 돌진 방향을 따라 그어지도록 파티클 회전을 정해 재생한다
+    // 맞은 적 위의 직선 슬래시와 금속 불꽃. 돌진 방향을 화면에 투영한 각도를 기준으로 두 줄을 X자로 엇갈려 긋는다
     [SerializeField] private ParticleSystem _hitSlashVfx;
-    [SerializeField] private float _hitSlashAngleJitter = 12f; // 매번 같은 각도가 되지 않게 흔드는 범위 (도)
+    [SerializeField] private float _hitSlashCrossAngle = 35f;     // X자의 두 줄이 기준 각도에서 각각 벌어지는 각도 (도)
+    [SerializeField] private float _hitSlashSecondDelay = 0.06f;  // 두 번째 줄이 첫 줄보다 늦게 그어지는 시간 (초)
+    [SerializeField] private float _hitSlashAngleJitter = 8f;     // 매번 같은 각도가 되지 않게 흔드는 범위 (도)
     [SerializeField] private float _hitSlashCameraOffset = 0.7f; // 맞은 적의 몸에 가려지지 않게 카메라 쪽으로 당겨 그리는 거리
 
     // 상수
@@ -256,7 +258,8 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
         }
     }
 
-    // 직선 슬래시는 카메라를 향한 판이라, 회전값이 곧 화면 위 각도다. 돌진 방향을 화면에 투영한 각도로 긋는다
+    // 직선 슬래시는 카메라를 향한 판이라, 회전값이 곧 화면 위 각도다.
+    // 돌진 방향을 화면에 투영한 각도를 기준으로 +/- 엇갈린 두 줄을 시간차를 두고 그어 X자로 벤 느낌을 낸다
     private void PlayHitSlash(Vector3 hitPoint, Vector3 direction, float scale)
     {
         if (_hitSlashVfx == null) return;
@@ -265,27 +268,41 @@ public class PlayerDualBladeSkillVfx : MonoBehaviour
         Camera mainCamera = Camera.main;
         if (mainCamera != null) position += (mainCamera.transform.position - hitPoint).normalized * _hitSlashCameraOffset;
 
+        float baseAngle = GetSlashScreenAngle(hitPoint, direction);
+        SpawnHitSlash(position, scale, baseAngle + _hitSlashCrossAngle, 0f);
+        SpawnHitSlash(position, scale, baseAngle - _hitSlashCrossAngle, _hitSlashSecondDelay);
+    }
+
+    private void SpawnHitSlash(Vector3 position, float scale, float angle, float delay)
+    {
         ParticleSystem slash = Instantiate(_hitSlashVfx, position, Quaternion.identity);
         slash.transform.localScale = Vector3.one * scale;
 
         ParticleSystem.MainModule main = slash.main;
-        main.startRotation = GetSlashScreenAngle(hitPoint, direction) * Mathf.Deg2Rad;
+        main.startRotation = (angle + Random.Range(-_hitSlashAngleJitter, _hitSlashAngleJitter)) * Mathf.Deg2Rad;
+
+        // 슬래시와 금속 불꽃을 함께 늦춘다
+        foreach (ParticleSystem system in slash.GetComponentsInChildren<ParticleSystem>())
+        {
+            ParticleSystem.MainModule systemMain = system.main;
+            systemMain.startDelay = delay;
+        }
+
         slash.Play(true);
     }
 
     // 월드 방향을 화면에 투영한 각도(도). 화면 각도는 반시계 방향이 양수지만 파티클 회전은 시계 방향이 양수라 부호를 뒤집는다
-    private float GetSlashScreenAngle(Vector3 hitPoint, Vector3 direction)
+    private static float GetSlashScreenAngle(Vector3 hitPoint, Vector3 direction)
     {
-        float jitter = Random.Range(-_hitSlashAngleJitter, _hitSlashAngleJitter);
         Camera mainCamera = Camera.main;
-        if (mainCamera == null || direction.sqrMagnitude <= Mathf.Epsilon) return jitter;
+        if (mainCamera == null || direction.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
         Vector2 from = mainCamera.WorldToScreenPoint(hitPoint);
         Vector2 to = mainCamera.WorldToScreenPoint(hitPoint + direction.normalized);
         Vector2 onScreen = to - from;
-        if (onScreen.sqrMagnitude <= Mathf.Epsilon) return jitter;
+        if (onScreen.sqrMagnitude <= Mathf.Epsilon) return 0f;
 
-        return (-Mathf.Atan2(onScreen.y, onScreen.x) * Mathf.Rad2Deg) + jitter;
+        return -Mathf.Atan2(onScreen.y, onScreen.x) * Mathf.Rad2Deg;
     }
 
     private void SpawnAfterimage()

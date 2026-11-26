@@ -920,7 +920,10 @@ MonoBehaviour:
   _hitPrefab: {fileID: 3341055791788992410, guid: 9818a1f960252af439b6a92cbd589310, type: 3}
   _finishScale: 1.8
   _hitSlashVfx: {fileID: 8609872823918212064, guid: 7aec6b929ac93fa4ba0ea852d9e0ea2a, type: 3}
-  _hitSlashAngleJitter: 12
+  _hitSlashCrossAngle: 35
+  _hitSlashSecondDelay: 0.06
+  _hitSlashAngleJitter: 8
+  _hitSlashCameraOffset: 0.7
 --- !u!114 &7469406125980391558
 MonoBehaviour:
   m_ObjectHideFlags: 0

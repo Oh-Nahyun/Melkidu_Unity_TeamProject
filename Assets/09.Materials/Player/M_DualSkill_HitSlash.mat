@@ -25,14 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CoreWidth: 0.15
-    - _GlowWidth: 0.26
-    - _SmokeAmount: 1
+    - _CoreWidth: 0.14
+    - _GlowWidth: 0.09
+    - _OuterWidthScale: 1.5
+    - _SmokeAmount: 0.5
     - _SmokeScale: 9
     - _TaperPower: 1
     m_Colors:
-    - _CoreColor: {r: 3.2, g: 0.3, b: 0.22, a: 1}
-    - _GlowColor: {r: 1.8, g: 0.04, b: 0.05, a: 1}
-    - _OuterColor: {r: 0.5, g: 0, b: 0.02, a: 1}
+    - _CoreColor: {r: 1.55, g: 0.14, b: 0.12, a: 1}
+    - _GlowColor: {r: 0.5, g: 0.025, b: 0.05, a: 1}
+    - _OuterColor: {r: 0.2, g: 0.006, b: 0.012, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
