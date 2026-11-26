@@ -12,6 +12,9 @@ public class EliteAttackDataEditor : Editor
     // 지금 그리는 묶음이 펼쳐져 있는지. EndGroup 이 들여쓰기를 되돌릴 때 쓴다.
     private static bool _isGroupExpanded;
 
+    // 첫 판정 시간을 잰 애니메이터 상태 이름. 상태 이름을 바꾸면 다시 잰다.
+    private string _measuredStateName;
+
     private SerializedProperty _stateName;
     private SerializedProperty _shape;
     private SerializedProperty _damage;
@@ -23,6 +26,8 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _projectileRange;
     private SerializedProperty _parryable;
     private SerializedProperty _isHeavy;
+    private SerializedProperty _heavyAuraLeadTime;
+    private SerializedProperty _firstHitTime;
     private SerializedProperty _useInNormal;
     private SerializedProperty _useInRage;
     private SerializedProperty _minUseDistance;
@@ -79,6 +84,8 @@ public class EliteAttackDataEditor : Editor
         _projectileRange = serializedObject.FindProperty("_projectileRange");
         _parryable = serializedObject.FindProperty("_parryable");
         _isHeavy = serializedObject.FindProperty("_isHeavy");
+        _heavyAuraLeadTime = serializedObject.FindProperty("_heavyAuraLeadTime");
+        _firstHitTime = serializedObject.FindProperty(EliteFirstHitTimeBaker.FirstHitTimeProperty);
         _useInNormal = serializedObject.FindProperty("_useInNormal");
         _useInRage = serializedObject.FindProperty("_useInRage");
         _minUseDistance = serializedObject.FindProperty("_minUseDistance");
@@ -106,6 +113,8 @@ public class EliteAttackDataEditor : Editor
         _projectileDelay = serializedObject.FindProperty("_projectileDelay");
         _releasesSwordWave = serializedObject.FindProperty("_releasesSwordWave");
         _contactDelays = serializedObject.FindProperty("_contactDelays");
+
+        SyncFirstHitTime();
     }
 
     public override void OnInspectorGUI()
@@ -114,6 +123,11 @@ public class EliteAttackDataEditor : Editor
 
         DrawSummary();
         DrawBasic();
+        if (_measuredStateName != _stateName.stringValue)
+        {
+            SyncFirstHitTime();
+        }
+
         DrawHitArea();
         DrawParryAndAi();
         DrawProjectile();
@@ -196,6 +210,12 @@ public class EliteAttackDataEditor : Editor
         {
             Field(_parryable, "패링 가능");
             Field(_isHeavy, "강 공격");
+            if (_isHeavy.hasMultipleDifferentValues || _isHeavy.boolValue)
+            {
+                Field(_heavyAuraLeadTime, "붉은 기운 시간");
+                DrawHeavyTiming();
+            }
+
             Field(_useInNormal, "일반 상태 풀");
             Field(_useInRage, "격노 상태 풀");
             Field(_minUseDistance, "최소 사용 거리");
@@ -209,6 +229,47 @@ public class EliteAttackDataEditor : Editor
         }
 
         EndGroup();
+    }
+
+    // 붉은 기운 시간과 측정한 첫 판정 시간으로 정해지는 예고 시간을 보여 준다.
+    private void DrawHeavyTiming()
+    {
+        if (serializedObject.isEditingMultipleObjects)
+            return;
+
+        float firstHit = _firstHitTime.floatValue;
+        if (firstHit < 0f)
+        {
+            EditorGUILayout.HelpBox(
+                $"애니메이터 상태 '{_stateName.stringValue}'에서 첫 판정(AnimEvent_HitOn)을 찾지 못해 기본 예고 시간을 씁니다.",
+                MessageType.Warning);
+            return;
+        }
+
+        float lead = _heavyAuraLeadTime.floatValue;
+        float telegraph = Mathf.Max(0f, lead - firstHit);
+        string message = $"예고 {telegraph:F2}초 + 모션의 첫 판정까지 {firstHit:F2}초 = 판정 {telegraph + firstHit:F2}초 전부터 붉은 기운 (자동 계산)";
+        if (firstHit > lead)
+        {
+            message += " · 모션이 붉은 기운 시간보다 길어 예고 없이 바로 공격합니다.";
+        }
+
+        EditorGUILayout.HelpBox(message, MessageType.Info);
+    }
+
+    // 공격 하나를 열 때 애니메이터에서 첫 판정 시간을 다시 재서, 에셋 값이 다르면 바로 고친다.
+    private void SyncFirstHitTime()
+    {
+        if (serializedObject.isEditingMultipleObjects)
+            return;
+
+        _measuredStateName = _stateName.stringValue;
+        float measured = EliteFirstHitTimeBaker.Measure(_measuredStateName);
+        if (Mathf.Abs(_firstHitTime.floatValue - measured) < EliteFirstHitTimeBaker.SaveTolerance)
+            return;
+
+        _firstHitTime.floatValue = measured;
+        serializedObject.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private void DrawProjectile()

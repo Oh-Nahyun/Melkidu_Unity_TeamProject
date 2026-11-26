@@ -41,6 +41,12 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("강 공격(빨간 예고). 대시 무적으로 피할 수 없고, 플레이어의 패링 버퍼(미리 누른 패링)가 기본으로 적용되지 않는다.")]
     [SerializeField] private bool _isHeavy;
 
+    [Tooltip("강 공격의 붉은 기운(EliteHeavyAura)을 첫 판정(AnimEvent_HitOn)보다 몇 초 먼저 두를지. 예고 시간이 이에 맞게 자동으로 정해지고, 격노 배율을 받지 않는다.")]
+    [SerializeField, Min(0f)] private float _heavyAuraLeadTime = 1.5f;
+
+    [Tooltip("공격 모션 시작부터 첫 판정(AnimEvent_HitOn)까지의 시간(초). 에디터가 애니메이터에서 자동으로 측정해 채우므로 직접 고치지 않는다. 음수면 아직 측정하지 못한 것이다.")]
+    [SerializeField] private float _firstHitTime = -1f;
+
     [Tooltip("일반 상태 공격 풀에 넣을지. 체크한 공격 중에서 거리에 맞는 것을 무작위로 고른다.")]
     [SerializeField] private bool _useInNormal = true;
 
@@ -142,6 +148,21 @@ public class EliteAttackData : ScriptableObject
     public float ProjectileRange => _projectileRange;
     public bool Parryable => _parryable;
     public bool IsHeavy => _isHeavy;
+    public float HeavyAuraLeadTime => _heavyAuraLeadTime;
+    public float FirstHitTime => _firstHitTime;
+
+    // 강 공격은 예고 시간 + 모션의 첫 판정까지 시간이 붉은 기운 시간과 같아지도록 예고 시간을 정한다. 측정값이 없으면 false.
+    public bool TryGetHeavyTelegraphDuration(out float duration)
+    {
+        duration = 0f;
+        if (!_isHeavy || _firstHitTime < 0f)
+        {
+            return false;
+        }
+
+        duration = Mathf.Max(0f, _heavyAuraLeadTime - _firstHitTime);
+        return true;
+    }
     public KnockbackType Knockback => _knockback;
 
     // 강 공격이거나 패링할 수 없는 공격이면 빨간 예고다.
