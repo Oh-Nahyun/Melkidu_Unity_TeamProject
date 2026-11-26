@@ -28,6 +28,12 @@ public static class EliteVfx
 
         GameObject instance = Object.Instantiate(prefab, position, rotation);
 
+        // 손·무기 끝에서 모이는 시전 효과는 기준점을 따라가게 한다.
+        if (data != null && instance.TryGetComponent(out EliteVfxFollowSource follow))
+        {
+            follow.Follow(data);
+        }
+
         // 기준 반지름이 적힌 효과는 공격 반지름에 맞춰 키운다. data.Radius 에는 효과 크기 배율이 이미 곱해져 있다.
         if (instance.TryGetComponent(out EliteVfxRadiusScale radiusScale) && data != null && data.Radius > 0f)
         {

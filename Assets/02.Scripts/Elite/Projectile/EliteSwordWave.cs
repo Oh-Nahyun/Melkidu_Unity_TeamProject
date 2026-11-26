@@ -254,6 +254,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
         PlayHitSound();
         ReleaseVisual(true);
+        EliteVfxTrailRelease.ReleaseFrom(gameObject);
         gameObject.SetActive(false);
         Destroy(gameObject);
     }
@@ -299,6 +300,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
         PlayHitSound();
         ReleaseVisual(isImpact);
+        EliteVfxTrailRelease.ReleaseFrom(gameObject);
         Destroy(gameObject);
     }
 
