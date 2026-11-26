@@ -129,6 +129,15 @@ public class EliteAttackData : ScriptableObject
     [Tooltip("판정이 열린 뒤(AnimEvent_HitOn) 몇 초 뒤에 투사체(검기)를 날릴지. 무기가 정면을 지나는 순간에 맞출 때 쓴다. 그 사이 패링되거나 공격이 끊기면 날리지 않는다. 판정이 닫히기(AnimEvent_HitOff) 전으로 잡는다.")]
     [SerializeField, Min(0f)] private float _projectileDelay;
 
+    [Tooltip("투사체가 사거리 끝에 닿을 때의 크기 배율. 날아간 거리에 따라 1에서 이 값까지 커지며, 외형·피격 범위·폭발 효과가 함께 커진다. 1이면 커지지 않는다.")]
+    [SerializeField, Min(1f)] private float _projectileEndScale = 1f;
+
+    [Tooltip("투사체가 플레이어 쪽으로 도는 속도 (도/초, 수평만). 0이면 유도하지 않는다. 플레이어를 지나치면 더 돌지 않는다.")]
+    [SerializeField, Min(0f)] private float _projectileHomingSpeed;
+
+    [Tooltip("투사체가 유도로 틀 수 있는 최대 각도 (도). 처음 방향에서 이보다 더 돌지 않아 크게 옆으로 돌면 피할 수 있다.")]
+    [SerializeField, Range(0f, 180f)] private float _projectileHomingMaxAngle = 30f;
+
     // 패링 전조
     [Tooltip("낫 궤적 공격에서 타격마다 '맞는 순간'이 판정 시작(AnimEvent_HitOn)보다 몇 초 뒤인지 (클립 기준 초, 콤보는 타격 순서대로). 낫 끝이 정면을 지나는 순간으로 잡는다. 낫 끝 번쩍임이 이 순간 직전에 켜져 이 순간에 꺼진다. 비우면 판정 시작 순간이다. 범위 공격은 판정 끝(피해가 들어가는 순간)을, 투사체는 투사체가 닿는 순간을 쓰므로 비워 둔다.")]
     [NonReorderable]
@@ -203,6 +212,9 @@ public class EliteAttackData : ScriptableObject
     public bool ReleasesSwordWave => _shape == EliteAttack.AttackShape.WeaponTrace && _releasesSwordWave;
     public float ProjectileDelay => _projectileDelay;
     public EliteComboTrackingSettings Tracking => _tracking;
+    public float ProjectileEndScale => _projectileEndScale;
+    public float ProjectileHomingSpeed => _projectileHomingSpeed;
+    public float ProjectileHomingMaxAngle => _projectileHomingMaxAngle;
 
     // 타격 하나가 플레이어에게 맞는 순간 (클립 기준 초). 낫 끝 패링 전조(번쩍임)를 이 순간에 맞춘다.
     // 범위 공격은 피해가 들어가는 판정 끝, 낫 궤적은 판정 시작 + ContactDelay. 투사체는 투사체가 직접 번쩍이므로 false.

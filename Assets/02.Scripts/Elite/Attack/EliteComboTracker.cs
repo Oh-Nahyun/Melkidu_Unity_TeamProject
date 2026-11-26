@@ -42,6 +42,9 @@ public class EliteComboTracker
     private Vector3 _targetVelocity;
     private Vector3 _lastTargetPosition;
 
+    // 이번 공격의 추적 대상. 추적하지 않는 공격이면 null. 투사체 유도도 이 대상을 쫓는다.
+    public Transform Target => _target;
+
     // 기즈모로 보여 줄 마지막 투사체 조준 지점
     public bool HasAimPoint { get; private set; }
     public Vector3 LastAimPoint { get; private set; }

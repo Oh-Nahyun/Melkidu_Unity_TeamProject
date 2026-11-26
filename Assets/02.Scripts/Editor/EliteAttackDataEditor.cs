@@ -57,6 +57,9 @@ public class EliteAttackDataEditor : Editor
     private SerializedProperty _releasesSwordWave;
     private SerializedProperty _contactDelays;
     private SerializedProperty _tracking;
+    private SerializedProperty _projectileEndScale;
+    private SerializedProperty _projectileHomingSpeed;
+    private SerializedProperty _projectileHomingMaxAngle;
 
     private bool IsShapeMixed => _shape.hasMultipleDifferentValues;
     private EliteAttack.AttackShape Shape => (EliteAttack.AttackShape)_shape.intValue;
@@ -117,6 +120,9 @@ public class EliteAttackDataEditor : Editor
         _releasesSwordWave = serializedObject.FindProperty("_releasesSwordWave");
         _contactDelays = serializedObject.FindProperty("_contactDelays");
         _tracking = serializedObject.FindProperty("_tracking");
+        _projectileEndScale = serializedObject.FindProperty("_projectileEndScale");
+        _projectileHomingSpeed = serializedObject.FindProperty("_projectileHomingSpeed");
+        _projectileHomingMaxAngle = serializedObject.FindProperty("_projectileHomingMaxAngle");
 
         SyncFirstHitTime();
     }
@@ -298,6 +304,14 @@ public class EliteAttackDataEditor : Editor
                 Field(_projectilePierce, "관통");
                 Field(_projectileVisual, "외형 프리팹");
                 Field(_projectileHitVfx, "명중 효과");
+                Field(_projectileEndScale, "도착 크기 배율");
+                Field(_projectileHomingSpeed, "유도 속도 (도/초)");
+
+                if (_projectileHomingSpeed.hasMultipleDifferentValues || _projectileHomingSpeed.floatValue > 0f)
+                {
+                    Field(_projectileHomingMaxAngle, "최대 유도 각도");
+                    EditorGUILayout.HelpBox("유도는 공격 중 추적(추적 켜기)이 켜진 공격에서만 플레이어를 쫓습니다.", MessageType.Info);
+                }
 
                 // 땅 속성 효과가 없으면 효과 묶음이 접히므로, 투사체에도 쓰이는 두 값은 여기서 보여 준다.
                 if (!HasElementVfx)

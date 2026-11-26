@@ -52,7 +52,7 @@ public class EliteAttackEffects
         {
             Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(_owner, attack, sizeScale);
             Vector3 forward = _tracker.GetProjectileDirection(attack, origin, _owner.forward);
-            _rig.SpawnSwordWave(attack, origin, Quaternion.LookRotation(forward), _targetMask, sharedDamaged);
+            _rig.SpawnSwordWave(attack, origin, Quaternion.LookRotation(forward), _targetMask, sharedDamaged, _tracker.Target);
             return;
         }
 
@@ -61,7 +61,7 @@ public class EliteAttackEffects
         Quaternion rotation = direction.sqrMagnitude > MinDirectionSqr
             ? Quaternion.LookRotation(direction)
             : _owner.rotation;
-        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask, sharedDamaged);
+        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask, sharedDamaged, _tracker.Target);
     }
 
     // 손·무기 끝 효과는 Transform 을 넘겨 시전 효과가 손·무기를 따라 움직이게 한다.

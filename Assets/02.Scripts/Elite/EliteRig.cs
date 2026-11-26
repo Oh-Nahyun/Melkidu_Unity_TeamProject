@@ -149,12 +149,13 @@ public class EliteRig : MonoBehaviour
         Vector3 position,
         Quaternion rotation,
         LayerMask targetMask,
-        List<IDamageable> sharedDamaged = null
+        List<IDamageable> sharedDamaged = null,
+        Transform homingTarget = null
     )
     {
         ParticleSystem warningVfx = WeaponGlow != null ? WeaponGlow.GlintPrefab : null;
         var wave = EliteSwordWave.Spawn(
-            attack, position, rotation, targetMask, SizeScale, Parryable, warningVfx, sharedDamaged);
+            attack, position, rotation, targetMask, SizeScale, Parryable, warningVfx, sharedDamaged, homingTarget);
 
         if (wave == null)
         {
