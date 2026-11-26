@@ -87,6 +87,43 @@ public class EliteAttackSelector
         return true;
     }
 
+    // 예고 없이 근접 공격 하나를 바로 시작한다(도약 착지 직후). 강 공격은 붉은 기운을 미리 둘러야 해서 고르지 않는다.
+    // 근접 공격: 공격 풀에 있고, 최소 사용 거리가 0이며, 최대 사용 거리가 meleeMaxDistance 이하인 공격.
+    public bool TryStartImmediateMelee(Transform target, bool isRaging, float meleeMaxDistance)
+    {
+        _candidates.Clear();
+        int count = _rig.Attack != null ? _rig.Attack.AttackCount : 0;
+        for (int i = 0; i < count; i++)
+        {
+            EliteAttackData attack = _rig.Attack.GetAttack(i);
+            if (IsInPool(attack, isRaging) && !attack.IsHeavy
+                && attack.MinUseDistance <= 0f && attack.MaxUseDistance <= meleeMaxDistance)
+            {
+                _candidates.Add(i);
+            }
+        }
+
+        if (_candidates.Count == 0)
+            return false;
+
+        _telegraphIndex = _candidates[Random.Range(0, _candidates.Count)];
+        _lastAttackIndex = _telegraphIndex;
+        _telegraphAttack = _rig.Attack.GetAttack(_telegraphIndex);
+
+        if (target != null)
+        {
+            _rig.Motor.SnapFacePosition(target.position);
+        }
+
+        if (_rig.Sound != null)
+        {
+            _rig.Sound.PlayAttackWarning(_telegraphAttack);
+        }
+
+        StartAttack(target, isRaging);
+        return true;
+    }
+
     public bool IsTelegraphCompleted()
     {
         return Time.time - _telegraphEnterTime >= _telegraphDurationCurrent;
