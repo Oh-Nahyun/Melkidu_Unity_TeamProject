@@ -166,14 +166,9 @@ public class EliteAttackShowcase : MonoBehaviour
         }
     }
 
-    // 격노 공격은 격노 모습으로 보여준다. 표효 없이 바로 세트4 색과 오라를 켠다.
+    // 격노 공격은 격노 모습으로 보여준다. 표효 없이 바로 오라를 켠다.
     private void ShowRageVisual()
     {
-        if (_rig.MaterialSwapper != null)
-        {
-            _rig.MaterialSwapper.CompleteSet4Transition();
-        }
-
         if (_rig.RageAura != null)
         {
             _rig.RageAura.Play();

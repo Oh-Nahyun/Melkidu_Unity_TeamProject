@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack11
   _shape: 5
-  _damage: 30
+  _damage: 40
   _distance: 1.8
   _radius: 1.6
   _height: 1.1
   _fanAngle: 70
-  _projectileSpeed: 18
+  _projectileSpeed: 25
   _projectileRange: 18
+  _areaScale: 1
   _parryable: 1
   _isHeavy: 0
   _heavyAuraLeadTime: 1.5
@@ -54,3 +55,13 @@ MonoBehaviour:
   - 0.24
   - 0.2
   _releasesSwordWave: 1
+  _tracking:
+    _enabled: 1
+    _turnSpeed: 240
+    _maxTurnPerHit: 45
+    _lungeDistances: []
+    _keepDistance: 1.6
+    _lungeDuration: 0.25
+    _aimProjectile: 1
+    _leadRatio: 1
+    _maxAimAngle: 25

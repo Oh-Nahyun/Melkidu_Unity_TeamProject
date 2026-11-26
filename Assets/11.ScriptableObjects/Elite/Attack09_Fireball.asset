@@ -14,41 +14,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: Attack9
   _shape: 3
-  _damage: 40
-  _distance: 1
-  _radius: 0.5
-  _height: 1.1
+  _damage: 50
+  _distance: 0.6
+  _radius: 0.8
+  _height: 0.3
   _fanAngle: 70
-  _projectileSpeed: 18
-  _projectileRange: 12
+  _projectileSpeed: 25
+  _projectileRange: 10
+  _areaScale: 1
   _parryable: 1
   _isHeavy: 0
   _heavyAuraLeadTime: 1.5
-  _firstHitTime: 1.3000001
+  _firstHitTime: 0.9615385
   _useInNormal: 0
   _useInRage: 1
   _minUseDistance: 2
-  _maxUseDistance: 10
+  _maxUseDistance: 8
   _knockback: 0
   _finisher: {fileID: 0}
   _finisherDelay: 0
-  _swingCue: {fileID: 11400000, guid: 2a44196d43a77544e9632797e0b3806d, type: 2}
+  _swingCue: {fileID: 11400000, guid: 85f1b53eb575c7649b35224dc5abc911, type: 2}
   _impactCue: {fileID: 0}
   _projectileFlyCue: {fileID: 11400000, guid: 6b5f8881d0d7147419b32cdb68f7bc16, type: 2}
   _projectileHitCue: {fileID: 11400000, guid: 446ccad790ec3bf498a5e528e5d63431, type: 2}
-  _cameraShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+  _cameraShake: {fileID: 0}
   _cameraShakeStrength: 1
-  _elementVfx: {fileID: 0}
-  _vfxSource: 3
-  _vfxDuration: 1
-  _vfxLeadTime: 0
+  _elementVfx: {fileID: 578993083848054595, guid: 347e54832d090594ebac06c425a1ff5f, type: 3}
+  _vfxSource: 2
+  _vfxDuration: 1.6
+  _vfxLeadTime: 0.6
   _overrideVfxColor: 0
-  _vfxColor: {r: 0.08720152, g: 0.07441794, b: 0.2943396, a: 1}
+  _vfxColor: {r: 1, g: 1, b: 1, a: 1}
   _vfxRadiusMultiplier: 1
   _vfxScale: 1
-  _projectileVisual: {fileID: 9199753127213037605, guid: ff0cc91009bf81a498308abd43c3abf1, type: 3}
-  _projectileHitVfx: {fileID: 7017468621147072957, guid: 6785b9125266b274bab863ab5822eb66, type: 3}
+  _projectileVisual: {fileID: 5181808817833443617, guid: dcfe97b36b4e8b445abc84df1dc03ebe, type: 3}
+  _projectileHitVfx: {fileID: 6571122187403627331, guid: f560fb17eb0eaa74baa8b4d0b81a21d2, type: 3}
   _projectilePierce: 0
   _projectileDelay: 0
+  _projectileEndScale: 1.6
+  _projectileHomingSpeed: 60
+  _projectileHomingMaxAngle: 30
   _contactDelays: []
   _releasesSwordWave: 0
+  _tracking:
+    _enabled: 1
+    _turnSpeed: 240
+    _maxTurnPerHit: 45
+    _lungeDistances: []
+    _keepDistance: 1.6
+    _lungeDuration: 0.25
+    _aimProjectile: 1
+    _leadRatio: 1
+    _maxAimAngle: 25

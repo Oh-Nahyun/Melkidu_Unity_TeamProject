@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 그로기 모션과 격노 전환. 그로기 종료 → 표효(무적, 색 전환) → 격노 유지 → 일정 시간 뒤 해제.
+// 그로기 모션과 격노 전환. 그로기 종료 → 표효(무적) → 격노 유지 → 일정 시간 뒤 해제.
 // 격노 컷신(카메라 이동 · 레터박스, EliteRageCinematic)은 연결을 끊어 나오지 않는다. 다시 쓰려면 EnterRage의 주석을 참고한다.
 public class EliteRageController
 {
@@ -91,11 +91,6 @@ public class EliteRageController
         _rageEnterTime = Time.time;
 
         _rig.CancelEffects();
-
-        if (_rig.MaterialSwapper != null)
-        {
-            _rig.MaterialSwapper.BeginSet4Transition();
-        }
 
         if (_rig.Sound != null)
         {
@@ -247,11 +242,6 @@ public class EliteRageController
 
     private void SetRoarProgress(float progress)
     {
-        if (_rig.MaterialSwapper != null)
-        {
-            _rig.MaterialSwapper.SetSet4Blend(progress);
-        }
-
         if (_rig.RageAura != null)
         {
             _rig.RageAura.SetAppear(progress);
@@ -263,11 +253,6 @@ public class EliteRageController
         _isRoaring = false;
         _rageEndTime = Time.time + _rageDuration;
         _rig.SetInvulnerable(false);
-
-        if (_rig.MaterialSwapper != null)
-        {
-            _rig.MaterialSwapper.CompleteSet4Transition();
-        }
 
         // 표효 모션을 못 찾았을 때도 오라가 다 자란 모습으로 끝나게 한다.
         if (_rig.RageAura != null)
@@ -313,11 +298,6 @@ public class EliteRageController
     {
         _isRaging = false;
         _rig.Motor.SetSpeedMultiplier(1f);
-
-        if (_rig.MaterialSwapper != null)
-        {
-            _rig.MaterialSwapper.BeginSet1Transition();
-        }
 
         if (_rig.Sound != null)
         {

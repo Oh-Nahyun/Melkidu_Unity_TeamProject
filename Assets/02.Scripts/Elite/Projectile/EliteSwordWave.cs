@@ -24,6 +24,12 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
     private const int MaxHits = 8;
 
+    // 외형 크기는 이만큼(배율) 커질 때마다 한 번에 키운다. 매 프레임 조금씩 곱하지 않기 위해서다.
+    private const float GrowthApplyStep = 1.01f;
+
+    // 이보다 짧은 방향은 무시한다 (제곱 길이).
+    private const float MinDirectionSqr = 0.0001f;
+
     private readonly Collider[] _hits = new Collider[MaxHits];
 
     // 대상에 닿아 한 프레임 보류한 피해.
@@ -67,6 +73,18 @@ public class EliteSwordWave : MonoBehaviour, IParryable
     private float _sizeScale = 1f;
     private float _traveled;
 
+    // 날아가며 커지기. _growth 는 지금 크기 배율이고, 외형에는 _visualGrowth 까지 적용해 두었다.
+    private float _baseRadius;
+    private float _endScale = 1f;
+    private float _growth = 1f;
+    private float _visualGrowth = 1f;
+    private GameObject _growingVisual;
+
+    // 플레이어 쪽으로 살짝 유도. 남은 각도를 다 쓰거나 대상을 지나치면 더 돌지 않는다.
+    private Transform _homingTarget;
+    private float _homingSpeed;
+    private float _homingBudget;
+
     public event Action<EliteSwordWave> Destroyed;
 
     // 맞는 순간(대상에 닿아 피해를 보류한 한 프레임)에만 패링할 수 있다.
@@ -80,6 +98,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
     // 검기는 엘리트의 자식이 아니라서 sizeScale 을 폭·사거리·속도·외형에 직접 곱한다.
     // sharedDamaged 를 넘기면 그 목록에 든 대상은 맞히지 않고, 맞힌 대상을 그 목록에 더한다.
+    // homingTarget 을 넘기면 공격 데이터의 유도 설정대로 그 대상 쪽으로 살짝 돈다.
     public static EliteSwordWave Spawn(
         EliteAttackData attack,
         Vector3 position,
@@ -88,7 +107,8 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         float sizeScale,
         EliteParryable owner,
         ParticleSystem warningVfx,
-        List<IDamageable> sharedDamaged = null
+        List<IDamageable> sharedDamaged = null,
+        Transform homingTarget = null
     )
     {
         if (attack == null)
@@ -102,7 +122,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
 
         EliteSwordWave wave = waveObject.AddComponent<EliteSwordWave>();
         wave._warningVfx = warningVfx;
-        wave.Initialize(attack, targetMask, sizeScale, owner, sharedDamaged);
+        wave.Initialize(attack, targetMask, sizeScale, owner, sharedDamaged, homingTarget);
 
         return wave;
     }
@@ -112,7 +132,8 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         LayerMask targetMask,
         float sizeScale,
         EliteParryable owner,
-        List<IDamageable> sharedDamaged
+        List<IDamageable> sharedDamaged,
+        Transform homingTarget
     )
     {
         _attack = attack;
@@ -125,6 +146,11 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         _speed = Mathf.Max(1f, attack.ProjectileSpeed) * sizeScale;
         _range = Mathf.Max(0.5f, attack.ProjectileRange) * sizeScale;
         _radius = Mathf.Max(0.1f, attack.Radius) * sizeScale;
+        _baseRadius = _radius;
+        _endScale = attack.ProjectileEndScale;
+        _homingTarget = homingTarget;
+        _homingSpeed = attack.ProjectileHomingSpeed;
+        _homingBudget = homingTarget != null ? attack.ProjectileHomingMaxAngle : 0f;
         _targetMask = targetMask;
         _obstacleMask = (1 << Layers.Ground) | (1 << Layers.Environment);
         _direction = transform.forward;
@@ -179,11 +205,14 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             }
         }
 
+        Home();
+
         float step = _speed * Time.deltaTime;
         Vector3 previous = transform.position;
 
         transform.position += _direction * step;
         _traveled += step;
+        Grow();
 
         if (Physics.Linecast(previous, transform.position, _obstacleMask, QueryTriggerInteraction.Ignore))
         {
@@ -229,6 +258,7 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         }
 
         EliteVfx.ApplyScale(visual, _vfxScale);
+        _growingVisual = visual;
 
         // 꺼진 채로 저장된 프리팹이라 켜지 않으면 외형 없이 판정만 날아간다.
         EliteVfx.Activate(visual);
@@ -249,11 +279,12 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         if (_slashVisual == null)
         {
             EliteVfx.SpawnParticle(
-                _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+                _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale * _growth);
         }
 
         PlayHitSound();
         ReleaseVisual(true);
+        EliteVfxTrailRelease.ReleaseFrom(gameObject);
         gameObject.SetActive(false);
         Destroy(gameObject);
     }
@@ -296,9 +327,10 @@ public class EliteSwordWave : MonoBehaviour, IParryable
     private void Finish(bool isImpact)
     {
         EliteVfx.SpawnParticle(
-            _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale);
+            _hitVfx, transform.position, Quaternion.LookRotation(-_direction), HitVfxLifetime, _vfxScale * _growth);
         PlayHitSound();
         ReleaseVisual(isImpact);
+        EliteVfxTrailRelease.ReleaseFrom(gameObject);
         Destroy(gameObject);
     }
 
@@ -344,7 +376,8 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             var info = new DamageInfo(
                 _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable);
 
-            if (!_isParryable)
+            // 소품처럼 패링할 수 없는 대상은 보류하지 않고 바로 부순다.
+            if (!_isParryable || !EliteAttackHitbox.IsParryTarget(damageable))
             {
                 damageable.TakeDamage(info);
                 deliveredNow = true;
@@ -376,6 +409,55 @@ public class EliteSwordWave : MonoBehaviour, IParryable
         _pendingInfos.Clear();
     }
 
+    // 수평 방향만 대상 쪽으로 돈다. 대상을 지나쳤으면(대상이 뒤에 있으면) 남은 각도를 버린다.
+    private void Home()
+    {
+        if (_homingTarget == null || _homingBudget <= 0f || _homingSpeed <= 0f)
+        {
+            return;
+        }
+
+        Vector3 toTarget = _homingTarget.position - transform.position;
+        toTarget.y = 0f;
+        Vector3 flat = _direction;
+        flat.y = 0f;
+        if (toTarget.sqrMagnitude < MinDirectionSqr || flat.sqrMagnitude < MinDirectionSqr)
+        {
+            return;
+        }
+
+        if (Vector3.Dot(flat, toTarget) <= 0f)
+        {
+            _homingBudget = 0f;
+            return;
+        }
+
+        float maxStep = Mathf.Min(_homingSpeed * Time.deltaTime, _homingBudget);
+        float step = Mathf.Clamp(Vector3.SignedAngle(flat, toTarget, Vector3.up), -maxStep, maxStep);
+        var turn = Quaternion.AngleAxis(step, Vector3.up);
+        _direction = turn * _direction;
+        transform.rotation = turn * transform.rotation;
+        _homingBudget -= Mathf.Abs(step);
+    }
+
+    // 날아간 거리에 따라 피격 범위와 외형을 키운다. 초승달 검기·기본 검기 외형은 판정 폭에 맞춰 스스로 크기를 정하므로 외형은 키우지 않는다.
+    private void Grow()
+    {
+        if (_endScale <= 1f)
+        {
+            return;
+        }
+
+        _growth = Mathf.Lerp(1f, _endScale, Mathf.Clamp01(_traveled / _range));
+        _radius = _baseRadius * _growth;
+
+        if (_growingVisual != null && _growth / _visualGrowth >= GrowthApplyStep)
+        {
+            EliteVfx.ApplyScale(_growingVisual, _growth / _visualGrowth);
+            _visualGrowth = _growth;
+        }
+    }
+
     // 날아가는 앞쪽에서 대상에 닿기까지 남은 시간이 WarningLeadTime 이하가 되면 한 번 번쩍인다. 번쩍임은 닿는 순간에 끝난다.
     private void TryWarn()
     {
@@ -384,9 +466,11 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             return;
         }
 
+        // 패링 예고는 플레이어에게만 띄운다. 앞에 소품이 있어도 번쩍이지 않는다.
         float lookAhead = _speed * WarningLeadTime;
+        int parryTargetMask = _targetMask & (1 << Layers.Player);
         if (!Physics.SphereCast(
-                transform.position, _radius, _direction, out RaycastHit hit, lookAhead, _targetMask,
+                transform.position, _radius, _direction, out RaycastHit hit, lookAhead, parryTargetMask,
                 QueryTriggerInteraction.Ignore))
         {
             return;

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using PixPlays.ElementalVFX;
 using UnityEngine;
 
 // 공격의 투사체와 땅 속성 효과를 띄운다. 효과 기준점(왼손, 무기 끝)도 여기서 고른다.
@@ -12,14 +11,14 @@ public class EliteAttackEffects
     private readonly Transform _leftHandAnchor;
     private readonly Transform _weaponTipAnchor;
     private readonly LayerMask _targetMask;
-
-    private BaseVfx _activeVfx;
+    private readonly EliteComboTracker _tracker;
 
     public EliteAttackEffects(
         EliteRig rig,
         Transform leftHandAnchor,
         Transform weaponTipAnchor,
-        LayerMask targetMask
+        LayerMask targetMask,
+        EliteComboTracker tracker
     )
     {
         _rig = rig;
@@ -27,6 +26,7 @@ public class EliteAttackEffects
         _leftHandAnchor = leftHandAnchor;
         _weaponTipAnchor = weaponTipAnchor;
         _targetMask = targetMask;
+        _tracker = tracker;
     }
 
     // 지면에서 시작하는 효과이거나 기준점이 비어 있으면 null.
@@ -51,18 +51,20 @@ public class EliteAttackEffects
         if (anchor == null)
         {
             Vector3 origin = EliteAttackHitbox.GetProjectileOrigin(_owner, attack, sizeScale);
-            _rig.SpawnSwordWave(attack, origin, _owner.rotation, _targetMask, sharedDamaged);
+            Vector3 forward = _tracker.GetProjectileDirection(attack, origin, _owner.forward);
+            _rig.SpawnSwordWave(attack, origin, Quaternion.LookRotation(forward), _targetMask, sharedDamaged, _tracker.Target);
             return;
         }
 
         Vector3 direction = EliteAttackHitbox.GetAttackEnd(_owner, attack, sizeScale) - anchor.position;
+        direction = _tracker.GetProjectileDirection(attack, anchor.position, direction);
         Quaternion rotation = direction.sqrMagnitude > MinDirectionSqr
             ? Quaternion.LookRotation(direction)
             : _owner.rotation;
-        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask, sharedDamaged);
+        _rig.SpawnSwordWave(attack, anchor.position, rotation, _targetMask, sharedDamaged, _tracker.Target);
     }
 
-    // 손·무기 끝 효과는 Transform 을 넘겨 빔이 무기를 따라 움직이게 한다.
+    // 손·무기 끝 효과는 Transform 을 넘겨 시전 효과가 손·무기를 따라 움직이게 한다.
     public void PlayElementVfx(EliteAttackData attack)
     {
         if (attack.ElementVfx == null)
@@ -76,32 +78,17 @@ public class EliteAttackEffects
 
         Transform anchor = GetAnchor(attack.VfxSource);
         Vector3 source = anchor != null ? anchor.position : GetGroundSource(attack, sizeScale);
-        Vector3 target = EliteAttackHitbox.GetAttackEnd(_owner, attack, sizeScale);
 
         // 장판형 효과는 반지름으로 크기가 정해지므로 VfxScale 을 여기서 곱한다. 나머지 효과는 EliteVfx 가 키운다.
         float radius = attack.Radius * attack.VfxRadiusMultiplier * vfxScale;
 
-        VfxData data = anchor != null
-            ? new VfxData(anchor, target, attack.VfxDuration, radius)
-            : new VfxData(source, target, attack.VfxDuration, radius);
+        EliteVfxData data = anchor != null
+            ? new EliteVfxData(anchor, radius)
+            : new EliteVfxData(source, radius);
 
         Color? colorOverride = attack.OverrideVfxColor ? attack.VfxColor : (Color?)null;
-        BaseVfx vfx = EliteVfx.Spawn(
+        EliteVfx.Spawn(
             attack.ElementVfx, source, _owner.rotation, data, attack.VfxDuration, vfxScale, colorOverride);
-        if (vfx != null)
-        {
-            _activeVfx = vfx;
-        }
-    }
-
-    public void StopActiveVfx()
-    {
-        if (_activeVfx != null)
-        {
-            _activeVfx.Stop();
-        }
-
-        _activeVfx = null;
     }
 
     private Vector3 GetGroundSource(EliteAttackData attack, float sizeScale)

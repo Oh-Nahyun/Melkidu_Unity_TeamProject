@@ -14,6 +14,7 @@ Shader "Melkidu/VFX/EliteGroundDecal"
         _Smoothness ("Smoothness", Range(0, 1)) = 0.1
         _MinUpNormal ("Min Up Normal", Range(0, 1)) = 0.55
         _HeightFade ("Height Fade", Range(0.01, 0.5)) = 0.25
+        _EdgeFade ("Edge Fade", Range(0, 0.5)) = 0
         [HideInInspector] _Reveal ("Reveal", Float) = 1
         [HideInInspector] _Alpha ("Alpha", Float) = 1
     }
@@ -69,6 +70,7 @@ Shader "Melkidu/VFX/EliteGroundDecal"
                 half _Smoothness;
                 half _MinUpNormal;
                 half _HeightFade;
+                half _EdgeFade;
                 half _Reveal;
                 half _Alpha;
             CBUFFER_END
@@ -114,12 +116,16 @@ Shader "Melkidu/VFX/EliteGroundDecal"
                 half facing = saturate((dot(surfaceNormal, decalUp) - _MinUpNormal) / (1 - _MinUpNormal));
                 half heightFade = saturate((0.5 - abs(positionOS.y)) / _HeightFade);
 
+                // 텍스처 일부만 쓰는 데칼은 상자 앞뒤·좌우 가장자리에서 잘리는 선을 흐리게 지운다. 0 이면 끈다.
+                float2 edgeDist = 0.5 - abs(positionOS.xz);
+                half edgeFade = _EdgeFade > 0 ? saturate(min(edgeDist.x, edgeDist.y) / _EdgeFade) : 1;
+
                 float2 boxUV = positionOS.xz + 0.5;
                 float2 uv = TRANSFORM_TEX(boxUV, _BaseMap);
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv) * _BaseColor;
                 half arrival = SAMPLE_TEXTURE2D(_RevealMap, sampler_RevealMap, uv).r;
                 half shown = saturate((_Reveal - arrival) / _RevealSoftness);
-                half alpha = albedo.a * shown * facing * heightFade * _Alpha;
+                half alpha = albedo.a * shown * facing * heightFade * edgeFade * _Alpha;
                 clip(alpha - 0.002h);
 
                 // 상자의 가로·세로 축을 표면에 눕혀 노멀맵을 입힌다.
