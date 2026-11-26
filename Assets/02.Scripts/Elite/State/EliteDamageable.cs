@@ -6,10 +6,7 @@ using UnityEngine;
 [RequireComponent(typeof(EliteMotor))]
 public class EliteDamageable : MonoBehaviour, IDamageable
 {
-    [Header("체력")]
     [SerializeField] private float _maxHealth = 300f;
-
-    [Header("받는 데미지 배율")]
     [Tooltip("일반 상태에서 받는 데미지 배율")]
     [Range(0f, 3f)]
     [SerializeField] private float _normalDamageTakenMultiplier = 1f;
@@ -17,9 +14,7 @@ public class EliteDamageable : MonoBehaviour, IDamageable
     [Range(0f, 3f)]
     [SerializeField] private float _rageDamageTakenMultiplier = 1.3f;
 
-    [Header("사망")]
-    [Tooltip("사망 후 변경할 레이어. Layers.Corpse")]
-    [SerializeField] private int _corpseLayer = Layers.Corpse;
+    private int _corpseLayer = Layers.Corpse;
 
     private static readonly int DeathHash = Animator.StringToHash("Death");
 

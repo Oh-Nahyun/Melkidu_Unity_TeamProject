@@ -6,16 +6,13 @@ public class EliteAttackSelector
 {
     private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
 
-    // 격노 쿨다운 배율의 하한. 0이면 나눗셈이 불가능하므로 최소값으로 보정한다.
-    private const float MinRageAttackCooldownMultiplier = 0.01f;
-
     private readonly EliteRig _rig;
-    private readonly float _attackCooldown;
+    private readonly float _normalAttackCooldown;
+    private readonly float _rageAttackCooldown;
     private readonly float _attackEntryTimeout;
     private readonly float _telegraphDuration;
     private readonly float _telegraphCancelRange;
     private readonly float _rageTelegraphMultiplier;
-    private readonly float _rageAttackCooldownMultiplier;
 
     private readonly List<int> _candidates = new List<int>();
 
@@ -38,17 +35,16 @@ public class EliteAttackSelector
         ? Mathf.Max(_telegraphCancelRange, _telegraphAttack.MaxUseDistance)
         : _telegraphCancelRange;
 
-    public EliteAttackSelector(EliteRig rig, float attackCooldown, float attackEntryTimeout,
-        float telegraphDuration, float telegraphCancelRange, float rageTelegraphMultiplier,
-        float rageAttackCooldownMultiplier)
+    public EliteAttackSelector(EliteRig rig, float normalAttackCooldown, float rageAttackCooldown, float attackEntryTimeout,
+        float telegraphDuration, float telegraphCancelRange, float rageTelegraphMultiplier)
     {
         _rig = rig;
-        _attackCooldown = attackCooldown;
+        _normalAttackCooldown = normalAttackCooldown;
+        _rageAttackCooldown = rageAttackCooldown;
         _attackEntryTimeout = attackEntryTimeout;
         _telegraphDuration = telegraphDuration;
         _telegraphCancelRange = telegraphCancelRange;
         _rageTelegraphMultiplier = rageTelegraphMultiplier;
-        _rageAttackCooldownMultiplier = Mathf.Max(MinRageAttackCooldownMultiplier, rageAttackCooldownMultiplier);
     }
 
     public bool HasUsableAttack(float distance, bool isRaging)
@@ -181,12 +177,12 @@ public class EliteAttackSelector
         return false;
     }
 
-    // 격노 중에는 배율로 나눈 쿨다운을 둔다. 배율이 클수록 다음 공격이 빨라진다.
+    // 일반·격노 상태별 쿨다운(초)을 둔다.
     public void EndAttack(bool isRaging)
     {
         _rig.EndEffects();
-        float multiplier = isRaging ? _rageAttackCooldownMultiplier : 1f;
-        _nextAttackTime = Time.time + Mathf.Max(0f, _attackCooldown) / multiplier;
+        float cooldown = isRaging ? _rageAttackCooldown : _normalAttackCooldown;
+        _nextAttackTime = Time.time + Mathf.Max(0f, cooldown);
     }
 
     public void SetCooldown(float duration)

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
@@ -31,92 +32,66 @@ public class EliteMonsterAI : MonoBehaviour
         Dodge,
         Leap,
     }
-
-    [Header("감지")]
-    [SerializeField] private float _aggroRange = 15f;
-    [SerializeField] private float _loseRange = 20f;
-    [Tooltip("플레이어를 잃었을 때 다시 찾는 주기(초).")]
-    [SerializeField] private float _targetSearchInterval = 1f;
+    private float _aggroRange = 30f;
+    private float _loseRange = 40f;
+    private float _targetSearchInterval = 1f;
+    private float _attackRange = 2.5f;
 
     [Header("공격")]
-    [Tooltip("이 거리 안에 들어오면 멈춰서 공격을 준비한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _attackRange = 2.5f;
     [Tooltip("이 각도 안에 플레이어가 들어와야 공격을 시작한다.")]
     [SerializeField] private float _facingAngle = 35f;
-    [SerializeField] private float _attackCooldown = 0.5f;
+    [Tooltip("일반 상태에서 공격이 끝난 뒤 다음 공격까지 기다리는 시간(초).")]
+    [FormerlySerializedAs("_attackCooldown")]
+    [SerializeField, Min(0f)] private float _normalAttackCooldown = 0.6f;
+    [Tooltip("격노 상태에서 공격이 끝난 뒤 다음 공격까지 기다리는 시간(초).")]
+    [SerializeField, Min(0f)] private float _rageAttackCooldown = 1.4f;
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
-
-    [Header("공격 예고")]
-    [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
-    [SerializeField] private float _telegraphDuration = 0.3f;
-    [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _telegraphCancelRange = 4f;
-    [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
-    [SerializeField] private float _rageTelegraphMultiplier = 0.75f;
-
-    [Header("패링")]
-    [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
-    [SerializeField] private float _parryRecoveryTime = 0.5f;
-
-    [Header("배회")]
-    [Tooltip("공격 사이 대기 시간(공격 쿨다운) 동안 플레이어 주변을 좌우로 도는 속도(m/s). 엘리트 크기 1 기준이며 크기 배율이 곱해진다. 0이면 배회하지 않는다.")]
-    [SerializeField] private float _strafeSpeed = 1.5f;
-    [Tooltip("남은 대기 시간이 이보다 짧으면 배회를 시작하지 않는다(초). 너무 짧게 움찔거리는 것을 막는다.")]
-    [SerializeField] private float _minStrafeTime = 0.4f;
-    [Tooltip("배회 중 플레이어와 유지할 최소 거리. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _strafeMinDistance = 1.8f;
+    private float _telegraphDuration = 0f;
+    private float _telegraphCancelRange = 6f;
+    private float _rageTelegraphMultiplier = 1f;
+    private float _parryRecoveryTime = 0f;
+    private float _strafeSpeed = 1.5f;
+    private float _minStrafeTime = 0.4f;
+    private float _strafeMinDistance = 1.8f;
+    private float _rageSpeedMultiplier = 1f;
 
     [Header("격노")]
-    [Tooltip("격노 중 이동 속도 배율")]
-    [SerializeField] private float _rageSpeedMultiplier = 1.25f;
-    [Tooltip("격노 중 공격 쿨다운 배율. 1 = 일반과 동일, 1.5 = 1.5배 빠르게, 0.5 = 0.5배 느리게.")]
-    [SerializeField] private float _rageAttackCooldownMultiplier = 1f;
-    [Tooltip("격노가 유지되는 시간")]
-    [SerializeField] private float _rageDuration = 10f;
+    [Tooltip("격노 유지 시간")]
+    [SerializeField] private float _rageDuration = 20f;
     private bool _canRageAgain = true;
 
     [Header("점프 공통")]
     [Tooltip("뒤로 회피와 도약 접근이 함께 쓰는 대기 시간(초). 둘 중 하나를 시작하면 이 시간이 지나기 전에는 다른 조건을 모두 만족해도 둘 다 하지 않는다.")]
-    [SerializeField, Min(0f)] private float _jumpCooldown = 3f;
+    [SerializeField, Min(0f)] private float _jumpCooldown = 4f;
 
     [Header("뒤로 회피")]
     [Tooltip("공격 대기 중 타격을 받을 때 뒤로 점프해 피할 확률 (0 ~ 1). 아래 조건을 모두 만족할 때만 굴린다.")]
-    [SerializeField, Range(0f, 1f)] private float _dodgeChance = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float _dodgeChance = 0.5f;
     [Tooltip("다음 공격까지 이 시간(초) 이상 남았을 때만 피한다.")]
     [SerializeField, Min(0f)] private float _dodgeMinRemainingCooldown = 0.2f;
-    [Tooltip("한 번 피한 뒤 다시 피할 수 있기까지의 시간(초).")]
-    [SerializeField, Min(0f)] private float _dodgeCooldown = 4f;
+    private float _dodgeCooldown = 4f;
     [Tooltip("뒤로 물러나는 거리 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _dodgeDistance = 3f;
+    [SerializeField, Min(0f)] private float _dodgeDistance = 6f;
     [Tooltip("회피 점프 높이 (m). 점프 모션 위에 더해진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _dodgeArcHeight = 0.6f;
+    [SerializeField, Min(0f)] private float _dodgeArcHeight = 0.2f;
+    private float _leapMinDistance = 6f;
+    private float _leapMaxDistance = 13f;
 
     [Header("도약 접근")]
-    [Tooltip("플레이어가 이 거리 이상 멀면 도약할 수 있다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _leapMinDistance = 6f;
-    [Tooltip("플레이어가 이 거리보다 멀면 도약하지 않는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _leapMaxDistance = 13f;
     [Tooltip("도약할 수 있을 때 실제로 도약할 확률 (0 ~ 1). 아래 주기마다 한 번 굴린다.")]
     [SerializeField, Range(0f, 1f)] private float _leapChance = 0.5f;
-    [Tooltip("도약 여부를 굴리는 주기(초).")]
-    [SerializeField, Min(0.01f)] private float _leapDecisionInterval = 1f;
-    [Tooltip("한 번 도약한 뒤 다시 도약할 수 있기까지의 시간(초).")]
-    [SerializeField, Min(0f)] private float _leapCooldown = 8f;
-    [Tooltip("플레이어 앞 몇 m 에 내려앉을지. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _leapLandDistance = 1.6f;
+    private float _leapDecisionInterval = 1f;
+    private float _leapCooldown = 4f;
+    private float _leapLandDistance = 1.6f;
     [Tooltip("도약 높이 (m). 점프 모션 위에 더해진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField, Min(0f)] private float _leapArcHeight = 2.5f;
+    [SerializeField, Min(0f)] private float _leapArcHeight = 1f;
     [Tooltip("착지 직후 고를 근접 공격의 최대 사용 거리. 이 이하이고 최소 사용 거리가 0인, 강 공격이 아닌 공격 중에서 고른다.")]
-    [SerializeField, Min(0f)] private float _leapMeleeMaxDistance = 3f;
+    [SerializeField, Min(0f)] private float _leapMeleeMaxDistance = 6f;
 
-    [Header("도약 모션 (anim_sword_Jump)")]
-    [Tooltip("발이 땅에서 떨어지는 순간 (정규화 시간). 이때부터 수평으로 옮긴다.")]
-    [SerializeField, Range(0f, 1f)] private float _leapTakeoffNormalizedTime = 0.24f;
-    [Tooltip("착지 순간 (정규화 시간). 이때 목표 지점에 닿는다.")]
-    [SerializeField, Range(0f, 1f)] private float _leapLandNormalizedTime = 0.59f;
-    [Tooltip("회피가 끝나 다시 움직이는 순간 (정규화 시간).")]
-    [SerializeField, Range(0f, 1f)] private float _leapExitNormalizedTime = 0.85f;
+    private float _leapTakeoffNormalizedTime = 0.24f;
+    private float _leapLandNormalizedTime = 0.59f;
+    private float _leapExitNormalizedTime = 0.85f;
 
     private EliteRig _rig;
     private EliteMotor _motor;
@@ -151,8 +126,8 @@ public class EliteMonsterAI : MonoBehaviour
 
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
-            _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
-            _rageTelegraphMultiplier, _rageAttackCooldownMultiplier);
+            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
+            _rageTelegraphMultiplier);
         _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
         _leap = new EliteLeap(_rig, _leapTakeoffNormalizedTime, _leapLandNormalizedTime, _leapExitNormalizedTime);
 
@@ -333,7 +308,7 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _rig.CancelEffects();
             _state = State.Chase;
-            _attackSelector.SetCooldown(_attackCooldown * 0.5f);
+            _attackSelector.SetCooldown((IsRaging ? _rageAttackCooldown : _normalAttackCooldown) * 0.5f);
             return;
         }
 

@@ -57,24 +57,13 @@ public class EliteAttack : MonoBehaviour
     [Header("낫 궤적 판정")]
     [Tooltip("낫 위의 궤적 기준점. 손잡이 → 자루 끝 → 날 끝 순서로 넣는다. 공격 형태가 WeaponTrace 인 공격이 쓴다.")]
     [SerializeField] private Transform[] _tracePoints = Array.Empty<Transform>();
-
-    [Tooltip("궤적 판정 두께의 절반 (m). 궤적 띠가 지나간 자리에서 좌우로 이만큼 넓게 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceRadius = 0.5f;
-
-    [Tooltip("궤적 띠의 중심점 높이 (m). 이 점에서 낫 머리 쪽으로 띠를 뻗는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _slashPivotHeight = 1.3f;
-
-    [Tooltip("궤적 띠가 낫 날 끝보다 안쪽에서 시작하는 거리 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _slashInnerInset = 0.35f;
-
+    private float _traceRadius = 0.5f;
+    private float _slashPivotHeight = 1.3f;
+    private float _slashInnerInset = 0.35f;
     [Tooltip("궤적 띠가 낫 날 끝보다 바깥으로 뻗는 거리 (m). 공격 범위와 궤적 효과가 함께 커진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
     [SerializeField] private float _slashReach = 1.3f;
-
-    [Tooltip("엘리트 발밑 기준으로 이 높이(m)보다 위로 지나가는 구간은 판정하지 않는다. 낫을 머리 위로 들어 올리는 준비 동작을 빼기 위한 값이다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceMaxHeight = 5f;
-
-    [Tooltip("발밑보다 아래로 판정을 늘리는 여유 (m). 대상이 조금 낮은 곳에 서 있어도 맞는다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _traceGroundMargin = 0.5f;
+    private float _traceMaxHeight = 5f;
+    private float _traceGroundMargin = 0.5f;
 
     [Header("공격 중 추적")]
     [Tooltip("격노 중 추적(회전 속도·타격당 회전 각도·내딛기 거리)에 곱하는 배율")]
