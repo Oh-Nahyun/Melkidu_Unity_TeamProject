@@ -69,8 +69,17 @@ public class EliteWeaponTrace
         _baseGroundMargin = Mathf.Max(0f, groundMargin);
         _sizeScale = Mathf.Max(MinSizeScale, sizeScale);
 
-        // 표본 간격이 판정 두께보다 넓으면 표본 사이로 대상이 빠져나간다. 띠 길이와 두께는 같은 크기 배율을 받으므로 표본 수는 일정하다.
+        EnsureSampleCount();
+    }
+
+    // 표본 간격이 판정 두께보다 넓으면 표본 사이로 대상이 빠져나간다. 띠 길이와 두께는 같은 크기 배율을 받으므로
+    // 띠 길이(뻗는 거리)가 바뀔 때만 다시 만든다.
+    private void EnsureSampleCount()
+    {
         int sampleCount = Mathf.Max(1, Mathf.CeilToInt(_band.BaseLength / _baseRadius)) + 1;
+        if (_current != null && _current.Length == sampleCount)
+            return;
+
         _previous = new Vector3[sampleCount];
         _current = new Vector3[sampleCount];
     }
@@ -87,6 +96,7 @@ public class EliteWeaponTrace
         _knockback = attack.Knockback;
         _isParryable = attack.Parryable;
         _targetMask = targetMask;
+        EnsureSampleCount();
         _checked.Clear();
         _damaged.Clear();
         _hasPrevious = false;

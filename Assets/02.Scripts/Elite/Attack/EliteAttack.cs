@@ -176,6 +176,12 @@ public class EliteAttack : MonoBehaviour
         }
     }
 
+    // 플레이 중 _slashReach 를 바꾸면 판정 범위와 궤적 효과가 바로 따라간다.
+    private void OnValidate()
+    {
+        _slashBand?.SetReach(_slashReach);
+    }
+
     private void OnDisable()
     {
         _trace?.End();

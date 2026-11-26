@@ -14,7 +14,7 @@ public class EliteSlashBand
     private readonly Transform[] _points;
     private readonly float _pivotHeight;
     private readonly float _innerInset;
-    private readonly float _reach;
+    private float _reach;
 
     public bool IsUsable => _points.Length >= 2;
 
@@ -28,6 +28,12 @@ public class EliteSlashBand
         _points = points ?? new Transform[0];
         _pivotHeight = pivotHeight;
         _innerInset = Mathf.Max(0f, innerInset);
+        _reach = Mathf.Max(0f, reach);
+    }
+
+    // 플레이 중 인스펙터에서 바꾼 뻗는 거리를 판정과 궤적 효과에 함께 반영한다.
+    public void SetReach(float reach)
+    {
         _reach = Mathf.Max(0f, reach);
     }
 
