@@ -607,6 +607,7 @@ GameObject:
   - component: {fileID: 8876996152729506501}
   - component: {fileID: 5488980694940372513}
   - component: {fileID: -3466483308224661484}
+  - component: {fileID: 8059493250409603807}
   m_Layer: 9
   m_Name: NormalMonster
   m_TagString: Enemy
@@ -1011,6 +1012,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
+--- !u!114 &8059493250409603807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495099891558863980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3af517b0e3dba12439aa51fcfaf90aee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterGroundSnap
+  _model: {fileID: 8915847218656733037}
+  _maxOffset: 0.4
+  _followSpeed: 1.5
 --- !u!1 &2699942574373860868
 GameObject:
   m_ObjectHideFlags: 0
