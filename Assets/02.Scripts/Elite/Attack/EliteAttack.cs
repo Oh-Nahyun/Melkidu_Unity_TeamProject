@@ -43,8 +43,8 @@ public class EliteAttack : MonoBehaviour
     [SerializeField] private EliteAttackData[] _attacks = Array.Empty<EliteAttackData>();
 
     [Header("판정")]
-    [Tooltip("맞는 대상 레이어. 기본값은 Player.")]
-    [SerializeField] private LayerMask _targetMask = 1 << Layers.Player;
+    [Tooltip("맞는 대상 레이어. 기본값은 Player 와 Destructible(맵의 부서지는 소품).")]
+    [SerializeField] private LayerMask _targetMask = (1 << Layers.Player) | (1 << Layers.Destructible);
 
     [Header("효과 기준점")]
     [Tooltip("왼손 시전 위치 (hand_l/weapon_l). VfxSource 가 LeftHand 인 공격이 쓴다.")]
@@ -325,7 +325,8 @@ public class EliteAttack : MonoBehaviour
     // 패링할 수 있는 공격은 맞는 순간의 피해를 한 프레임 보류하고, 아니면 바로 넣는다.
     private void QueueHit(EliteAttackData attack, IDamageable target, DamageInfo info)
     {
-        if (attack == null || !attack.Parryable)
+        // 소품처럼 패링할 수 없는 대상은 보류하지 않고 바로 부순다. 보류하면 소품 자리에 패링 판정이 생긴다.
+        if (attack == null || !attack.Parryable || !EliteAttackHitbox.IsParryTarget(target))
         {
             target.TakeDamage(info);
             return;

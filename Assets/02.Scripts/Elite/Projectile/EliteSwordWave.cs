@@ -346,7 +346,8 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             var info = new DamageInfo(
                 _damage, hit.bounds.center, _direction, false, _ignoresDashInvincibility, _knockback, _isParryable);
 
-            if (!_isParryable)
+            // 소품처럼 패링할 수 없는 대상은 보류하지 않고 바로 부순다.
+            if (!_isParryable || !EliteAttackHitbox.IsParryTarget(damageable))
             {
                 damageable.TakeDamage(info);
                 deliveredNow = true;
@@ -386,9 +387,11 @@ public class EliteSwordWave : MonoBehaviour, IParryable
             return;
         }
 
+        // 패링 예고는 플레이어에게만 띄운다. 앞에 소품이 있어도 번쩍이지 않는다.
         float lookAhead = _speed * WarningLeadTime;
+        int parryTargetMask = _targetMask & (1 << Layers.Player);
         if (!Physics.SphereCast(
-                transform.position, _radius, _direction, out RaycastHit hit, lookAhead, _targetMask,
+                transform.position, _radius, _direction, out RaycastHit hit, lookAhead, parryTargetMask,
                 QueryTriggerInteraction.Ignore))
         {
             return;
