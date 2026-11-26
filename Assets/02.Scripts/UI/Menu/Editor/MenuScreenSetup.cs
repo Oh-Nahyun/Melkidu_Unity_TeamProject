@@ -44,14 +44,16 @@ public static class MenuScreenSetup
     private const int PauseSortingOrder = 30;
 
     // 일시정지 메뉴 (1080p 기준 px, 화면 가운데가 0)
-    private const float MenuBandHeight = 640f;
+    // 띠는 위아래 끝 18%가 흐려지므로, 머리글(PAUSED)부터 마지막 칸(게임 종료)까지 진한 부분에 들도록 넉넉히 잡는다
+    private const float MenuBandHeight = 760f;
     private const float MenuLineWidth = 1400f;
     private const float MenuItemWidth = 520f;
     private const float MenuItemHeight = 64f;
     private const float MenuFirstItemY = 48f;
     private const float LastSaveY = 106f;
     private const float MenuItemGap = 72f;
-    private const float HintY = -403f;
+    // 아래 선(-MenuBandHeight / 2)에서 83px 아래
+    private const float HintY = -463f;
 
     // 조작법
     private const float ControlsBandHeight = 860f;

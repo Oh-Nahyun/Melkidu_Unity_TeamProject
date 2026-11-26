@@ -56,11 +56,6 @@ public class EliteParryFeedback : MonoBehaviour
         PlayDeflect(parryPoint);
         PlayResidualDust(attack, parryPoint);
 
-        if (_rig.Sound != null)
-        {
-            _rig.Sound.PlayHitReaction();
-        }
-
         if (_rig.WeaponGlow != null)
         {
             _rig.WeaponGlow.Flash(false, null);

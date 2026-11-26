@@ -78,6 +78,12 @@ public static class EliteAttackHitbox
         return outward.sqrMagnitude > MinDirectionSqr ? outward.normalized : origin.forward;
     }
 
+    // 패링을 받을 수 있는 대상(플레이어)인지. 부서지는 소품(BreakableProp) 등은 패링 보류·예고 없이 바로 맞는다.
+    public static bool IsParryTarget(IDamageable target)
+    {
+        return target is Component component && component.gameObject.layer == Layers.Player;
+    }
+
     // 판정 범위로 맞히는 공격인지 (낫 궤적·투사체·형태 없음이 아닌 공격).
     public static bool UsesArea(EliteAttackData attack)
     {

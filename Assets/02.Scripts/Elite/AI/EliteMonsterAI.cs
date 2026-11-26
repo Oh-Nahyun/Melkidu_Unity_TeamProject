@@ -1,9 +1,23 @@
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(EliteRig))]
 public class EliteMonsterAI : MonoBehaviour
 {
     private const float MinSizeScale = 0.01f;
+
+    // 도약 착지 지점 근처에서 NavMesh 를 찾는 반경 (m, 엘리트 크기 1 기준).
+    private const float LandingSampleRadius = 1.5f;
+
+    // 도약 경로가 기둥·벽에 막혔는지 검사하는 높이 (m, 엘리트 크기 1 기준).
+    private const float LeapClearanceHeight = 1.2f;
+
+    // 이보다 짧게 밀려나는 회피는 하지 않는다 (m, 엘리트 크기 1 기준).
+    private const float MinDodgeDistance = 1f;
+
+    private static readonly int LeapHash = Animator.StringToHash("Leap");
+    private static readonly int DodgeHash = Animator.StringToHash("Dodge");
 
     private enum State
     {
@@ -15,51 +29,69 @@ public class EliteMonsterAI : MonoBehaviour
         Groggy,
         Rage,
         Dead,
+        Dodge,
+        Leap,
     }
-
-    [Header("감지")]
-    [SerializeField] private float _aggroRange = 15f;
-    [SerializeField] private float _loseRange = 20f;
-    [Tooltip("플레이어를 잃었을 때 다시 찾는 주기(초).")]
-    [SerializeField] private float _targetSearchInterval = 1f;
+    private float _aggroRange = 30f;
+    private float _loseRange = 40f;
+    private float _targetSearchInterval = 1f;
+    private float _attackRange = 2.5f;
 
     [Header("공격")]
-    [Tooltip("이 거리 안에 들어오면 멈춰서 공격을 준비한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _attackRange = 2.5f;
     [Tooltip("이 각도 안에 플레이어가 들어와야 공격을 시작한다.")]
     [SerializeField] private float _facingAngle = 35f;
-    [SerializeField] private float _attackCooldown = 0.5f;
+    [Tooltip("일반 상태에서 공격이 끝난 뒤 다음 공격까지 기다리는 시간(초).")]
+    [FormerlySerializedAs("_attackCooldown")]
+    [SerializeField, Min(0f)] private float _normalAttackCooldown = 0.6f;
+    [Tooltip("격노 상태에서 공격이 끝난 뒤 다음 공격까지 기다리는 시간(초).")]
+    [SerializeField, Min(0f)] private float _rageAttackCooldown = 1.4f;
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
-
-    [Header("공격 예고")]
-    [Tooltip("공격 모션이 시작되기 전에 지면 예고를 보여주는 시간(초). 0이면 예고 없이 바로 공격한다.")]
-    [SerializeField] private float _telegraphDuration = 0.3f;
-    [Tooltip("예고 중 플레이어가 이 거리 밖으로 벗어나면 공격을 취소한다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _telegraphCancelRange = 4f;
-    [Tooltip("격노 후 예고 시간 배율. 1보다 작으면 더 빠르게 공격한다.")]
-    [SerializeField] private float _rageTelegraphMultiplier = 0.75f;
-
-    [Header("패링")]
-    [Tooltip("패링으로 공격이 끊긴 뒤 다시 공격하기까지 기다리는 시간(초).")]
-    [SerializeField] private float _parryRecoveryTime = 0.5f;
-
-    [Header("배회")]
-    [Tooltip("공격 사이 대기 시간(공격 쿨다운) 동안 플레이어 주변을 좌우로 도는 속도(m/s). 엘리트 크기 1 기준이며 크기 배율이 곱해진다. 0이면 배회하지 않는다.")]
-    [SerializeField] private float _strafeSpeed = 1.5f;
-    [Tooltip("남은 대기 시간이 이보다 짧으면 배회를 시작하지 않는다(초). 너무 짧게 움찔거리는 것을 막는다.")]
-    [SerializeField] private float _minStrafeTime = 0.4f;
-    [Tooltip("배회 중 플레이어와 유지할 최소 거리. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
-    [SerializeField] private float _strafeMinDistance = 1.8f;
+    private float _telegraphDuration = 0f;
+    private float _telegraphCancelRange = 6f;
+    private float _rageTelegraphMultiplier = 1f;
+    private float _parryRecoveryTime = 0f;
+    private float _strafeSpeed = 1.5f;
+    private float _minStrafeTime = 0.4f;
+    private float _strafeMinDistance = 1.8f;
+    private float _rageSpeedMultiplier = 1f;
 
     [Header("격노")]
-    [Tooltip("격노 중 이동 속도 배율")]
-    [SerializeField] private float _rageSpeedMultiplier = 1.25f;
-    [Tooltip("격노 중 공격 쿨다운 배율. 1 = 일반과 동일, 1.5 = 1.5배 빠르게, 0.5 = 0.5배 느리게.")]
-    [SerializeField] private float _rageAttackCooldownMultiplier = 1f;
-    [Tooltip("격노가 유지되는 시간")]
-    [SerializeField] private float _rageDuration = 10f;
+    [Tooltip("격노 유지 시간")]
+    [SerializeField] private float _rageDuration = 20f;
     private bool _canRageAgain = true;
+
+    [Header("점프 공통")]
+    [Tooltip("뒤로 회피와 도약 접근이 함께 쓰는 대기 시간(초). 둘 중 하나를 시작하면 이 시간이 지나기 전에는 다른 조건을 모두 만족해도 둘 다 하지 않는다.")]
+    [SerializeField, Min(0f)] private float _jumpCooldown = 4f;
+
+    [Header("뒤로 회피")]
+    [Tooltip("공격 대기 중 타격을 받을 때 뒤로 점프해 피할 확률 (0 ~ 1). 아래 조건을 모두 만족할 때만 굴린다.")]
+    [SerializeField, Range(0f, 1f)] private float _dodgeChance = 0.5f;
+    [Tooltip("다음 공격까지 이 시간(초) 이상 남았을 때만 피한다.")]
+    [SerializeField, Min(0f)] private float _dodgeMinRemainingCooldown = 0.2f;
+    private float _dodgeCooldown = 4f;
+    [Tooltip("뒤로 물러나는 거리 (m). 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField, Min(0f)] private float _dodgeDistance = 6f;
+    [Tooltip("회피 점프 높이 (m). 점프 모션 위에 더해진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField, Min(0f)] private float _dodgeArcHeight = 0.2f;
+    private float _leapMinDistance = 6f;
+    private float _leapMaxDistance = 13f;
+
+    [Header("도약 접근")]
+    [Tooltip("도약할 수 있을 때 실제로 도약할 확률 (0 ~ 1). 아래 주기마다 한 번 굴린다.")]
+    [SerializeField, Range(0f, 1f)] private float _leapChance = 0.5f;
+    private float _leapDecisionInterval = 1f;
+    private float _leapCooldown = 4f;
+    private float _leapLandDistance = 1.6f;
+    [Tooltip("도약 높이 (m). 점프 모션 위에 더해진다. 엘리트 크기 1 기준이며 크기 배율이 곱해진다.")]
+    [SerializeField, Min(0f)] private float _leapArcHeight = 1f;
+    [Tooltip("착지 직후 고를 근접 공격의 최대 사용 거리. 이 이하이고 최소 사용 거리가 0인, 강 공격이 아닌 공격 중에서 고른다.")]
+    [SerializeField, Min(0f)] private float _leapMeleeMaxDistance = 6f;
+
+    private float _leapTakeoffNormalizedTime = 0.24f;
+    private float _leapLandNormalizedTime = 0.59f;
+    private float _leapExitNormalizedTime = 0.85f;
 
     private EliteRig _rig;
     private EliteMotor _motor;
@@ -67,6 +99,12 @@ public class EliteMonsterAI : MonoBehaviour
     private EliteTargetFinder _targetFinder;
     private EliteAttackSelector _attackSelector;
     private EliteRageController _rageController;
+    private EliteLeap _leap;
+
+    private float _nextJumpTime;
+    private float _nextDodgeTime;
+    private float _nextLeapTime;
+    private float _nextLeapDecisionTime;
 
     private State _state = State.Idle;
 
@@ -88,9 +126,10 @@ public class EliteMonsterAI : MonoBehaviour
 
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
-            _rig, _attackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
-            _rageTelegraphMultiplier, _rageAttackCooldownMultiplier);
+            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
+            _rageTelegraphMultiplier);
         _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
+        _leap = new EliteLeap(_rig, _leapTakeoffNormalizedTime, _leapLandNormalizedTime, _leapExitNormalizedTime);
 
         if (_parryStack != null) _parryStack.GroggyChanged += OnGroggyChanged;
         _rig.Died += OnDied;
@@ -123,6 +162,8 @@ public class EliteMonsterAI : MonoBehaviour
         _rageController.TickRageTimer();
         if (_state == State.Groggy) { _motor.StopMoving(); return; }
         if (_state == State.Rage) { if (_rageController.TickRoar()) _state = State.Chase; return; }
+        if (_state == State.Dodge) { TickDodge(); return; }
+        if (_state == State.Leap) { TickLeap(); return; }
 
         if (!_targetFinder.HasTarget)
         {
@@ -142,6 +183,7 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void OnDied()
     {
+        CancelLeap();
         _rig.CancelEffects();
         _state = State.Dead;
         _motor.StopMoving();
@@ -186,6 +228,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (_targetFinder.DistanceToTarget() > _loseRange) { _state = State.Idle; return; }
 
         float distance = AttackDistanceToTarget();
+        if (TryStartLeap(distance)) return;
         if (distance <= _attackRange) { _state = State.Approach; _motor.StopMoving(); return; }
 
         if (_attackSelector.CanAttack && _attackSelector.HasUsableAttack(distance, IsRaging))
@@ -207,6 +250,7 @@ public class EliteMonsterAI : MonoBehaviour
         if (_targetFinder.DistanceToTarget() > _loseRange) { _state = State.Idle; return; }
 
         float distance = AttackDistanceToTarget();
+        if (TryStartLeap(distance)) return;
         if (distance > _attackRange * 1.2f && !_attackSelector.HasUsableAttack(distance, IsRaging)) { _state = State.Chase; return; }
 
         Vector3 targetPos = _targetFinder.Target.position;
@@ -264,13 +308,13 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _rig.CancelEffects();
             _state = State.Chase;
-            _attackSelector.SetCooldown(_attackCooldown * 0.5f);
+            _attackSelector.SetCooldown((IsRaging ? _rageAttackCooldown : _normalAttackCooldown) * 0.5f);
             return;
         }
 
         if (_attackSelector.IsTelegraphCompleted())
         {
-            _attackSelector.StartAttack();
+            _attackSelector.StartAttack(_targetFinder.Target, IsRaging);
             _state = State.Attack;
         }
     }
@@ -294,6 +338,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         if (groggy)
         {
+            CancelLeap();
             _rageController.OnGroggyStart();
             _state = State.Groggy;
             return;
@@ -311,6 +356,124 @@ public class EliteMonsterAI : MonoBehaviour
         }
 
         _state = State.Chase;
+    }
+
+    // 테스트용. 그로기 없이 바로 격노한다. 격노에 들어갈 수 없거나 사망·그로기·격노 중이면 무시한다.
+    public void ForceRage()
+    {
+        if (_rageController == null || !_rageController.CanEnterRage) return;
+        if (_state == State.Dead || _state == State.Groggy || _state == State.Rage) return;
+
+        if (_state == State.Telegraph || _state == State.Attack)
+        {
+            _rig.InterruptAttack(false);
+        }
+
+        CancelLeap();
+        _rageController.EnterRage(Target);
+        _state = State.Rage;
+    }
+
+    // 공격 대기 중(다음 공격까지 남은 시간이 충분할 때) 타격을 받으면 확률적으로 뒤로 점프해 피한다. 피했으면 true 이고 그 타격은 들어가지 않는다.
+    public bool TryDodge()
+    {
+        if (_state != State.Approach && _state != State.Chase) return false;
+        if (_rig.IsDead || _rig.IsInvulnerable || !_targetFinder.HasTarget) return false;
+        if (_attackSelector.RemainingCooldown < _dodgeMinRemainingCooldown) return false;
+        if (Time.time < _nextJumpTime || Time.time < _nextDodgeTime || Random.value >= _dodgeChance) return false;
+
+        float sizeScale = Mathf.Max(MinSizeScale, _rig.SizeScale);
+        Vector3 position = transform.position;
+        Vector3 away = position - _targetFinder.Target.position;
+        away.y = 0f;
+        away = away.sqrMagnitude > 0.0001f ? away.normalized : -transform.forward;
+
+        // 뒤가 벽·낭떠러지면 그 앞까지만 물러난다. 너무 짧으면 피하지 않는다.
+        Vector3 landing = position + away * (_dodgeDistance * sizeScale);
+        if (NavMesh.Raycast(position, landing, out NavMeshHit hit, _rig.Agent.areaMask)) landing = hit.position;
+        if ((landing - position).magnitude < MinDodgeDistance * sizeScale) return false;
+
+        _nextDodgeTime = Time.time + _dodgeCooldown;
+        _nextJumpTime = Time.time + _jumpCooldown;
+        _rig.SetInvulnerable(true);
+        _leap.Begin(DodgeHash, landing, _dodgeArcHeight * sizeScale, _targetFinder.Target, true);
+        _state = State.Dodge;
+        return true;
+    }
+
+    // 회피 중에는 무적이고, 착지하면 다시 맞는다. 모션이 끝나면 공격 대기로 돌아간다.
+    private void TickDodge()
+    {
+        bool isFinished = _leap.Tick();
+        if (_leap.HasLanded || isFinished) _rig.SetInvulnerable(false);
+        if (isFinished) _state = State.Approach;
+    }
+
+    // 멀리 있는 플레이어 앞으로 도약한다. 공격할 수 있고 근접 공격이 있을 때만, 정해진 주기마다 확률로 정한다.
+    private bool TryStartLeap(float distance)
+    {
+        if (distance < _leapMinDistance || distance > _leapMaxDistance) return false;
+        if (!_attackSelector.CanAttack || Time.time < _nextJumpTime || Time.time < _nextLeapTime || Time.time < _nextLeapDecisionTime) return false;
+
+        _nextLeapDecisionTime = Time.time + _leapDecisionInterval;
+        if (Random.value >= _leapChance) return false;
+        if (!TryGetLeapLanding(out Vector3 landing) || !IsLeapPathClear(landing)) return false;
+
+        _nextLeapTime = Time.time + _leapCooldown;
+        _nextJumpTime = Time.time + _jumpCooldown;
+        _leap.Begin(LeapHash, landing, _leapArcHeight * Mathf.Max(MinSizeScale, _rig.SizeScale), _targetFinder.Target, false);
+        _state = State.Leap;
+        return true;
+    }
+
+    // 공중에서도 플레이어 앞으로 착지 지점을 고치고, 착지하는 순간 근접 공격을 바로 시작한다.
+    private void TickLeap()
+    {
+        if (_targetFinder.HasTarget && TryGetLeapLanding(out Vector3 landing)) _leap.SetLanding(landing);
+
+        bool isFinished = _leap.Tick();
+        if (_leap.HasLanded)
+        {
+            _leap.Cancel();
+            bool attacked = _targetFinder.HasTarget
+                && _attackSelector.TryStartImmediateMelee(_targetFinder.Target, IsRaging, _leapMeleeMaxDistance);
+            _state = attacked ? State.Attack : State.Approach;
+            return;
+        }
+
+        if (isFinished) _state = State.Approach;
+    }
+
+    // 플레이어 앞 _leapLandDistance 지점 근처의 NavMesh 위 자리.
+    private bool TryGetLeapLanding(out Vector3 landing)
+    {
+        float sizeScale = Mathf.Max(MinSizeScale, _rig.SizeScale);
+        Vector3 target = _targetFinder.Target.position;
+        Vector3 fromTarget = transform.position - target;
+        fromTarget.y = 0f;
+        fromTarget = fromTarget.sqrMagnitude > 0.0001f ? fromTarget.normalized : -transform.forward;
+
+        Vector3 desired = target + fromTarget * (_leapLandDistance * sizeScale);
+        bool found = NavMesh.SamplePosition(desired, out NavMeshHit hit, LandingSampleRadius * sizeScale, _rig.Agent.areaMask);
+        landing = found ? hit.position : desired;
+        return found;
+    }
+
+    // 도약 경로 아래가 끊기거나(낭떠러지) 기둥·벽이 가로막으면 도약하지 않는다.
+    private bool IsLeapPathClear(Vector3 landing)
+    {
+        Vector3 position = transform.position;
+        if (NavMesh.Raycast(position, landing, out _, _rig.Agent.areaMask)) return false;
+
+        Vector3 clearance = Vector3.up * (LeapClearanceHeight * Mathf.Max(MinSizeScale, _rig.SizeScale));
+        int obstacleMask = 1 << Layers.Environment;
+        return !Physics.Linecast(position + clearance, landing + clearance, obstacleMask, QueryTriggerInteraction.Ignore);
+    }
+
+    private void CancelLeap()
+    {
+        if (_state == State.Dodge) _rig.SetInvulnerable(false);
+        _leap?.Cancel();
     }
 
     private void OnDrawGizmosSelected()

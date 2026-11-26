@@ -44,25 +44,25 @@ public class EliteSlashWaveVisual : MonoBehaviour
 
     [Header("색")]
     [Tooltip("초승달 몸통 뒤쪽(꼬리) 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _bodyBackColor = new Color(0.1f, 0.045f, 0.02f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _bodyBackColor = new Color(0.02f, 0.09f, 0.02f, 1f);
 
     [Tooltip("초승달 몸통 앞쪽 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _bodyFrontColor = new Color(0.4f, 0.17f, 0.05f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _bodyFrontColor = new Color(0.04f, 0.34f, 0.05f, 1f);
 
     [Tooltip("앞쪽 날 테두리 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _rimColor = new Color(1.2f, 0.38f, 0.1f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _rimColor = new Color(0.08f, 1.02f, 0.17f, 1f);
 
     [Tooltip("앞쪽 날 가운데 가장 밝은 심 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _coreColor = new Color(1.8f, 0.95f, 0.4f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _coreColor = new Color(0.36f, 1.53f, 0.34f, 1f);
 
     [Tooltip("몸통 안에서 반짝이는 불씨 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _emberColor = new Color(1.8f, 0.6f, 0.12f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _emberColor = new Color(0.1f, 1.53f, 0.2f, 1f);
 
     [Tooltip("부서질 때 갈라지는 가장자리 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _dissolveEdgeColor = new Color(2f, 0.5f, 0.08f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _dissolveEdgeColor = new Color(0.07f, 1.7f, 0.26f, 1f);
 
     [Tooltip("튀는 불씨 파티클 색")]
-    [SerializeField, ColorUsage(false, true)] private Color _sparkColor = new Color(1.8f, 0.6f, 0.12f, 1f);
+    [SerializeField, ColorUsage(false, true)] private Color _sparkColor = new Color(0.1f, 1.53f, 0.2f, 1f);
 
     [Tooltip("튀는 흙 부스러기 파티클 색")]
     [SerializeField] private Color _debrisColor = new Color(0.16f, 0.09f, 0.05f, 1f);
