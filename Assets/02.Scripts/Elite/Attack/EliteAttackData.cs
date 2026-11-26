@@ -93,7 +93,7 @@ public class EliteAttackData : ScriptableObject
     [SerializeField, Min(0f)] private float _cameraShakeStrength = 1f;
 
     // 땅 속성 효과
-    [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹. PixPlays 효과(EarthBlast, EarthSlamSpikesAoeVFX, EarthBeam 등)나 일반 파티클 프리팹. 비우면 효과 없이 공격한다.")]
+    [Tooltip("판정이 열릴 때(AnimEvent_HitOn) 재생할 효과 프리팹 (VFX_EliteEarthBlast 등 파티클 프리팹). 비우면 효과 없이 공격한다.")]
     [SerializeField] private GameObject _elementVfx;
 
     [Tooltip("효과가 시작되는 위치. 투사체 공격은 LeftHand / WeaponTip 이면 그 위치에서 던진다.")]

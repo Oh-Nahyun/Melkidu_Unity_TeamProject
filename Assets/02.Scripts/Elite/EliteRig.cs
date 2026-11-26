@@ -84,7 +84,6 @@ public class EliteRig : MonoBehaviour
         IsDead = true;
         CancelEffects();
         ClearSwordWaves();
-        StopAttackVfx();
         Died?.Invoke();
     }
 
@@ -102,7 +101,6 @@ public class EliteRig : MonoBehaviour
 
         CancelEffects();
         ClearSwordWaves();
-        StopAttackVfx();
         Motor.StopMoving();
 
         if (Attack != null)
@@ -144,15 +142,6 @@ public class EliteRig : MonoBehaviour
     public void EndEffects()
     {
         CancelEffects();
-    }
-
-    // 지금 재생 중인 공격 효과를 바로 끈다. 사망과 그로기 진입 때만 쓴다.
-    public void StopAttackVfx()
-    {
-        if (Attack != null)
-        {
-            Attack.StopActiveVfx();
-        }
     }
 
     public EliteSwordWave SpawnSwordWave(

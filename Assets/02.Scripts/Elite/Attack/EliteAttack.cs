@@ -336,10 +336,6 @@ public class EliteAttack : MonoBehaviour
         ContactQueued?.Invoke(info.HitPoint);
     }
 
-    public void StopActiveVfx()
-    {
-        _effects?.StopActiveVfx();
-    }
 
     // 패링된 타격은 피해만 막는다. 휘두르기 궤적·마무리 효과·검기는 끊지 않고 재생한다(끊는 것은 그로기 진입과 투사체 패링뿐).
     // 콤보의 다음 타격은 새 판정 창에서 다시 패링할 수 있다.
