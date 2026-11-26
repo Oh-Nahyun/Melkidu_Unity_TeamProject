@@ -428,6 +428,10 @@ public class PlayerController : MonoBehaviour
     {
         _playerGameFeel.PlayParry(result, hitPoint);
         _playerSound.PlayParry(result);
+
+        if (result == ParryResult.Blocked) return;
+
+        _playerSkill.ReduceCooldown();
     }
 
     private void OnGuardHit(Vector3 toAttacker)
