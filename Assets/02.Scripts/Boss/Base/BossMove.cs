@@ -22,6 +22,10 @@ public class BossMove : MonoBehaviour
     [Header("추적 대상")]
     [SerializeField] private Transform _player;
 
+    [Header("공격 루트 모션으로 플레이어에게 다가갈 수 있는 최소 거리 (m, 보스 몸통 반지름 + 플레이어 반지름 + 여유). " +
+        "더 파고들면 몸통 콜라이더가 플레이어와 겹쳐, 겹침을 푸는 플레이어가 위로 밀려 올라간다")]
+    [SerializeField, Min(0f)] private float _minPlayerDistance = 0.7f;
+
     [Header("이동 속도")]
     [SerializeField] private float _moveSpeed = 1.8f;
 
@@ -190,6 +194,11 @@ public class BossMove : MonoBehaviour
     private Animator _animator;
 
     /// <summary>
+    /// 루트 모션이 플레이어와 최소 거리를 지키게 할지 (사망 연출 처형 동작 동안은 끈다)
+    /// </summary>
+    private bool _keepsPlayerDistance = true;
+
+    /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
     /// </summary>
     private static readonly int CanChaseHash = Animator.StringToHash("CanChase");
@@ -207,6 +216,46 @@ public class BossMove : MonoBehaviour
         _animator = GetComponent<Animator>();
         _renderers = GetComponentsInChildren<Renderer>(true);
         _defaultApplyRootMotion = _animator.applyRootMotion;
+    }
+
+    // 연출처럼 진짜 플레이어가 숨어 있는 동안 루트 모션이 플레이어 자리에 막히지 않게 거리 제한을 끄고 켠다
+    public void SetPlayerDistanceKept(bool isKept)
+    {
+        _keepsPlayerDistance = isKept;
+    }
+
+    // 애니메이션 루트 모션을 직접 적용한다 (applyRootMotion 이 켜져 있을 때만, 기본 적용과 같게 위치·회전을 더한다).
+    // 올려치기처럼 앞으로 파고드는 공격 동작이 보스 몸통을 플레이어 안으로 밀어 넣지 않게, 플레이어 쪽으로는 최소 거리까지만 움직인다.
+    // 몸통이 겹치면 플레이어 캐릭터 컨트롤러가 겹침을 풀며 위로 밀려나 보스 위에 올라타기 때문이다
+    private void OnAnimatorMove()
+    {
+        if (!_animator.applyRootMotion) return;
+
+        transform.SetPositionAndRotation(
+            transform.position + LimitTowardPlayer(_animator.deltaPosition),
+            transform.rotation * _animator.deltaRotation
+        );
+    }
+
+    // delta 중 플레이어 쪽으로 다가가는 수평 이동을 플레이어와 최소 거리가 남도록 줄인다. 옆·뒤·위아래 이동은 그대로 둔다
+    private Vector3 LimitTowardPlayer(Vector3 delta)
+    {
+        if (_player == null || !_keepsPlayerDistance) return delta;
+
+        Vector3 toPlayer = _player.position - transform.position;
+        toPlayer.y = 0f;
+
+        float distance = toPlayer.magnitude;
+
+        if (distance <= Mathf.Epsilon) return delta;
+
+        Vector3 direction = toPlayer / distance;
+        float approach = Vector3.Dot(delta, direction);
+        float allowed = Mathf.Max(0f, distance - _minPlayerDistance);
+
+        if (approach <= allowed) return delta;
+
+        return delta - direction * (approach - allowed);
     }
 
     // 걷기·돌진·루트 모션 이동이 모두 끝난 뒤 바닥 높이를 맞춘다

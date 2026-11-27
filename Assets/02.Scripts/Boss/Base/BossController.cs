@@ -272,7 +272,7 @@ public class BossController : MonoBehaviour
     {
         _stateMachine.StateChanged += HandleStateChanged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
-        _bossHealth.Died += HandleDied;
+        _bossHealth.Defeated += HandleDied;
 
         if (_parryStack != null)
         {
@@ -295,7 +295,7 @@ public class BossController : MonoBehaviour
     {
         _stateMachine.StateChanged -= HandleStateChanged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
-        _bossHealth.Died -= HandleDied;
+        _bossHealth.Defeated -= HandleDied;
 
         if (_parryStack != null)
         {
@@ -392,10 +392,10 @@ public class BossController : MonoBehaviour
         }
     }
 
+    // 진짜 사망. 씬에 사망 연출이 있으면 쓰러지는 동작 없이 선 채로 연출(처형)에 넘기고, 없으면 사망 동작을 재생한다
     private void PlayDeath()
     {
         _bossMove.Stop();
-        _animator.SetTrigger(DieHash);
 
         if (_bodyCollider != null)
         {
@@ -403,6 +403,21 @@ public class BossController : MonoBehaviour
         }
 
         gameObject.layer = Layers.Corpse;
+
+        // 사망 연출이 끝날 때까지 다른 시스템(클리어 연출·엔딩 화면 등)에 사망을 알리지 않는다. 연출이 ReleaseDeathNotice 로 알린다
+        if (BossDeathCinematic.TryPlay(this))
+        {
+            _bossHealth.HoldDeathNotice();
+            return;
+        }
+
+        _animator.SetTrigger(DieHash);
+    }
+
+    // 사망 연출이 끝나거나 끊길 때, 미뤄 둔 진짜 사망 알림을 보낸다
+    public void ReleaseDeathNotice()
+    {
+        _bossHealth.ReleaseDeathNotice();
     }
 
     private void HandlePhase1Defeated()
