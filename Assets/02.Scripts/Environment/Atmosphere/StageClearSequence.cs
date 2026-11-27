@@ -4,7 +4,8 @@ using UnityEngine.Playables;
 
 // 스테이지 클리어 연출(Timeline TL_StageClear)을 재생한다.
 // _battleZones(잡몹 담당 BattleZone)가 모든 웨이브를 끝내면(보스 구역은 보스를 처치하면) PlayClear()를,
-// 다음 구역의 첫 웨이브가 시작되면 ResetToCombat()을, 보스가 나타나면 PlayBossEntry()를 부른다.
+// 다음 구역의 첫 웨이브가 시작되면 PlayReturnToCombat()을, 보스가 나타나면 PlayBossEntry()를 부른다.
+// 다음 구역으로 돌아갈 때도 하늘이 한 번에 바뀌지 않게, 보스 2페이즈와 같은 연출(TL_BossEntry: 달에서부터 핏빛이 번짐)로 전투 하늘이 된다.
 // 처치 순간 잠깐 느려지는 연출: Timeline이 _timeScale을 움직이고 이 스크립트가 Time.timeScale에 넣는다.
 // Timeline은 실제 시간(Unscaled)으로 흐르므로 느려지는 동안에도 연출 길이는 그대로다.
 // 일시정지(일시정지 메뉴 · 카운트다운 · 튜토리얼 팝업) 중에는 Timeline을 멈추고 게임 속도도 건드리지 않는다 (멈춘 게임이 다시 움직이지 않게).
@@ -140,6 +141,25 @@ public class StageClearSequence : MonoBehaviour
         PlayFromStart(_bossEntryTimeline);
     }
 
+    // 다음 구역 첫 웨이브: 달에서부터 핏빛이 번지며 전투 하늘로 돌아간다(TL_BossEntry). 웨이브 표시는 다시 보이게 한다.
+    // 보스 등장 Timeline이 없으면 연출 없이 바로 되돌린다
+    public void PlayReturnToCombat()
+    {
+        if (_director == null || !IsCleared)
+            return;
+
+        if (_bossEntryTimeline == null)
+        {
+            ResetToCombat();
+            return;
+        }
+
+        IsCleared = false;
+        StopDrivingTimeScale();
+        RestoreWave();
+        PlayFromStart(_bossEntryTimeline);
+    }
+
     // 연출 없이 바로 고요한 밤으로 맞춘다. 클리어 Timeline의 마지막 값(고요한 밤)을 한 번 적용하고 멈춰 둔다
     public void SetCalmImmediate()
     {
@@ -171,12 +191,12 @@ public class StageClearSequence : MonoBehaviour
         _director.Pause();
     }
 
-    // 이전 구역의 클리어 연출(고요한 밤)이 남아 있으면 핏빛 밤으로 되돌린다.
+    // 이전 구역의 클리어 연출(고요한 밤)이 남아 있으면 핏빛이 번지며 핏빛 밤으로 되돌아간다.
     // 구역 시작이 아니라 웨이브 시작에 맞추는 것은, 웨이브가 없는 보스 구역에서는 보스 등장 연출로 되돌리기 위해서다
     private void HandleWaveStarted(int waveNumber, int waveCount)
     {
         if (IsCleared)
-            ResetToCombat();
+            PlayReturnToCombat();
     }
 
     // 보스 1페이즈는 고요한 밤에서 시작한다. 앞 구역을 깨고 왔으면 이미 고요한 밤이고,

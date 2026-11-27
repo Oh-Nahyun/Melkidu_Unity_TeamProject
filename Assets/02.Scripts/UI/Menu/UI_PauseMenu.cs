@@ -13,7 +13,7 @@ using UnityEngine.UI;
 // 열려 있는 동안(카운트다운 포함) 게임을 멈추고(GameTimeController.Pause, 소리도 멈춘다), 플레이어 입력(Player 액션 맵)을 끄고,
 // 마우스 커서를 보이게 한다. 다시 움직일 때 모두 되돌린다.
 // 이럴 때는 열지 않는다: 다른 쪽이 게임을 멈춰 둔 동안(튜토리얼 팝업), 다른 연출이 플레이어 입력을 꺼 둔 동안(보스 · 엘리트 등장),
-// 플레이어가 쓰러져 있을 때, _blockingCanvases 가운데 켜진 화면이 있을 때(엔딩 등). 막혔다가 풀린 바로 그 프레임에도 열지 않는다
+// 플레이어가 쓰러져 있거나 사망 화면이 재생 중일 때(부활한 뒤 화면이 걷히는 동안 포함), 씬 시작 화면 전환(UI_ScreenCoolIn)이 끝나기 전, _blockingCanvases 가운데 켜진 화면이 있을 때(엔딩 등). 막혔다가 풀린 바로 그 프레임에도 열지 않는다
 // (튜토리얼 팝업을 닫은 ESC로 메뉴가 같이 열리지 않게).
 public class UI_PauseMenu : MonoBehaviour
 {
@@ -119,6 +119,14 @@ public class UI_PauseMenu : MonoBehaviour
     [SerializeField]
     private PlayerHealth _playerHealth;
 
+    [Tooltip("비워 두면 씬에서 찾는다. 사망 화면이 재생 중이면(부활 뒤 화면이 걷히는 동안 포함) 일시정지를 열지 않는다")]
+    [SerializeField]
+    private UI_DeathScreen _deathScreen;
+
+    [Tooltip("비워 두면 씬에서 찾는다. 씬 시작 화면 전환(그을린 화면이 식으며 드러남)이 끝나기 전에는 일시정지를 열지 않는다")]
+    [SerializeField]
+    private UI_ScreenCoolIn _sceneIntro;
+
     private PauseState _state = PauseState.Closed;
     private InputActionMap _playerActions;
     private bool _disabledPlayerActions;
@@ -135,6 +143,12 @@ public class UI_PauseMenu : MonoBehaviour
     {
         if (_playerHealth == null)
             _playerHealth = FindAnyObjectByType<PlayerHealth>();
+
+        if (_deathScreen == null)
+            _deathScreen = FindAnyObjectByType<UI_DeathScreen>(FindObjectsInactive.Include);
+
+        if (_sceneIntro == null)
+            _sceneIntro = FindAnyObjectByType<UI_ScreenCoolIn>();
 
         _playerActions = InputSystem.actions != null ? InputSystem.actions.FindActionMap(PlayerActionMapName) : null;
         ShowOnly(null);
@@ -440,6 +454,12 @@ public class UI_PauseMenu : MonoBehaviour
             return true;
 
         if (_playerHealth != null && _playerHealth.IsDead)
+            return true;
+
+        if (_deathScreen != null && _deathScreen.IsPlaying)
+            return true;
+
+        if (_sceneIntro != null && _sceneIntro.IsPlaying)
             return true;
 
         if (_blockingCanvases == null)

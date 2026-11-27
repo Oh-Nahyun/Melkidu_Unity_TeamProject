@@ -76,7 +76,8 @@ public class UI_BurnAway : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector4 rect = ScreenRect();
+        RectTransform area = _burnArea != null ? _burnArea : (RectTransform)transform;
+        Vector4 rect = ScreenRect(area, _canvas, _corners);
         foreach (Material instance in _instances)
         {
             instance.SetFloat(BurnProgressId, _progress);
@@ -92,13 +93,13 @@ public class UI_BurnAway : MonoBehaviour
         _instances.Clear();
     }
 
-    private Vector4 ScreenRect()
+    // 타는 영역의 화면 픽셀 사각형(x, y, 너비, 높이). HUD_Burn.cginc의 _BurnRect에 넣는다 (웨이브 점 불 UI_WaveFire도 쓴다)
+    public static Vector4 ScreenRect(RectTransform area, Canvas canvas, Vector3[] corners)
     {
-        RectTransform area = _burnArea != null ? _burnArea : (RectTransform)transform;
-        area.GetWorldCorners(_corners);
-        Camera cam = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
-        Vector2 min = RectTransformUtility.WorldToScreenPoint(cam, _corners[0]);
-        Vector2 max = RectTransformUtility.WorldToScreenPoint(cam, _corners[2]);
+        area.GetWorldCorners(corners);
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        Vector2 min = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
+        Vector2 max = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
         return new Vector4(min.x, min.y, max.x - min.x, max.y - min.y);
     }
 }

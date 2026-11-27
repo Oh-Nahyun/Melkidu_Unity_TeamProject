@@ -12,6 +12,8 @@ using UnityEngine.UI;
 // - 연출 건너뛰기 화면(우하단 "[ESC] 스킵하기" 안내 + 화면 전체 검은 막) 프리팹을 03.Prefabs/UI/Cinematic/HUD_CinematicSkip으로 만들고
 //   (다시 실행하면 덮어쓴다, GUID 유지) "Cinematics" 아래에 두어 CinematicManager에 연결한다 (씬에 이미 있으면 그것을 연결)
 // - 씬의 구역(BattleZone)이 쓰는 웨이브 설정(StageWaveData)의 엘리트 등장 조건을 "남은 잡몹 0"으로 맞춘다 (잡몹을 모두 잡으면 엘리트가 나온다)
+// - 구역과 그 웨이브 설정을 EliteIntroCinematicTrigger에 적어 둔다 (엘리트 단독 웨이브 앞 화면 전환이 다음 웨이브를 미리 알아야 한다)
+//   이것만 다시 하려면: Tools/Stage/엘리트 단독 웨이브 구역 연결
 // 엘리트 담당 파일은 고치지 않는다. 게임 빌드에는 포함되지 않는다.
 public static class CinematicSetup
 {
@@ -59,13 +61,16 @@ public static class CinematicSetup
 
         LinkDirector(director);
 
-        if (Object.FindAnyObjectByType<EliteIntroCinematicTrigger>(FindObjectsInactive.Include) == null)
+        EliteIntroCinematicTrigger trigger = Object.FindAnyObjectByType<EliteIntroCinematicTrigger>(FindObjectsInactive.Include);
+        if (trigger == null)
         {
-            EliteIntroCinematicTrigger trigger = Undo.AddComponent<EliteIntroCinematicTrigger>(host);
+            trigger = Undo.AddComponent<EliteIntroCinematicTrigger>(host);
             var serialized = new SerializedObject(trigger);
             serialized.FindProperty("_director").objectReferenceValue = director;
             serialized.ApplyModifiedProperties();
         }
+
+        int zoneCount = LinkZoneWaves(trigger);
 
         if (Object.FindAnyObjectByType<GameTimeController>(FindObjectsInactive.Include) == null)
             Undo.AddComponent<GameTimeController>(host);
@@ -76,7 +81,7 @@ public static class CinematicSetup
 
         EditorSceneManager.MarkSceneDirty(host.scene);
         Selection.activeGameObject = host;
-        Debug.Log($"[CinematicSetup] 연출 관리자 · 엘리트 등장 연출 · 건너뛰기 안내를 연결했습니다. 엘리트 등장 조건을 바꾼 웨이브 {changedWaves}개. 씬을 저장하세요.", host);
+        Debug.Log($"[CinematicSetup] 연출 관리자 · 엘리트 등장 연출 · 건너뛰기 안내를 연결했습니다. 엘리트 등장 조건을 바꾼 웨이브 {changedWaves}개, 웨이브 설정을 적은 구역 {zoneCount}개. 씬을 저장하세요.", host);
     }
 
     private static GameObject CreateHost()
@@ -262,6 +267,45 @@ public static class CinematicSetup
 
         if (property.objectReferenceValue == null)
             property.objectReferenceValue = value;
+    }
+
+    // 구역 · 웨이브 설정만 다시 적는다. 다른 연결(건너뛰기 화면 프리팹 등)은 건드리지 않는다
+    [MenuItem("Tools/Stage/엘리트 단독 웨이브 구역 연결")]
+    private static void RunZoneWavesOnly()
+    {
+        EliteIntroCinematicTrigger trigger = Object.FindAnyObjectByType<EliteIntroCinematicTrigger>(FindObjectsInactive.Include);
+        if (trigger == null)
+        {
+            Debug.LogWarning("[CinematicSetup] EliteIntroCinematicTrigger가 없습니다. '연출 관리자 + 엘리트 등장 연출 연결'을 먼저 실행하세요.");
+            return;
+        }
+
+        int zoneCount = LinkZoneWaves(trigger);
+        EditorSceneManager.MarkSceneDirty(trigger.gameObject.scene);
+        Debug.Log($"[CinematicSetup] 웨이브 설정을 적은 구역 {zoneCount}개. 씬을 저장하세요.", trigger);
+    }
+
+    // 씬의 구역마다 그 구역의 웨이브 설정을 트리거에 적는다 (다시 실행하면 새로 채운다)
+    private static int LinkZoneWaves(EliteIntroCinematicTrigger trigger)
+    {
+        var serialized = new SerializedObject(trigger);
+        SerializedProperty entries = serialized.FindProperty("_zoneWaves");
+        entries.ClearArray();
+        foreach (BattleZone zone in Object.FindObjectsByType<BattleZone>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            Object waveData = new SerializedObject(zone).FindProperty("_waveData").objectReferenceValue;
+            if (waveData == null)
+                continue;
+
+            int index = entries.arraySize;
+            entries.InsertArrayElementAtIndex(index);
+            SerializedProperty entry = entries.GetArrayElementAtIndex(index);
+            entry.FindPropertyRelative("Zone").objectReferenceValue = zone;
+            entry.FindPropertyRelative("WaveData").objectReferenceValue = waveData;
+        }
+
+        serialized.ApplyModifiedProperties();
+        return entries.arraySize;
     }
 
     // 씬의 구역이 쓰는 웨이브 설정에서, 엘리트가 나오는 웨이브의 등장 조건을 "남은 잡몹 0"으로 바꾼다

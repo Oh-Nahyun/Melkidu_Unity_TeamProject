@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: StageWaveData_Stage2
   m_EditorClassIdentifier: Assembly-CSharp::StageWaveData
   _waves:
-  - _totalMobs: 20
-    _firstGroupSize: 14
-    _fieldMax: 14
-    _refillThreshold: 4
-    _refillBatch: {x: 5, y: 6}
+  - _totalMobs: 8
+    _firstGroupSize: 6
+    _fieldMax: 6
+    _refillThreshold: 2
+    _refillBatch: {x: 2, y: 2}
     _spawnPointsPerBatch: 2
     _elite:
       _enabled: 0
       _elitePrefab: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       _remainingMobsToTrigger: 0
-  - _totalMobs: 20
-    _firstGroupSize: 14
-    _fieldMax: 14
-    _refillThreshold: 4
-    _refillBatch: {x: 5, y: 6}
-    _spawnPointsPerBatch: 2
+  - _totalMobs: 0
+    _firstGroupSize: 0
+    _fieldMax: 1
+    _refillThreshold: 0
+    _refillBatch: {x: 1, y: 1}
+    _spawnPointsPerBatch: 1
     _elite:
       _enabled: 1
       _elitePrefab: {fileID: 6337125014899320754, guid: a1fb70e81c9c8bb4eb4b544998db2340, type: 3}
       _remainingMobsToTrigger: 0
-  _restBetweenWaves: 5
+  _restBetweenWaves: 2
   _spawnIntroDuration: 0.5
   _absoluteFieldCap: 20

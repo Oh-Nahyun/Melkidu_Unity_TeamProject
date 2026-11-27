@@ -13,7 +13,7 @@ public class UI_HudDummyTester : MonoBehaviour
         "Tab : 쌍검 전환(게이지 가득일 때)\n" +
         "F : 패링(엘리트 그로기 누적 / 쌍검 시간 추가)\n" +
         "R : 엘리트 등장 / 처치    B : 보스 등장 / 처치\n" +
-        "N : 다음 웨이브";
+        "N : 다음 웨이브    M : 웨이브 적 모두 처치(점이 타들어감)";
 
     private static readonly Rect HelpRect = new Rect(16f, 16f, 560f, 200f);
 
@@ -178,6 +178,9 @@ public class UI_HudDummyTester : MonoBehaviour
 
         if (keyboard.nKey.wasPressedThisFrame)
             NextWave();
+
+        if (keyboard.mKey.wasPressedThisFrame && _waveIndicator != null)
+            _waveIndicator.BurnDownCurrent();
     }
 
     private void TakeDamage(float amount, bool isRedAttack)
