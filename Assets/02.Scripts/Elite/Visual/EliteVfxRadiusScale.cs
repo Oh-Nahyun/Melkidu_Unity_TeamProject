@@ -4,7 +4,7 @@ using UnityEngine;
 // EliteVfx 가 생성할 때 공격 반지름에 맞춰 키우므로, 공격 데이터의 Radius 하나로 판정과 효과 크기가 함께 바뀐다.
 public class EliteVfxRadiusScale : MonoBehaviour
 {
-    [Tooltip("이 효과를 만들 때 기준으로 삼은 반지름 (m)")]
+    [Tooltip("이 효과를 만들 때 기준으로 삼은 공격 반지름(Radius, m). 부채꼴은 길이, 직선(Line)은 폭의 절반이다.")]
     [SerializeField, Min(0.01f)] private float _designRadius = 3.5f;
 
     public float GetScale(float radius)

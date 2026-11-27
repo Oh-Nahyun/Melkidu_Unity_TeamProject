@@ -177,13 +177,13 @@ public class BossSkillCopyPattern : BossPatternBase
     private void OnEnable()
     {
         if (_bossHealth != null)
-            _bossHealth.Died += UnlockAll;
+            _bossHealth.Defeated += UnlockAll;
     }
 
     private void OnDisable()
     {
         if (_bossHealth != null)
-            _bossHealth.Died -= UnlockAll;
+            _bossHealth.Defeated -= UnlockAll;
 
         UnlockAll();
     }

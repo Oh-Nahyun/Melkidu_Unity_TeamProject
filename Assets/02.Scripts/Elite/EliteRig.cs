@@ -28,13 +28,13 @@ public class EliteRig : MonoBehaviour
     public ParryStack ParryStack { get; private set; }
 
     public EliteWeaponGlow WeaponGlow { get; private set; }
-    public EliteMaterialSwapper MaterialSwapper { get; private set; }
     public EliteTurn Turn { get; private set; }
     public EliteSound Sound { get; private set; }
     public EliteRageAura RageAura { get; private set; }
     public EliteHeavyAura HeavyAura { get; private set; }
     public EliteRoarPulse RoarPulse { get; private set; }
     public EliteParryFeedback ParryFeedback { get; private set; }
+    public EliteLeapFeedback LeapFeedback { get; private set; }
 
     // 없으면 격노 컷신 없이 바로 표효한다.
     public EliteRageCinematic RageCinematic { get; private set; }
@@ -60,11 +60,11 @@ public class EliteRig : MonoBehaviour
         ParryStack = GetComponent<ParryStack>();
 
         WeaponGlow = GetComponent<EliteWeaponGlow>();
-        MaterialSwapper = GetComponent<EliteMaterialSwapper>();
         Turn = GetComponent<EliteTurn>();
         Sound = GetComponent<EliteSound>();
         RageAura = GetComponent<EliteRageAura>();
         HeavyAura = GetComponent<EliteHeavyAura>();
+        LeapFeedback = GetComponent<EliteLeapFeedback>();
         RoarPulse = GetComponent<EliteRoarPulse>();
         ParryFeedback = GetComponent<EliteParryFeedback>();
         RageCinematic = GetComponent<EliteRageCinematic>();
@@ -86,7 +86,6 @@ public class EliteRig : MonoBehaviour
         IsDead = true;
         CancelEffects();
         ClearSwordWaves();
-        StopAttackVfx();
         Died?.Invoke();
     }
 
@@ -104,7 +103,6 @@ public class EliteRig : MonoBehaviour
 
         CancelEffects();
         ClearSwordWaves();
-        StopAttackVfx();
         Motor.StopMoving();
 
         if (Attack != null)
@@ -148,26 +146,18 @@ public class EliteRig : MonoBehaviour
         CancelEffects();
     }
 
-    // 지금 재생 중인 공격 효과를 바로 끈다. 사망과 그로기 진입 때만 쓴다.
-    public void StopAttackVfx()
-    {
-        if (Attack != null)
-        {
-            Attack.StopActiveVfx();
-        }
-    }
-
     public EliteSwordWave SpawnSwordWave(
         EliteAttackData attack,
         Vector3 position,
         Quaternion rotation,
         LayerMask targetMask,
-        List<IDamageable> sharedDamaged = null
+        List<IDamageable> sharedDamaged = null,
+        Transform homingTarget = null
     )
     {
         ParticleSystem warningVfx = WeaponGlow != null ? WeaponGlow.GlintPrefab : null;
         var wave = EliteSwordWave.Spawn(
-            attack, position, rotation, targetMask, SizeScale, Parryable, warningVfx, sharedDamaged);
+            attack, position, rotation, targetMask, SizeScale, Parryable, warningVfx, sharedDamaged, homingTarget);
 
         if (wave == null)
         {
