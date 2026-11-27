@@ -4428,7 +4428,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3e542f79cab6fa409add8d435689915, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
-  _maxHealth: 1000
+  _maxHealth: 600
   _normalDamageTakenMultiplier: 0.8
   _rageDamageTakenMultiplier: 1.2
 --- !u!114 &7970878621073773715
@@ -4443,7 +4443,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d159793a4e5fe41bbb3afe5918aaa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParryStack
-  _groggyDuration: 3
+  _threshold: 3
+  _groggyDuration: 5
+  _resistDuration: 0
 --- !u!114 &3509513979191690476
 MonoBehaviour:
   m_ObjectHideFlags: 0

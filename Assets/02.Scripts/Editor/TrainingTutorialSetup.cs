@@ -364,10 +364,7 @@ public static class TrainingTutorialSetup
         UI_TutorialPopup popup = CreatePopup(canvas, sprites, regular, bold);
         TrainingDummy dummy = FindOrCreateDummy(root.transform, dummyPrefab, trainingZone);
 
-        // 단계 문구 · 조작 키를 새 기본값으로 (인스펙터에서 고친 문구는 다시 고쳐야 한다)
-        Undo.RecordObject(tutorial, "Training Tutorial Setup");
-        tutorial.ResetStepsToDefault();
-
+        // 단계 문구 · 조작 키는 TrainingTutorial 코드에 있어 씬에 따로 넣지 않는다
         var serialized = new SerializedObject(tutorial);
         serialized.FindProperty("_player").objectReferenceValue = player != null ? player.transform : null;
         serialized.FindProperty("_trainingZone").objectReferenceValue = trainingZone;

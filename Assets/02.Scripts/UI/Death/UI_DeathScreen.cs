@@ -9,6 +9,7 @@ using UnityEngine.UI;
 // 2. 잠시 뒤 "PRESS ANY KEY TO RESTART"가 깜빡이고, 아무 키(또는 마우스 버튼)를 누르면
 // 3. 타이틀 화면처럼 불길이 오른쪽 위부터 왼쪽 아래까지 화면을 태운다(문구도 함께 타서 사라진다)
 // 4. 다 타면 onCovered를 부른다(부활은 여기서 한다). 탄 화면을 잠시 보여 준 뒤 천천히 걷어 내 게임 화면이 드러난다
+//    부활한 플레이어는 화면이 걷히는 동안 조작이 막힌 채 무릎 꿇은 자세로 있다가, 걷히는 진행도가 _standUpProgress에 이르면 일어난다(PlayerEntrance)
 // 그림 효과는 HUD/Death Screen 셰이더가 그리고, 여기서는 진행 값(_Burn)과 투명도만 움직인다.
 // 실행 중 자식 Graphic들의 머티리얼을 복제해 쓰므로 원본 머티리얼 에셋은 바뀌지 않는다.
 // 히트스톱 등으로 시간이 느려져도 같은 빠르기로 흐르도록 실제 시간을 쓴다.
@@ -38,6 +39,10 @@ public class UI_DeathScreen : MonoBehaviour
     [SerializeField]
     private float _revealDuration = 2f;
 
+    // 탄 화면이 이만큼(0~1) 걷히면 부활한 플레이어가 일어나기 시작한다
+    [SerializeField, Range(0f, 1f)]
+    private float _standUpProgress = 0.5f;
+
     // 다시 시작 안내 문구
     [SerializeField]
     private Graphic _hint;
@@ -59,6 +64,7 @@ public class UI_DeathScreen : MonoBehaviour
     private CanvasGroup _group;
     private float _hintBaseAlpha;
     private Coroutine _playRoutine;
+    private readonly PlayerEntrance _entrance = new PlayerEntrance();
 
     // 사망 화면을 재생하는 중인지 (부활한 뒤 탄 화면이 걷히는 동안 포함)
     public bool IsPlaying => _playRoutine != null;
@@ -83,6 +89,7 @@ public class UI_DeathScreen : MonoBehaviour
             _playRoutine = null;
         }
 
+        _entrance.Finish();
         Hide();
     }
 
@@ -121,10 +128,12 @@ public class UI_DeathScreen : MonoBehaviour
         SetHintAlpha(0f);
         yield return AnimateBurn();
         onCovered?.Invoke();
+        _entrance.Begin(false);
 
-        yield return WaitRealtime(_holdDuration);
-        yield return Fade(1f, 0f, _revealDuration);
+        yield return HoldCovered();
+        yield return Reveal();
 
+        _entrance.Finish();
         _playRoutine = null;
         Hide();
     }
@@ -154,6 +163,37 @@ public class UI_DeathScreen : MonoBehaviour
         }
 
         SetBurn(1f);
+    }
+
+    // 탄 화면을 보여 주는 동안 부활한 플레이어를 무릎 꿇은 자세로 멈춰 둔다
+    private IEnumerator HoldCovered()
+    {
+        float elapsed = 0f;
+        while (elapsed < _holdDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            _entrance.Tick();
+            yield return null;
+        }
+    }
+
+    // 탄 화면을 걷어 낸다. 걷히는 진행도가 _standUpProgress에 이르면 플레이어가 일어난다
+    private IEnumerator Reveal()
+    {
+        float elapsed = 0f;
+        while (elapsed < _revealDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / _revealDuration));
+            _group.alpha = 1f - progress;
+            _entrance.Tick();
+            if (progress >= _standUpProgress)
+                _entrance.Finish();
+
+            yield return null;
+        }
+
+        _group.alpha = 0f;
     }
 
     private IEnumerator Fade(float from, float to, float duration)
