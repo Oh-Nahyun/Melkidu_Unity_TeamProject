@@ -26,14 +26,14 @@ public class PlayerSlashVfx : MonoBehaviour
     [SerializeField]
     private SlashTrailData[] _dualBladeSlashes =
     {
-        SlashTrailData.FixedArc("쌍검 1타 첫 번째", 0.12f, 0.22f, 1.75f, 1.4f, new Vector3(0f, 1.15f, 0f), 75f, -75f, 35f, 28f),
-        SlashTrailData.FixedArc("쌍검 1타 두 번째", 0.12f, 0.22f, 1.6f, 1.3f, new Vector3(0f, 1.15f, 0f), 70f, -80f, 28f, 28f),
-        SlashTrailData.FollowBlade("쌍검 2타 첫 번째", SlashBlade.Right, 0.15f, 0.22f, 1.75f, 1.4f, new Vector3(0f, 1.0f, 0f)),
-        SlashTrailData.FollowBlade("쌍검 2타 두 번째", SlashBlade.Left, 0.15f, 0.22f, 1.75f, 1.4f, new Vector3(0f, 1.0f, 0f)),
+        SlashTrailData.FixedArc("쌍검 1타 첫 번째", 0.12f, 0.22f, 1.75f, 1.8f, new Vector3(0f, 1.15f, 0f), 75f, -75f, 35f, 28f),
+        SlashTrailData.FixedArc("쌍검 1타 두 번째", 0.12f, 0.22f, 1.6f, 1.5f, new Vector3(0f, 1.15f, 0f), 70f, -80f, 28f, 28f),
+        SlashTrailData.FollowBlade("쌍검 2타 첫 번째", SlashBlade.Right, 0.15f, 0.22f, 1.75f, 1.5f, new Vector3(0f, 1.0f, 0f)),
+        SlashTrailData.FollowBlade("쌍검 2타 두 번째", SlashBlade.Left, 0.15f, 0.22f, 1.75f, 1.8f, new Vector3(0f, 1.0f, 0f)),
         SlashTrailData.FollowBlade("쌍검 3타 첫 번째", SlashBlade.Right, 0.15f, 0.22f, 1.75f, 1.4f, new Vector3(0f, 1.0f, 0f)),
         SlashTrailData.FollowBlade("쌍검 3타 두 번째", SlashBlade.Left, 0.15f, 0.22f, 1.75f, 1.4f, new Vector3(0f, 1.0f, 0f)),
-        SlashTrailData.FollowBlade("쌍검 4타 첫 번째", SlashBlade.Right, 0.15f, 0.24f, 1.85f, 1.5f, new Vector3(0f, 1.0f, 0f)),
-        SlashTrailData.FollowBlade("쌍검 4타 두 번째", SlashBlade.Left, 0.15f, 0.24f, 1.85f, 1.5f, new Vector3(0f, 1.0f, 0f)),
+        SlashTrailData.FollowBlade("쌍검 4타 첫 번째", SlashBlade.Right, 0.15f, 0.24f, 1.85f, 1.3f, new Vector3(0f, 1.0f, 0f)),
+        SlashTrailData.FollowBlade("쌍검 4타 두 번째", SlashBlade.Left, 0.15f, 0.24f, 1.85f, 1.3f, new Vector3(0f, 1.0f, 0f)),
         SlashTrailData.FixedArc("쌍검 회전 베기", 0.35f, 0.3f, 2.3f, 1.9f, new Vector3(0f, 0.6f, 0f), 180f, -180f, 0f, 12f)
     };
 
