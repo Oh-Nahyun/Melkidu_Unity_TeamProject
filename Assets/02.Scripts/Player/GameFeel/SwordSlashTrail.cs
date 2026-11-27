@@ -14,6 +14,10 @@ public class SwordSlashTrail : MonoBehaviour
     [SerializeField] private AnimationCurve _widthOverLength = AnimationCurve.EaseInOut(0f, 1f, 1f, 0.5f);
     [SerializeField] private AnimationCurve _fixedArcSweep = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    // 지금 보이는 띠의 머리(칼 쪽, 0)부터 꼬리(1)까지의 위치에 따른 굵기·투명도 배율. 기본값 1은 변화 없음
+    [SerializeField] private AnimationCurve _widthOverTrail = AnimationCurve.Constant(0f, 1f, 1f);
+    [SerializeField] private AnimationCurve _alphaOverTrail = AnimationCurve.Constant(0f, 1f, 1f);
+
     [Header("파티클")]
     [SerializeField] private ParticleSystem _particles;
     [SerializeField] private float _particlesPerDegree = 0.12f;
@@ -46,6 +50,7 @@ public class SwordSlashTrail : MonoBehaviour
     private readonly List<Vector3> _vertices = new List<Vector3>();
     private readonly List<Vector2> _uvs = new List<Vector2>();
     private readonly List<Color> _colors = new List<Color>();
+    private readonly List<float> _trailPositions = new List<float>();
     private readonly List<int> _triangles = new List<int>();
 
     private Mesh _mesh;
@@ -236,10 +241,15 @@ public class SwordSlashTrail : MonoBehaviour
         _colors.Clear();
         _triangles.Clear();
 
-        foreach (TrailKey point in _points)
+        BuildTrailPositions();
+
+        for (int i = 0; i < _points.Count; i++)
         {
+            TrailKey point = _points[i];
             float age = Mathf.Clamp01((now - point.Time) / _data.Lifetime);
-            float width = Mathf.Min(_data.Width * _widthOverLength.Evaluate(age), _data.Radius);
+            float trailPosition = _trailPositions[i];
+            float width = Mathf.Min(_data.Width * _widthOverLength.Evaluate(age) * _widthOverTrail.Evaluate(trailPosition), _data.Radius);
+            var color = new Color(1f, 1f, 1f, _alphaOverTrail.Evaluate(trailPosition));
 
             _vertices.Add(point.Pivot + point.Direction * (_data.Radius - width));
             _vertices.Add(point.Pivot + point.Direction * _data.Radius);
@@ -247,8 +257,8 @@ public class SwordSlashTrail : MonoBehaviour
             _uvs.Add(new Vector2(age, 0f));
             _uvs.Add(new Vector2(age, 1f));
 
-            _colors.Add(Color.white);
-            _colors.Add(Color.white);
+            _colors.Add(color);
+            _colors.Add(color);
         }
 
         for (int i = 0; i < _points.Count - 1; i++)
@@ -298,6 +308,31 @@ public class SwordSlashTrail : MonoBehaviour
         }
 
         _points.Add(new TrailKey(_keys[0].Pivot, ProjectToSweepPlane(_keys[0].Direction, axis), _keys[0].Time));
+    }
+
+    // 칼끝 궤적(바깥 가장자리)을 따라 잰 거리로 각 점의 위치를 머리 0 ~ 꼬리 1로 정규화한다.
+    // 나이(시간)와 달리 휘두르는 도중이든 끝난 뒤든 띠의 양 끝이 항상 0과 1이 된다
+    private void BuildTrailPositions()
+    {
+        _trailPositions.Clear();
+        _trailPositions.Add(0f);
+
+        float total = 0f;
+
+        for (int i = 1; i < _points.Count; i++)
+        {
+            Vector3 previous = _points[i - 1].Pivot + _points[i - 1].Direction * _data.Radius;
+            Vector3 current = _points[i].Pivot + _points[i].Direction * _data.Radius;
+            total += Vector3.Distance(previous, current);
+            _trailPositions.Add(total);
+        }
+
+        if (total <= Mathf.Epsilon) return;
+
+        for (int i = 1; i < _trailPositions.Count; i++)
+        {
+            _trailPositions[i] /= total;
+        }
     }
 
     private Vector3 ProjectToSweepPlane(Vector3 direction, Vector3 axis)

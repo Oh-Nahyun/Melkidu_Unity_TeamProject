@@ -26,6 +26,8 @@ public class PlayerInputReader : MonoBehaviour
     private InputAction _weaponSwitchAction;
     private InputAction _cameraFocusAction;
 
+    private int _inputLockCount;
+
     // 이벤트
     public event Action AttackDownEvent;
     public event Action AttackUpEvent;
@@ -37,11 +39,12 @@ public class PlayerInputReader : MonoBehaviour
     public event Action CameraFocusDownEvent;
 
     // 입력 유무 프로퍼티
-    public Vector2 MoveInput => _moveAction.ReadValue<Vector2>();
-    public Vector2 LookInput => _lookAction.ReadValue<Vector2>();
-    public bool IsRunHeld => _runAction.IsPressed();
-    public bool IsAttackHeld => _attackAction.IsPressed();
-    public bool IsGuardHeld => _guardAction.IsPressed();
+    public bool IsInputReading => _inputLockCount == 0;
+    public Vector2 MoveInput => IsInputReading ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
+    public Vector2 LookInput => IsInputReading ? _lookAction.ReadValue<Vector2>() : Vector2.zero;
+    public bool IsRunHeld => IsInputReading && _runAction.IsPressed();
+    public bool IsAttackHeld => IsInputReading && _attackAction.IsPressed();
+    public bool IsGuardHeld => IsInputReading && _guardAction.IsPressed();
 
     private void Awake()
     {
@@ -80,6 +83,16 @@ public class PlayerInputReader : MonoBehaviour
         _cameraFocusAction.started -= OnCameraFocusDown;
     }
 
+    public void DisableInputReading()
+    {
+        _inputLockCount++;
+    }
+
+    public void EnableInputReading()
+    {
+        _inputLockCount = Mathf.Max(0, _inputLockCount - 1);
+    }
+
     private static InputAction GetFindAction(string actionPath)
     {
         return InputSystem.actions.FindAction(actionPath, throwIfNotFound: true);
@@ -87,41 +100,57 @@ public class PlayerInputReader : MonoBehaviour
 
     private void OnAttackDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         AttackDownEvent?.Invoke();
     }
 
     private void OnAttackUp(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         AttackUpEvent?.Invoke();
     }
 
     private void OnGuardDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         GuardDownEvent?.Invoke();
     }
 
     private void OnGuardUp(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         GuardUpEvent?.Invoke();
     }
 
     private void OnDashDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         DashDownEvent?.Invoke();
     }
 
     private void OnSkillDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         SkillDownEvent?.Invoke();
     }
 
     private void OnWeaponSwitchDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         WeaponSwitchDownEvent?.Invoke();
     }
 
     private void OnCameraFocusDown(InputAction.CallbackContext context)
     {
+        if (!IsInputReading) return;
+
         CameraFocusDownEvent?.Invoke();
     }
 }
