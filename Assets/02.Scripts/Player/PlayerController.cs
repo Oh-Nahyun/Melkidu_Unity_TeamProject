@@ -490,6 +490,13 @@ public class PlayerController : MonoBehaviour
         RevivedEvent?.Invoke();
     }
 
+    public void PlayReviveAnimation()
+    {
+        _playerCombat.ResetCombat();
+        _playerStateMachine.EnterRevive();
+        _playerHit.StartRevive();
+    }
+
     private void OnDied()
     {
         _playerStateMachine.TryChangeState(PlayerState.Dead);

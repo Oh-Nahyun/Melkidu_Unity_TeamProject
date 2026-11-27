@@ -10,6 +10,7 @@ public class PlayerDualBladeSkillState : PlayerStateBase
         _context.PlayerCombat.EndAttackPress();
         _context.PlayerDualBladeSkill.StartSkill(_context.PlayerCamera.Forward);
         _context.PlayerHealth.BeginSkillInvincible();
+        _context.PlayerCamera.DisableLockOn();
     }
 
     public override void Exit()
@@ -17,6 +18,7 @@ public class PlayerDualBladeSkillState : PlayerStateBase
         _context.PlayerDualBladeSkill.EndSkill();
         _context.PlayerGameFeel.EndDualBladeSkill();
         _context.PlayerHealth.EndSkillInvincible();
+        _context.PlayerCamera.EnableLockOn();
     }
 
     public override void Tick()
