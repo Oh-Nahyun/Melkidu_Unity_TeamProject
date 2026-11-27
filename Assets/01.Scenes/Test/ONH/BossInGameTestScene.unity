@@ -39429,6 +39429,7 @@ MonoBehaviour:
   _noPanelDelay: 8.5
   _delayAfterLeave: 0.3
   _delayAfterContinue: 1.5
+  _delayAfterRevive: 1
   _cameraFocusTime: 3
   _appearCue: {fileID: 0}
   _loopCue: {fileID: 0}
@@ -780743,7 +780744,6 @@ MonoBehaviour:
   _staminaBar: {fileID: 987930982}
   _gauge: {fileID: 1856193851}
   _screenBorder: {fileID: 1394662653}
-  _dualDuration: 10
   _lowHpThreshold: 0.3
 --- !u!4 &1620187200
 Transform:
@@ -803882,127 +803882,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031184223, guid: abc00000000018285377493575724012, type: 3}
   m_PrefabInstance: {fileID: 1031343124}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2093100001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2093100002}
-  - component: {fileID: 2093100003}
-  m_Layer: 0
-  m_Name: BossDeathCinematic
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2093100002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2093100001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2093100003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2093100001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 636ba24e102bdf08918dfa30078e25be, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossDeathCinematic
-  _startDelay: 0.8
-  _fadeOutDuration: 0.6
-  _blackHoldDuration: 0.4
-  _fadeInDuration: 0.5
-  _weaponSwitchClip: {fileID: 7400000, guid: 19c07edf8e2a8364d9f08098fe9c7324, type: 2}
-  _runClip: {fileID: 7400000, guid: 4a8a33d5ff7760b44862ff69282ab141, type: 2}
-  _executionClip: {fileID: 7400000, guid: fa2c877893b99044fa0b9f827f4506da, type: 2}
-  _standClip: {fileID: 7400000, guid: ef12d79546266c84697303de675f1e62, type: 2}
-  _switchChargePrefab: {fileID: 6707884515962066844, guid: 3f26cc9c8dc681f41b60375fbb1fe51d, type: 3}
-  _switchReleasePrefab: {fileID: 5434668404469926201, guid: 2fa45bd478e091a438206619dc022d03, type: 3}
-  _switchBuffAuraPrefab: {fileID: 6412005541280498807, guid: 6b1505c9b9d220047ab14c8583bd5f2d, type: 3}
-  _weaponRevealTime: 0.88
-  _bossTargetClip: {fileID: 7400000, guid: 029d47981a4e43444adc023925339103, type: 2}
-  _leftBladeDrawTime: 0.23
-  _rightBladeDrawTime: 0.51
-  _runSpeed: 5
-  _runBlendDuration: 0.2
-  _executionBlendDuration: 0.3
-  _standBlendDuration: 0.4
-  _shot1Duration: 5
-  _maxRunStartDistance: 25
-  _shot1Distance: 4.5
-  _shot1Height: 1.3
-  _shot1LookAhead: 1.6
-  _shot1LookHeight: 1
-  _shot1Fov: 45
-  _shot2Duration: 4
-  _executionOffset: {x: -1, y: -2.7}
-  _shot2RunDistance: 5
-  _executionRootYaw: -49.5
-  _bossTargetHoldTime: 2.05
-  _executionPlayerRootMotion: 1
-  _executionBossRootMotion: 1
-  _executionImpactTime: 0.9
-  _impactShakeAmplitude: 0.06
-  _impactShakeDuration: 0.4
-  _executionImpactCue: {fileID: 0}
-  _shot2SideDistance: 5
-  _shot2Height: 2.1
-  _shot2LookHeight: 0.8
-  _shot2Fov: 42
-  _shot2Push: 0.8
-  _shot2FollowSmoothTime: 0.35
-  _shot3Duration: 3.5
-  _shot3Distance: 0.9
-  _shot3Height: 0.85
-  _shot3Fov: 34
-  _shot3Push: 0.2
-  _shot3BodyScreenAngle: 45
-  _soulFadeTime: 0.3
-  _soulFadeDuration: 0.9
-  _guideEmergeTime: 1
-  _guideEmergeHeadOffset: 0.25
-  _guideEscapeHeight: 3.5
-  _guideEscapeSide: 2
-  _guidePrefab: {fileID: 3303914754645051155, guid: ba18a7a25dcc0f844bf658e08e369c6f, type: 3}
-  _guideFadeInDuration: 0.4
-  _guideAppearCue: {fileID: 0}
-  _shot4Duration: 5
-  _shot4Distance: 4.5
-  _shot4Height: 0.8
-  _shot4Fov: 55
-  _moonScreenRaise: 12
-  _moonPoint: {fileID: 0}
-  _guideOrbitRadius: 1.3
-  _guideOrbitTurns: 1.25
-  _guideOrbitStartHeight: 0.4
-  _guideOrbitEndHeight: 2.2
-  _guideOrbitRatio: 0.55
-  _guideDepartDistance: 25
-  _guideFadeOutRatio: 0.25
-  _endFadeOutDuration: 0.75
-  _endBlackHoldDuration: 0.5
-  _endFadeInDuration: 0.6
-  _letterboxHeight: 0.11
-  _handheldAmplitude: 0.02
-  _handheldFrequency: 0.5
 --- !u!4 &2093184785 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -807160,6 +807039,63 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 600, y: 500, z: 800}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &4800709216646901006
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4204673738577768406, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_Name
+      value: BossDeathCinematic
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 92c06432a3012984f8676a6141671772, type: 3}
 --- !u!1001 &7477360111922817956
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -807249,4 +807185,4 @@ SceneRoots:
   - {fileID: 1038558395}
   - {fileID: 1513824800}
   - {fileID: 7477360111922817956}
-  - {fileID: 2093100002}
+  - {fileID: 4800709216646901006}
