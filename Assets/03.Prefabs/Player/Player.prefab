@@ -920,10 +920,22 @@ MonoBehaviour:
   _hitPrefab: {fileID: 3341055791788992410, guid: 9818a1f960252af439b6a92cbd589310, type: 3}
   _finishScale: 1.8
   _hitSlashVfx: {fileID: 8609872823918212064, guid: 7aec6b929ac93fa4ba0ea852d9e0ea2a, type: 3}
-  _hitSlashCrossAngle: 35
+  _hitSlashCrossAngleRange: {x: 20, y: 50}
+  _hitSlashBaseJitter: 15
+  _hitSlashLengthRange: {x: 0.85, y: 1.15}
   _hitSlashSecondDelay: 0.06
-  _hitSlashAngleJitter: 8
   _hitSlashCameraOffset: 0.7
+  _hitSlashLength: 4.6
+  _hitSlashThickness: 0.14
+  _hitSlashStrandCount: 12
+  _hitSlashStrandLengthRange: {x: 0.3, y: 0.65}
+  _hitSlashStrandThicknessRange: {x: 0.3, y: 0.6}
+  _hitSlashStrandAngleJitter: 2.5
+  _hitSlashStrandLifetimeRange: {x: 0.24, y: 0.34}
+  _hitSlashSpreadSpeed: 1.2
+  _hitSlashHighlightRange: {x: 0.06, y: 0.11}
+  _hitSlashEndRange: {x: 0.22, y: 0.3}
+  _hitSlashEdgeDarken: 0.2
 --- !u!114 &7469406125980391558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1148,7 +1160,7 @@ MonoBehaviour:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
-      m_Bits: 8384
+      m_Bits: 192
     IgnoreTag: 
     CameraRadius: 0.2
     DampingIntoCollision: 0

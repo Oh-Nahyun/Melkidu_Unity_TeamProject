@@ -1,23 +1,35 @@
-// 쌍검 스킬 타격 직선 슬래시. 파티클 사각형 판(UV x: 길이, y: 굵기)에 끝이 바늘처럼 가늘어지는 빛의 선을 그린다.
-// - 굵기 곡선: 가운데가 가장 굵고 양 끝으로 갈수록 0이 된다 (_TaperPower)
-// - 색: 선 중심은 흰빛 심지(_CoreColor), 바깥으로 진홍 빛(_GlowColor) → 검붉은 번짐(_OuterColor)이 퍼진다. HDR 값이라 Bloom으로 번진다
-// - 한쪽 가장자리(판의 위쪽)에만 길이 방향 노이즈로 옅은 검붉은 연기 결을 얹는다 (_SmokeAmount).
-//   바깥 번짐과 연기 결은 선 바로 위아래에만 얇게 남도록 빛 번짐 폭(_GlowWidth)을 기준으로 퍼진다 (_OuterWidthScale)
-// - 길이가 늘고 굵기가 줄며 사라지는 움직임은 파티클의 크기·색 곡선이 맡는다 (정점 색의 알파로 흐려진다)
-// 가산 블렌딩(Blend One One)이라 어두운 배경 위에서 빛만 더해진다
+// 쌍검 스킬 타격의 작은 피격 슬래시 한 가닥. 파티클 사각형 판(UV x: 길이, y: 굵기)에 끝이 바늘처럼 가늘어지는 가는 선 하나를 그린다.
+// - 메인 피격 슬래시의 모양은 코드(PlayerDualBladeSkillVfx)가 작은 슬래시 여러 개를 메인 틀 안에 배치해서 만든다.
+// - 색은 픽셀마다 "메인 슬래시 기준 위치"로 정한다. 가닥마다 코드가 커스텀 데이터(Custom1)로 넘겨준다:
+//     x: 가닥 중심의 메인 길이 위치(-1~1), y: 가닥 절반 길이(메인 절반 길이 대비),
+//     z: 흰 구간 경계(가운데에서 |위치|가 이보다 작으면 흰빛), w: 끝 구간 시작(|위치|가 이보다 크면 끝 색)
+//   메인 위치 = x + (가닥 안 길이 위치) × y. 흰빛(_HighlightColor) → 몸통(_BodyColor) → 끝(_EndColor)
+// - 굵기 방향(위아래)도 같은 방식으로 Custom2로 넘겨받는다:
+//     x: 가닥 중심의 메인 굵기 위치(-1~1, 그 지점 메인 절반 굵기 대비), y: 판 절반 굵기(같은 기준)
+//   흰빛은 메인 굵기 중심 가까이(_AcrossHighlight)에서만 남고, 위아래 바깥(_AcrossEnd)으로 갈수록 끝 색으로 어두워진다
+// - 정점 색은 밝기 배율(시간이 지나며 흐려짐)로만 쓴다
+// - 정점 색과 머티리얼 색은 0~1이라 _Intensity로 HDR 밝기를 올려 Bloom으로 번지게 한다
+// 프리멀티플라이드 블렌딩(Blend One OneMinusSrcAlpha): 흰빛·몸통은 알파 0이라 가산처럼 빛나고,
+// 끝 색 구간만 알파를 줘서 배경을 가린다. 가산만 쓰면 어두운 색은 배경에 더해져도 거의 안 보이기 때문이다
 Shader "Melkidu/Player/HitSlash"
 {
     Properties
     {
-        [HDR] _CoreColor ("Core (White Hot)", Color) = (4.0, 3.0, 3.0, 1)
-        [HDR] _GlowColor ("Glow (Crimson)", Color) = (2.5, 0.12, 0.08, 1)
-        [HDR] _OuterColor ("Outer (Dark Red)", Color) = (0.35, 0.01, 0.02, 1)
-        _CoreWidth ("Core Half Width At Center", Range(0.01, 1)) = 0.18
-        _GlowWidth ("Glow Falloff", Range(0.01, 1)) = 0.22
-        _OuterWidthScale ("Outer Haze Width (x Glow)", Range(1, 4)) = 1.5
+        _HighlightColor ("Center Highlight (Near White)", Color) = (1, 0.92, 0.9, 1)
+        _BodyColor ("Body (#A10413)", Color) = (0.631, 0.016, 0.075, 1)
+        _EndColor ("Ends (#4D0917)", Color) = (0.302, 0.035, 0.09, 1)
+        _HighlightBlend ("Highlight → Body Gradient Width", Range(0.01, 0.6)) = 0.12
+        _EndBlend ("Body → End Gradient Width", Range(0.01, 0.8)) = 0.35
+        _AcrossHighlight ("Across: Highlight Half Width (x Main Thickness)", Range(0.05, 1)) = 0.18
+        _AcrossEnd ("Across: End Color Start (x Main Thickness)", Range(0.2, 1.5)) = 0.7
+        _AcrossBlend ("Across: Gradient Width", Range(0.01, 1)) = 0.4
+        _Intensity ("HDR Intensity", Range(0, 8)) = 3
+        _EndIntensity ("End Color Intensity", Range(0, 4)) = 1.4
+        _EndOpacity ("End Color Opacity (Covers Background)", Range(0, 1)) = 0.75
+        _CoreWidth ("Core Half Width At Center", Range(0.05, 1)) = 0.35
+        _GlowWidth ("Glow Falloff", Range(0.01, 1)) = 0.12
+        _GlowStrength ("Glow Strength", Range(0, 1)) = 0.35
         _TaperPower ("Taper Power (Higher = Sharper Tips)", Range(0.2, 4)) = 1.2
-        _SmokeAmount ("Smoke Wisps", Range(0, 2)) = 0.6
-        _SmokeScale ("Smoke Noise Scale", Range(1, 40)) = 9
     }
 
     SubShader
@@ -35,7 +47,7 @@ Shader "Melkidu/Player/HitSlash"
         {
             Name "HitSlash"
             Tags { "LightMode" = "UniversalForward" }
-            Blend One One
+            Blend One OneMinusSrcAlpha
             ZWrite Off
             Cull Off
 
@@ -47,26 +59,33 @@ Shader "Melkidu/Player/HitSlash"
 
             #define EDGE_FADE_START 0.85
             #define MIN_FALLOFF 0.001
-            #define SMOKE_INNER 0.6   // 연기 결이 시작되는 거리 (x 빛 번짐 폭)
-            #define SMOKE_OUTER 2.5   // 연기 결이 끝나는 거리 (x 빛 번짐 폭)
+            #define CORE_SOFT_START 0.4 // 심지 가장자리가 부드러워지기 시작하는 지점 (x 심지 폭)
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _CoreColor;
-                half4 _GlowColor;
-                half4 _OuterColor;
+                half4 _HighlightColor;
+                half4 _BodyColor;
+                half4 _EndColor;
+                float _HighlightBlend;
+                float _EndBlend;
+                float _AcrossHighlight;
+                float _AcrossEnd;
+                float _AcrossBlend;
+                float _Intensity;
+                float _EndIntensity;
+                float _EndOpacity;
                 float _CoreWidth;
                 float _GlowWidth;
-                float _OuterWidthScale;
+                float _GlowStrength;
                 float _TaperPower;
-                float _SmokeAmount;
-                float _SmokeScale;
             CBUFFER_END
 
+            // 파티클 정점 스트림: Position, Color, UV(TEXCOORD0.xy), Custom1.xyzw(TEXCOORD0.zw + TEXCOORD1.xy), Custom2.xy(TEXCOORD1.zw)
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 half4 color : COLOR;
-                float2 uv : TEXCOORD0;
+                float4 uvAndCustom : TEXCOORD0;
+                float4 customRest : TEXCOORD1;
             };
 
             struct Varyings
@@ -74,63 +93,51 @@ Shader "Melkidu/Player/HitSlash"
                 float4 positionCS : SV_POSITION;
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float4 strand : TEXCOORD1;       // Custom1: 메인 길이 방향 위치·길이·흰 구간·끝 구간
+                float2 strandAcross : TEXCOORD2; // Custom2: 메인 굵기 방향 위치·판 절반 굵기
             };
-
-            // 2D 값 노이즈 (0~1)
-            float Hash2(float2 p)
-            {
-                return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
-            }
-
-            float ValueNoise2(float2 p)
-            {
-                float2 cell = floor(p);
-                float2 t = frac(p);
-                t = t * t * (3.0 - 2.0 * t);
-                float a = Hash2(cell);
-                float b = Hash2(cell + float2(1.0, 0.0));
-                float c = Hash2(cell + float2(0.0, 1.0));
-                float d = Hash2(cell + float2(1.0, 1.0));
-                return lerp(lerp(a, b, t.x), lerp(c, d, t.x), t.y);
-            }
 
             Varyings vert(Attributes input)
             {
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.color = input.color;
-                output.uv = input.uv;
+                output.uv = input.uvAndCustom.xy;
+                output.strand = float4(input.uvAndCustom.zw, input.customRest.xy);
+                output.strandAcross = input.customRest.zw;
                 return output;
             }
 
             half4 frag(Varyings input) : SV_Target
             {
-                // along: 길이 방향 -1~1, across: 굵기 방향 -1~1 (판 가운데가 0)
+                // along: 가닥 안 길이 방향 -1~1, across: 굵기 방향 -1~1 (판 가운데가 0)
                 float along = input.uv.x * 2.0 - 1.0;
                 float across = input.uv.y * 2.0 - 1.0;
                 float distance = abs(across);
 
-                // 가운데 1 → 양 끝 0인 굵기 곡선. 이 값으로 심지 폭과 빛 번짐 폭을 함께 줄여 끝이 바늘처럼 가늘어진다
+                // 가닥 모양: 가운데 굵고 양 끝 뾰족
                 float profile = pow(saturate(1.0 - along * along), _TaperPower);
+                float halfWidth = _CoreWidth * profile;
+                half core = (1.0 - smoothstep(halfWidth * CORE_SOFT_START, halfWidth, distance)) * profile;
+                half glow = exp(-distance / max(_GlowWidth * profile, MIN_FALLOFF)) * profile * _GlowStrength;
+                half shape = (core + glow) * (1.0 - smoothstep(EDGE_FADE_START, 1.0, distance));
 
-                float coreHalfWidth = _CoreWidth * profile;
-                half core = (1.0 - smoothstep(coreHalfWidth * 0.35, coreHalfWidth, distance)) * profile;
-                half glow = exp(-distance / max(_GlowWidth * profile, MIN_FALLOFF)) * profile;
-                half outer = exp(-distance / max(_GlowWidth * _OuterWidthScale * profile, MIN_FALLOFF)) * profile;
+                // 메인 슬래시 기준 위치로 색 구간을 정한다: 가운데 흰빛 → 몸통 → 양 끝.
+                // 각 경계를 중심으로 앞뒤 절반씩 섞어 색과 색 사이가 자연스러운 그라데이션으로 이어지게 한다
+                float mainPosition = abs(input.strand.x + along * input.strand.y);
+                half highlight = 1.0 - smoothstep(input.strand.z - _HighlightBlend * 0.5, input.strand.z + _HighlightBlend * 0.5, mainPosition);
+                half endZone = smoothstep(input.strand.w - _EndBlend * 0.5, input.strand.w + _EndBlend * 0.5, mainPosition);
 
-                // 판 위쪽에만, 선 바로 바깥에 얇게 붙는 길이 방향 노이즈 연기 결
-                float noise = ValueNoise2(float2(input.uv.x * _SmokeScale, input.uv.y * 3.0));
-                float smokeInner = _GlowWidth * SMOKE_INNER;
-                float smokeOuter = _GlowWidth * SMOKE_OUTER;
-                half smokeBand = step(0.0, across) * smoothstep(smokeInner * 0.5, smokeInner, distance) * (1.0 - smoothstep(smokeInner, smokeOuter, distance));
-                half smoke = smokeBand * noise * profile * _SmokeAmount;
+                // 굵기 방향(위아래): 메인 중심 가까이에서만 흰빛을 남기고, 바깥으로 갈수록 끝 색으로 어두워진다
+                float mainAcross = abs(input.strandAcross.x + across * input.strandAcross.y);
+                highlight *= 1.0 - smoothstep(_AcrossHighlight - _AcrossBlend * 0.5, _AcrossHighlight + _AcrossBlend * 0.5, mainAcross);
+                endZone = max(endZone, smoothstep(_AcrossEnd - _AcrossBlend * 0.5, _AcrossEnd + _AcrossBlend * 0.5, mainAcross));
+                // 흰빛·몸통은 HDR로 Bloom을 받고, 끝 색은 Bloom에 번지지 않게 낮은 밝기로 두되 배경을 가려 어둡게 보이게 한다
+                half3 glowColor = lerp(_BodyColor.rgb, _HighlightColor.rgb, highlight) * _Intensity;
+                half3 color = lerp(glowColor, _EndColor.rgb * _EndIntensity, endZone);
+                half coverage = input.color.a * shape;
 
-                half3 color = _CoreColor.rgb * core + _GlowColor.rgb * glow + _OuterColor.rgb * (outer + smoke);
-
-                // 판 테두리에서 빛이 잘려 보이지 않게 가장자리를 부드럽게 끈다
-                color *= 1.0 - smoothstep(EDGE_FADE_START, 1.0, distance);
-
-                return half4(color * input.color.rgb * input.color.a, 0.0);
+                return half4(color * input.color.rgb * coverage, saturate(coverage * endZone * _EndOpacity));
             }
             ENDHLSL
         }

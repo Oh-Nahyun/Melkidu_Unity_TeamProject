@@ -25,15 +25,31 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CoreWidth: 0.14
-    - _GlowWidth: 0.09
+    - _AcrossBlend: 0.4
+    - _AcrossEnd: 0.7
+    - _AcrossHighlight: 0.18
+    - _CoreWidth: 0.35
+    - _EndBlend: 0.35
+    - _EndIntensity: 1.4
+    - _EndOpacity: 0.75
+    - _GlowStrength: 0.35
+    - _GlowWidth: 0.12
+    - _HighlightBlend: 0.12
+    - _Intensity: 3
+    - _LayerSpread: 1.4
+    - _LayerStrength: 0.85
+    - _LengthFalloff: 1.8
     - _OuterWidthScale: 1.5
     - _SmokeAmount: 0.5
     - _SmokeScale: 9
-    - _TaperPower: 1
+    - _TaperPower: 1.2
+    - _ZoneBlend: 0.05
     m_Colors:
+    - _BodyColor: {r: 0.6313726, g: 0.015686275, b: 0.07450981, a: 1}
     - _CoreColor: {r: 1.55, g: 0.14, b: 0.12, a: 1}
+    - _EndColor: {r: 0.3019608, g: 0.03529412, b: 0.09019608, a: 1}
     - _GlowColor: {r: 0.5, g: 0.025, b: 0.05, a: 1}
+    - _HighlightColor: {r: 1, g: 0.92, b: 0.9, a: 1}
     - _OuterColor: {r: 0.2, g: 0.006, b: 0.012, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
