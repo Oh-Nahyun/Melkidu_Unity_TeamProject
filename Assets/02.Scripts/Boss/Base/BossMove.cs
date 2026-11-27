@@ -177,6 +177,11 @@ public class BossMove : MonoBehaviour
     public bool IsStealthed => _isStealthed;
 
     /// <summary>
+    /// 회피 점프 중이거나 착지 동작 중인지
+    /// </summary>
+    public bool IsDodging => _isDodging || _isDodgeLanding;
+
+    /// <summary>
     /// 은신할 때 숨기는 보스 렌더러
     /// </summary>
     private Renderer[] _renderers;

@@ -65,6 +65,15 @@ public class BossController : MonoBehaviour
     [Header("그로기 회복 애니메이션을 기다리는 최대 시간")]
     [SerializeField, Min(0f)] private float _maxGroggyRecoveryWaitTime = 5f;
 
+    [Header("피격 움찔: 일반 공격에 맞아 움찔하는 동안 멈춰 있는 시간 (초). 플레이어 히트스톱보다 길어 공격 기회가 된다")]
+    [SerializeField, Min(0f)] private float _hitFlinchDuration = 0.7f;
+
+    [Header("피격 움찔: 스킬 · 강공격(밀어내는 공격)에 맞아 크게 움찔하는 동안 멈춰 있는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _largeHitFlinchDuration = 0.9f;
+
+    [Header("피격 움찔: 움찔이 끝난 뒤 다시 움찔하지 않는 시간 (초). 계속 맞아도 보스가 다음 행동을 할 수 있게 한다")]
+    [SerializeField, Min(0f)] private float _hitFlinchCooldown = 2f;
+
     /// <summary>
     /// 보스 상태 머신 클래스
     /// </summary>
@@ -79,6 +88,10 @@ public class BossController : MonoBehaviour
     /// 보스 이동 클래스
     /// </summary>
     private BossMove _bossMove;
+
+    // 피격 움찔이 끝나는 시각과, 다시 움찔할 수 있는 시각
+    private float _flinchEndTime;
+    private float _nextFlinchTime;
 
     /// <summary>
     /// 보스 체력 클래스
@@ -192,6 +205,26 @@ public class BossController : MonoBehaviour
     private static readonly int Phase2PowerUpStateHash = Animator.StringToHash("Phase2PowerUp");
 
     /// <summary>
+    /// 피격 움찔 상태 (공격한 쪽 방향 : 앞, 뒤, 왼쪽, 오른쪽 순). 일반 공격은 Hit, 스킬 · 강공격은 HitLarge
+    /// </summary>
+    private static readonly int[] HitStateHashes =
+    {
+        Animator.StringToHash("HitF"), Animator.StringToHash("HitB"),
+        Animator.StringToHash("HitL"), Animator.StringToHash("HitR")
+    };
+
+    private static readonly int[] LargeHitStateHashes =
+    {
+        Animator.StringToHash("HitLargeF"), Animator.StringToHash("HitLargeB"),
+        Animator.StringToHash("HitLargeL"), Animator.StringToHash("HitLargeR")
+    };
+
+    /// <summary>
+    /// 피격 움찔 동작으로 섞어 넘어가는 시간 (초)
+    /// </summary>
+    private const float HitFlinchCrossFade = 0.05f;
+
+    /// <summary>
     /// 일어나기 동작 첫 자세의 엉덩이 위치 (보스 기준, 엎드려 머리가 앞쪽 +Z). 쓰러진 몸에 이어 붙일 때 쓴다
     /// </summary>
     private static readonly Vector3 GetUpStartHipsLocal = new Vector3(0.01f, 0f, -0.06f);
@@ -277,6 +310,7 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged += HandleStateChanged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
         _bossHealth.Defeated += HandleDied;
+        _bossHealth.Damaged += HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -300,6 +334,7 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged -= HandleStateChanged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
         _bossHealth.Defeated -= HandleDied;
+        _bossHealth.Damaged -= HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -816,6 +851,8 @@ public class BossController : MonoBehaviour
 
     private void Combat()
     {
+        // 맞아서 움찔하는 동안은 새 패턴을 시작하지 않는다 (공격 기회)
+        if (IsFlinching) return;
         if (_patternCoroutine != null) return;
 
         BossPatternDataSO pattern = SelectConditionalPattern();
@@ -947,7 +984,48 @@ public class BossController : MonoBehaviour
 
     private void Move()
     {
+        // 맞아서 움찔하는 동안은 걷지 않는다
+        if (IsFlinching) return;
+
         _bossMove.Walk();
         //_bossMove.Dodge();
+    }
+
+    private bool IsFlinching => Time.time < _flinchEndTime;
+
+    // 맞았을 때, 공격 · 회피 · 은신 중이 아닌 전투 상태(패턴 사이에 쉬거나 걷는 중)면 맞은 방향에 맞춰 움찔한다.
+    // 공격 중에는 움찔하지 않고 HitFlash(BossHitFlash)만 나온다. 움찔한 뒤 대기 시간 동안은 다시 움찔하지 않는다
+    private void HandleDamaged(DamageInfo damageInfo)
+    {
+        if (_bossHealth.IsDead) return;
+        if (_stateMachine.CurrentState != BossState.Combat) return;
+        if (_currentPattern != null || _bossMove.IsDodging || _bossMove.IsStealthed) return;
+        if (Time.time < _nextFlinchTime) return;
+
+        // 한손검 · 쌍검 스킬과 강공격은 맞은 쪽을 밀어내는 공격이라 크게 움찔한다
+        bool isLarge = damageInfo.Knockback != KnockbackType.None;
+        int[] stateHashes = isLarge ? LargeHitStateHashes : HitStateHashes;
+
+        _bossMove.Stop();
+        _animator.CrossFadeInFixedTime(stateHashes[GetHitDirectionIndex(damageInfo.HitDirection)], HitFlinchCrossFade);
+
+        _flinchEndTime = Time.time + (isLarge ? _largeHitFlinchDuration : _hitFlinchDuration);
+        _nextFlinchTime = _flinchEndTime + _hitFlinchCooldown;
+    }
+
+    // 공격한 쪽이 보스의 앞(0) · 뒤(1) · 왼쪽(2) · 오른쪽(3) 중 어디인지. hitDirection 은 공격한 쪽 → 보스 방향이다
+    private int GetHitDirectionIndex(Vector3 hitDirection)
+    {
+        Vector3 toAttacker = -hitDirection;
+        toAttacker.y = 0f;
+        if (toAttacker.sqrMagnitude <= Mathf.Epsilon) return 0;
+
+        float front = Vector3.Dot(toAttacker, transform.forward);
+        float right = Vector3.Dot(toAttacker, transform.right);
+
+        if (Mathf.Abs(front) >= Mathf.Abs(right))
+            return (front >= 0f) ? 0 : 1;
+
+        return (right >= 0f) ? 3 : 2;
     }
 }
