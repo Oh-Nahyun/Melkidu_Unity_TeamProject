@@ -526,7 +526,7 @@ public class TrainingTutorial : MonoBehaviour
             new StepSetting
             {
                 Title = "스킬",
-                Task = $"{Key("R")}로 스킬을 써서 더미를 맞히세요.",
+                Task = $"{Key("R")}로 스킬을 써서 더미를 맞히세요.\n{Key("패링")}에 성공하면 스킬 쿨타임이 줄어듭니다.",
                 Keys = new[] { "R" },
                 Goal = 1f,
             },
@@ -552,7 +552,8 @@ public class TrainingTutorial : MonoBehaviour
                 ShowPopup = true,
                 PopupTitle = "패링",
                 PopupBody = $"적의 공격이 닿는 순간에 맞춰 {Key("우클릭")}을 짧게 누르면 패링합니다.\n\n" +
-                            $"패링에 성공하면 회색 체력을 되찾고, {Key("쌍검 게이지")}가 크게 오릅니다.\n\n" +
+                            $"패링에 성공하면 회색 체력을 되찾고, {Key("쌍검 게이지")}가 크게 오릅니다.\n" +
+                            $"{Key("스킬 쿨타임")}도 줄어듭니다.\n\n" +
                             "위험을 감수하고 받아칠수록 강해집니다.",
             },
             new StepSetting
