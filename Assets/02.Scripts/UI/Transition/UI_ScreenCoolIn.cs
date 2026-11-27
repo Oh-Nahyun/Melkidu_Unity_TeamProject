@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // 씬을 불러온 직후에는 한 프레임이 몇 초씩 걸리기도 해서, 한 프레임에 흐르는 시간을 MaxFrameStep으로 묶어 연출이 건너뛰어지지 않게 한다.
 // 화면이 다 드러나기 전까지(그을린 화면을 보여 주는 동안 + 식는 동안) IsPlaying이 true다. 일시정지 메뉴가 이 동안 열리지 않게 본다.
 // 플레이어 첫 등장(PlayerEntrance)도 여기서 맞춘다: 화면이 걷히는 동안 플레이어는 조작이 막힌 채 무릎 꿇은 자세로 있다가,
-// 화면이 다 드러나면 일어난다 (_playPlayerEntrance로 끌 수 있다).
+// 화면이 걷히는 진행도가 _standUpProgress에 이르면 바로 일어난다 (_playPlayerEntrance로 끌 수 있다).
 // 게임 씬에 하나만 둔다.
 [RequireComponent(typeof(Canvas))]
 public class UI_ScreenCoolIn : MonoBehaviour
@@ -34,6 +34,10 @@ public class UI_ScreenCoolIn : MonoBehaviour
     // 화면이 걷히는 동안 플레이어를 무릎 꿇린 채 두었다가, 다 걷히면 일어나게 할지
     [SerializeField]
     private bool _playPlayerEntrance = true;
+
+    // 화면이 이만큼(0~1) 걷히면 일어나기 시작한다. 셰이더상 이쯤이면 플레이어 주변이 다 드러나 있다
+    [SerializeField, Range(0f, 1f)]
+    private float _standUpProgress = 0.55f;
 
     private readonly PlayerEntrance _entrance = new PlayerEntrance();
 
@@ -60,7 +64,7 @@ public class UI_ScreenCoolIn : MonoBehaviour
         _canvas.enabled = true;
         SetCool(0f);
         if (_playPlayerEntrance)
-            _entrance.Begin();
+            _entrance.Begin(true);
 
         float held = 0f;
         while (held < _holdDuration)
@@ -74,8 +78,12 @@ public class UI_ScreenCoolIn : MonoBehaviour
         while (elapsed < _coolDuration)
         {
             elapsed += FrameStep();
-            SetCool(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / _coolDuration)));
+            float cool = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / _coolDuration));
+            SetCool(cool);
             _entrance.Tick();
+            if (cool >= _standUpProgress)
+                _entrance.Finish();
+
             yield return null;
         }
 
