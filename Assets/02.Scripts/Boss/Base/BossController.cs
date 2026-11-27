@@ -827,7 +827,7 @@ public class BossController : MonoBehaviour
 
         if (pattern == null)
         {
-            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer, CanStartPattern);
         }
 
         if (pattern == null)
@@ -897,6 +897,12 @@ public class BossController : MonoBehaviour
         return null;
     }
 
+    // 패턴이 지금 시작할 수 있다고 하는지 (패턴 컴포넌트가 없으면 막지 않는다)
+    private bool CanStartPattern(BossPatternDataSO patternData)
+    {
+        return !_patterns.TryGetValue(patternData, out BossPatternBase pattern) || pattern.CanStart;
+    }
+
     private void ResetConditionalPatterns()
     {
         foreach (BossPatternBase pattern in _patterns.Values)
@@ -907,6 +913,8 @@ public class BossController : MonoBehaviour
 
     private bool ShouldDodge()
     {
+        // 방금 회피했으면 (회피 패턴 포함) 대기 시간 동안 다시 회피하지 않는다
+        if (!_bossMove.IsDodgeReady) return false;
         if (_bossMove.DistanceToPlayer > _dodgeTriggerDistance) return false;
 
         return Random.value < _dodgeChance;

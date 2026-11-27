@@ -136,6 +136,9 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         SetHeldSwordVisible(_leftHandSword, IsPhase2());
     }
 
+    // 회피로 시작하는 패턴이라, 방금 회피했으면 (회피 대기 시간 안이면) 뽑히지 않는다
+    public override bool CanStart => BossMove.IsDodgeReady;
+
     protected override IEnumerator RunPattern()
     {
         BossMove.Stop();

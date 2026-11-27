@@ -67,6 +67,14 @@ public class BossMove : MonoBehaviour
     [Header("회피 착지 동작을 기다리는 최대 시간")]
     [SerializeField, Min(0f)] private float _maxDodgeLandingWaitTime = 2f;
 
+    [Header("회피 뒤 다시 회피하지 않는 시간 (초). 착지가 끝난 때부터 센다. 패턴 사이 회피 · 회피 패턴 · 회피 후 검 던지기가 함께 쓴다")]
+    [SerializeField, Min(0f)] private float _dodgeCooldown = 3f;
+
+    /// <summary>
+    /// 마지막 회피 뒤 대기 시간이 지나 다시 회피할 수 있는지
+    /// </summary>
+    public bool IsDodgeReady => Time.time >= _lastDodgeEndTime + _dodgeCooldown;
+
     [Header("바닥 따라가기: 바닥을 찾기 시작하는 보스 발밑 위 높이와, 발밑 아래로 찾는 거리 (m)")]
     [SerializeField, Min(0f)] private float _groundCheckHeight = 1f;
 
@@ -120,6 +128,11 @@ public class BossMove : MonoBehaviour
     /// 착지 동작을 기다리는 것을 그만두는 시각
     /// </summary>
     private float _dodgeLandingTimeoutTime;
+
+    /// <summary>
+    /// 마지막 회피가 끝난 (착지했거나 도중에 멈춘) 시각
+    /// </summary>
+    private float _lastDodgeEndTime = float.NegativeInfinity;
 
     /// <summary>
     /// 애니메이터의 원래 루트 모션 적용 여부
@@ -335,6 +348,10 @@ public class BossMove : MonoBehaviour
             transform.position = position;
         }
 
+        // 회피 도중에 멈춰도 회피한 것으로 보고 대기 시간을 센다
+        if (_isDodging || _isDodgeLanding)
+            _lastDodgeEndTime = Time.time;
+
         _isDodging = false;
         _isDodgeLanding = false;
         _isWalking = false;
@@ -469,6 +486,7 @@ public class BossMove : MonoBehaviour
         if (!IsDodgeLandingFinished() && Time.time < _dodgeLandingTimeoutTime) return false;
 
         _isDodgeLanding = false;
+        _lastDodgeEndTime = Time.time;
         _animator.applyRootMotion = _defaultApplyRootMotion;
         return true;
     }

@@ -79,6 +79,9 @@ public abstract class BossPatternBase : MonoBehaviour
 
     public virtual bool IsConditional => false;
 
+    // 지금 이 패턴을 시작할 수 있는지. false 면 이번 패턴 선택 후보에서 빠지고, 나머지 패턴이 그만큼 더 자주 뽑힌다
+    public virtual bool CanStart => true;
+
     public virtual bool IsTriggerConditionMet()
     {
         return false;
