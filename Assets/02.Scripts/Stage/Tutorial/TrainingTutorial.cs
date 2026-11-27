@@ -9,7 +9,9 @@ using UnityEngine;
 // - 더미(TrainingDummy) 행동을 단계에 맞춘다: 가드 · 패링 = 일반 공격, 빨간 공격 = 빨간 공격, 나머지 = 맞기만 함
 // - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
 // - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
-// - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다
+// - 훈련장을 처음 나갈 때 한 번만 체력을 가득 채운다 (튜토리얼에서 깎인 체력으로 스테이지 1을 시작하지 않게).
+//   다시 들어갔다 나와도 또 채우지 않는다
+// - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다 (나갈 때 회복도 주지 않는다)
 // 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 이벤트를 받아 진행도를 센다.
 public class TrainingTutorial : MonoBehaviour
 {
@@ -88,6 +90,7 @@ public class TrainingTutorial : MonoBehaviour
     private PlayerInputReader _input;
     private PlayerParry _parry;
     private PlayerDualBlade _dualBlade;
+    private PlayerHealth _health;
 
     private Step _currentStep;
     private float _progress;
@@ -99,6 +102,7 @@ public class TrainingTutorial : MonoBehaviour
     private float _skillPressedTime = float.NegativeInfinity;
     private bool _waitingDualBlade;
     private bool _modeBeforeSwitch;
+    private bool _isExitHealUsed;
 
     public bool IsRunning => _isRunning;
     public Step CurrentStep => _currentStep;
@@ -121,6 +125,7 @@ public class TrainingTutorial : MonoBehaviour
         _input = _player.GetComponentInParent<PlayerInputReader>();
         _parry = _player.GetComponentInParent<PlayerParry>();
         _dualBlade = _player.GetComponentInParent<PlayerDualBlade>();
+        _health = _player.GetComponentInParent<PlayerHealth>();
     }
 
     private void OnEnable()
@@ -338,15 +343,35 @@ public class TrainingTutorial : MonoBehaviour
             _prompt.Hide();
     }
 
-    // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다
+    // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다. 처음 나갈 때만 체력을 가득 채운다
     private void HandleTrainingZoneExited(StageZone zone)
     {
+        HealOnFirstExit();
+
         if (_isRunning)
-            End();
+            Finish();
     }
 
-    // 튜토리얼을 끝낸다 (훈련장을 나갔을 때, 이어하기로 건너뛸 때). 아직 시작 전이면 시작하지 않는다
+    // 훈련장을 처음 나갈 때 한 번만 체력을 채운다 (드나들며 회복하는 악용을 막는다)
+    private void HealOnFirstExit()
+    {
+        if (_isExitHealUsed)
+            return;
+
+        _isExitHealUsed = true;
+        if (_health != null && !_health.IsDead)
+            _health.Revive();
+    }
+
+    // 이어하기로 건너뛸 때 StageProgress가 부른다. 훈련장을 나갈 때의 회복은 이미 쓴 것으로 처리한다
     public void End()
+    {
+        _isExitHealUsed = true;
+        Finish();
+    }
+
+    // 튜토리얼을 끝낸다. 아직 시작 전이면 시작하지 않는다
+    private void Finish()
     {
         _isEnded = true;
         _isRunning = false;
@@ -584,7 +609,7 @@ public class TrainingTutorial : MonoBehaviour
             new StepSetting
             {
                 Title = "훈련 완료",
-                Task = "훈련장을 나가면 빛무리가 길을 안내합니다.",
+                Task = $"훈련장을 나가면 빛무리가 길을 안내합니다.\n처음 나갈 때 한 번만 {Key("체력")}이 모두 회복됩니다.",
                 Goal = 1f,
             },
         };
