@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // 구역을 정화하면 빛무리로 다음 구역 가는 길을 안내한다 (「길찾기 (빛무리 안내) 세부 기획서」).
@@ -18,6 +19,11 @@ using UnityEngine;
 // 보스 처치 뒤(게임 클리어)와 전투 중에는 쓰지 않는다 → 길(GuideRoute)을 훈련장 → 스테이지 1, 스테이지 1 → 2, 스테이지 2 → 보스에만 둔다.
 public class LightSwarmGuide : MonoBehaviour
 {
+    // 부활 길: 점 사이 간격(m)과 지면을 찾을 때 위에서 내려 쏘는 높이(m)
+    private const float ReviveRouteStep = 3f;
+    private const float GroundProbeHeight = 20f;
+    private const int GroundMask = (1 << Layers.Ground) | (1 << Layers.Environment);
+
     // 안내하는 길들
     [SerializeField] private GuideRoute[] _routes;
 
@@ -66,6 +72,7 @@ public class LightSwarmGuide : MonoBehaviour
 
     // 부활했을 때 웨이브 시작 공간까지 안내하는 길. 처음 쓸 때 만든다
     private GuideRoute _reviveRoute;
+    private readonly List<Vector3> _revivePoints = new List<Vector3>();
     private Coroutine _startRoutine;
     private int _rewardHiddenCount;
     private SoundHandle _loopHandle;
@@ -194,7 +201,9 @@ public class LightSwarmGuide : MonoBehaviour
         BeginRoute(route, true, false);
     }
 
-    // 부활 위치에서 웨이브 시작 공간(트리거 바닥 가운데)까지 곧게 잇는 길
+    // 부활 위치에서 웨이브 시작 공간(트리거 가운데)까지 곧게 잇는 길.
+    // 트리거 상자는 땅속까지 내려가 있을 수 있고 가는 길에 언덕도 있으므로, ReviveRouteStep(m)마다 점을 찍어 지면 높이에 붙인다
+    // (빛무리는 각 점보다 LightSwarm._height만큼 위로 난다)
     private GuideRoute GetReviveRoute(WaveStartArea area, Vector3 from)
     {
         if (!area.TryGetComponent(out Collider trigger))
@@ -203,10 +212,31 @@ public class LightSwarmGuide : MonoBehaviour
         if (_reviveRoute == null)
             _reviveRoute = gameObject.AddComponent<GuideRoute>();
 
-        Bounds bounds = trigger.bounds;
-        var target = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-        _reviveRoute.SetPoints(new[] { from, target });
+        Vector3 target = trigger.bounds.center;
+        Vector3 flat = target - from;
+        flat.y = 0f;
+        int segments = Mathf.Max(1, Mathf.CeilToInt(flat.magnitude / ReviveRouteStep));
+
+        _revivePoints.Clear();
+        for (int i = 0; i <= segments; i++)
+        {
+            var point = Vector3.Lerp(from, target, (float)i / segments);
+            _revivePoints.Add(SnapToGround(point, from.y));
+        }
+
+        _reviveRoute.SetPoints(_revivePoints);
         return _reviveRoute;
+    }
+
+    // 위에서 아래로 지면을 찾아 그 높이로 맞춘다. 못 찾으면 fallbackY(부활 위치 높이)를 쓴다
+    private static Vector3 SnapToGround(Vector3 point, float fallbackY)
+    {
+        var origin = new Vector3(point.x, Mathf.Max(point.y, fallbackY) + GroundProbeHeight, point.z);
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, GroundProbeHeight * 2f + 50f, GroundMask, QueryTriggerInteraction.Ignore))
+            return hit.point;
+
+        point.y = fallbackY;
+        return point;
     }
 
     private IEnumerator StartAfterContinue(GuideRoute route)
