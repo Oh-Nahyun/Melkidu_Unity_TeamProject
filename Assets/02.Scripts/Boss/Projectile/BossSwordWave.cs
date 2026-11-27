@@ -18,7 +18,7 @@ public readonly struct BossSwordWaveSettings
     public readonly bool IsGroundSlash;
     public readonly float GroundY;
 
-    // 플레이어가 패링할 수 있는 검기인지. 패링하면 보스 쪽으로 튕겨 나간다
+    // 플레이어가 패링할 수 있는 검기인지. 패링하면 보스 쪽으로 튕겨 나가 부서지며 사라진다
     public readonly bool IsParryable;
 
     // 받아쳐진 뒤 부서지며 사라지기 시작할 때까지의 시간 (초). 0이면 날아온 만큼 되돌아간 뒤 사라진다
