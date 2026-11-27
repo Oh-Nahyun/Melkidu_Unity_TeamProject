@@ -13563,6 +13563,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteIntroCinematicTrigger
   _director: {fileID: 304074999}
   _player: {fileID: 0}
+  _zoneWaves:
+  - Zone: {fileID: 26225076}
+    WaveData: {fileID: 11400000, guid: 1faab0e7ff0f1d04db7e0814080553f1, type: 2}
+  - Zone: {fileID: 646649730}
+    WaveData: {fileID: 11400000, guid: be163838e037ea143b2167579d133ec5, type: 2}
+  _leadInDelay: 1
+  _leadInFadeOutDuration: 0.6
+  _introFadeInDuration: 0.6
+  _introEndFadeOutDuration: 0.4
+  _resumeFadeInDuration: 0.8
+  _leadInMaxWait: 8
 --- !u!114 &304074999
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -403574,30 +403585,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_WoodenRailing_c105
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_RootOrder
-      value: 4008
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.8559274
-      objectReference: {fileID: 0}
     - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.9100227
@@ -403626,54 +403613,23 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.0063170013
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041593, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LODs.Array.data[1].renderers.Array.data[0].renderer
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041597, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041597, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041601, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041601, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041609, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041609, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 1031041605, guid: abc00000000012702180036402228103, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1907338389}
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1907338388}
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1907338387}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000012702180036402228103, type: 3}
---- !u!1 &1031050166 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-  m_PrefabInstance: {fileID: 1031050165}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1031050739
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -437405,30 +437361,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_WoodenRailing_c127
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_RootOrder
-      value: 3533
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.8559289
-      objectReference: {fileID: 0}
     - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.2864876
@@ -437457,54 +437389,23 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0.023657994
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041593, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_LODs.Array.data[1].renderers.Array.data[0].renderer
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041597, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041597, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041601, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041601, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1031041609, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_Layer
-      value: 12
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031041609, guid: abc00000000012702180036402228103, type: 3}
-      propertyPath: m_StaticEditorFlags
+    - target: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 1031041605, guid: abc00000000012702180036402228103, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1809657858}
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1809657857}
-    - targetCorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1809657856}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: abc00000000012702180036402228103, type: 3}
---- !u!1 &1031059762 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1031041591, guid: abc00000000012702180036402228103, type: 3}
-  m_PrefabInstance: {fileID: 1031059761}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1031059783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -793148,72 +793049,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
   m_PrefabInstance: {fileID: 1031059761}
   m_PrefabAsset: {fileID: 0}
---- !u!208 &1809657856
-NavMeshObstacle:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031059762}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Shape: 1
-  m_Extents: {x: 0.049999993, y: 0.8287095, z: 1.9078957}
-  m_MoveThreshold: 0.1
-  m_Carve: 1
-  m_CarveOnlyStationary: 1
-  m_Center: {x: 0.054660052, y: 0.81217945, z: 1.9849666}
-  m_TimeToStationary: 0.5
---- !u!114 &1809657857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031059762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 1
-  m_AffectedAgents: ffffffff
---- !u!114 &1809657858
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031059762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  _maxHp: 1
-  _chunkSet: {fileID: 11400000, guid: 824a0be08686a5f4daeeeb7d96188748, type: 2}
-  _breakForce: 3
-  _spreadForce: 1.5
-  _upwardForce: 1.5
-  _spinForce: 0.5
-  _dualBladeMultiplier: 1.5
-  _chunkMass: 1
-  _sinkDelay: 2
-  _sinkDuration: 1
-  _extraSinkDepth: 0.5
-  _breakEffect: {fileID: 0}
-  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
-  _breakOnEnemyContact: 0
-  _contactLayers:
-    serializedVersion: 2
-    m_Bits: 512
-  _contactPadding: 0.1
 --- !u!4 &1809673153 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1031184267, guid: abc00000000015492607155465823399, type: 3}
@@ -799105,72 +798940,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031041592, guid: abc00000000012702180036402228103, type: 3}
   m_PrefabInstance: {fileID: 1031050165}
   m_PrefabAsset: {fileID: 0}
---- !u!208 &1907338387
-NavMeshObstacle:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031050166}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Shape: 1
-  m_Extents: {x: 0.05, y: 0.82871133, z: 1.9078774}
-  m_MoveThreshold: 0.1
-  m_Carve: 1
-  m_CarveOnlyStationary: 1
-  m_Center: {x: 0.054662526, y: 0.8121808, z: 1.9849479}
-  m_TimeToStationary: 0.5
---- !u!114 &1907338388
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031050166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 1
-  m_AffectedAgents: ffffffff
---- !u!114 &1907338389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031050166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4d5b8333a744e04782845beee79bbcb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BreakableProp
-  _maxHp: 1
-  _chunkSet: {fileID: 11400000, guid: 824a0be08686a5f4daeeeb7d96188748, type: 2}
-  _breakForce: 3
-  _spreadForce: 1.5
-  _upwardForce: 1.5
-  _spinForce: 0.5
-  _dualBladeMultiplier: 1.5
-  _chunkMass: 1
-  _sinkDelay: 2
-  _sinkDuration: 1
-  _extraSinkDepth: 0.5
-  _breakEffect: {fileID: 0}
-  _breakSound: {fileID: 11400000, guid: 93b027403961d2341bf4fc2c42ee2691, type: 2}
-  _breakOnEnemyContact: 0
-  _contactLayers:
-    serializedVersion: 2
-    m_Bits: 512
-  _contactPadding: 0.1
 --- !u!1001 &1907889140
 PrefabInstance:
   m_ObjectHideFlags: 0
