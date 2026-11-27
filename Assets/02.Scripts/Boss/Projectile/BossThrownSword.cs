@@ -12,7 +12,7 @@ public readonly struct BossThrownSwordSettings
     public readonly Vector3 FlatRotationEuler;
     public readonly bool IgnoresDashInvincibility;
 
-    // 플레이어가 패링할 수 있는 검인지. 패링하면 보스 쪽으로 튕겨 나간다
+    // 플레이어가 패링할 수 있는 검인지. 패링하면 보스 쪽을 피한 옆 방향으로 튕겨 나가 사라진다
     public readonly bool IsParryable;
 
     public BossThrownSwordSettings(
@@ -83,9 +83,19 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private const float ParryTargetRadius = 0.3f;
 
     /// <summary>
-    /// 튕겨 나간 검이 날아온 거리의 몇 배까지 되돌아갈지 (지금까지 날아간 거리 기준)
+    /// 패링으로 튕겨 낸 검이 보스 쪽에서 최소 몇 도 벗어나 날아가는지 (도). 보스 쪽 60도(좌우 30도씩)로는 날아가지 않는다
     /// </summary>
-    private const float DeflectTravelMultiplier = 2f;
+    private const float DeflectMinAngleFromBoss = 30f;
+
+    /// <summary>
+    /// 패링으로 튕겨 낸 검이 보스 쪽에서 최대 몇 도 벗어나 날아가는지 (도). 플레이어를 정면으로 다시 지나가지 않게 180도보다 작게 둔다
+    /// </summary>
+    private const float DeflectMaxAngleFromBoss = 150f;
+
+    /// <summary>
+    /// 튕겨 나간 검이 사라지기 전까지 날아가는 거리 (m)
+    /// </summary>
+    private const float DeflectTravelDistance = 6f;
 
     /// <summary>
     /// 닿으면 사라지는 장애물 레이어
@@ -480,17 +490,33 @@ public class BossThrownSword : MonoBehaviour, IParryable
         Destroy(gameObject);
     }
 
-    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽으로 튕겨 낸다. 원거리 공격이라 패링 누적은 오르지 않는다
+    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽을 피한 옆 방향으로 튕겨 내 잠시 날아간 뒤 사라지게 한다.
+    // 원거리 공격이라 패링 누적은 오르지 않는다
     public ParryResult OnParried(in ParryContext context)
     {
         if (!IsParryableAttackActive) return ParryResult.Blocked;
 
         _hits.ClearPending();
         _isDeflected = true;
-        _direction = -_direction;
-        _maxTravelDistance = _traveledDistance * DeflectTravelMultiplier;
+        _direction = GetDeflectDirection();
+        _maxTravelDistance = _traveledDistance + DeflectTravelDistance;
 
         return ParryResult.Staggered;
+    }
+
+    // 날아온 쪽(보스 쪽)을 기준으로 왼쪽이나 오른쪽으로 30~150도 벗어난 수평 방향
+    private Vector3 GetDeflectDirection()
+    {
+        Vector3 toBoss = -_direction;
+        toBoss.y = 0f;
+
+        if (toBoss.sqrMagnitude < Mathf.Epsilon)
+            toBoss = -transform.forward;
+
+        float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+        float angle = UnityEngine.Random.Range(DeflectMinAngleFromBoss, DeflectMaxAngleFromBoss) * side;
+
+        return Quaternion.AngleAxis(angle, Vector3.up) * toBoss.normalized;
     }
 
     private void Spin()
