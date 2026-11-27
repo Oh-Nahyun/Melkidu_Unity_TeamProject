@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 //   이것이 재생 중인 동안에는 줄 선 연출을 시작하지 않는다
 // - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud).
 //   여러 연출이 겹쳐도 마지막 연출이 끝날 때 한 번만 되돌린다
+//   조작 막기는 플레이어 입력 읽기 잠금(PlayerInputReader.DisableInputReading)을 쓴다. 액션 맵을 끄면 누르고 있던 공격 키가
+//   떼진 것으로 처리돼 차지 공격이 나가므로 쓰지 않는다. 잠금은 횟수를 세므로 다른 코드의 잠금과 겹쳐도 된다
 //   숨기는 것은 HUD 층(정렬 순서 10~29: HUD 10 · 튜토리얼 20)의 화면 캔버스뿐이다.
 //   화면 효과(5) · 일시정지(30) · 사망(100) · 연출 레터박스(105 이상) 등은 그대로 둔다
 // - 건너뛰기: 건너뛸 수 있는 연출(ICinematic.CanSkip) 중에 ESC를 누르면 화면 우하단에 "[ESC] 스킵하기" 안내(UI_CinematicSkipPrompt)를 띄우고,
@@ -23,9 +25,6 @@ using UnityEngine.InputSystem;
 //   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
 public class CinematicManager : MonoBehaviour
 {
-    // Input System 프로젝트 액션 중 플레이어 조작 맵 이름
-    private const string PlayerActionMapName = "Player";
-
     // 연출 중 숨기는 HUD 층의 캔버스 정렬 순서 범위
     private const int HudMinSortingOrder = 10;
     private const int HudMaxSortingOrder = 29;
@@ -56,11 +55,11 @@ public class CinematicManager : MonoBehaviour
     private readonly List<Func<bool>> _externalChecks = new List<Func<bool>>();
     private readonly List<Canvas> _hiddenCanvases = new List<Canvas>();
     private readonly List<EliteMonsterAI> _heldElites = new List<EliteMonsterAI>();
-    private InputActionMap _playerActions;
+    // 조작을 막아 둔 플레이어 입력 (풀 때 같은 대상에 되돌린다)
+    private PlayerInputReader _lockedInputReader;
     private ICinematic _current;
     private int _inputLockCount;
     private int _hudHideCount;
-    private bool _hasDisabledInput;
     private ICinematic _skipTarget;
     private float _skipPromptEndTime;
     private bool _isWaitingForSkipKeyRelease;
@@ -109,7 +108,6 @@ public class CinematicManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        _playerActions = InputSystem.actions != null ? InputSystem.actions.FindActionMap(PlayerActionMapName) : null;
     }
 
     private void OnDestroy()
@@ -421,17 +419,15 @@ public class CinematicManager : MonoBehaviour
             ReleaseEnemies();
     }
 
-    // 붙잡고 있는 동안 다른 코드가 조작을 다시 켰거나(등장 연출 디렉터) 엘리트가 새로 움직이기 시작했으면 다시 붙잡는다
+    // 붙잡고 있는 동안 엘리트가 새로 움직이기 시작했으면 다시 붙잡는다
+    // (조작 막기는 입력 읽기 잠금이라 다른 코드가 액션 맵을 다시 켜도 풀리지 않는다)
     public void ReapplyHold()
     {
         if (_holdCount == 0)
             return;
 
-        if (_playerActions != null && _playerActions.enabled)
-        {
-            _playerActions.Disable();
-            _hasDisabledInput = true;
-        }
+        if (_lockedInputReader == null)
+            LockInputReader();
 
         HoldElites();
     }
@@ -495,11 +491,19 @@ public class CinematicManager : MonoBehaviour
     private void LockInput()
     {
         _inputLockCount++;
-        if (_inputLockCount == 1 && _playerActions != null && _playerActions.enabled)
-        {
-            _playerActions.Disable();
-            _hasDisabledInput = true;
-        }
+        if (_inputLockCount == 1)
+            LockInputReader();
+    }
+
+    // 플레이어 입력 읽기를 한 번 잠근다. 플레이어가 아직 없으면 넘긴다 (ReapplyHold에서 다시 시도)
+    private void LockInputReader()
+    {
+        if (_lockedInputReader != null)
+            return;
+
+        _lockedInputReader = FindAnyObjectByType<PlayerInputReader>();
+        if (_lockedInputReader != null)
+            _lockedInputReader.DisableInputReading();
     }
 
     private void UnlockInput()
@@ -511,10 +515,10 @@ public class CinematicManager : MonoBehaviour
 
     private void RestoreInput()
     {
-        if (_hasDisabledInput && _playerActions != null)
-            _playerActions.Enable();
+        if (_lockedInputReader != null)
+            _lockedInputReader.EnableInputReading();
 
-        _hasDisabledInput = false;
+        _lockedInputReader = null;
     }
 
     // 화면 위에 그리는 HUD 층 루트 캔버스 중 켜져 있는 것을 끄고 기억해 둔다
