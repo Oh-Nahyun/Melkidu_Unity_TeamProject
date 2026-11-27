@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EliteAttackData
   _stateName: 
   _shape: 4
-  _damage: 40
+  _damage: 30
   _distance: 1.8
   _radius: 1.3
   _height: 1.1
@@ -51,5 +51,18 @@ MonoBehaviour:
   _projectileHitVfx: {fileID: 0}
   _projectilePierce: 1
   _projectileDelay: 0
+  _projectileEndScale: 1
+  _projectileHomingSpeed: 0
+  _projectileHomingMaxAngle: 30
   _contactDelays: []
   _releasesSwordWave: 0
+  _tracking:
+    _enabled: 0
+    _turnSpeed: 240
+    _maxTurnPerHit: 60
+    _lungeDistances: []
+    _keepDistance: 1.6
+    _lungeDuration: 0.25
+    _aimProjectile: 0
+    _leadRatio: 1
+    _maxAimAngle: 25
