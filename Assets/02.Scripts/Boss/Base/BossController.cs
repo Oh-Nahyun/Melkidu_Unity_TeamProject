@@ -100,6 +100,9 @@ public class BossController : MonoBehaviour
     /// </summary>
     private BossSound _bossSound;
 
+    // 가짜 사망 때 몸을 바닥에 내려놓는 컴포넌트 (없으면 null). 일어날 때 루트를 되돌린다
+    private BossCorpseGrounding _corpseGrounding;
+
     /// <summary>
     /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
     /// </summary>
@@ -212,6 +215,7 @@ public class BossController : MonoBehaviour
         _parryStack = GetComponent<ParryStack>();
         _bossParryable = GetComponent<BossParryable>();
         _bossSound = GetComponent<BossSound>();
+        _corpseGrounding = GetComponent<BossCorpseGrounding>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
 
@@ -598,7 +602,9 @@ public class BossController : MonoBehaviour
 
         if (_phaseCinematic != null && _phaseCinematic.isActiveAndEnabled)
         {
-            // 연출이 있으면 쓰러져 있는 시간을 연출에 맞추고, 일어나기부터 각성까지를 연출이 맡는다
+            // 연출이 있으면 쓰러져 있는 시간을 연출에 맞추고, 일어나기부터 각성까지를 연출이 맡는다.
+            // 쓰러지는 동안 손에 든 검을 놓아, 연출 2컷에서 검이 놓여 있을 자리(오른손 앞쪽 땅)로 떨어뜨린다
+            _phaseCinematic.BeginFakeDeath();
             yield return new WaitForSeconds(_phaseCinematic.FakeDeathDuration);
 
             _phaseCinematic.Play();
@@ -649,6 +655,7 @@ public class BossController : MonoBehaviour
     // 쓰러진 몸 자리(엉덩이 아래)로 보스를 옮긴다. 페이즈 전환 연출이 암전 동안 일어나기 동작 없이 바로 세울 때 쓴다
     public void StandAtFallenBody()
     {
+        ReleaseFakeDeathGrounding();
         _animator.ResetTrigger(DieHash);
 
         Transform hips = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Hips) : null;
@@ -663,6 +670,7 @@ public class BossController : MonoBehaviour
     // 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작을 시작한다
     public void BeginPhase2GetUp()
     {
+        ReleaseFakeDeathGrounding();
         AlignRootToFallenBody();
         _animator.ResetTrigger(DieHash);
         _animator.CrossFade(Phase2GetUpStateHash, 0f, 0, 0f);
@@ -792,6 +800,17 @@ public class BossController : MonoBehaviour
         if (_phaseCinematic != null)
         {
             _phaseCinematic.Stop();
+        }
+
+        ReleaseFakeDeathGrounding();
+    }
+
+    // 가짜 사망으로 바닥에 내려놓은 몸(루트)을 원래 자리 · 방향으로 되돌리고 바닥 따라가기를 다시 켠다. 일어나기 전에 부른다
+    private void ReleaseFakeDeathGrounding()
+    {
+        if (_corpseGrounding != null)
+        {
+            _corpseGrounding.ReleaseFakeDeath();
         }
     }
 

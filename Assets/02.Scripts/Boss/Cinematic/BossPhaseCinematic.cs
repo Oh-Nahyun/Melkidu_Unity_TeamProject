@@ -103,6 +103,22 @@ public class BossPhaseCinematic : MonoBehaviour
     [Tooltip("손에서 떨어뜨린 검을 손잡이 쪽에서 칼끝 방향으로 밀어 두는 거리 (m). 펼친 손가락과 겹치지 않게 한다")]
     [SerializeField, Min(0f)] private float _droppedSwordPush = 0.4f;
 
+    [Tooltip("1컷 (가짜 사망)에서 사망 동작(Death)이 이만큼 진행되면 쥔 검을 놓는다 (0~1).\n" +
+             "무릎 꿇은 자세에서 앞으로 엎어지기 시작할 때 (0.75 쯤) 놓아야 쓰러지며 검을 떨구는 것처럼 보인다")]
+    [SerializeField, Range(0f, 1f)] private float _swordReleaseProgress = 0.75f;
+
+    [Tooltip("쓰러지기 시작하고 이 시간이 지나도 사망 동작이 그만큼 진행되지 않으면 그냥 놓는다 (초)")]
+    [SerializeField, Min(0f)] private float _swordReleaseTimeout = 5f;
+
+    [Tooltip("놓은 검이 손에서 땅에 눕기까지 걸리는 시간 (초). 그동안 엎어지는 손을 따라가, 몸이 땅에 닿을 때쯤 손 앞쪽 땅에 눕는다")]
+    [SerializeField, Min(0.01f)] private float _swordFallDuration = 0.45f;
+
+    [Tooltip("놓은 검이 앞으로 던져지듯 떨어지며 그리는 포물선 높이 (m)")]
+    [SerializeField, Min(0f)] private float _swordDropHopHeight = 0.08f;
+
+    [Tooltip("검이 땅에 닿을 때 이는 흙먼지 크기 (땅 짚기 흙먼지 프리팹 기준 배율)")]
+    [SerializeField, Min(0f)] private float _swordLandDustScale = 0.4f;
+
     [Tooltip("땅을 짚을 때 이는 흙먼지와, 긁는 손끝을 따라가는 흙먼지 (끝나면 스스로 사라지는 프리팹)")]
     [SerializeField] private GameObject _plantDustPrefab;
 
@@ -336,9 +352,18 @@ public class BossPhaseCinematic : MonoBehaviour
     private const float GroundProbeDistance = 3f;
 
     /// <summary>
-    /// 땅에 떨어뜨린 검을 띄우는 높이 (m). 검 폭의 절반쯤
+    /// 땅에 눕힌 검이 땅에 닿는 자리 : x = 검 축 위치 (검 기준 앞, m), y = 그 자리 검 축에서 땅까지 (두께 절반, m).
+    /// 손잡이 끝 공 · 코등이 · 검날 · 칼끝 순서 (메시 크기에서 잰 값)
     /// </summary>
-    private const float DroppedSwordHeight = 0.035f;
+    private static readonly Vector2[] DroppedSwordSupports =
+    {
+        new Vector2(-0.2f, 0.032f),
+        new Vector2(0.2f, 0.02f),
+        new Vector2(0.6f, 0.013f),
+        new Vector2(1f, 0.013f),
+        new Vector2(1.2f, 0.003f),
+    };
+
 
     /// <summary>
     /// 땅을 긁는 동안 팔꿈치를 굽힐 자리 : 땅 위 높이와 쓰러진 팔꿈치에서 몸 쪽으로 옮기는 거리 (m)
@@ -538,6 +563,9 @@ public class BossPhaseCinematic : MonoBehaviour
     private static readonly int PhaseHandScrapeHash = Animator.StringToHash("PhaseHandScrape");
     private static readonly int PhaseStandingUpHash = Animator.StringToHash("PhaseStandingUp");
 
+    // 1컷 (가짜 사망)에서 재생되는 사망 동작 상태 (BossController 의 Die 트리거로 들어간다)
+    private static readonly int DeathHash = Animator.StringToHash("Death");
+
     private BossController _boss;
     private Animator _animator;
     private int _fingerLayer = -1;
@@ -593,6 +621,14 @@ public class BossPhaseCinematic : MonoBehaviour
     private Vector3 _rightSwordLocalPosition;
     private Quaternion _rightSwordLocalRotation;
 
+    // 1컷 (가짜 사망) : 쓰러지는 손이 땅에 닿아 멈추길 기다렸다가 검을 놓는 코루틴과, 손에서 땅까지 떨어지는 중인 검의 처음 자리
+    private Coroutine _fakeDeathRoutine;
+    private Transform _swordDropHand;
+    private bool _isRightSwordFalling;
+    private float _swordFallElapsed;
+    private Vector3 _swordFallStartPosition;
+    private Quaternion _swordFallStartRotation;
+
     // 3·4컷 : 오른손 검을 드는 IK 세기와, 내려 든 자세(0) → 왼손 옆에 나란히 든 자세(1) 사이
     private float _swordHoldWeight;
     private bool _wasHoldingSword;
@@ -641,15 +677,14 @@ public class BossPhaseCinematic : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 애니메이션이 손을 움직인 뒤에 검 자리를 덮어쓴다 (1컷 가짜 사망부터 2-1컷에서 손에 돌려줄 때까지)
+        UpdateDroppedSword();
+
         if (!IsPlaying) return;
 
         // 조작을 막아도 플레이어 스크립트가 제자리에서 몸을 돌릴 수 있어, 보스를 바라보게 붙잡아 둔다
         if (_isHoldingPlayerFacing && _player != null)
             _player.rotation = _playerFacing;
-
-        // 애니메이션이 손을 움직인 뒤에 검 자리를 덮어쓴다
-        if (_isRightSwordDropped && _rightSword != null)
-            _rightSword.SetPositionAndRotation(_droppedSwordPosition, _droppedSwordRotation);
 
         UpdateScrapeGroundLift();
         UpdateFootGrounding();
@@ -943,7 +978,8 @@ public class BossPhaseCinematic : MonoBehaviour
         _wasScraping = _scrapeWeight > 0f;
 
         _animator.SetIKPositionWeight(AvatarIKGoal.RightHand, _scrapeWeight);
-        _animator.SetIKPosition(AvatarIKGoal.RightHand, _scrapeHandPosition);
+        // 손가락이 땅을 뚫지 않게 드는 높이는 여기서 더한다. 2컷 전 암전 동안에도 손에 바로 반영되어, 들 높이가 쌓이기만 하다가 컷이 시작할 때 손이 위로 튀지 않는다
+        _animator.SetIKPosition(AvatarIKGoal.RightHand, _scrapeHandPosition + Vector3.up * _scrapeGroundLift);
         _animator.SetIKRotationWeight(AvatarIKGoal.RightHand, _scrapeWeight);
         _animator.SetIKRotation(AvatarIKGoal.RightHand, _scrapeHandRotation * _rightGoalOffset);
 
@@ -1019,6 +1055,8 @@ public class BossPhaseCinematic : MonoBehaviour
     // 연출을 끊고 화면·카메라·플레이어를 되돌린다 (보스가 꺼지거나 전환이 취소될 때)
     public void Stop()
     {
+        StopFakeDeath();
+
         if (_routine != null)
         {
             StopCoroutine(_routine);
@@ -1027,6 +1065,85 @@ public class BossPhaseCinematic : MonoBehaviour
 
         if (IsPlaying)
             Finish();
+        else
+            RestoreRightSword();
+    }
+
+    // 1컷 (가짜 사망) : BossController 가 쓰러지는 동작을 시작할 때 부른다.
+    // 무릎 꿇은 자세에서 앞으로 엎어지기 시작하면 검을 놓아, 엎어지는 손을 따라 2컷에서 검이 놓여 있을 자리(손 앞쪽 땅)로 떨어뜨린다
+    public void BeginFakeDeath()
+    {
+        StopFakeDeath();
+
+        var rightTrail = BossSwordTrail.FindRightHand(transform);
+        _rightSword = (rightTrail != null) ? rightTrail.transform : null;
+        _fakeDeathRoutine = StartCoroutine(ReleaseSwordWhileFalling());
+    }
+
+    private void StopFakeDeath()
+    {
+        if (_fakeDeathRoutine == null) return;
+
+        StopCoroutine(_fakeDeathRoutine);
+        _fakeDeathRoutine = null;
+    }
+
+    // 사망 동작이 정해 둔 만큼 진행되면 (오래 걸리면 그냥) 검을 놓는다
+    private IEnumerator ReleaseSwordWhileFalling()
+    {
+        Transform hand = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+
+        if (hand == null || _rightSword == null || _isRightSwordDropped)
+        {
+            _fakeDeathRoutine = null;
+            yield break;
+        }
+
+        float elapsed = 0f;
+
+        while (elapsed < _swordReleaseTimeout && !IsStateFinished(DeathHash, _swordReleaseProgress))
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+
+        _swordFallStartPosition = _rightSword.position;
+        _swordFallStartRotation = _rightSword.rotation;
+        _swordDropHand = hand;
+        DropRightSword(hand);
+        _swordFallElapsed = 0f;
+        _isRightSwordFalling = true;
+        _fakeDeathRoutine = null;
+    }
+
+    // 놓은 검을 땅에 눕혀 둔 자리에 둔다.
+    // 막 놓았다면 앞으로 던져지듯 포물선을 그리며 떨어지는데, 그동안 엎어지는 손을 따라 놓일 자리를 다시 잡아 몸이 땅에 닿을 때 손 앞쪽에 눕는다
+    private void UpdateDroppedSword()
+    {
+        if (!_isRightSwordDropped || _rightSword == null) return;
+
+        if (!_isRightSwordFalling)
+        {
+            _rightSword.SetPositionAndRotation(_droppedSwordPosition, _droppedSwordRotation);
+            return;
+        }
+
+        if (_swordDropHand != null)
+            GetDroppedSwordPose(_swordDropHand, out _droppedSwordPosition, out _droppedSwordRotation);
+
+        _swordFallElapsed += Time.deltaTime;
+        float progress = Mathf.Clamp01(_swordFallElapsed / _swordFallDuration);
+        float travel = SmoothStep01(progress);
+        float hop = _swordDropHopHeight * 4f * progress * (1f - progress); // 포물선 4h·t·(1-t)
+        _rightSword.SetPositionAndRotation(
+            Vector3.Lerp(_swordFallStartPosition, _droppedSwordPosition, travel) + Vector3.up * hop,
+            Quaternion.Slerp(_swordFallStartRotation, _droppedSwordRotation, travel));
+
+        if (progress < 1f) return;
+
+        // 땅에 닿는 순간 흙먼지가 인다
+        _isRightSwordFalling = false;
+        SpawnEffect(_plantDustPrefab, _droppedSwordPosition, Quaternion.identity, null, _swordLandDustScale);
     }
 
     private IEnumerator PlayRoutine()
@@ -1127,25 +1244,50 @@ public class BossPhaseCinematic : MonoBehaviour
         _scrapeHandRotation = _scrapePalmDown;
     }
 
-    // 쥐고 있던 검을 손잡이가 손가락에 걸리지 않게 칼끝 쪽으로 밀어 땅에 눕힌다 (검 폭이 땅과 나란하게)
+    // 쥐고 있던 검을 손잡이가 손가락에 걸리지 않게 칼끝 쪽으로 밀어 땅에 눕힌다 (검 폭이 땅과 나란하게).
+    // 1컷 (가짜 사망)에서 이미 놓았다면 그 자리를 그대로 쓴다 (암전 뒤 검이 옮겨지지 않게)
     private void DropRightSword(Transform hand)
     {
-        if (_rightSword == null) return;
+        if (_rightSword == null || _isRightSwordDropped) return;
 
         _rightSwordLocalPosition = _rightSword.localPosition;
         _rightSwordLocalRotation = _rightSword.localRotation;
+        GetDroppedSwordPose(hand, out _droppedSwordPosition, out _droppedSwordRotation);
+        _isRightSwordDropped = true;
+    }
 
-        Vector3 blade = Flatten(_rightSword.forward);
+    // 검을 계속 쥐고 있었다면 향했을 칼끝 방향으로, 손에서 밀어 둔 땅 위 자리와 눕힌 방향.
+    // 검 폭은 땅과 나란히 두고, 손잡이 끝 → 칼끝 땅 기울기를 따라 눕혀 검 어디도 떠 있거나 묻히지 않게 한다
+    private void GetDroppedSwordPose(Transform hand, out Vector3 position, out Quaternion rotation)
+    {
+        Quaternion held = (_rightSword.parent != null) ? _rightSword.parent.rotation * _rightSwordLocalRotation : _rightSword.rotation;
+        Vector3 blade = Flatten(held * Vector3.forward);
 
         if (blade.sqrMagnitude <= Mathf.Epsilon)
-            blade = _scrapeOutward;
+            blade = (_scrapeOutward.sqrMagnitude > Mathf.Epsilon) ? _scrapeOutward : Flatten(transform.forward);
 
-        Vector3 position = hand.position + blade * _droppedSwordPush;
-        position.y = FindGroundHeight(position) + DroppedSwordHeight;
+        Vector3 pivot = hand.position + blade * _droppedSwordPush;
 
-        _droppedSwordPosition = position;
-        _droppedSwordRotation = Quaternion.LookRotation(blade, Vector3.Cross(Vector3.up, blade));
-        _isRightSwordDropped = true;
+        // 손잡이 끝과 칼끝이 땅에 닿는 선을 검 축으로 삼는다
+        Vector2 first = DroppedSwordSupports[0];
+        Vector2 last = DroppedSwordSupports[DroppedSwordSupports.Length - 1];
+        float firstY = FindGroundHeight(pivot + blade * first.x) + first.y;
+        float lastY = FindGroundHeight(pivot + blade * last.x) + last.y;
+        float slope = (lastY - firstY) / (last.x - first.x);
+
+        // 그 사이 땅이 솟아 있으면 검이 묻히지 않을 만큼 축을 올린다
+        float lift = 0f;
+
+        foreach (Vector2 support in DroppedSwordSupports)
+        {
+            float axisY = firstY + slope * (support.x - first.x);
+            lift = Mathf.Max(lift, FindGroundHeight(pivot + blade * support.x) + support.y - axisY);
+        }
+
+        pivot.y = firstY + slope * -first.x + lift;
+        Vector3 axis = (blade + Vector3.up * slope).normalized;
+        position = pivot;
+        rotation = Quaternion.LookRotation(axis, Vector3.Cross(Vector3.up, blade));
     }
 
     private void RestoreRightSword()
@@ -1153,6 +1295,7 @@ public class BossPhaseCinematic : MonoBehaviour
         if (!_isRightSwordDropped) return;
 
         _isRightSwordDropped = false;
+        _isRightSwordFalling = false;
 
         if (_rightSword != null)
             _rightSword.SetLocalPositionAndRotation(_rightSwordLocalPosition, _rightSwordLocalRotation);
@@ -1198,7 +1341,7 @@ public class BossPhaseCinematic : MonoBehaviour
             float arch = SmoothStep01((elapsed - _archStartTime) / _archDuration);
             bool isStraining = elapsed >= _slamTime + _slamDuration && scrape < 1f;
             var tremble = new Vector3(Mathf.PerlinNoise(elapsed * ScrapeTrembleFrequency, 0f) - 0.5f, 0f, Mathf.PerlinNoise(0f, elapsed * ScrapeTrembleFrequency) - 0.5f);
-            _scrapeHandPosition = _scrapePlant - _scrapeArmDirection * (_scrapeDistance * scrape) + Vector3.up * (_archLift * arch + slamLift + _scrapeGroundLift)
+            _scrapeHandPosition = _scrapePlant - _scrapeArmDirection * (_scrapeDistance * scrape) + Vector3.up * (_archLift * arch + slamLift)
                 + tremble * (isStraining ? ScrapeTremble * 2f : 0f);
             float pitch = Mathf.Lerp(_archPitch * arch, _scrapeWristPitch, scrape);
             _scrapeElbowLift = _elbowBendLift * scrape;

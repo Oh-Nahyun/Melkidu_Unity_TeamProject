@@ -14519,6 +14519,7 @@ GameObject:
   - component: {fileID: 5072778874011617888}
   - component: {fileID: 605462669224352806}
   - component: {fileID: 2598027295789579641}
+  - component: {fileID: 8825068666518471155}
   - component: {fileID: 5409468494456804861}
   - component: {fileID: 4016972750949046748}
   - component: {fileID: 9016675492344947954}
@@ -14777,6 +14778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossMove
   _player: {fileID: 0}
+  _minPlayerDistance: 0.7
   _moveSpeed: 1.8
   _rotationSpeed: 10
   _clockwise: 1
@@ -15197,6 +15199,32 @@ MonoBehaviour:
   _pelvisSpeed: 2
   _blendInSpeed: 25
   _blendOutSpeed: 6
+--- !u!114 &8825068666518471155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 438e505e8c0450540a24a6e0e9e3af32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossCorpseGrounding
+  _lyingHipsHeight: 0.6
+  _settledSpeed: 0.05
+  _settleDuration: 0.4
+  _maxWaitDuration: 30
+  _cellSize: 0.25
+  _envelopeTolerance: 0.03
+  _maxLift: 0.02
+  _maxTiltAngle: 20
+  _maxMoveDistance: 0.5
+  _contactOffset: 0.01
+  _blendDuration: 0.25
+  _vertexStride: 8
+  _groundCheckUp: 1.5
+  _groundCheckDown: 3
 --- !u!114 &5409468494456804861
 MonoBehaviour:
   m_ObjectHideFlags: 0
