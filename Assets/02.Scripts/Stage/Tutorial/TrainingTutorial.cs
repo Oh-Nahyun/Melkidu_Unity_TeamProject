@@ -84,8 +84,9 @@ public class TrainingTutorial : MonoBehaviour
     [Tooltip("모두 끝낸 뒤 완료 안내를 띄워 두는 시간 (실제 시간, 초)")]
     [SerializeField, Min(0f)] private float _doneMessageTime = 5f;
 
-    [Tooltip("Step 순서대로 (이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 완료)")]
-    [SerializeField] private StepSetting[] _steps = CreateDefaultSteps();
+    // 단계별 문구 · 조작 키 · 목표 (Step 순서대로: 이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 완료).
+    // 씬에 저장하지 않고 늘 아래 CreateDefaultSteps의 값을 쓴다. 문구를 고치면 씬마다 다시 맞출 필요 없이 모든 씬에 바로 반영된다
+    private readonly StepSetting[] _steps = CreateDefaultSteps();
 
     private PlayerInputReader _input;
     private PlayerParry _parry;
@@ -503,12 +504,6 @@ public class TrainingTutorial : MonoBehaviour
     }
 
     // ---------------- 기본 문구 ----------------
-
-    [ContextMenu("단계 문구를 기본값으로")]
-    public void ResetStepsToDefault()
-    {
-        _steps = CreateDefaultSteps();
-    }
 
     // 문구 안 강조 (조작 키 · 핵심 낱말)
     private static string Key(string text)
