@@ -1,9 +1,11 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
 // 화면 위 웨이브 표시(점) + 웨이브 시작 때 잠깐 뜨는 숫자.
 // 웨이브가 하나뿐이면 아무것도 보이지 않는다.
-// 스테이지가 클리어되면 BurnOut()으로 점이 불타서 사라지고, 다음 SetWave()에서 다시 나타난다.
+// 웨이브가 시작되면 지금 점에 불이 붙고, 그 웨이브의 적을 모두 잡으면 BurnDownCurrent()로 점이 타들어가 그을린 점이 된다(UI_WaveFire).
+// 스테이지가 클리어되면 BurnOut()으로 점이 불타서 사라지고(점이 타들어가는 중이면 끝난 뒤), 다음 SetWave()에서 다시 나타난다.
 // 웨이브가 시작되기 전에는 Hide()로 숨겨 두고, 첫 SetWave()에서 가운데부터 나타난다.
 public class UI_WaveIndicator : MonoBehaviour
 {
@@ -51,23 +53,55 @@ public class UI_WaveIndicator : MonoBehaviour
     [SerializeField]
     private Animator _animator;
 
-    private bool _isBurnedOut;
+    [Tooltip("지금 점에 붙는 불")]
+    [SerializeField]
+    private UI_WaveFire _fire;
 
-    // 스테이지 클리어·보스 등장 때 웨이브 점을 불태워 없앤다. 이미 없앴으면 아무것도 하지 않는다
+    private bool _isBurnedOut;
+    private int _currentIndex = -1;
+    private Coroutine _burnOutRoutine;
+
+    private void OnDisable()
+    {
+        StopBurnOutRoutine();
+    }
+
+    // 스테이지 클리어·보스 등장 때 웨이브 점을 불태워 없앤다. 이미 없앴으면 아무것도 하지 않는다.
+    // 마지막 웨이브의 점이 타들어가는 중이면 다 탄 뒤에 시작한다
     public void BurnOut()
     {
         if (_isBurnedOut || _animator == null)
             return;
 
         _isBurnedOut = true;
-        _animator.ResetTrigger(RestoreHash);
-        _animator.SetTrigger(BurnOutHash);
+        StopBurnOutRoutine();
+        _burnOutRoutine = StartCoroutine(BurnOutAfterFire());
+    }
+
+    // 웨이브의 적을 모두 잡음: 지금 점이 타들어가 그을린 점이 된다
+    public void BurnDownCurrent()
+    {
+        if (_isBurnedOut || _dots == null || _currentIndex < 0 || _currentIndex >= _dots.Length)
+            return;
+
+        Image dot = _dots[_currentIndex];
+        if (dot == null || !dot.gameObject.activeInHierarchy)
+            return;
+
+        dot.sprite = _doneSprite;
+        if (_fire != null)
+            _fire.BurnDown(dot.rectTransform);
     }
 
     // 웨이브가 시작되기 전. 연출 없이 점을 바로 없어진 상태로 둔다
     public void Hide()
     {
         _isBurnedOut = true;
+        _currentIndex = -1;
+        StopBurnOutRoutine();
+        if (_fire != null)
+            _fire.Stop();
+
         if (_animator == null)
             return;
 
@@ -87,6 +121,14 @@ public class UI_WaveIndicator : MonoBehaviour
             return;
 
         _isBurnedOut = false;
+
+        // 아직 불태우기 전(점이 타들어가는 중)이면 점은 그대로 보이고 있으므로 되돌릴 것이 없다
+        if (_burnOutRoutine != null)
+        {
+            StopBurnOutRoutine();
+            return;
+        }
+
         _animator.ResetTrigger(BurnOutHash);
         _animator.SetTrigger(RestoreHash);
     }
@@ -104,6 +146,7 @@ public class UI_WaveIndicator : MonoBehaviour
             return;
 
         int current = Mathf.Clamp(index, 0, total - 1);
+        _currentIndex = current;
         for (int i = 0; i < _dots.Length; i++)
         {
             Image dot = _dots[i];
@@ -114,8 +157,12 @@ public class UI_WaveIndicator : MonoBehaviour
             dot.sprite = i < current ? _doneSprite : i == current ? _currentSprite : _nextSprite;
         }
 
-        if (_currentGlow != null && current < _dots.Length && _dots[current] != null)
+        bool hasCurrentDot = current < _dots.Length && _dots[current] != null;
+        if (_currentGlow != null && hasCurrentDot)
             _currentGlow.anchoredPosition = _dots[current].rectTransform.anchoredPosition;
+
+        if (_fire != null && hasCurrentDot)
+            _fire.Ignite(_dots[current].rectTransform);
 
         if (_animator == null)
             return;
@@ -134,5 +181,27 @@ public class UI_WaveIndicator : MonoBehaviour
         _markNumeral.sprite = numeral;
         _markNumeral.rectTransform.sizeDelta = numeral.rect.size / SpriteScale;
         _animator.SetTrigger(ShowMarkHash);
+    }
+
+    private IEnumerator BurnOutAfterFire()
+    {
+        while (_fire != null && _fire.IsBurningDown)
+            yield return null;
+
+        _burnOutRoutine = null;
+        if (_fire != null)
+            _fire.Stop();
+
+        _animator.ResetTrigger(RestoreHash);
+        _animator.SetTrigger(BurnOutHash);
+    }
+
+    private void StopBurnOutRoutine()
+    {
+        if (_burnOutRoutine == null)
+            return;
+
+        StopCoroutine(_burnOutRoutine);
+        _burnOutRoutine = null;
     }
 }

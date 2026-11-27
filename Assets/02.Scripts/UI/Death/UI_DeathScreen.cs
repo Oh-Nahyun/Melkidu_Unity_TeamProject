@@ -12,6 +12,7 @@ using UnityEngine.UI;
 // 그림 효과는 HUD/Death Screen 셰이더가 그리고, 여기서는 진행 값(_Burn)과 투명도만 움직인다.
 // 실행 중 자식 Graphic들의 머티리얼을 복제해 쓰므로 원본 머티리얼 에셋은 바뀌지 않는다.
 // 히트스톱 등으로 시간이 느려져도 같은 빠르기로 흐르도록 실제 시간을 쓴다.
+// 재생하는 동안(덮개가 나타날 때부터 탄 화면이 다 걷힐 때까지) IsPlaying이 true다. 일시정지 메뉴가 이 동안 열리지 않게 본다.
 [RequireComponent(typeof(Canvas), typeof(CanvasGroup))]
 public class UI_DeathScreen : MonoBehaviour
 {
@@ -58,6 +59,9 @@ public class UI_DeathScreen : MonoBehaviour
     private CanvasGroup _group;
     private float _hintBaseAlpha;
     private Coroutine _playRoutine;
+
+    // 사망 화면을 재생하는 중인지 (부활한 뒤 탄 화면이 걷히는 동안 포함)
+    public bool IsPlaying => _playRoutine != null;
 
     private void Awake()
     {

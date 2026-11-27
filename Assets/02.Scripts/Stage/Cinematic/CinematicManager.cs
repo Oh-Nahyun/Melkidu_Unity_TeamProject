@@ -16,6 +16,8 @@ using UnityEngine.InputSystem;
 //   건너뛸 때는 화면을 검게 덮은 뒤(페이드 아웃) 건너뛰고, 연출이 정리되면 페이드 인으로 게임을 다시 보여 준다.
 //   페이드 인 동안은 시간은 그대로 흐르되 모두 제자리에서 기다린다: 플레이어 조작을 막고, 엘리트는 AI를 잠시 꺼 이동 · 공격 없이
 //   대기 자세로 두고, 잡몹은 공격을 막는다. 다 밝아지면 되돌린다
+// - 화면 전환(FadeScreen · HoldActors): 연출 앞뒤를 검은 화면으로 잇는 데 쓴다 (엘리트 단독 웨이브: EliteIntroCinematicTrigger).
+//   HoldActors는 건너뛰기 페이드 인과 같은 방식으로 모두를 제자리에 세운다(플레이어 조작 막기 · 엘리트 AI 끄기). 부른 횟수만큼 ReleaseActors를 부르면 풀린다
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
 // - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
 //   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
@@ -66,6 +68,15 @@ public class CinematicManager : MonoBehaviour
     private ICinematic _skipping;
     private bool _hasSkippingEnded;
     private float _skipPhaseStartTime;
+    private float _skipFade;
+    private float _screenFade;
+    private float _screenFadeFrom;
+    private float _screenFadeTo;
+    private float _screenFadeStartTime;
+    private float _screenFadeDuration;
+    private bool _isScreenFading;
+    private Action _screenFadeDone;
+    private int _holdCount;
 
     // 건너뛰기 화면 전환 단계
     private enum SkipPhase
@@ -80,6 +91,9 @@ public class CinematicManager : MonoBehaviour
 
     // 이 관리자의 연출이든 아직 관리자를 거치지 않는 연출이든, 지금 연출 중인지
     public static bool IsAnyPlaying => Instance != null ? Instance.IsBusy() : IsBossIntroPlaying();
+
+    // 화면 전환의 검은 막이 화면을 다 덮었는지
+    public bool IsScreenBlack => !_isScreenFading && _screenFade >= 1f;
 
     // 연출을 시작할 때 · 끝났을 때
     public event Action<ICinematic> Started;
@@ -102,8 +116,10 @@ public class CinematicManager : MonoBehaviour
     {
         _inputLockCount = 0;
         _hudHideCount = 0;
+        _holdCount = 0;
         RestoreInput();
         ShowHud();
+        _screenFade = 0f;
         SetSkipFade(0f);
         ReleaseEnemies();
         if (Instance == this)
@@ -116,6 +132,7 @@ public class CinematicManager : MonoBehaviour
             PlayNext();
 
         UpdateSkipFade();
+        UpdateScreenFade();
         UpdateSkip();
     }
 
@@ -280,7 +297,9 @@ public class CinematicManager : MonoBehaviour
 
                 SetSkipPhase(SkipPhase.None);
                 _skipping = null;
-                ReleaseEnemies();
+                if (_holdCount == 0)
+                    ReleaseEnemies();
+
                 UnlockInput();
                 break;
         }
@@ -294,8 +313,16 @@ public class CinematicManager : MonoBehaviour
         HoldEnemies();
     }
 
-    // 엘리트: AI를 끄고 이동을 멈춘다 (등장 연출 리그와 같은 방식). 잡몹: 페이드 인 동안 공격을 막는다
+    // 엘리트는 제자리에 세우고, 잡몹은 페이드 인 동안 공격을 막는다
     private void HoldEnemies()
+    {
+        HoldElites();
+        foreach (NormalMonsterAI mob in FindObjectsByType<NormalMonsterAI>(FindObjectsSortMode.None))
+            mob.BlockAttackFor(_skipFadeInDuration);
+    }
+
+    // 엘리트: AI를 끄고 이동을 멈춘다 (등장 연출 리그와 같은 방식). 대기 자세로 서 있는다
+    private void HoldElites()
     {
         foreach (EliteMonsterAI elite in FindObjectsByType<EliteMonsterAI>(FindObjectsSortMode.None))
         {
@@ -307,9 +334,6 @@ public class CinematicManager : MonoBehaviour
             if (elite.TryGetComponent(out EliteMotor motor))
                 motor.StopMoving();
         }
-
-        foreach (NormalMonsterAI mob in FindObjectsByType<NormalMonsterAI>(FindObjectsSortMode.None))
-            mob.BlockAttackFor(_skipFadeInDuration);
     }
 
     private void ReleaseEnemies()
@@ -331,8 +355,15 @@ public class CinematicManager : MonoBehaviour
 
     private void SetSkipFade(float alpha)
     {
+        _skipFade = alpha;
+        ApplyFade();
+    }
+
+    // 건너뛰기와 화면 전환이 같은 검은 막을 쓴다. 더 어두운 쪽을 따른다
+    private void ApplyFade()
+    {
         if (_skipPrompt != null)
-            _skipPrompt.SetFade(alpha);
+            _skipPrompt.SetFade(Mathf.Max(_skipFade, _screenFade));
     }
 
     // 지금 건너뛸 수 있는 연출. 줄 선 연출을 먼저 본다
@@ -355,6 +386,71 @@ public class CinematicManager : MonoBehaviour
         _skipTarget = null;
         if (_skipPrompt != null)
             _skipPrompt.Hide();
+    }
+
+    // ---------------- 화면 전환 ----------------
+
+    // 검은 막을 target(0 = 걷힘, 1 = 다 덮음)까지 duration초(실제 시간) 동안 바꾼다. 다 바뀌면 onDone을 부른다.
+    // 이전 전환이 끝나기 전에 다시 부르면 지금 값에서 새로 시작하고, 이전 onDone은 부르지 않는다
+    public void FadeScreen(float target, float duration, Action onDone = null)
+    {
+        _screenFadeFrom = _screenFade;
+        _screenFadeTo = Mathf.Clamp01(target);
+        _screenFadeStartTime = Time.unscaledTime;
+        _screenFadeDuration = Mathf.Max(0.01f, duration);
+        _screenFadeDone = onDone;
+        _isScreenFading = true;
+    }
+
+    // 플레이어 조작을 막고 엘리트를 제자리 대기 자세로 세운다. 부른 횟수만큼 ReleaseActors를 부르면 풀린다
+    public void HoldActors()
+    {
+        _holdCount++;
+        LockInput();
+        HoldElites();
+    }
+
+    public void ReleaseActors()
+    {
+        if (_holdCount == 0)
+            return;
+
+        _holdCount--;
+        UnlockInput();
+        if (_holdCount == 0 && _skipPhase == SkipPhase.None)
+            ReleaseEnemies();
+    }
+
+    // 붙잡고 있는 동안 다른 코드가 조작을 다시 켰거나(등장 연출 디렉터) 엘리트가 새로 움직이기 시작했으면 다시 붙잡는다
+    public void ReapplyHold()
+    {
+        if (_holdCount == 0)
+            return;
+
+        if (_playerActions != null && _playerActions.enabled)
+        {
+            _playerActions.Disable();
+            _hasDisabledInput = true;
+        }
+
+        HoldElites();
+    }
+
+    private void UpdateScreenFade()
+    {
+        if (!_isScreenFading)
+            return;
+
+        float t = Mathf.Clamp01((Time.unscaledTime - _screenFadeStartTime) / _screenFadeDuration);
+        _screenFade = Mathf.Lerp(_screenFadeFrom, _screenFadeTo, t);
+        ApplyFade();
+        if (t < 1f)
+            return;
+
+        _isScreenFading = false;
+        Action done = _screenFadeDone;
+        _screenFadeDone = null;
+        done?.Invoke();
     }
 
     // ---------------- 공통 처리 ----------------

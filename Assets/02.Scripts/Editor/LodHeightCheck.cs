@@ -12,6 +12,9 @@ using UnityEngine;
 // - 맞추기: 점검에서 찾은 씬 오브젝트마다, 어긋난 단계(가까이서 보이는 LOD0 등)를 LOD1에 맞춘다 (원본 프리팹은 건드리지 않는다).
 //   씬에서 LOD1 자식만 옮겨 지면에 맞춰 둔 경우가 있어(예: SM_WoodenRailing_a426 (1)), 같은 부모 아래 있으면 LOD1의 위치 · 회전 · 크기를 그대로 복사하고,
 //   부모가 다르면 높이 차이만큼 위아래로 옮긴다. Ctrl+Z로 되돌릴 수 있다
+// 빈 LOD 칸: 씬에서 어느 단계의 렌더러 칸을 비워 둔 경우가 있다(예: SM_WoodenRailing_c127의 LOD1). 그 단계 메시는 LOD 관리 밖에서 늘 그려지고,
+//   점검에서도 높이를 잴 수 없다. 점검은 이런 오브젝트도 찾아 적고, 맞추기는 이름이 "_LOD숫자"로 끝나는 자식 렌더러를 그 칸에 다시 넣은 뒤 높이를 맞춘다.
+//   기준 단계(LOD1)를 잴 수 없으면 그 다음 단계(LOD2 …)를 기준으로 쓴다
 // 점검 결과가 없으면 LOD 문제가 아니다. 이때는 지형(Terrain)을 의심한다: 지형은 멀수록 단순하게 그려(Pixel Error) 높이가 달라 보인다.
 public static class LodHeightCheck
 {
@@ -28,6 +31,7 @@ public static class LodHeightCheck
         public string PrefabPath;
         public readonly List<GameObject> Instances = new List<GameObject>();
         public float[] Offsets;
+        public int EmptySlotCount;
     }
 
     [MenuItem(MenuRoot + "점검")]
@@ -42,7 +46,15 @@ public static class LodHeightCheck
         {
             log.Append($"- {mismatch.PrefabPath} (씬에 {mismatch.Instances.Count}개):");
             for (int i = 0; i < mismatch.Offsets.Length; i++)
-                log.Append($" LOD{i} {mismatch.Offsets[i]:+0.00;-0.00;0.00}m");
+            {
+                if (float.IsNaN(mismatch.Offsets[i]))
+                    log.Append($" LOD{i} (빈 칸)");
+                else
+                    log.Append($" LOD{i} {mismatch.Offsets[i]:+0.00;-0.00;0.00}m");
+            }
+
+            if (mismatch.EmptySlotCount > 0)
+                log.Append($" · 빈 LOD 칸 {mismatch.EmptySlotCount}개");
 
             if (mismatch.Instances.Count <= 5)
             {
@@ -74,7 +86,10 @@ public static class LodHeightCheck
         {
             foreach (GameObject instance in mismatch.Instances)
             {
-                if (FixGroup(instance.GetComponent<LODGroup>()))
+                LODGroup group = instance.GetComponent<LODGroup>();
+                bool hasRepaired = RepairEmptySlots(group);
+                bool hasAligned = FixGroup(group);
+                if (hasRepaired || hasAligned)
                     fixedCount++;
             }
         }
@@ -95,7 +110,9 @@ public static class LodHeightCheck
         foreach (LODGroup group in groups)
         {
             float[] offsets = MeasureOffsets(group);
-            if (offsets == null || !TryGetReference(offsets, out float _))
+            bool hasEmptySlot = CountEmptySlots(group) > 0;
+            bool isShifted = offsets != null && TryGetReference(offsets, out float _, out int _);
+            if (offsets == null || (!hasEmptySlot && !isShifted))
                 continue;
 
             GameObject source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(group.gameObject);
@@ -108,12 +125,13 @@ public static class LodHeightCheck
 
             mismatch.Instances.Add(group.gameObject);
             mismatch.Offsets = offsets;
+            mismatch.EmptySlotCount += CountEmptySlots(group);
         }
 
         return mismatches;
     }
 
-    // LOD 단계별 높이(위아래 끝의 평균, LODGroup 기준 m)를 LOD0과의 차이로 돌려준다. 범위를 못 재는 단계가 있으면 null
+    // LOD 단계별 높이(위아래 끝의 평균, LODGroup 기준 m)를 LOD0과의 차이로 돌려준다. 잴 수 없는 단계(빈 칸)는 NaN. LOD0을 못 재면 null
     private static float[] MeasureOffsets(LODGroup group)
     {
         LOD[] lods = group.GetLODs();
@@ -123,27 +141,98 @@ public static class LodHeightCheck
         float[] offsets = new float[lods.Length];
         for (int i = 1; i < lods.Length; i++)
         {
-            if (!TryGetBounds(group.transform, lods[i], out Bounds bounds))
-                return null;
-
-            offsets[i] = (bounds.min.y - baseBounds.min.y + bounds.max.y - baseBounds.max.y) * 0.5f;
+            offsets[i] = TryGetBounds(group.transform, lods[i], out Bounds bounds)
+                ? (bounds.min.y - baseBounds.min.y + bounds.max.y - baseBounds.max.y) * 0.5f
+                : float.NaN;
         }
 
         return offsets;
     }
 
-    // 기준 높이 = LOD1 (멀리서 보이는 단계. 지면에 맞게 놓여 있다). 여기서 Threshold 넘게 벗어난 단계가 있으면 true
-    private static bool TryGetReference(float[] offsets, out float reference)
+    // 기준 높이 = LOD1 (멀리서 보이는 단계. 지면에 맞게 놓여 있다). LOD1을 잴 수 없으면 그 다음 잴 수 있는 단계.
+    // 여기서 Threshold 넘게 벗어난 단계가 있으면 true
+    private static bool TryGetReference(float[] offsets, out float reference, out int referenceIndex)
     {
-        reference = offsets[ReferenceLod];
+        reference = 0f;
+        referenceIndex = -1;
+        for (int i = ReferenceLod; i < offsets.Length; i++)
+        {
+            if (float.IsNaN(offsets[i]))
+                continue;
+
+            reference = offsets[i];
+            referenceIndex = i;
+            break;
+        }
+
+        if (referenceIndex < 0)
+            return false;
 
         foreach (float offset in offsets)
         {
-            if (Mathf.Abs(offset - reference) > Threshold)
+            if (!float.IsNaN(offset) && Mathf.Abs(offset - reference) > Threshold)
                 return true;
         }
 
         return false;
+    }
+
+    // 렌더러가 하나도 없는 LOD 칸 수
+    private static int CountEmptySlots(LODGroup group)
+    {
+        int count = 0;
+        foreach (LOD lod in group.GetLODs())
+        {
+            if (FindRendererTransform(lod) == null)
+                count++;
+        }
+
+        return count;
+    }
+
+    // 빈 LOD 칸에 이름이 "_LOD숫자"로 끝나는 자식 렌더러를 다시 넣는다
+    private static bool RepairEmptySlots(LODGroup group)
+    {
+        if (group == null)
+            return false;
+
+        LOD[] lods = group.GetLODs();
+        bool hasChanged = false;
+        for (int i = 0; i < lods.Length; i++)
+        {
+            if (FindRendererTransform(lods[i]) != null)
+                continue;
+
+            Renderer found = FindLodRenderer(group, i);
+            if (found == null)
+            {
+                Debug.LogWarning($"[LOD 높이 점검] {group.name}: LOD{i} 칸이 비어 있지만 이름이 _LOD{i}로 끝나는 자식을 찾지 못했습니다.", group);
+                continue;
+            }
+
+            lods[i].renderers = new[] { found };
+            hasChanged = true;
+        }
+
+        if (!hasChanged)
+            return false;
+
+        Undo.RecordObject(group, "LOD Height Fix");
+        group.SetLODs(lods);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(group);
+        return true;
+    }
+
+    private static Renderer FindLodRenderer(LODGroup group, int lodIndex)
+    {
+        string suffix = $"_LOD{lodIndex}";
+        foreach (Renderer renderer in group.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer.gameObject.name.EndsWith(suffix) && renderer.TryGetComponent(out MeshFilter _))
+                return renderer;
+        }
+
+        return null;
     }
 
     // LOD 한 단계의 렌더러 메시 범위를 LODGroup 기준(로컬)으로 합친다
@@ -186,17 +275,20 @@ public static class LodHeightCheck
     private static bool FixGroup(LODGroup group)
     {
         float[] offsets = group != null ? MeasureOffsets(group) : null;
-        if (offsets == null || !TryGetReference(offsets, out float reference))
+        if (offsets == null || !TryGetReference(offsets, out float reference, out int referenceIndex))
             return false;
 
         LOD[] lods = group.GetLODs();
-        Transform referenceTransform = FindRendererTransform(lods[ReferenceLod]);
+        Transform referenceTransform = FindRendererTransform(lods[referenceIndex]);
         bool hasChanged = false;
 
         for (int i = 0; i < lods.Length; i++)
         {
+            if (i == referenceIndex || float.IsNaN(offsets[i]))
+                continue;
+
             float shiftUp = reference - offsets[i];
-            if (i == ReferenceLod || Mathf.Abs(shiftUp) <= Threshold)
+            if (Mathf.Abs(shiftUp) <= Threshold)
                 continue;
 
             foreach (Renderer renderer in lods[i].renderers)
