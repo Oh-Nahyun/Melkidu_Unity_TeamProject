@@ -17,7 +17,7 @@ public class PlayerSlashVfx : MonoBehaviour
         SlashTrailData.FollowBlade("한손 2타", SlashBlade.Right, 0.2f, 0.18f, 1.5f, 1.1f, new Vector3(0f, 1.0f, 0f)),
         SlashTrailData.FollowBlade("한손 3타", SlashBlade.Right, 0.2f, 0.18f, 1.5f, 1.1f, new Vector3(0f, 1.0f, 0f)),
         SlashTrailData.FollowBlade("한손 4타", SlashBlade.Right, 0.22f, 0.2f, 1.6f, 1.2f, new Vector3(0f, 1.0f, 0f)),
-        SlashTrailData.FollowBlade("한손 강공격", SlashBlade.Right, 0.25f, 0.22f, 1.75f, 1.3f, new Vector3(0f, 1.0f, 0f))
+        SlashTrailData.FixedArc("한손 강공격", 0.25f, 0.22f, 1.7f, 1.3f, new Vector3(0f, 1.0f, 0f), 100f, -100f, 35f, -50f)
     };
 
     [Header("쌍검")]
