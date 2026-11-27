@@ -3,10 +3,11 @@ using System.Collections;
 using UnityEngine;
 
 // 훈련장 튜토리얼. 훈련장에서 조작을 한 단계씩 익힌다.
-// 이동 → 달리기 → 대쉬 → 공격 → 스킬 → 가드 → 패링 → 빨간 공격 → 쌍검 전환
-// - 전투 시스템 단계(가드 · 패링 · 빨간 공격 · 쌍검 전환)는 처음에 팝업(UI_TutorialPopup)으로 게임을 멈추고 설명한다
+// 이동 → 달리기 → 대쉬 → 공격 → 스킬 → 가드 → 패링 → 빨간 공격 → 쌍검 전환 → 타깃 고정
+// - 전투 시스템 단계(가드 · 패링 · 빨간 공격 · 쌍검 전환 · 타깃 고정)는 처음에 팝업(UI_TutorialPopup)으로 게임을 멈추고 설명한다
 // - 모든 단계는 화면 왼쪽 안내(UI_TutorialPrompt)에 할 일과 진행도를 띄우고, 해내면 다음 단계로 넘어간다
 // - 더미(TrainingDummy) 행동을 단계에 맞춘다: 가드 · 패링 = 일반 공격, 빨간 공격 = 빨간 공격, 나머지 = 맞기만 함
+// - 타깃 고정은 엘리트 · 보스만 잡을 수 있어 더미로는 연습할 수 없다. 팝업으로 설명하고 고정 키를 한 번 누르면 넘어간다
 // - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
 // - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
 // - 훈련장을 처음 나갈 때 한 번만 체력을 가득 채운다 (튜토리얼에서 깎인 체력으로 스테이지 1을 시작하지 않게).
@@ -26,6 +27,7 @@ public class TrainingTutorial : MonoBehaviour
         Parry,
         RedAttack,
         WeaponSwitch,
+        LockOn,
         Done
     }
 
@@ -84,7 +86,7 @@ public class TrainingTutorial : MonoBehaviour
     [Tooltip("모두 끝낸 뒤 완료 안내를 띄워 두는 시간 (실제 시간, 초)")]
     [SerializeField, Min(0f)] private float _doneMessageTime = 5f;
 
-    // 단계별 문구 · 조작 키 · 목표 (Step 순서대로: 이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 완료).
+    // 단계별 문구 · 조작 키 · 목표 (Step 순서대로: 이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 타깃 고정, 완료).
     // 씬에 저장하지 않고 늘 아래 CreateDefaultSteps의 값을 쓴다. 문구를 고치면 씬마다 다시 맞출 필요 없이 모든 씬에 바로 반영된다
     private readonly StepSetting[] _steps = CreateDefaultSteps();
 
@@ -136,6 +138,7 @@ public class TrainingTutorial : MonoBehaviour
             _input.DashDownEvent += HandleDashDown;
             _input.SkillDownEvent += HandleSkillDown;
             _input.WeaponSwitchDownEvent += HandleWeaponSwitchDown;
+            _input.CameraFocusDownEvent += HandleCameraFocusDown;
         }
 
         if (_parry != null)
@@ -161,6 +164,7 @@ public class TrainingTutorial : MonoBehaviour
             _input.DashDownEvent -= HandleDashDown;
             _input.SkillDownEvent -= HandleSkillDown;
             _input.WeaponSwitchDownEvent -= HandleWeaponSwitchDown;
+            _input.CameraFocusDownEvent -= HandleCameraFocusDown;
         }
 
         if (_parry != null)
@@ -472,6 +476,11 @@ public class TrainingTutorial : MonoBehaviour
         _modeBeforeSwitch = _dualBlade.IsDualBladeMode;
     }
 
+    private void HandleCameraFocusDown()
+    {
+        AddProgress(Step.LockOn, 1f);
+    }
+
     private void HandleGuardHit(Vector3 toAttacker)
     {
         AddProgress(Step.Guard, 1f);
@@ -600,6 +609,19 @@ public class TrainingTutorial : MonoBehaviour
                             $"게이지가 차면 {Key("Tab")}으로 쌍검을 꺼낼 수 있습니다.\n" +
                             "쌍검은 정해진 시간 동안 더 빠르고 날카롭게 공격합니다.\n\n" +
                             "이번에는 게이지를 가득 채워 두었습니다.",
+            },
+            new StepSetting
+            {
+                Title = "타깃 고정",
+                Task = $"{Key("T")}를 눌러 보세요.\n엘리트나 보스 앞에서 누르면 시점이 고정됩니다.",
+                Keys = new[] { "T" },
+                Goal = 1f,
+                ShowPopup = true,
+                PopupTitle = "타깃 고정",
+                PopupBody = $"{Key("T")}를 누르면 바라보는 쪽의 {Key("엘리트")}나 {Key("보스")}에게 시점을 고정합니다.\n\n" +
+                            "고정하면 카메라가 상대를 따라가 움직임을 놓치지 않습니다.\n" +
+                            $"다시 {Key("T")}를 누르면 고정이 풀립니다.\n\n" +
+                            "일반 몬스터와 훈련 더미는 고정할 수 없습니다.",
             },
             new StepSetting
             {
