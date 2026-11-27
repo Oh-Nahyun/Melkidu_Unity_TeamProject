@@ -126,4 +126,9 @@ public class PlayerStateMachine
         ChangeState(PlayerState.Revive);
         return true;
     }
+
+    public void EnterRevive()
+    {
+        ChangeState(PlayerState.Revive);
+    }
 }
