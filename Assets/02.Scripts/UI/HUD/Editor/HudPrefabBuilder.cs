@@ -757,6 +757,21 @@ public static class HudPrefabBuilder
     private const float WaveDotsPointFadeEnd = 0.6f;
     private const int WaveDotsRevealSoftness = 12;
 
+    // 웨이브 점 불(UI_WaveFire): 불꽃 프레임 수, 불꽃 그림에서 점 중심이 놓이는 높이(아래에서부터 비율), 불티 수 · 크기
+    private const int WaveFireFrameCount = 8;
+    private const float WaveFireBaseV = 0.26f;
+    private const int WaveFireSparkCount = 5;
+    private const float WaveFireSparkSize = 10f;
+    private const string WaveFireFrameFormat = "Wave/HUD_WaveFire_{0}.png";
+    private const string WaveFireEmberSprite = "Wave/HUD_WaveDot_Ember.png";
+    private const string WaveDotBallSprite = "Wave/HUD_WaveDot_Ball.png";
+    private const string WaveDotNowSprite = "Wave/HUD_WaveDot_Now.png";
+    private const float WaveFirstDotX = 80f;
+    private const float WaveDotY = 39f;
+    private const string WavePointsPath = "Dots/Reveal/Points";
+    private const string WaveFirstDotName = "Dot0";
+    private const string WaveFirePrefix = "Fire";
+
     // 웨이브: 지금 점 빛 펄스(레이어 0), 웨이브 시작 숫자(레이어 1), 클리어 때 점이 불타서 사라짐(레이어 2)
     private static AnimatorController BuildWaveController()
     {
@@ -1330,9 +1345,10 @@ public static class HudPrefabBuilder
         Stretch(points);
         CanvasGroup pointsGroup = points.gameObject.AddComponent<CanvasGroup>();
         pointsGroup.blocksRaycasts = false;
-        Image glow = ImageTopLeftCentered(points, "CurrentGlow", "Wave/HUD_WaveDot_Glow.png", 80f, 39f, _additiveMaterial, 0.5f);
-        Image dot0 = ImageTopLeftCentered(points, "Dot0", "Wave/HUD_WaveDot_Now.png", 80f, 39f, null, 1f);
-        Image dot1 = ImageTopLeftCentered(points, "Dot1", "Wave/HUD_WaveDot_Next.png", 120f, 39f, null, 1f);
+        Image glow = ImageTopLeftCentered(points, "CurrentGlow", "Wave/HUD_WaveDot_Glow.png", WaveFirstDotX, WaveDotY, _additiveMaterial, 0.5f);
+        Image dot0 = ImageTopLeftCentered(points, WaveFirstDotName, WaveDotNowSprite, WaveFirstDotX, WaveDotY, null, 1f);
+        Image dot1 = ImageTopLeftCentered(points, "Dot1", "Wave/HUD_WaveDot_Next.png", 120f, WaveDotY, null, 1f);
+        UI_WaveFire fire = AddWaveFire(points, dot0.rectTransform);
         CanvasGroup dotsGroup = dots.gameObject.AddComponent<CanvasGroup>();
         dotsGroup.blocksRaycasts = false;
         RectTransform dotsSparks = AddSparks(dots, WaveDotsSparkCount, WaveDotsSparkLeftX, WaveDotsSparkRightX, WaveDotsSparkY, WaveDotsSparkSize);
@@ -1362,12 +1378,127 @@ public static class HudPrefabBuilder
         WireArray(indicator, "_dots", new Object[] { dot0, dot1 });
         Wire(indicator, "_currentGlow", glow.rectTransform);
         Wire(indicator, "_doneSprite", LoadSprite("Wave/HUD_WaveDot_Done.png"));
-        Wire(indicator, "_currentSprite", LoadSprite("Wave/HUD_WaveDot_Now.png"));
+        Wire(indicator, "_currentSprite", LoadSprite(WaveDotNowSprite));
         Wire(indicator, "_nextSprite", LoadSprite("Wave/HUD_WaveDot_Next.png"));
         Wire(indicator, "_markNumeral", numeral);
         WireArray(indicator, "_markSprites", new Object[] { LoadSprite("Wave/HUD_WaveMark_I.png"), LoadSprite("Wave/HUD_WaveMark_II.png") });
         Wire(indicator, "_animator", animator);
+        Wire(indicator, "_fire", fire);
         return SavePrefab(root, "HUD_WaveIndicator");
+    }
+
+    // 이미 만든 웨이브 표시 프리팹에 점 불(UI_WaveFire)만 더한다. 다른 부분은 건드리지 않아 씬의 연결 · 덮어쓴 값이 그대로 남는다.
+    // 이미 있으면 지우고 다시 만든다(불 오브젝트는 다른 곳에서 참조하지 않는다)
+    [MenuItem("Tools/HUD/웨이브 점 불 추가 · 갱신")]
+    private static void AddWaveFireToPrefab()
+    {
+        string path = $"{PrefabRoot}/HUD_WaveIndicator.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+        {
+            Debug.LogWarning($"[HudPrefabBuilder] {path} 가 없습니다. '프리팹 + 테스트 씬 생성'을 먼저 실행하세요.");
+            return;
+        }
+
+        _defaultMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialRoot}/HUD_Default.mat");
+        _additiveMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialRoot}/HUD_Additive.mat");
+        if (_defaultMaterial == null || _additiveMaterial == null)
+        {
+            Debug.LogError($"[HudPrefabBuilder] {MaterialRoot} 의 HUD 머티리얼을 찾지 못했습니다.");
+            return;
+        }
+
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            var points = root.transform.Find(WavePointsPath) as RectTransform;
+            RectTransform firstDot = points != null ? points.Find(WaveFirstDotName) as RectTransform : null;
+            UI_WaveIndicator indicator = root.GetComponent<UI_WaveIndicator>();
+            if (points == null || firstDot == null || indicator == null)
+            {
+                Debug.LogWarning($"[HudPrefabBuilder] {path} 에서 {WavePointsPath}/{WaveFirstDotName} 또는 UI_WaveIndicator를 찾지 못했습니다.");
+                return;
+            }
+
+            RemoveWaveFire(points);
+            UI_WaveFire fire = AddWaveFire(points, firstDot);
+            Wire(indicator, "_fire", fire);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[HudPrefabBuilder] 웨이브 표시 프리팹에 점 불을 더했습니다.");
+    }
+
+    // 점 불: 불씨 고리 · 불꽃은 점 뒤에, 타서 없어질 붉은 공(덮개) · 불티는 점 앞에 둔다. 처음엔 첫 점 위치에 두고, 실행 중에 지금 점으로 옮긴다.
+    // 불씨 고리는 점 아래에서부터 둘레를 따라 번지도록 원형으로 채운다
+    private static UI_WaveFire AddWaveFire(RectTransform points, RectTransform firstDot)
+    {
+        Sprite[] frames = LoadWaveFireFrames();
+        float x = firstDot.anchoredPosition.x;
+        float y = -firstDot.anchoredPosition.y;
+        int behindIndex = firstDot.GetSiblingIndex();
+
+        Image heat = ImageTopLeftCentered(points, WaveFirePrefix + "Heat", WaveFireEmberSprite, x, y, _additiveMaterial, 0f);
+        Image flame = ImageTopLeftCentered(points, WaveFirePrefix + "Flame", string.Format(WaveFireFrameFormat, 0), x, y, _additiveMaterial, 0f);
+        flame.rectTransform.pivot = new Vector2(0.5f, WaveFireBaseV);
+        SetFilled(heat, Image.FillMethod.Radial360, (int)Image.Origin360.Bottom);
+        heat.fillAmount = 0f;
+        heat.transform.SetSiblingIndex(behindIndex);
+        flame.transform.SetSiblingIndex(behindIndex + 1);
+
+        Image cover = ImageTopLeftCentered(points, WaveFirePrefix + "Cover", WaveDotBallSprite, x, y, null, 0f);
+        RectTransform sparkRoot = CreateRect(WaveFirePrefix + "Sparks", points);
+        Stretch(sparkRoot);
+        var sparks = new Object[WaveFireSparkCount];
+        for (int i = 0; i < WaveFireSparkCount; i++)
+        {
+            Image spark = ImageTopLeftCentered(sparkRoot, $"Spark{i}", "Common/HUD_EmberGlow.png", x, y, _additiveMaterial, 0f);
+            spark.rectTransform.sizeDelta = new Vector2(WaveFireSparkSize, WaveFireSparkSize);
+            sparks[i] = spark;
+        }
+
+        UI_WaveFire fire = points.gameObject.AddComponent<UI_WaveFire>();
+        Wire(fire, "_flame", flame);
+        WireArray(fire, "_flameFrames", frames);
+        Wire(fire, "_heat", heat);
+        Wire(fire, "_cover", cover);
+        WireArray(fire, "_sparks", sparks);
+        Wire(fire, "_noise", LoadTexture(BurnNoiseSprite));
+        return fire;
+    }
+
+    private static void RemoveWaveFire(RectTransform points)
+    {
+        UI_WaveFire existing = points.GetComponent<UI_WaveFire>();
+        if (existing != null)
+            Object.DestroyImmediate(existing);
+
+        for (int i = points.childCount - 1; i >= 0; i--)
+        {
+            Transform child = points.GetChild(i);
+            if (child.name.StartsWith(WaveFirePrefix, System.StringComparison.Ordinal))
+                Object.DestroyImmediate(child.gameObject);
+        }
+    }
+
+    // 웨이브 점 불꽃 프레임. 새로 넣은 PNG는 스프라이트로 바꿔 들여온다
+    private static Sprite[] LoadWaveFireFrames()
+    {
+        EnsureSpriteImport(SpriteRoot + WaveFireEmberSprite);
+        EnsureSpriteImport(SpriteRoot + WaveDotBallSprite);
+        var frames = new Sprite[WaveFireFrameCount];
+        for (int i = 0; i < WaveFireFrameCount; i++)
+        {
+            string path = string.Format(WaveFireFrameFormat, i);
+            EnsureSpriteImport(SpriteRoot + path);
+            frames[i] = LoadSprite(path);
+        }
+
+        return frames;
     }
 
     private static GameObject BuildCanvas(params GameObject[] children)
