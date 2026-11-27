@@ -14905,6 +14905,7 @@ MonoBehaviour:
   _swordWaveHitRadius: 0.5
   _swordWaveGrowScale: 1.2
   _swordWaveFadeOutDuration: 0.35
+  _deflectedSwordWaveLifetime: 0.25
   _swordWaveIgnoresDashInvincibility: 0
   _dashRushCue: {fileID: 11400000, guid: d65fb71ef7700184997d0038b86e3c29, type: 2}
   _swordWaveLaunchCue: {fileID: 11400000, guid: e47822c461f5044448b7577b690d1357, type: 2}
@@ -14954,7 +14955,7 @@ MonoBehaviour:
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
   _maxStepWaitTime: 5
-  _rushEffectPrefab: {fileID: 5618640728151751723, guid: a282d1d790dcdf747a916ec77ca4fba4, type: 3}
+  _rushEffectPrefab: {fileID: 2810288754955547863, guid: 3f3523360173233479fbae18b3d41db9, type: 3}
   _rushEffectOffset: {x: 0, y: 1, z: 0}
   _isHeavyAttack: 1
   _hitForwardDistance: 1

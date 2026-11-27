@@ -24,10 +24,10 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
-    [Header("플레이어에게 날아올 때 바람을 가르는 VFX (비워두면 없음. Local 시뮬레이션, 보스 앞쪽 = +Z)")]
+    [Header("플레이어에게 날아올 때 몸을 감싸고 뒤에 꼬리로 남는 검은 연기 VFX (비워두면 없음, 예: VFX_BossRushSmoke)")]
     [SerializeField] private ParticleSystem _rushEffectPrefab;
 
-    [Header("바람 VFX 를 붙이는 보스 기준 위치")]
+    [Header("돌진 VFX 를 붙이는 보스 기준 위치")]
     [SerializeField] private Vector3 _rushEffectOffset = new Vector3(0f, 1f, 0f);
 
     [Header("강 공격 여부 : 대시 무적으로 피할 수 없다")]
@@ -45,7 +45,7 @@ public class BossStealthSlamPattern : BossPatternBase
     [SerializeField] private SoundCue _heavyLandingCue;
 
     /// <summary>
-    /// 보스에 붙여 둔 바람 VFX
+    /// 보스에 붙여 둔 돌진 VFX
     /// </summary>
     private ParticleSystem _rushEffect;
 
@@ -128,7 +128,7 @@ public class BossStealthSlamPattern : BossPatternBase
         PlayRushEffect(false);
     }
 
-    // 날아오는 동안만 바람 줄기를 뿜고, 멈추면 남은 줄기는 마저 흩어지게 둔다
+    // 날아오는 동안만 연기를 뿜고, 멈추면 남은 연기는 마저 흩어지게 둔다
     private void PlayRushEffect(bool isPlaying)
     {
         if (_rushEffect == null) return;
