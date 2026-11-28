@@ -14527,6 +14527,8 @@ GameObject:
   - component: {fileID: 6412758390124587731}
   - component: {fileID: 4433146317722882161}
   - component: {fileID: 1030184580900524136}
+  - component: {fileID: 3873336784490452369}
+  - component: {fileID: 6781165926847133429}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14769,6 +14771,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
   _maxHealth: 700
   _phase2MaxHealth: 1000
+--- !u!114 &3873336784490452369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
+  _tier: 2
+--- !u!114 &6781165926847133429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
