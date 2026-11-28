@@ -24,7 +24,7 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
-    [Header("플레이어에게 날아올 때 몸을 감싸고 뒤에 꼬리로 남는 검은 연기 VFX (비워두면 없음, 예: VFX_BossRushSmoke)")]
+    [Header("플레이어에게 날아올 때의 돌진 연출 : 연기·불씨·뒤쪽 바람 선·까마귀 깃털, 잔상, 모션 블러 (비워두면 없음, 예: VFX_BossRushSmoke)")]
     [SerializeField] private ParticleSystem _rushEffectPrefab;
 
     [Header("돌진 VFX 를 붙이는 보스 기준 위치")]
@@ -45,9 +45,9 @@ public class BossStealthSlamPattern : BossPatternBase
     [SerializeField] private SoundCue _heavyLandingCue;
 
     /// <summary>
-    /// 보스에 붙여 둔 돌진 VFX
+    /// 보스에 붙여 둔 돌진 연출
     /// </summary>
-    private ParticleSystem _rushEffect;
+    private BossRushVfx _rushVfx;
 
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
@@ -71,10 +71,16 @@ public class BossStealthSlamPattern : BossPatternBase
 
         if (_rushEffectPrefab != null && BossMove != null)
         {
-            _rushEffect = Instantiate(_rushEffectPrefab, BossMove.transform);
-            _rushEffect.transform.localPosition = _rushEffectOffset;
-            _rushEffect.transform.localRotation = Quaternion.identity;
-            _rushEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem rushEffect = Instantiate(_rushEffectPrefab, BossMove.transform);
+            rushEffect.transform.localPosition = _rushEffectOffset;
+            rushEffect.transform.localRotation = Quaternion.identity;
+            rushEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            // BossRushVfx 가 없는 파티클 프리팹을 넣으면 기본값(잔상 없음, 모션 블러 켬)으로 붙여 쓴다
+            if (!rushEffect.TryGetComponent(out _rushVfx))
+                _rushVfx = rushEffect.gameObject.AddComponent<BossRushVfx>();
+
+            _rushVfx.Bind(BossMove.transform);
         }
     }
 
@@ -128,18 +134,18 @@ public class BossStealthSlamPattern : BossPatternBase
         PlayRushEffect(false);
     }
 
-    // 날아오는 동안만 연기를 뿜고, 멈추면 남은 연기는 마저 흩어지게 둔다
+    // 날아오는 동안만 연출을 켜고, 도착하면 연기·깃털·잔상을 바로 지운다
     private void PlayRushEffect(bool isPlaying)
     {
-        if (_rushEffect == null) return;
+        if (_rushVfx == null) return;
 
         if (isPlaying)
         {
-            _rushEffect.Play(true);
+            _rushVfx.Play();
             return;
         }
 
-        _rushEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        _rushVfx.Stop();
     }
 
     private void SetInvulnerable(bool isInvulnerable)
