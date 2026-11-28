@@ -153,11 +153,6 @@ public class NormalMonsterMove : MonoBehaviour
         _chaseTarget = target;
         _isHolding = false;
         _hasDestination = false;
-
-        if (!_agent.isOnNavMesh)
-        {
-            Debug.LogWarning($"{nameof(NormalMonsterMove)}: NavMesh 위에 있지 않아 추적할 수 없습니다. position={transform.position}", this);
-        }
     }
 
     // 달릴지(true) 걸을지(false) 정한다. 속도는 바로 바뀌지 않고 _paceChangeDuration에 걸쳐 서서히 바뀐다.

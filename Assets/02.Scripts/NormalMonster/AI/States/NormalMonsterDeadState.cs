@@ -22,17 +22,13 @@ public class NormalMonsterDeadState : INormalMonsterState
         // 다른 잡몹이 사망 모션·디졸브 중인 시체를 비켜 가지 않고 지나가도록 NavMeshAgent를 끈다.
         // 물리 충돌은 NormalMonster가 체력 0이 되는 순간 Corpse 레이어로 바꿔 이미 끊었다.
         _ai.Move.DisableForDeath();
-
-        // TODO: 공격 상태를 구현하면 진행 중인 공격 판정도 여기서 끊는다.
     }
 
     public void Tick(float deltaTime)
     {
-        // TODO: 사망 연출 중 매 프레임 할 일이 생기면 여기에 둔다.
     }
 
     public void Exit()
     {
-        // TODO: 비활성화(풀 반환)될 때 OnDisable → Clear로 호출된다. 사망 연출 중 남은 값을 정리한다.
     }
 }

@@ -46,24 +46,6 @@ public class NormalMonsterAnimation : MonoBehaviour
         SpawnSettleStateHash,
     };
 
-    // 디버그 표시용. NormalMonsterAC Base Layer의 상태 이름과 같아야 한다.
-    private static readonly string[] DebugStateNames =
-    {
-        LocomotionStateName,
-        HitStateName,
-        "NormalMonster_Death",
-        KnockbackStateName,
-        AttackStateName,
-        ParriedStateName,
-        GroggyStateName,
-        SurroundStateName,
-        SpawnRiseStateName,
-        SpawnSettleStateName,
-    };
-
-    private static readonly int[] DebugStateHashes = CreateStateHashes(DebugStateNames);
-
-    private const string UnknownStateName = "Unknown";
     private const int BaseLayerIndex = 0;
 
     // Speed·Turn을 목표값까지 부드럽게 바꾸는 기본 시간(초).
@@ -74,10 +56,6 @@ public class NormalMonsterAnimation : MonoBehaviour
 
     // 모델 자식 오브젝트(Demon)에 있는 Animator. 비워 두면 자식에서 찾는다.
     [SerializeField] private Animator _animator;
-
-    // 디버그·테스트 표시용 현재 파라미터 값.
-    public float CurrentSpeed => _animator.GetFloat(SpeedHash);
-    public float CurrentTurn => _animator.GetFloat(TurnHash);
 
     // 넉백 모션이 진행 중이면 true. 넉백을 요청했거나(트리거 대기 중), 넉백 상태이거나, 넉백 상태로 전환 중일 때다.
     // AI의 Knockback 상태가 넉백이 끝났는지 판단하는 데 쓴다. PlayKnockback이 무시된 경우에는 처음부터 false다.
@@ -94,30 +72,6 @@ public class NormalMonsterAnimation : MonoBehaviour
     // 소환 모션이 진행 중이면 true. 두 소환 상태 중 하나에 있거나 그 상태로 전환 중일 때다.
     // 마지막 소환 상태에서 Locomotion으로 다 넘어가면 false가 된다. AI의 Spawn 상태가 소환이 끝났는지 판단하는 데 쓴다.
     public bool IsSpawnPlaying => IsInOrEnteringState(SpawnRiseStateHash) || IsInOrEnteringState(SpawnSettleStateHash);
-
-    // 디버그·테스트 표시용 Base Layer 현재 상태 이름. 전환 중이면 다음 상태 이름을 돌려준다.
-    // Animator가 아직 준비되지 않았으면(재생 첫 프레임, 몬스터가 꺼져 풀에 있을 때) 알 수 없음으로 돌려준다.
-    // 그 상태에서 상태 정보를 읽으면 "Animator is not playing an AnimatorController" 경고가 매 프레임 쌓인다.
-    public string CurrentStateName
-    {
-        get
-        {
-            if (_animator == null || !_animator.isInitialized)
-                return UnknownStateName;
-
-            AnimatorStateInfo stateInfo = _animator.IsInTransition(BaseLayerIndex)
-                ? _animator.GetNextAnimatorStateInfo(BaseLayerIndex)
-                : _animator.GetCurrentAnimatorStateInfo(BaseLayerIndex);
-
-            for (int i = 0; i < DebugStateHashes.Length; i++)
-            {
-                if (stateInfo.shortNameHash == DebugStateHashes[i])
-                    return DebugStateNames[i];
-            }
-
-            return UnknownStateName;
-        }
-    }
 
     private void Awake()
     {
@@ -288,16 +242,5 @@ public class NormalMonsterAnimation : MonoBehaviour
         }
 
         _animator.SetFloat(parameterHash, value, dampTime, Time.deltaTime);
-    }
-
-    private static int[] CreateStateHashes(string[] stateNames)
-    {
-        int[] hashes = new int[stateNames.Length];
-        for (int i = 0; i < stateNames.Length; i++)
-        {
-            hashes[i] = Animator.StringToHash(stateNames[i]);
-        }
-
-        return hashes;
     }
 }

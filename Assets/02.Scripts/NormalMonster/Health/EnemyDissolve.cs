@@ -40,11 +40,6 @@ public class EnemyDissolve : MonoBehaviour
     private void Awake()
     {
         _propertyBlock = new MaterialPropertyBlock();
-
-        if (_targetRenderer == null)
-        {
-            Debug.LogError($"{nameof(EnemyDissolve)}: {nameof(_targetRenderer)}가 비어 있습니다.", this);
-        }
     }
 
     private void OnDisable()
