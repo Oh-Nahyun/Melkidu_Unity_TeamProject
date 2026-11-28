@@ -14,10 +14,9 @@ public class TitleFlow : MonoBehaviour
     [SerializeField]
     private UI_TitleMenu _menu;
 
-    // START를 고르면 불러올 씬 이름.
-    // 지금은 테스트용으로 Real_Test_Map을 넣어 두었다. 실제 게임 씬이 정해지면 그 씬 이름으로 바꾼다(HUD_Title 프리팹의 인스펙터 값도 함께)
+    // START를 고르면 불러올 게임 씬 이름 (HUD_Title 프리팹의 인스펙터 값도 같은 씬으로 맞춘다)
     [SerializeField]
-    private string _gameSceneName = "Real_Test_Map";
+    private string _gameSceneName = "Stage_Melkidu";
 
     // 게임 씬으로 넘어가기 전에 화면을 태우는 불길 덮개. 비어 있으면 바로 넘어간다
     [SerializeField]
