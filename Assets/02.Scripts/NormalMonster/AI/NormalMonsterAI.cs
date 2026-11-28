@@ -598,7 +598,6 @@ public class NormalMonsterAI : MonoBehaviour
             case NormalMonsterStateType.Dead:
                 return _deadState;
             default:
-                Debug.LogError($"{nameof(NormalMonsterAI)}: 처리하지 않는 상태 종류입니다. ({stateType})", this);
                 return null;
         }
     }

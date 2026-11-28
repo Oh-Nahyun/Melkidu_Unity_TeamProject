@@ -343,63 +343,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 291991800}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &310621453 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5026468446662671107, guid: c22fd65ff65cfaa43a5b8e5186702240, type: 3}
-  m_PrefabInstance: {fileID: 2117118740}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bfe1065de6eb3eb4f9c375eda32b56e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NormalMonster
---- !u!1 &445298842
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 445298844}
-  - component: {fileID: 445298843}
-  m_Layer: 0
-  m_Name: '[Test] ParryTester'
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &445298843
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 445298842}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d9d7481557d963439ef3e463aa3d032, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterParryTester
-  _monster: {fileID: 310621453}
-  _autoParryTimeout: 2
---- !u!4 &445298844
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 445298842}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &957770808 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1744632717482943443, guid: b379da9a50e90ac4ebe1655924c537f3, type: 3}
@@ -936,53 +879,6 @@ MonoBehaviour:
   _maxPitch: 70
   _lockCursorOnStart: 1
   _targetSearchInterval: 1
---- !u!1 &1651794658
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1651794660}
-  - component: {fileID: 1651794659}
-  m_Layer: 0
-  m_Name: '[Test] ClickDamageTester'
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1651794659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1651794658}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 65ca64987353b6744b4431e9c9dfec47, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NormalMonsterClickDamageTester
-  _damage: 10
-  _maxDistance: 100
-  _camera: {fileID: 0}
---- !u!4 &1651794660
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1651794658}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1902427905
 GameObject:
   m_ObjectHideFlags: 0
@@ -1175,7 +1071,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.26666668
+  m_VoxelSize: 0.13333334
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: ca36e1f38680f594bb9ca8b7f66a41cc, type: 2}
   m_BuildHeightMesh: 0
@@ -1592,8 +1488,6 @@ SceneRoots:
   - {fileID: 1588107188}
   - {fileID: 1094892440}
   - {fileID: 2014785449}
-  - {fileID: 1651794660}
-  - {fileID: 445298844}
   - {fileID: 5406425467839918575}
   - {fileID: 5181346118783600621}
   - {fileID: 7179698755340112690}
