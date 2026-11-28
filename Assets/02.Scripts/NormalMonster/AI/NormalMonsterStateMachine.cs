@@ -18,14 +18,8 @@ public class NormalMonsterStateMachine
     // null이나 지금과 같은 상태 인스턴스, 전환 도중의 요청은 거부하고 false를 돌려준다.
     public bool ChangeState(INormalMonsterState nextState)
     {
-        if (nextState == null || nextState == _currentState)
+        if (nextState == null || nextState == _currentState || _isChangingState)
             return false;
-
-        if (_isChangingState)
-        {
-            Debug.LogError($"{nameof(NormalMonsterStateMachine)}: 상태의 Enter·Exit 안에서 전환을 요청했습니다. 요청을 무시합니다.");
-            return false;
-        }
 
         _isChangingState = true;
         try
