@@ -8,12 +8,7 @@ public enum SoundSettingKind
     Sfx
 }
 
-// 소리 크기 설정 (0 ~ 10단계). PlayerPrefs에 저장하고 SoundManager에 넣는다.
-// - 마스터: 전체 (Vol_Master)
-// - BGM: 배경음 (Vol_BGM)
-// - 효과음: 플레이어 · 몬스터 · 환경 효과음 (Vol_SFX)과 UI 소리 (Vol_UI)
-// 단계는 크기 비율로 바꿔 넣는다 (10단계 = 1, 5단계 = 0.5, 0단계 = 소리 없음). dB 변환은 SoundManager가 한다.
-// 게임을 켜면 첫 씬이 뜬 뒤 저장된 값을 넣는다(SoundSettingsApplier). AudioMixer 값은 Awake 중에는 들어가지 않아 Start에서 넣는다.
+// 소리 크기 설정 (0 ~ 10단계)
 public static class SoundSettings
 {
     public const int MaxLevel = 10;
@@ -45,7 +40,7 @@ public static class SoundSettings
         Apply(SoundSettingKind.Sfx, GetLevel(SoundSettingKind.Sfx));
     }
 
-    // 첫 씬이 뜬 뒤 값을 넣을 오브젝트를 만든다. 넣고 나면 스스로 사라진다
+    // 첫 씬이 뜬 뒤 값을 넣을 오브젝트를 만든다
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void ApplyOnStart()
     {

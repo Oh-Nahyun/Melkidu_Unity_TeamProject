@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Test_HUD 씬 전용 더미 입력. 실제 플레이어·엘리트·스테이지 코드가 완성되기 전까지 키보드로 HUD를 움직여 본다.
-// 실제 연결 때는 이 스크립트 대신 각 담당 코드의 이벤트를 UI_ 컴포넌트의 공개 메서드에 연결한다.
+// Test_HUD 씬 전용 더미 입력
 public class UI_HudDummyTester : MonoBehaviour
 {
     private const string HelpText =

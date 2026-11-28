@@ -1,14 +1,7 @@
 using System;
 using UnityEngine;
 
-// 플레이어 스킬 상태를 스킬 칸(UI_SkillSlot)에 연결한다. 플레이어 · 보스 코드는 읽기만 한다.
-// - 한손검 스킬(PlayerSkill): 남은 쿨타임 · 전체 쿨타임을 PlayerSkill에서 그대로 읽는다(RemainingCooldown · MaxCooldown).
-//   패링으로 쿨타임이 줄어도 바로 반영된다
-// - 쌍검 스킬(PlayerDualBladeSkill): 쌍검 모드마다 한 번 쓸 수 있어, 쿨타임 대신 이번에 썼는지만 보여 준다
-// - 무기 전환은 알리는 이벤트가 없어 PlayerDualBlade 상태를 매 프레임 확인한다 (UI_PlayerHudBinder와 같은 방식)
-// - 봉인: 보스 패턴 9(BossSkillCopyPattern)가 스킬을 잠그고 풀 때 내는 이벤트를 받는다. 잠금은 스킬별이라
-//   지금 든 무기의 스킬이 잠겨 있을 때만 봉인 문양을 보여 준다. 실제로 스킬을 막는 처리는 플레이어 쪽(ISkillLockable)이 맡는다
-// - 보스는 구역(BattleZone)이 만들 때 연결하고, 구역을 다시 시작하면 잠금 표시를 모두 지운다
+// 플레이어 스킬 상태를 스킬 칸(UI_SkillSlot)에 연결한다
 public class UI_SkillSlotBinder : MonoBehaviour
 {
     private static readonly int SkillSlotCount = Enum.GetValues(typeof(PlayerSkillSlot)).Length;
@@ -112,7 +105,7 @@ public class UI_SkillSlotBinder : MonoBehaviour
             ShowOneHand();
     }
 
-    // 직접 봉인을 걸고 풀 때 (테스트 등). 지금 든 무기의 스킬에 건다
+    // 직접 봉인을 걸고 풀 때 (테스트 등)
     public void SetSealed(bool isSealed)
     {
         _isLocked[(int)CurrentSkill] = isSealed;

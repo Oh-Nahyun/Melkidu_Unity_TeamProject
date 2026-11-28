@@ -3,20 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 구역을 정화하면 빛무리로 다음 구역 가는 길을 안내한다 (「길찾기 (빛무리 안내) 세부 기획서」).
-// 순서: 구역의 모든 웨이브가 끝남(WaveStartArea.ZoneCleared, 출입구가 열림)
-//       → 정화 보상 화면(DAWN RETURNS)이 완전히 사라지고 0.5초 뒤, 출구 앞에서 빛무리가 피어오른다
-//       → 동시에 카메라가 3초 동안 빛무리를 비춘 뒤 원래 시점으로 돌아온다
-//       → 빛무리가 플레이어보다 앞서 날며 경로 끝(예: 다음 구역의 우물, 보스가 나오는 곳)까지 안내한다 (LightSwarm)
-//       → 플레이어가 경로 끝에 다다르거나, 어느 구역이든 웨이브(전투)가 시작되면 흩어진다
-// 정화 연출을 기다리는 동안 플레이어가 이미 구역을 나갔으면(다음 구역 입구를 알고 먼저 감) 출구 앞이 아니라 플레이어 앞 길 위에서
-//       피어올라 바로 앞서 난다 (카메라는 똑같이 빛무리를 비춘다). 이미 경로 끝 가까이 와 있으면 띄우지 않는다
-// 훈련장 → 스테이지 1: 훈련장은 결계를 닫지 않아 정화 순간이 없으므로, 플레이어가 훈련장 밖으로 나가면(StageZone.PlayerExited)
-//       _delayAfterLeave 뒤 플레이어 앞 길 위에서 바로 피어오른다 (카메라는 비추지 않는다, 길마다 GuideRoute에서 정한다)
-// 이어하기로 정화한 구역 입구에서 시작하면 GuideFromCleared로 그 구역 출구에서 바로 피어오른다 (StageProgress).
-// 다시 부르는 키는 없다. 플레이어가 죽으면(구역 재시작) 빛무리를 바로 없앤다.
-// 부활하면(StageRespawn이 GuideAfterRevive를 부른다) 카메라를 비추지 않고 플레이어 앞에서 다시 피어올라 안내한다:
-//   아직 정화하지 않은 구역이면 그 구역의 웨이브 시작 공간(몹이 나오는 곳)까지, 정화한 구역이면 다음 구역으로 가는 길을.
-// 보스 처치 뒤(게임 클리어)와 전투 중에는 쓰지 않는다 → 길(GuideRoute)을 훈련장 → 스테이지 1, 스테이지 1 → 2, 스테이지 2 → 보스에만 둔다.
 public class LightSwarmGuide : MonoBehaviour
 {
     // 부활 길: 점 사이 간격(m)과 지면을 찾을 때 위에서 내려 쏘는 높이(m)
@@ -30,7 +16,7 @@ public class LightSwarmGuide : MonoBehaviour
     // 씬에 하나 두는 빛무리 (평소에는 꺼져 있다)
     [SerializeField] private LightSwarm _swarm;
 
-    // 정화 보상 화면. 이 화면이 사라진 뒤에 빛무리를 띄운다. 비어 있으면 _noPanelDelay만큼 기다린다
+    // 정화 보상 화면
     [SerializeField] private UI_PurifyRewardPanel _rewardPanel;
 
     // 비어 있으면 씬에서 찾는다
@@ -54,23 +40,22 @@ public class LightSwarmGuide : MonoBehaviour
     // 이어하기로 정화한 구역 입구에서 시작했을 때, 씬이 뜨고 빛무리가 나타날 때까지
     [SerializeField] private float _delayAfterContinue = 1.5f;
 
-    // 부활한 뒤 빛무리가 나타날 때까지 (사망 화면이 걷히는 동안)
+    // 부활한 뒤 빛무리가 나타날 때까지
     [SerializeField] private float _delayAfterRevive = 1f;
 
-    // 카메라가 빛무리를 비추는 시간. 원래 시점으로 돌아오는 시간은 PlayerCamera에서 정한다
-    // (11/18 1.5초 → 3초. 씬에 저장된 이전 값을 쓰지 않도록 필드 이름을 바꿨다)
+    // 카메라가 빛무리를 비추는 시간
     [SerializeField] private float _cameraFocusTime = 3f;
 
     [Header("소리 (비우면 내지 않는다)")]
     // 나타날 때 맑은 종소리 같은 짧은 소리
     [SerializeField] private SoundCue _appearCue;
 
-    // 나는 동안 아주 작은 반짝임 소리 (루프, 빛무리를 따라다니는 3D 소리)
+    // 나는 동안 아주 작은 반짝임 소리
     [SerializeField] private SoundCue _loopCue;
 
     private GuideRoute _activeRoute;
 
-    // 부활했을 때 웨이브 시작 공간까지 안내하는 길. 처음 쓸 때 만든다
+    // 부활했을 때 웨이브 시작 공간까지 안내하는 길
     private GuideRoute _reviveRoute;
     private readonly List<Vector3> _revivePoints = new List<Vector3>();
     private Coroutine _startRoutine;
@@ -168,7 +153,7 @@ public class LightSwarmGuide : MonoBehaviour
         _startRoutine = StartCoroutine(StartAfterReward(route));
     }
 
-    // 이어하기: 정화한 구역 입구에서 시작하면, 정화 연출 없이 그 구역에서 다음 구역으로 가는 길을 안내한다 (StageProgress가 부른다)
+    // 이어하기: 정화한 구역 입구에서 시작하면, 정화 연출 없이 그 구역에서 다음 구역으로 가는 길을 안내한다
     public void GuideFromCleared(WaveStartArea area)
     {
         GuideRoute route = FindRoute(area);
@@ -179,8 +164,7 @@ public class LightSwarmGuide : MonoBehaviour
         _startRoutine = StartCoroutine(StartAfterContinue(route));
     }
 
-    // 부활: from(부활 위치)에서 플레이어 앞에 다시 피어올라 안내한다. 카메라는 비추지 않는다
-    // 정화하지 않은 구역이면 그 구역의 웨이브 시작 공간까지, 정화한 구역이면 다음 구역으로 가는 길을 안내한다
+    // 부활: from(부활 위치)에서 플레이어 앞에 다시 피어올라 안내한다
     public void GuideAfterRevive(WaveStartArea area, bool isCleared, Vector3 from)
     {
         if (area == null)
@@ -202,8 +186,6 @@ public class LightSwarmGuide : MonoBehaviour
     }
 
     // 부활 위치에서 웨이브 시작 공간(트리거 가운데)까지 곧게 잇는 길.
-    // 트리거 상자는 땅속까지 내려가 있을 수 있고 가는 길에 언덕도 있으므로, ReviveRouteStep(m)마다 점을 찍어 지면 높이에 붙인다
-    // (빛무리는 각 점보다 LightSwarm._height만큼 위로 난다)
     private GuideRoute GetReviveRoute(WaveStartArea area, Vector3 from)
     {
         if (!area.TryGetComponent(out Collider trigger))
@@ -228,7 +210,7 @@ public class LightSwarmGuide : MonoBehaviour
         return _reviveRoute;
     }
 
-    // 위에서 아래로 지면을 찾아 그 높이로 맞춘다. 못 찾으면 fallbackY(부활 위치 높이)를 쓴다
+    // 위에서 아래로 지면을 찾아 그 높이로 맞춘다
     private static Vector3 SnapToGround(Vector3 point, float fallbackY)
     {
         var origin = new Vector3(point.x, Mathf.Max(point.y, fallbackY) + GroundProbeHeight, point.z);
@@ -246,7 +228,7 @@ public class LightSwarmGuide : MonoBehaviour
         BeginRoute(route, false);
     }
 
-    // 훈련장 밖으로 나가면 다음 구역까지 안내한다. 이미 이 길을 안내 중이면(훈련장에 다시 들어갔다 나옴) 그대로 둔다
+    // 훈련장 밖으로 나가면 다음 구역까지 안내한다
     private void HandleZoneExited(StageZone zone)
     {
         GuideRoute route = FindRoute(zone);
@@ -262,7 +244,7 @@ public class LightSwarmGuide : MonoBehaviour
         yield return UnpausedTime.Wait(_delayAfterLeave);
         _startRoutine = null;
 
-        // 그 사이 훈련장으로 돌아갔으면 띄우지 않는다 (다시 나가면 그때 띄운다)
+        // 그 사이 훈련장으로 돌아갔으면 띄우지 않는다
         if (route.LeftZone != null && route.LeftZone.IsPlayerInside)
             yield break;
 
@@ -271,7 +253,7 @@ public class LightSwarmGuide : MonoBehaviour
 
     private IEnumerator StartAfterReward(GuideRoute route)
     {
-        // 정화 보상 화면이 뜨고 완전히 사라질 때까지 기다린다 (정화 연출이 게임 속도를 늦추므로 실제 시간, 일시정지 중에는 멈춘다)
+        // 정화 보상 화면이 뜨고 완전히 사라질 때까지 기다린다
         if (_rewardPanel != null)
         {
             int hiddenCount = _rewardHiddenCount;
@@ -297,7 +279,6 @@ public class LightSwarmGuide : MonoBehaviour
     }
 
     // 플레이어가 죽었으면 띄우지 않는다.
-    // startAheadOfPlayer: 출구 앞이 아니라 플레이어 앞에서 시작한다. 카메라 비추기는 길(GuideRoute) 설정을 따르고, canFocusCamera가 false면 비추지 않는다
     private void BeginRoute(GuideRoute route, bool startAheadOfPlayer, bool canFocusCamera = true)
     {
         bool isDead = _playerHealth != null && _playerHealth.IsDead;
@@ -314,7 +295,7 @@ public class LightSwarmGuide : MonoBehaviour
             _playerCamera.FocusOn(_swarm.transform, _cameraFocusTime);
     }
 
-    // 전투 중에는 빛무리를 쓰지 않는다. 경로 끝(우물 등)에서 웨이브가 시작되면 흩어진다
+    // 전투 중에는 빛무리를 쓰지 않는다
     private void HandleWaveStarted(WaveStartArea area)
     {
         if (_startRoutine != null)

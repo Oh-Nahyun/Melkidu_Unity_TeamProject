@@ -4,15 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 게임필 화면 연출을 만들고 지금 열린 씬에 연결하는 에디터 전용 도구 (「게임 필 · 사운드 세부 기획서」 2장).
-// 메뉴: Tools > Stage > 게임필 연출 생성 + 씬 연결
-// - 그림: 가운데가 비고 가장자리로 갈수록 검어지는 그림 (04.Images/GameFeel, 코드로 그린다. 다시 실행하면 새로 그린다)
-// - 반응 설정 (11.ScriptableObjects/GameFeel): 없을 때만 만든다. 이미 있으면 인스펙터에서 맞춘 값을 건드리지 않는다
-//   FB_EliteGroggy: 엘리트·보스 그로기 진입 (3단계) 1초 동안 아주 느린 연출(속도 0.05) + 주변 어둡게 + 카메라 회전 늦춤
-//   FB_RedHit: 붉은 공격 피격, 화면 전체 붉게 0.5초 + 약한 흔들림
-// - 씬: GameFeel 오브젝트(시간 관리 · 연출 출력 · 연결부) 아래에 화면 효과 캔버스(주변 어둡게 · 화면 붉게)를 만들고 서로 연결한다.
-//   이미 있으면 새로 만들지 않고 빠진 것만 채우고 다시 연결한다
-// 게임 빌드에는 포함되지 않는다.
+// 게임필 화면 연출을 만들고 지금 열린 씬에 연결하는 에디터 전용 도구
 public static class GameFeelSetup
 {
     private const string VignettePath = "Assets/04.Images/GameFeel/T_ScreenVignette.png";
@@ -46,9 +38,7 @@ public static class GameFeelSetup
         SetupScene(vignette, eliteGroggy, redHit);
     }
 
-    // ---------------- 그림 ----------------
-
-    // 가운데는 투명하고 가장자리로 갈수록 검어지는 흰 그림 (색은 Image에서 정한다)
+    // 가운데는 투명하고 가장자리로 갈수록 검어지는 흰 그림
     private static Sprite CreateVignetteSprite()
     {
         EnsureFolder(Path.GetDirectoryName(VignettePath).Replace('\\', '/'));
@@ -82,8 +72,6 @@ public static class GameFeelSetup
 
         return AssetDatabase.LoadAssetAtPath<Sprite>(VignettePath);
     }
-
-    // ---------------- 반응 설정 ----------------
 
     // 엘리트·보스 그로기 진입 (3단계): 1초 동안 아주 느리게 흐름(속도 0.05), 주변을 어둡게 했다가 풀림, 그동안 카메라 회전을 늦춤
     private static FeedbackPreset GetOrCreateEliteGroggy()
@@ -137,8 +125,6 @@ public static class GameFeelSetup
         return preset;
     }
 
-    // ---------------- 씬 ----------------
-
     private static void SetupScene(Sprite vignette, FeedbackPreset eliteGroggy, FeedbackPreset redHit)
     {
         GameObject root = FindOrCreateRoot();
@@ -174,7 +160,7 @@ public static class GameFeelSetup
         Debug.Log($"[GameFeelSetup] 게임필 연출을 씬에 연결했습니다 ({playerText}). 씬을 저장하세요.", root);
     }
 
-    // 씬에 시간 관리가 이미 있으면 그 오브젝트를 쓴다 (한 씬에 하나만 있어야 한다)
+    // 씬에 시간 관리가 이미 있으면 그 오브젝트를 쓴다
     private static GameObject FindOrCreateRoot()
     {
         GameTimeController existing = Object.FindAnyObjectByType<GameTimeController>(FindObjectsInactive.Include);
@@ -207,7 +193,7 @@ public static class GameFeelSetup
         return canvasObject.transform;
     }
 
-    // 화면 전체를 덮는 그림 한 장. 평소에는 투명하고, 조작을 막지 않는다
+    // 화면 전체를 덮는 그림 한 장
     private static ScreenOverlay FindOrCreateOverlay(Transform canvas, string name, Sprite sprite, Color color)
     {
         Transform existing = canvas.Find(name);

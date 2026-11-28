@@ -7,9 +7,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 승인된 HUD 시안(1080p 기준)을 프리팹·애니메이션 클립·Animator·머티리얼·테스트 씬으로 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 프리팹 + 테스트 씬 생성
-// 다시 실행하면 같은 경로의 프리팹·클립·머티리얼을 덮어쓴다(GUID 유지). Animator Controller는 새로 만든다.
-// 게임 빌드에는 포함되지 않는다.
 public static class HudPrefabBuilder
 {
     private const string SpriteRoot = "Assets/04.Images/UI/HUD/";
@@ -40,10 +37,10 @@ public static class HudPrefabBuilder
     private const float BladeFillBottom = 0.3449f;
     private const float BladeFillTop = 0.9721f;
 
-    // 세운 칼 실루엣(Ink)의 회전 중심 = 가드 중심(비율). 스프라이트 임포트 피벗과 상관없이 RectTransform에 쓴다
+    // 세운 칼 실루엣(Ink)의 회전 중심 = 가드 중심(비율)
     private static readonly Vector2 BladePivot = new Vector2(0.4857f, 0.331f);
 
-    // 오라 스프라이트는 칼 실루엣보다 사방으로 이만큼 크다(화면 px, 1배). 빛이 사각형 안에서 잘리지 않게 한다
+    // 오라 스프라이트는 칼 실루엣보다 사방으로 이만큼 크다(화면 px, 1배)
     private const float BladeAuraPadding = 20f;
 
     private const float ReferenceWidth = 1920f;
@@ -107,8 +104,6 @@ public static class HudPrefabBuilder
         return true;
     }
 
-    // ---------------- 머티리얼 ----------------
-
     private static bool BuildMaterials()
     {
         var defaultShader = Shader.Find(DefaultShaderName);
@@ -149,9 +144,7 @@ public static class HudPrefabBuilder
         return true;
     }
 
-    // ---------------- Animator ----------------
-
-    // 바 흔들림 (ShakeRoot 자기 자신을 움직인다)
+    // 바 흔들림
     private static AnimatorController BuildBarController()
     {
         var idle = new AnimationClip();
@@ -164,7 +157,6 @@ public static class HudPrefabBuilder
         shake = SaveClip(shake, "HUD_Bar_Shake", false);
 
         // 회복(레이어 1): 회복 미리보기가 떠서 머물다 사라지고, 차오르는 동안 끝빛이 커진다.
-        // UI_ResourceBar의 _healDelay(0.18초)·_healDuration(0.55초)과 시간을 맞춘다. 미리보기가 없는 바(스테미나·엘리트)는 끝빛만 쓴다
         var healOff = new AnimationClip();
         Alpha(healOff, "Heal", 0f, 0f);
         Curve(healOff, "EdgeGlow", typeof(RectTransform), "m_LocalScale.x", 0f, 1f);
@@ -391,7 +383,7 @@ public static class HudPrefabBuilder
         return controller;
     }
 
-    // 화면 위 체력바(엘리트·보스) 기준 치수 = 엘리트 바(1배) 시안 좌표. 보스는 Scale배로 키우고 칭호 한 줄만큼 아래로 민다
+    // 화면 위 체력바(엘리트·보스) 기준 치수 = 엘리트 바(1배) 시안 좌표
     private const float TopBarWidth = 680f;
     private const float TopBarHeight = 166f;
     private const float TopBarY = -60f;
@@ -425,15 +417,14 @@ public static class HudPrefabBuilder
     private const float TopBarRevealSoftness = 12f;
     private const float TopBarBarSoftness = 6f;
 
-    // 누적 데미지 숫자: 체력바 오른쪽 끝 아래, 오른쪽 정렬 (그로기 포인트는 왼쪽 아래라 겹치지 않는다)
-    // 위치는 씬에서 직접 맞춘 값 (엘리트 81.5, 보스는 1.5배 + 칭호 칸 = 148.25)
+    // 누적 데미지 숫자: 체력바 오른쪽 끝 아래, 오른쪽 정렬
     private const float TopBarDamageRightX = 600f;
     private const float TopBarDamageY = 81.5f;
     private const float TopBarDamageWidth = 200f;
     private const float TopBarDamageHeight = 28f;
     private const int TopBarDamageFontSize = 20;
 
-    // 보스 바(1.5배)에서 숫자가 너무 커지지 않도록 글자 배율은 여기까지만 키운다 (엘리트 20 → 보스 24)
+    // 보스 바(1.5배)에서 숫자가 너무 커지지 않도록 글자 배율은 여기까지만 키운다
     private const float TopBarDamageMaxFontScale = 1.2f;
     private const string DamageCounterName = "DamageCounter";
 
@@ -453,7 +444,6 @@ public static class HudPrefabBuilder
     private const string BurnNoiseSprite = "Common/HUD_BurnNoise.png";
 
     // 엘리트: 웨이브 점 아래, 그로기 때 포인트 전체를 감싸는 고리 빛
-    // 보스: 보스 스테이지엔 웨이브 표시가 없어 화면 맨 위로 올리고, 그로기 빛은 칸마다 은은하게만
     private const float BossBarY = -14f;
     private const float BossGroggyGlowLow = 0.5f;
     private const float BossGroggyGlowHigh = 0.65f;
@@ -462,7 +452,7 @@ public static class HudPrefabBuilder
     private static readonly TopBarSpec EliteSpec = new TopBarSpec("Elite", 1f, 3, null, EliteDefaultName, TopBarY, true, EliteGroggyGlowLow, EliteGroggyGlowHigh);
     private static readonly TopBarSpec BossSpec = new TopBarSpec("Boss", 1.5f, 5, BossDefaultTitle, BossDefaultName, BossBarY, false, BossGroggyGlowLow, BossGroggyGlowHigh);
 
-    // 화면 위 체력바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치(오른쪽부터 불타 사라짐, 불티). 그로기는 레이어 1.
+    // 화면 위 체력바: 숨김 → 등장(가운데에서 양옆으로 타들어감) → 대기 → 처치
     private static AnimatorController BuildTopBarController(TopBarSpec spec)
     {
         int points = spec.PointCount;
@@ -613,7 +603,7 @@ public static class HudPrefabBuilder
             start + quarter, 0.25f, start + quarter * 2f, 0.5f, start + quarter * 3f, 0.75f, end, 1f);
     }
 
-    // 불꽃 테두리가 각 불티 위치를 지나는 시각에 불티가 튀어 오르고 사라진다. 마지막 불티가 사라지는 시각을 돌려준다
+    // 불꽃 테두리가 각 불티 위치를 지나는 시각에 불티가 튀어 오르고 사라진다
     private static float BurnSparks(AnimationClip clip, string root, int count, float left, float right,
         float y, float rise, float areaWidth, float burnStart, float burnEnd)
     {
@@ -635,7 +625,7 @@ public static class HudPrefabBuilder
         return last;
     }
 
-    // 불티 이미지들(불타는 연출에서 제외되는 부모 아래)
+    // 불티 이미지들
     private static RectTransform AddSparks(RectTransform parent, int count, float left, float right, float y, float size)
     {
         RectTransform sparks = CreateRect("Sparks", parent);
@@ -661,7 +651,7 @@ public static class HudPrefabBuilder
         return burn;
     }
 
-    // HUD_Burn.cginc와 같은 식: field = (1 - u) * 0.8 + noise * 0.35, threshold = -0.2 + 1.25 * progress (노이즈는 평균 0.5로 본다)
+    // HUD_Burn.cginc와 같은 식: field = (1 - u) * 0.8 + noise * 0.35, threshold = -0.2 + 1.25 * progress
     private static float BurnFrontProgress(float u)
     {
         float field = (1f - u) * 0.8f + 0.5f * 0.35f;
@@ -715,8 +705,7 @@ public static class HudPrefabBuilder
     private const float WaveMarkY = -146f;
     private const float WaveMarkWidth = WaveMarkHalfWidth * 2f;
 
-    // 웨이브 숫자 중심. 그을음 띠의 세로 중앙(y 60)에 맞추되,
-    // 숫자 스프라이트는 글자 아래 여백이 위보다 적어 글자가 약 2만큼 아래로 치우치므로 그만큼 올린다
+    // 웨이브 숫자 중심
     private const float WaveNumeralCenterX = 290f;
     private const float WaveNumeralCenterY = 58f;
 
@@ -796,7 +785,7 @@ public static class HudPrefabBuilder
         SparkAlpha(markHidden, "Mark/Sparks", WaveSparkCount, 0f);
         markHidden = SaveClip(markHidden, "HUD_Wave_MarkHidden", false);
 
-        // 가운데에서 양옆으로 타들어가며 나타남 → 머묾 → 오른쪽 끝부터 불타서 사라짐(UI_BurnAway, 불티)
+        // 가운데에서 양옆으로 타들어가며 나타남 → 머묾 → 오른쪽 끝부터 불타서 사라짐
         float burnEnd = WaveMarkHoldEnd + WaveMarkBurnTime;
         var markShow = new AnimationClip();
         Curve(markShow, "Mark", typeof(RectTransform), "m_AnchoredPosition.y", 0f, WaveMarkY);
@@ -876,8 +865,6 @@ public static class HudPrefabBuilder
         return controller;
     }
 
-    // ---------------- 프리팹 ----------------
-
     private static GameObject BuildScreenBorder(AnimatorController controller)
     {
         RectTransform root = CreateRect("HUD_ScreenBorder", null);
@@ -916,7 +903,7 @@ public static class HudPrefabBuilder
         return SavePrefab(root, "HUD_PlayerVitals");
     }
 
-    // 회복될 만큼 먼저 보여 주는 호박색 구간. 채움(Fill) 바로 아래에 깔고, 보이고 사라지는 건 바 Animator의 회복 클립이 맡는다
+    // 회복될 만큼 먼저 보여 주는 호박색 구간
     private static void AddHealPreview(UI_ResourceBar bar, string sprite)
     {
         EnsureSpriteImport(SpriteRoot + sprite);
@@ -937,7 +924,7 @@ public static class HudPrefabBuilder
         Wire(bar, "_healPreview", heal);
     }
 
-    // 새로 넣은 PNG가 기본 텍스처로 들어오면 스프라이트로 바꾼다(기존 HUD 이미지와 같은 설정)
+    // 새로 넣은 PNG가 기본 텍스처로 들어오면 스프라이트로 바꾼다
     private static void EnsureSpriteImport(string path)
     {
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
@@ -1032,7 +1019,7 @@ public static class HudPrefabBuilder
         return SavePrefab(root, "HUD_DualBladeGauge");
     }
 
-    // 세운 칼 하나. 피벗(가드 중심)을 기준으로 돌린다.
+    // 세운 칼 하나
     private static RectTransform BuildBlade(Transform parent, string name, float hiltX, float hiltY, float angle, bool isMirrored,
         bool hasCharge, out Image chargeFill, out Image dualFill)
     {
@@ -1160,8 +1147,7 @@ public static class HudPrefabBuilder
         return SavePrefab(root, spec.PrefabName);
     }
 
-    // 이미 만든 엘리트 · 보스 바 프리팹에 누적 데미지 숫자만 더한다 (다른 부분은 건드리지 않는다).
-    // 이미 있으면 새로 만들지 않고 글자 꾸밈(DamageTextStyle)만 맞춘다. 씬에서 옮긴 위치 등 덮어쓴 값이 그대로 남는다
+    // 이미 만든 엘리트 · 보스 바 프리팹에 누적 데미지 숫자만 더한다
     [MenuItem("Tools/HUD/누적 데미지 표시 추가 · 갱신 (엘리트 · 보스 바)")]
     private static void AddDamageCounterToPrefabs()
     {
@@ -1215,7 +1201,7 @@ public static class HudPrefabBuilder
         Debug.Log($"[HudPrefabBuilder] 바 프리팹 {count}개에 누적 데미지 표시를 더하거나 갱신했습니다.");
     }
 
-    // 체력바 오른쪽 끝 아래 누적 데미지 숫자 (처음엔 비어 있고, 맞을 때 UI_DamageCounter가 켠다)
+    // 체력바 오른쪽 끝 아래 누적 데미지 숫자
     private static UI_DamageCounter AddDamageCounter(Transform reveal, TopBarSpec spec)
     {
         float width = spec.Size(TopBarDamageWidth);
@@ -1231,7 +1217,7 @@ public static class HudPrefabBuilder
         return counter;
     }
 
-    // 이름·칭호 글자 (투명하게 시작해서 등장 클립이 보이게 한다)
+    // 이름·칭호 글자
     private static Text AddLabel(Transform parent, string name, float x, float y, float width, float height, int fontSize,
         Color color, string text)
     {
@@ -1269,7 +1255,7 @@ public static class HudPrefabBuilder
         PlaceTopLeft(point, index * pointGap, 0f, pointSize, pointSize);
         point.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
 
-        // 빛은 칸 크기만큼 키우지 않는다(보스 칸이 커져도 빛은 칸 주변에만 은은하게)
+        // 빛은 칸 크기만큼 키우지 않는다
         ImageCentered(point, "GroggyGlow", "Elite/HUD_Diamond_Glow.png", _additiveMaterial, 0f);
 
         RectTransform fx = CreateRect("Fx", point);
@@ -1288,7 +1274,7 @@ public static class HudPrefabBuilder
         return component;
     }
 
-    // 화면 위 체력바 한 종류의 치수. 시안 좌표(엘리트 1배)에 Scale을 곱하고, 칭호가 있으면 그 줄만큼 아래로 민다
+    // 화면 위 체력바 한 종류의 치수
     private sealed class TopBarSpec
     {
         public readonly string Key;
@@ -1387,8 +1373,7 @@ public static class HudPrefabBuilder
         return SavePrefab(root, "HUD_WaveIndicator");
     }
 
-    // 이미 만든 웨이브 표시 프리팹에 점 불(UI_WaveFire)만 더한다. 다른 부분은 건드리지 않아 씬의 연결 · 덮어쓴 값이 그대로 남는다.
-    // 이미 있으면 지우고 다시 만든다(불 오브젝트는 다른 곳에서 참조하지 않는다)
+    // 이미 만든 웨이브 표시 프리팹에 점 불(UI_WaveFire)만 더한다
     [MenuItem("Tools/HUD/웨이브 점 불 추가 · 갱신")]
     private static void AddWaveFireToPrefab()
     {
@@ -1433,8 +1418,7 @@ public static class HudPrefabBuilder
         Debug.Log("[HudPrefabBuilder] 웨이브 표시 프리팹에 점 불을 더했습니다.");
     }
 
-    // 점 불: 불씨 고리 · 불꽃은 점 뒤에, 타서 없어질 붉은 공(덮개) · 불티는 점 앞에 둔다. 처음엔 첫 점 위치에 두고, 실행 중에 지금 점으로 옮긴다.
-    // 불씨 고리는 점 아래에서부터 둘레를 따라 번지도록 원형으로 채운다
+    // 점 불: 불씨 고리 · 불꽃은 점 뒤에, 타서 없어질 붉은 공(덮개) · 불티는 점 앞에 둔다
     private static UI_WaveFire AddWaveFire(RectTransform points, RectTransform firstDot)
     {
         Sprite[] frames = LoadWaveFireFrames();
@@ -1485,7 +1469,7 @@ public static class HudPrefabBuilder
         }
     }
 
-    // 웨이브 점 불꽃 프레임. 새로 넣은 PNG는 스프라이트로 바꿔 들여온다
+    // 웨이브 점 불꽃 프레임
     private static Sprite[] LoadWaveFireFrames()
     {
         EnsureSpriteImport(SpriteRoot + WaveFireEmberSprite);
@@ -1542,9 +1526,7 @@ public static class HudPrefabBuilder
         }
     }
 
-    // ---------------- 테스트용 ----------------
-
-    // HUD_Canvas + 더미 테스터를 한 프리팹으로 묶는다. 아무 씬에 끌어다 놓고 Play하면 키보드로 HUD를 시험할 수 있다.
+    // HUD_Canvas + 더미 테스터를 한 프리팹으로 묶는다
     private static GameObject BuildTestRig(GameObject canvasPrefab)
     {
         var root = new GameObject("HUD_TestRig");
@@ -1602,8 +1584,6 @@ public static class HudPrefabBuilder
         EditorSceneManager.CloseScene(scene, true);
     }
 
-    // ---------------- 배치 도우미 ----------------
-
     private static RectTransform CreateRect(string name, Transform parent)
     {
         var gameObject = new GameObject(name, typeof(RectTransform));
@@ -1640,7 +1620,7 @@ public static class HudPrefabBuilder
         rect.anchoredPosition = new Vector2(x, y);
     }
 
-    // 부모의 왼쪽 위를 기준으로 왼쪽 위 모서리 위치 (시안 좌표 그대로, y는 아래로)
+    // 부모의 왼쪽 위를 기준으로 왼쪽 위 모서리 위치
     private static void PlaceTopLeft(RectTransform rect, float x, float y, float width, float height)
     {
         PlaceAnchored(rect, Vector2.up, Vector2.up, Vector2.up, new Vector2(width, height));
@@ -1737,8 +1717,6 @@ public static class HudPrefabBuilder
         return prefab;
     }
 
-    // ---------------- 애니메이션 도우미 ----------------
-
     // timeValues: 시간, 값, 시간, 값 ...
     private static void Curve(AnimationClip clip, string path, System.Type type, string property, params float[] timeValues)
     {
@@ -1795,7 +1773,6 @@ public static class HudPrefabBuilder
     }
 
     // 이미 있으면 지우지 않고 비워서 다시 쓴다.
-    // 지우고 새로 만들면 열려 있는 씬의 프리팹 인스턴스가 Controller를 잃어(None) "Animator is not playing" 경고가 난다.
     private static AnimatorController CreateController(string name)
     {
         string path = $"{AnimationRoot}/{name}.controller";
@@ -1856,8 +1833,6 @@ public static class HudPrefabBuilder
         return transition;
     }
 
-    // ---------------- 에셋 도우미 ----------------
-
     private static Sprite LoadSprite(string relativePath)
     {
         if (string.IsNullOrEmpty(relativePath))
@@ -1882,7 +1857,7 @@ public static class HudPrefabBuilder
 
     private static T CreateOrReplace<T>(T asset, string path) where T : Object
     {
-        // 에셋 이름을 파일 이름과 맞춘다(다르면 Unity가 경고한다)
+        // 에셋 이름을 파일 이름과 맞춘다
         asset.name = Path.GetFileNameWithoutExtension(path);
         T existing = AssetDatabase.LoadAssetAtPath<T>(path);
         if (existing == null)

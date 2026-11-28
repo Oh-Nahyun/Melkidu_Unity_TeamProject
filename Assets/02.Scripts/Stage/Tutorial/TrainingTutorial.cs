@@ -2,18 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// 훈련장 튜토리얼. 훈련장에서 조작을 한 단계씩 익힌다.
-// 이동 → 달리기 → 대쉬 → 공격 → 스킬 → 가드 → 패링 → 빨간 공격 → 쌍검 전환 → 타깃 고정
-// - 전투 시스템 단계(가드 · 패링 · 빨간 공격 · 쌍검 전환 · 타깃 고정)는 처음에 팝업(UI_TutorialPopup)으로 게임을 멈추고 설명한다
-// - 모든 단계는 화면 왼쪽 안내(UI_TutorialPrompt)에 할 일과 진행도를 띄우고, 해내면 다음 단계로 넘어간다
-// - 더미(TrainingDummy) 행동을 단계에 맞춘다: 가드 · 패링 = 일반 공격, 빨간 공격 = 빨간 공격, 나머지 = 맞기만 함
-// - 타깃 고정은 엘리트 · 보스만 잡을 수 있어 더미로는 연습할 수 없다. 팝업으로 설명하고 고정 키를 한 번 누르면 넘어간다
-// - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
-// - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
-// - 훈련장을 처음 나갈 때 한 번만 체력을 가득 채운다 (튜토리얼에서 깎인 체력으로 스테이지 1을 시작하지 않게).
-//   다시 들어갔다 나와도 또 채우지 않는다
-// - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다 (나갈 때 회복도 주지 않는다)
-// 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 이벤트를 받아 진행도를 센다.
+// 훈련장 튜토리얼
 public class TrainingTutorial : MonoBehaviour
 {
     public enum Step
@@ -58,7 +47,7 @@ public class TrainingTutorial : MonoBehaviour
     // 스킬을 누른 뒤 이 시간 안에 더미가 맞으면 스킬로 맞힌 것으로 본다 (초)
     private const float SkillHitWindow = 3f;
 
-    // 쌍검 게이지를 채울 때 최대 시도 횟수 (보상 값이 작게 바뀌어도 멈추지 않게)
+    // 쌍검 게이지를 채울 때 최대 시도 횟수
     private const int MaxGaugeFillTries = 10;
 
     private const string BasicCategory = "기본 조작";
@@ -86,8 +75,7 @@ public class TrainingTutorial : MonoBehaviour
     [Tooltip("모두 끝낸 뒤 완료 안내를 띄워 두는 시간 (실제 시간, 초)")]
     [SerializeField, Min(0f)] private float _doneMessageTime = 5f;
 
-    // 단계별 문구 · 조작 키 · 목표 (Step 순서대로: 이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 타깃 고정, 완료).
-    // 씬에 저장하지 않고 늘 아래 CreateDefaultSteps의 값을 쓴다. 문구를 고치면 씬마다 다시 맞출 필요 없이 모든 씬에 바로 반영된다
+    // 단계별 문구 · 조작 키 · 목표
     private readonly StepSetting[] _steps = CreateDefaultSteps();
 
     private PlayerInputReader _input;
@@ -202,8 +190,6 @@ public class TrainingTutorial : MonoBehaviour
         _isRunning = true;
         EnterStep(Step.Move);
     }
-
-    // ---------------- 단계 ----------------
 
     private void EnterStep(Step step)
     {
@@ -348,7 +334,7 @@ public class TrainingTutorial : MonoBehaviour
             _prompt.Hide();
     }
 
-    // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다. 처음 나갈 때만 체력을 가득 채운다
+    // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다
     private void HandleTrainingZoneExited(StageZone zone)
     {
         HealOnFirstExit();
@@ -357,7 +343,7 @@ public class TrainingTutorial : MonoBehaviour
             Finish();
     }
 
-    // 훈련장을 처음 나갈 때 한 번만 체력을 채운다 (드나들며 회복하는 악용을 막는다)
+    // 훈련장을 처음 나갈 때 한 번만 체력을 채운다
     private void HealOnFirstExit()
     {
         if (_isExitHealUsed)
@@ -368,14 +354,14 @@ public class TrainingTutorial : MonoBehaviour
             _health.Revive();
     }
 
-    // 이어하기로 건너뛸 때 StageProgress가 부른다. 훈련장을 나갈 때의 회복은 이미 쓴 것으로 처리한다
+    // 이어하기로 건너뛸 때 StageProgress가 부른다
     public void End()
     {
         _isExitHealUsed = true;
         Finish();
     }
 
-    // 튜토리얼을 끝낸다. 아직 시작 전이면 시작하지 않는다
+    // 튜토리얼을 끝낸다
     private void Finish()
     {
         _isEnded = true;
@@ -423,8 +409,6 @@ public class TrainingTutorial : MonoBehaviour
         int index = (int)step;
         return _steps != null && index < _steps.Length ? _steps[index] : null;
     }
-
-    // ---------------- 진행도 세기 ----------------
 
     private void Update()
     {
@@ -511,8 +495,6 @@ public class TrainingTutorial : MonoBehaviour
         if (_currentStep == Step.Skill && Time.unscaledTime - _skillPressedTime <= SkillHitWindow)
             AddProgress(Step.Skill, 1f);
     }
-
-    // ---------------- 기본 문구 ----------------
 
     // 문구 안 강조 (조작 키 · 핵심 낱말)
     private static string Key(string text)

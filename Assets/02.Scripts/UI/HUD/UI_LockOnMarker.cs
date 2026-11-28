@@ -1,13 +1,6 @@
 using UnityEngine;
 
-// 타깃 고정 표식. 고정한 엘리트 · 보스 위에 빛무리 색의 작은 빛 점 하나를 띄운다 (화면 UI, HUD_Canvas 안).
-// - 화면 UI라 몸 · 이펙트에 가려지지 않고, 거리와 상관없이 크기가 같다
-// - 고정하면 대상 위에서 천천히 나타난다. 대상을 바꾸면 새 대상 위에서 다시 천천히 나타난다
-// - 붙어 있는 동안 은은하게 숨 쉬듯 밝기 · 크기가 흔들린다 (_motes에 잔빛을 넣으면 둘레를 맴돈다. 기본은 비어 있다)
-// - 풀리면(직접 해제 · 대상 사망 · 멀어짐 · 보스 은신) 그 자리에서 흩어지며 사라진다
-// - 연출 중이거나 대상이 화면 밖 · 카메라 뒤에 있으면 숨긴다. 일시정지 중에는 멈춘다(UnpausedTime)
-// 플레이어 코드는 고치지 않고 PlayerTargeting이 공개한 값(IsLockedOn · LockOnPoint · LockOnTargetChanged)만 읽는다.
-// 만들기 · 연결: Tools/HUD/타깃 고정 표식 생성 · 연결 (LockOnMarkerSetup)
+// 타깃 고정 표식
 [RequireComponent(typeof(CanvasGroup))]
 public class UI_LockOnMarker : MonoBehaviour
 {
@@ -116,8 +109,6 @@ public class UI_LockOnMarker : MonoBehaviour
         }
     }
 
-    // ---------------- 연결 ----------------
-
     private bool TryBind()
     {
         _targeting = FindAnyObjectByType<PlayerTargeting>();
@@ -158,8 +149,6 @@ public class UI_LockOnMarker : MonoBehaviour
         _visibility = 0f;
         Enter(MarkerState.Appearing);
     }
-
-    // ---------------- 상태 ----------------
 
     private void Enter(MarkerState state)
     {
@@ -251,8 +240,6 @@ public class UI_LockOnMarker : MonoBehaviour
         }
     }
 
-    // ---------------- 화면 위치 ----------------
-
     private bool TryGetTargetPosition(out Vector2 position, out bool isOnScreen)
     {
         position = _position;
@@ -266,7 +253,7 @@ public class UI_LockOnMarker : MonoBehaviour
         return true;
     }
 
-    // 월드 위치를 이 캔버스 안 위치로 바꾼다. 카메라 뒤면 false
+    // 월드 위치를 이 캔버스 안 위치로 바꾼다
     private bool TryProject(Vector3 world, out Vector2 local, out bool isOnScreen)
     {
         local = Vector2.zero;

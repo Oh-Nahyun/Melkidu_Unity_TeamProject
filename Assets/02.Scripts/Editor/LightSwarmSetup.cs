@@ -6,15 +6,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 빛무리 길 안내를 만들고 지금 열린 씬에 연결하는 에디터 전용 도구 (「길찾기 (빛무리 안내) 세부 기획서」).
-// 메뉴: Tools > Stage > 빛무리 길 안내 생성 + 씬 연결
-// - 그림·재질: 부드러운 빛 점 (04.Images/Stage, 코드로 그린다) + 더하기 섞기 파티클 재질 (09.Materials/Stage)
-// - 프리팹(03.Prefabs/Stage/LightSwarm): 빛 알갱이 무리 + 은은한 빛 + 흩어질 때 터지는 알갱이 + 점광원
-//   색은 옅은 금빛(샴페인 골드, 11/18 결정): 중심은 흰빛에 가깝고 가장자리만 은은한 금색
-//   다시 실행하면 덮어쓴다 (GUID 유지)
-// - 씬: LightSwarmGuide 오브젝트 아래에 빛무리와 길 세 개를 만들고 정화 보상 화면·플레이어에 연결한다.
-//   훈련장 → 스테이지 1 (훈련장 밖으로 나가면 시작, 카메라 비추기 없음) / 스테이지 1 → 2 · 스테이지 2 → 보스 (구역 정화 후 시작)
-//   길에는 출입구끼리 곧게 이은 초안 경유점을 넣는다 → 씬 뷰에서 이동 길을 따라 다듬는다. 이미 있으면 새로 만들지 않고 연결만 다시 한다
-// 게임 빌드에는 포함되지 않는다.
 public static class LightSwarmSetup
 {
     private const string TexturePath = "Assets/04.Images/Stage/T_LightSwarmDot.png";
@@ -38,8 +29,6 @@ public static class LightSwarmSetup
         GameObject prefab = BuildPrefab(material);
         SetupScene(prefab);
     }
-
-    // ---------------- 그림 · 재질 ----------------
 
     // 가운데가 밝고 가장자리로 부드럽게 사라지는 흰 점
     private static Texture2D CreateDotTexture()
@@ -108,8 +97,6 @@ public static class LightSwarmSetup
         return material;
     }
 
-    // ---------------- 프리팹 ----------------
-
     private static GameObject BuildPrefab(Material material)
     {
         EnsureFolder(Path.GetDirectoryName(PrefabPath).Replace('\\', '/'));
@@ -136,7 +123,7 @@ public static class LightSwarmSetup
         return prefab;
     }
 
-    // 빛 알갱이 무리. 월드 기준으로 남아 지나간 자리에 짧은 빛 꼬리가 생긴다
+    // 빛 알갱이 무리
     private static ParticleSystem CreateMotes(Transform parent, Material material)
     {
         ParticleSystem particle = CreateParticle("Motes", parent, material);
@@ -196,7 +183,7 @@ public static class LightSwarmSetup
         return particle;
     }
 
-    // 흩어질 때 한 번에 퍼지는 알갱이 (평소 방출 0, LightSwarm이 Emit으로 터뜨린다)
+    // 흩어질 때 한 번에 퍼지는 알갱이
     private static ParticleSystem CreateBurst(Transform parent, Material material)
     {
         ParticleSystem particle = CreateParticle("DisperseBurst", parent, material);
@@ -266,8 +253,6 @@ public static class LightSwarmSetup
         return light;
     }
 
-    // ---------------- 씬 연결 ----------------
-
     private static void SetupScene(GameObject prefab)
     {
         LightSwarmGuide guide = Object.FindAnyObjectByType<LightSwarmGuide>(FindObjectsInactive.Include);
@@ -315,7 +300,7 @@ public static class LightSwarmSetup
         Debug.Log("[LightSwarmSetup] 빛무리 길 안내를 만들고 씬에 연결했습니다. 길(GuideRoute)을 선택해 경유점을 이동 길을 따라 다듬고 씬을 저장하세요.");
     }
 
-    // from 구역을 정화하면 to 구역까지 안내하는 길. 이미 있으면 연결만 다시 하고 경유점은 그대로 둔다
+    // from 구역을 정화하면 to 구역까지 안내하는 길
     private static void AddRoute(List<GuideRoute> routes, Transform parent, StageZoneId from, StageZoneId to)
     {
         WaveStartArea area = FindWaveStartArea(from);
@@ -339,7 +324,7 @@ public static class LightSwarmSetup
         routes.Add(route);
     }
 
-    // 훈련장 밖으로 나가면 스테이지 1까지 안내하는 길. 걸어 나가는 중이므로 카메라는 비추지 않는다
+    // 훈련장 밖으로 나가면 스테이지 1까지 안내하는 길
     private static void AddTrainingRoute(List<GuideRoute> routes, Transform parent)
     {
         StageZone training = FindZone(StageZoneId.Tutorial);

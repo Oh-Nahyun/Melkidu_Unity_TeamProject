@@ -3,14 +3,6 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // 전투 중인 구역(StageZone) 밖으로 나간 적(잡몹 · 엘리트 · 보스)을 구역 안으로 되돌린다.
-// - 잡몹 · 엘리트는 NavMesh로 다니지만, 넉백이나 공격 이동, 구역 NavMesh가 밖과 이어진 틈으로 벽을 넘을 수 있다
-// - 보스는 transform을 직접 움직여 돌진 · 회피 · 순간이동 때 투명 벽을 통과할 수 있다
-// 적 담당 코드는 고치지 않는다. 매 프레임 끝(LateUpdate)에 위치만 확인해, 경계 밖이면 경계에서 _innerMargin만큼 안쪽으로 옮긴다.
-// 전투 구역은 WaveStartArea의 웨이브 시작 ~ 정화 사이만 본다. 그 구역 안에서 한 번이라도 보인 적만 붙잡는다
-// (다른 구역 · 연습장에 서 있는 적을 끌어오지 않기 위해).
-// 가볍게 돌도록: 적 목록은 웨이브가 시작될 때 한 번만 만든다. 잡몹은 풀이 처음에 다 만들어 두므로 꺼진 것까지 한 번에 모으고,
-// 엘리트 · 보스는 BattleZone의 등장 이벤트로 받는다. 매 프레임에는 켜진 적마다 경계 안인지(꼭짓점 수만큼의 계산)만 확인한다.
-// 연출 중(CinematicManager.IsAnyPlaying: 엘리트 · 보스 등장 연출 등)에는 적이 연출 무대나 교회 지붕 등 구역 밖에 있을 수 있으므로 아무것도 하지 않는다.
 public class ZoneEnemyLeash : MonoBehaviour
 {
     // 되돌릴 위치 근처에서 NavMesh 위 지점을 찾는 거리 (m)
@@ -90,8 +82,7 @@ public class ZoneEnemyLeash : MonoBehaviour
         }
     }
 
-    // 웨이브가 시작될 때 잡몹 목록을 한 번만 만든다. 풀이 처음에 다 만들어 두므로 꺼진 것까지 모은다.
-    // 보스는 이 이벤트보다 먼저 나타날 수 있어 엘리트 · 보스는 남기고, 지난 잡몹 목록과 사라진 적만 지운다
+    // 웨이브가 시작될 때 잡몹 목록을 한 번만 만든다
     private void HandleWaveStarted(WaveStartArea area)
     {
         _activeZone = area.Zone;
@@ -124,8 +115,6 @@ public class ZoneEnemyLeash : MonoBehaviour
             _enemies.Add(new Enemy(boss.transform, null, null, null, boss));
     }
 
-    // ---------------- 되돌리기 ----------------
-
     private void PullInside(Enemy enemy)
     {
         Vector3 position = enemy.Root.position;
@@ -147,11 +136,11 @@ public class ZoneEnemyLeash : MonoBehaviour
             }
         }
 
-        // 높이는 그대로 두고 수평 위치만 옮긴다. 바닥 높이는 각자 맞춘다
+        // 높이는 그대로 두고 수평 위치만 옮긴다
         enemy.Root.position = new Vector3(target.x, position.y, target.z);
     }
 
-    // 경계에서 가장 가까운 점에서 _innerMargin만큼 안쪽 지점. 오목한 모서리 등으로 안쪽이 아니면 구역 스폰 지점 쪽으로 옮긴다
+    // 경계에서 가장 가까운 점에서 _innerMargin만큼 안쪽 지점
     private Vector3 GetInsidePoint(Vector3 position)
     {
         Vector3 closest = GetClosestBoundaryPoint(position);
@@ -178,7 +167,7 @@ public class ZoneEnemyLeash : MonoBehaviour
         return spawn;
     }
 
-    // 위에서 내려다봤을 때 경계선 위에서 가장 가까운 점 (높이는 position 그대로)
+    // 위에서 내려다봤을 때 경계선 위에서 가장 가까운 점
     private Vector3 GetClosestBoundaryPoint(Vector3 position)
     {
         var flat = new Vector2(position.x, position.z);
@@ -213,7 +202,7 @@ public class ZoneEnemyLeash : MonoBehaviour
         return a + segment * t;
     }
 
-    // 붙잡을 적 하나. 셋 중 하나의 종류만 들어 있다. 웨이브가 시작될 때 · 엘리트 · 보스가 나타날 때만 만든다
+    // 붙잡을 적 하나
     private class Enemy
     {
         public readonly Transform Root;
@@ -222,7 +211,7 @@ public class ZoneEnemyLeash : MonoBehaviour
         private readonly EliteRig _elite;
         private readonly BossHealth _boss;
 
-        // 이번 전투 구역 안에서 한 번이라도 보였는지. 꺼지거나 죽으면 다시 false가 된다 (풀 재사용 대비)
+        // 이번 전투 구역 안에서 한 번이라도 보였는지
         public bool HasEntered;
 
         public bool IsMob => _mob != null;

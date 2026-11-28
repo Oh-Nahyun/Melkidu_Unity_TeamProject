@@ -5,16 +5,6 @@ using UnityEngine.Timeline;
 using UnityEngine.UI;
 
 // 지금 열린 씬에 연출 관리자와 엘리트 등장 연출을 연결하는 에디터 전용 도구.
-// 메뉴: Tools/Stage/연출 관리자 + 엘리트 등장 연출 연결
-// - "Cinematics" 오브젝트에 CinematicManager · EliteIntroDirector · EliteIntroCinematicTrigger를 붙인다 (이미 있으면 그것)
-// - EliteIntroDirector에는 엘리트 담당이 만든 연출 리그 · Timeline 2개 · 연출용 잡몹 프리팹을 넣는다 (비어 있는 칸만)
-// - 슬로모션 · 히트 스톱용 GameTimeController가 없으면 만든다
-// - 연출 건너뛰기 화면(우하단 "[ESC] 스킵하기" 안내 + 화면 전체 검은 막) 프리팹을 03.Prefabs/UI/Cinematic/HUD_CinematicSkip으로 만들고
-//   (다시 실행하면 덮어쓴다, GUID 유지) "Cinematics" 아래에 두어 CinematicManager에 연결한다 (씬에 이미 있으면 그것을 연결)
-// - 씬의 구역(BattleZone)이 쓰는 웨이브 설정(StageWaveData)의 엘리트 등장 조건을 "남은 잡몹 0"으로 맞춘다 (잡몹을 모두 잡으면 엘리트가 나온다)
-// - 구역과 그 웨이브 설정을 EliteIntroCinematicTrigger에 적어 둔다 (엘리트 단독 웨이브 앞 화면 전환이 다음 웨이브를 미리 알아야 한다)
-//   이것만 다시 하려면: Tools/Stage/엘리트 단독 웨이브 구역 연결
-// 엘리트 담당 파일은 고치지 않는다. 게임 빌드에는 포함되지 않는다.
 public static class CinematicSetup
 {
     private const string ObjectName = "Cinematics";
@@ -23,7 +13,7 @@ public static class CinematicSetup
     private const string ShortTimelinePath = "Assets/07.Animations/Elite/Intro/TL_EliteIntro_Short.playable";
     private const string MobPrefabPath = "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab";
 
-    // 건너뛰기 화면 (안내는 일시정지 메뉴의 키 안내와 같은 그림 · 글꼴 · 색)
+    // 건너뛰기 화면
     private const string SkipPromptFolder = "Assets/03.Prefabs/UI/Cinematic";
     private const string SkipPromptPath = SkipPromptFolder + "/HUD_CinematicSkip.prefab";
     private const string KeyCapSpritePath = "Assets/04.Images/UI/Menu/Menu_KeyCap.png";
@@ -91,9 +81,7 @@ public static class CinematicSetup
         return host;
     }
 
-    // ---------------- 건너뛰기 안내 ----------------
-
-    // 화면 전체 검은 막(Fade) + 화면 우하단의 [ESC] 키 그림과 "스킵하기"(Hint). 처음에는 둘 다 보이지 않는다 (UI_CinematicSkipPrompt가 띄운다)
+    // 화면 전체 검은 막(Fade) + 화면 우하단의 [ESC] 키 그림과 "스킵하기"(Hint)
     private static GameObject BuildSkipPromptPrefab()
     {
         var root = new GameObject("HUD_CinematicSkip", typeof(RectTransform));
@@ -163,7 +151,7 @@ public static class CinematicSetup
         return prefab;
     }
 
-    // 관리자에 건너뛰기 화면을 연결한다. 씬에 이미 있으면 그것을, 없으면 "Cinematics" 아래에 새로 둔다
+    // 관리자에 건너뛰기 화면을 연결한다
     private static void LinkSkipPrompt(CinematicManager manager, GameObject prefab)
     {
         var serialized = new SerializedObject(manager);
@@ -243,9 +231,7 @@ public static class CinematicSetup
         AssetDatabase.CreateFolder(parent, path.Substring(slash + 1));
     }
 
-    // ---------------- 엘리트 등장 연출 ----------------
-
-    // 비어 있는 칸만 채운다 (엘리트 담당이 인스펙터에서 바꾼 값은 지킨다)
+    // 비어 있는 칸만 채운다
     private static void LinkDirector(EliteIntroDirector director)
     {
         var serialized = new SerializedObject(director);
@@ -269,7 +255,7 @@ public static class CinematicSetup
             property.objectReferenceValue = value;
     }
 
-    // 구역 · 웨이브 설정만 다시 적는다. 다른 연결(건너뛰기 화면 프리팹 등)은 건드리지 않는다
+    // 구역 · 웨이브 설정만 다시 적는다
     [MenuItem("Tools/Stage/엘리트 단독 웨이브 구역 연결")]
     private static void RunZoneWavesOnly()
     {
@@ -285,7 +271,7 @@ public static class CinematicSetup
         Debug.Log($"[CinematicSetup] 웨이브 설정을 적은 구역 {zoneCount}개. 씬을 저장하세요.", trigger);
     }
 
-    // 씬의 구역마다 그 구역의 웨이브 설정을 트리거에 적는다 (다시 실행하면 새로 채운다)
+    // 씬의 구역마다 그 구역의 웨이브 설정을 트리거에 적는다
     private static int LinkZoneWaves(EliteIntroCinematicTrigger trigger)
     {
         var serialized = new SerializedObject(trigger);

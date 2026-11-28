@@ -10,10 +10,6 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.Timeline;
 
 // 스테이지 클리어 분위기 연출 생성기 (에디터 전용).
-// 1. 에셋 생성: 텍스처 설정, 머티리얼, 분위기 프리셋 3개, Volume 프로필, 파티클·횃불 불꽃 프리팹, 애니메이션 클립, Timeline, 연출 리그 프리팹.
-//    다시 실행하면 같은 경로의 에셋을 새 값으로 덮어쓴다(GUID는 유지).
-// 2. 현재 씬에 배치: 열린 씬에 연출 리그를 놓고 씬 조명·반사·플레이어·HUD를 연결한다. 씬 오브젝트는 수정하지 않는다.
-// 3. 횃불 불꽃 배치: 열린 씬의 SM_Torch* 오브젝트마다 불꽃 프리팹을 자식으로 붙인다. 횃불 원본 에셋은 건드리지 않는다.
 public static class AtmosphereBuilder
 {
     private const string ImageDir = "Assets/04.Images/Environment/Atmosphere";
@@ -33,7 +29,7 @@ public static class AtmosphereBuilder
     private const string AdditiveShader = "ENV/Particle Additive";
     private const string AlphaShader = "ENV/Particle Alpha";
 
-    // 연출 길이(초). 마지막 적 처치 = 0초
+    // 연출 길이(초)
     private const float Duration = 8f;
 
     // 처음 보는 방향 기준으로 달을 왼쪽 위에 둔다
@@ -51,7 +47,7 @@ public static class AtmosphereBuilder
     private const float BossSpreadSettle = 4.7f;
     private const float BossSkySwapTime = 0.05f;
 
-    // 번짐이 달에서 출발하는 첫 속도: 고르게 번질 때의 몇 배로 시작할지(클수록 처음에 빠르고 끝에서 느리다)
+    // 번짐이 달에서 출발하는 첫 속도: 고르게 번질 때의 몇 배로 시작할지
     private const float BloodSpreadStartSpeed = 2f;
 
     // Volume 우선순위: 씬 기본 Volume(0) 위에 전투 → 클리어 → 처치 순간 순서로 덮는다
@@ -185,8 +181,6 @@ public static class AtmosphereBuilder
         Debug.Log($"[AtmosphereBuilder] 횃불 {placed}개에 불꽃을 붙였습니다. 다시 실행하면 기존 불꽃을 지우고 새로 붙입니다.");
     }
 
-    // ---------------- 텍스처 · 머티리얼 ----------------
-
     private static Textures ConfigureTextures()
     {
         var t = new Textures
@@ -266,8 +260,6 @@ public static class AtmosphereBuilder
         mat.shader = shader;
         return mat;
     }
-
-    // ---------------- 분위기 프리셋 · Volume 프로필 ----------------
 
     private static States BuildStates()
     {
@@ -423,11 +415,9 @@ public static class AtmosphereBuilder
         return state;
     }
 
-    // ---------------- 파티클 ----------------
-
     private static GameObject BuildTorchFire(Materials m)
     {
-        // 예전 방식(파티클에 붙인 빛)은 이 프로젝트에서 빛이 켜지지 않아 실제 Point Light로 바꿨다. 남은 옛 프리팹은 지운다
+        // 예전 방식(파티클에 붙인 빛)은 이 프로젝트에서 빛이 켜지지 않아 실제 Point Light로 바꿨다
         AssetDatabase.DeleteAsset($"{PrefabDir}/FX_TorchLight.prefab");
 
         var root = new GameObject(FireName);
@@ -617,7 +607,7 @@ public static class AtmosphereBuilder
         return new AnimationCurve(keys);
     }
 
-    // 나타남(fadeIn) → 유지 → 사라짐. 색은 처음·중간·끝 세 단계
+    // 나타남(fadeIn) → 유지 → 사라짐
     private static void ColorOverLife(ParticleSystem ps, Color start, Color mid, Color end, float fadeIn, float fadeOutStart, float peakAlpha)
     {
         ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
@@ -647,15 +637,13 @@ public static class AtmosphereBuilder
         renderer.lengthScale = 1.5f;
     }
 
-    // ---------------- 애니메이션 클립 · Timeline ----------------
-
     private static Dictionary<string, AnimationClip> BuildClips()
     {
         var clips = new Dictionary<string, AnimationClip>
         {
             ["시간"] = Clip("ANIM_Clear_Time",
                 Field<StageClearSequence>("_timeScale", 0f, 0.3f, 0.45f, 0.3f, 0.8f, 1f)),
-            // HUD는 사라지지 않는다. 처치 순간 잠깐 잿빛으로 식었다가 원래 색으로 돌아온다
+            // HUD는 사라지지 않는다
             ["HUD"] = Clip("ANIM_Clear_Hud",
                 Field<UI_HudCalm>("_desaturate", 0f, 0f, 0.4f, 0.7f, 1.2f, 0.7f, 3.5f, 0f),
                 Field<UI_HudCalm>("_alpha", 0f, 1f)),
@@ -678,10 +666,7 @@ public static class AtmosphereBuilder
         return clips;
     }
 
-    // 보스 등장: 클리어의 반대. 핏빛이 달에서부터 멈추지 않고 하늘 전체로 번진다(1~4.6초). 달이 가장 먼저 물든다.
-    // 땅(달빛·안개·후처리)은 하늘보다 조금 늦게 따라 물든다. 먼지·안개가 걷히며 불씨가 다시 날린다.
-    // 하늘을 다 덮은 뒤(4.7초) 덮인 아래의 하늘 비율을 전투(0)로 바꿔 둔다 → 화면은 그대로이고,
-    // 다음 클리어 Timeline이 0초에 번짐을 0으로 돌려도 같은 전투 하늘이 이어진다.
+    // 보스 등장: 클리어의 반대
     private static Dictionary<string, AnimationClip> BuildBossEntryClips()
     {
         var clips = new Dictionary<string, AnimationClip>
@@ -710,7 +695,7 @@ public static class AtmosphereBuilder
         return clips;
     }
 
-    // 번짐은 달에서 바로 빠르게 출발해 점점 느려지며 하늘을 다 덮는다(시작에서 머뭇거리지 않게 처음 접선을 세운다)
+    // 번짐은 달에서 바로 빠르게 출발해 점점 느려지며 하늘을 다 덮는다
     private static AnimationCurve BloodSpreadCurve()
     {
         float startSlope = BloodSpreadStartSpeed / (BossSpreadEnd - BossSpreadStart);
@@ -726,7 +711,7 @@ public static class AtmosphereBuilder
         return FieldCurve<T>(field, Ease(timeValue));
     }
 
-    // 직접 만든 곡선을 컴포넌트 필드에 건다(키 사이를 부드럽게 잇는 Ease로 표현할 수 없는 곡선용)
+    // 직접 만든 곡선을 컴포넌트 필드에 건다
     private static CurveEntry FieldCurve<T>(string field, AnimationCurve curve) where T : Component
     {
         return new CurveEntry(EditorCurveBinding.FloatCurve(string.Empty, typeof(T), field), curve);
@@ -737,7 +722,7 @@ public static class AtmosphereBuilder
         return new CurveEntry(EditorCurveBinding.FloatCurve(path, typeof(ParticleSystem), EmissionRate), Ease(timeValue));
     }
 
-    // (시간, 값) 쌍을 받아 키마다 접선을 평평하게 둔다 → 키 사이가 부드럽게 들어가고 나온다. 끝은 연출 길이까지 유지
+    // (시간, 값) 쌍을 받아 키마다 접선을 평평하게 둔다 → 키 사이가 부드럽게 들어가고 나온다
     private static AnimationCurve Ease(float[] timeValue)
     {
         var keys = new List<Keyframe>();
@@ -796,8 +781,6 @@ public static class AtmosphereBuilder
         EditorUtility.SetDirty(timeline);
         return timeline;
     }
-
-    // ---------------- 연출 리그 프리팹 ----------------
 
     private static void BuildRig(Materials m, States s, TimelineAsset clearTimeline, TimelineAsset bossTimeline, List<AnimationTrack> tracks)
     {
@@ -859,8 +842,6 @@ public static class AtmosphereBuilder
         volume.weight = weight;
         return volume;
     }
-
-    // ---------------- 씬 도우미 ----------------
 
     private static Transform FindFollowTarget()
     {

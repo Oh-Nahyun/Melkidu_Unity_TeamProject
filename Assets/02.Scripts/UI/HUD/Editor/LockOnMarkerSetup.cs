@@ -4,13 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Tools → HUD → 타깃 고정 표식 생성 · 연결.
-// 1) 빛 알갱이 그림을 만든다 (가운데가 밝은 흰 점. 색은 이미지에서 입힌다)
-// 2) 03.Prefabs/UI/HUD/HUD_LockOnMarker 프리팹을 만든다 (UI_LockOnMarker)
-//    가운데 점 하나만 둔다. 색은 빛무리(LightSwarm) 파티클과 같은 따뜻한 흰색
-// 3) HUD_Canvas 프리팹 맨 앞(다른 HUD 아래에 그려지게)에 자식으로 넣는다. 이미 있으면 새로 바꿔 넣는다
-// HUD_Canvas는 HUD_TestRig 안에 있어 테스트 씬들에 바로 반영된다.
-// HUD 프리팹을 처음부터 다시 만들면(Tools/HUD/프리팹 + 테스트 씬 생성) HUD_Canvas에서 빠지므로 이 메뉴를 다시 실행한다.
-// 다시 실행하면 같은 경로의 그림 · 프리팹을 덮어쓴다(GUID 유지).
 public static class LockOnMarkerSetup
 {
     private const string SpriteFolder = "Assets/04.Images/UI/HUD/LockOn";
@@ -23,7 +16,7 @@ public static class LockOnMarkerSetup
 
     private const int CoreTextureSize = 64;
 
-    // 점 크기 (캔버스 단위, 1920x1080 기준)
+    // 점 크기
     private const float CoreSize = 15f;
 
     private static readonly Color CoreColor = new Color(1f, 0.98f, 0.94f, 1f);
@@ -49,7 +42,7 @@ public static class LockOnMarkerSetup
 
     private static GameObject BuildPrefab(Sprite core, Material defaultMaterial)
     {
-        // 루트: 캔버스 전체를 덮는다 (표식 위치를 캔버스 가운데 기준으로 옮긴다)
+        // 루트: 캔버스 전체를 덮는다
         RectTransform root = CreateRect(MarkerObjectName, null);
         Stretch(root);
         CanvasGroup group = root.gameObject.AddComponent<CanvasGroup>();
@@ -79,7 +72,7 @@ public static class LockOnMarkerSetup
         return prefab;
     }
 
-    // HUD_Canvas 맨 앞 자식으로 넣는다. 예전 것은 지운다
+    // HUD_Canvas 맨 앞 자식으로 넣는다
     private static bool AttachToCanvas(GameObject markerPrefab)
     {
         if (markerPrefab == null || AssetDatabase.LoadAssetAtPath<GameObject>(CanvasPrefabPath) == null)
@@ -143,7 +136,7 @@ public static class LockOnMarkerSetup
         rect.offsetMax = Vector2.zero;
     }
 
-    // 가운데가 가장 밝고 가장자리로 갈수록 사라지는 흰 원. sharpness가 클수록 가운데에 몰린다
+    // 가운데가 가장 밝고 가장자리로 갈수록 사라지는 흰 원
     private static Sprite EnsureRadialSprite(string path, int size, float sharpness)
     {
         Directory.CreateDirectory(SpriteFolder);

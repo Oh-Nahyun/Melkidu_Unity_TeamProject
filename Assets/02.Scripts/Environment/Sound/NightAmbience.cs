@@ -1,25 +1,15 @@
 using UnityEngine;
 
-// 스테이지의 배경 음악. 고요한 밤하늘일 때는 몽환적인 숲소리(BGM_NightForest, 2분 반복)를 깔고 가끔 먼 곳에서 부엉이가 울며,
-// 보스전에서는 보스 전투 음악(Boss_BGM_Original_2, 보스 담당이 만든 곡)을 튼다. 모두 SoundManager.PlayBGM으로 반복 재생한다 (큐의 Loop가 켜져 있어야 한다).
-// - 전투가 시작되면(웨이브 시작, 핏빛 밤) 숲소리를 줄여 끄고, 구역을 정화해 다시 밤하늘로 돌아오면 다시 튼다.
-//   플레이어가 죽어 구역을 다시 시작해도 정화할 때까지는 틀지 않는다
-// - 엘리트 전투 음악(EliteBgmPlayer, 엘리트 담당 코드)이 들리는 동안에도 끈다. 엘리트 코드는 고치지 않고 AudioSource 볼륨만 읽는다
-// - 보스 음악: 보스가 나타나면(BattleZone.OnBossAppeared) 첫 등장 연출(BossIntroCinematic)이 끝난 뒤 시작한다.
-//   1페이즈가 끝나 보스가 쓰러지면(BossHealth.Phase1Defeated) 잠깐 멈추고, 일어나 2페이즈 전투를 시작하면(BossController.Phase2CombatStarted) 다시 튼다.
-//   보스를 처치하면 줄여 끄고 정화 뒤 숲소리로 돌아간다. 플레이어가 죽어 구역이 되돌려지면(OnZoneReset) 끄고, 다시 나타나면 다시 튼다
-//   보스 코드는 고치지 않고 BattleZone 이벤트와 보스 이벤트, 연출 재생 여부(CinematicManager.IsAnyPlaying)만 읽는다
-// - 부엉이는 숲소리가 나올 때만, 플레이어 주변 아무 방향 먼 곳(기본 25~40m) 높은 곳에서 3D로 운다
-// 핏빛 밤(잡몹 전투 구역)에 쓸 소리는 따로 정한다.
+// 스테이지의 배경 음악
 public class NightAmbience : MonoBehaviour
 {
-    // 엘리트 음악을 확인하는 간격 (초). 매 프레임 씬을 뒤지지 않게
+    // 엘리트 음악을 확인하는 간격 (초)
     private const float EliteCheckInterval = 0.25f;
 
     // 줄여 끄는 중에 같은 곡을 다시 틀면 SoundManager가 같은 곡으로 보고 무시하므로, 다 꺼진 뒤 이만큼 더 기다렸다 튼다 (초)
     private const float RestartMargin = 0.1f;
 
-    // 보스가 나타난 뒤 이만큼 기다렸다 보스 음악을 정한다 (초, 실제 시간). 등장 연출이 다음 프레임에 시작돼도 그 전에 음악이 새지 않게
+    // 보스가 나타난 뒤 이만큼 기다렸다 보스 음악을 정한다 (초, 실제 시간)
     private const float BossMusicDelay = 0.5f;
 
     private enum Track
@@ -168,8 +158,6 @@ public class NightAmbience : MonoBehaviour
         UpdateOwl();
     }
 
-    // ---------------- 음악 ----------------
-
     // 지금 나와야 할 곡: 보스전(등장 연출 뒤) > 고요한 밤하늘의 숲소리 > 없음
     private Track GetWantedTrack()
     {
@@ -213,7 +201,7 @@ public class NightAmbience : MonoBehaviour
                 break;
 
             case Track.Boss:
-                // 꺼진 상태에서 같은 곡을 다시 틀 때만 다 꺼지기를 기다린다. 다른 곡에서는 바로 섞어 바꾼다
+                // 꺼진 상태에서 같은 곡을 다시 틀 때만 다 꺼지기를 기다린다
                 if (_currentTrack == Track.None && Time.unscaledTime < _canPlayTime)
                     return;
 
@@ -269,7 +257,7 @@ public class NightAmbience : MonoBehaviour
         ReleaseBoss();
     }
 
-    // 플레이어가 죽어 구역이 되돌려지면 보스가 사라지므로 보스 음악을 끈다. 다시 들어가 보스가 나타나면 다시 튼다
+    // 플레이어가 죽어 구역이 되돌려지면 보스가 사라지므로 보스 음악을 끈다
     private void HandleZoneReset()
     {
         ReleaseBoss();
@@ -301,8 +289,6 @@ public class NightAmbience : MonoBehaviour
         _isBossMusicPaused = false;
     }
 
-    // ---------------- 엘리트 음악 ----------------
-
     private void CheckEliteMusic()
     {
         if (Time.unscaledTime < _nextEliteCheckTime)
@@ -332,8 +318,6 @@ public class NightAmbience : MonoBehaviour
 
         return loudest;
     }
-
-    // ---------------- 부엉이 ----------------
 
     private void UpdateOwl()
     {

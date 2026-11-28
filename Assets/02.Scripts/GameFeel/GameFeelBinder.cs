@@ -1,10 +1,6 @@
 using UnityEngine;
 
-// 플레이어·적이 알려 주는 사건을 받아 화면 전체 연출(FeedbackPreset)을 낸다 (「게임 필 · 사운드 세부 기획서」 2장 강도 표).
-// 패링·가드·가드 피격·베기·스킬 연출은 플레이어 쪽(PlayerGameFeel)이, 일반 몹 그로기는 몬스터 쪽(NormalMonsterGroggyEffect)이 낸다.
-// 여기서는 그쪽에 없는 화면 전체 연출만 맡는다.
-// - 엘리트 · 보스 그로기 진입 (3단계): GroggyBroadcaster.GroggyEntered. 프리팹에 GroggyBroadcaster가 붙은 적만 알린다
-// - 피격: PlayerHealth.DamageReceivedEvent. 가드로 막았으면(같은 프레임에 PlayerParry.GuardHitEvent) 피격으로 치지 않는다
+// 플레이어·적이 알려 주는 사건을 받아 화면 전체 연출(FeedbackPreset)을 낸다
 public class GameFeelBinder : MonoBehaviour
 {
     [SerializeField] private GameFeelDirector _director;
@@ -32,7 +28,7 @@ public class GameFeelBinder : MonoBehaviour
 
     private PlayerParry _playerParry;
 
-    // 이번 프레임에 받은 공격. 가드로 막혔는지는 LateUpdate에서 판단한다 (이벤트 구독 순서와 상관없게)
+    // 이번 프레임에 받은 공격
     private bool _hasPendingHit;
     private bool _wasGuarded;
     private DamageInfo _pendingHit;
@@ -92,16 +88,12 @@ public class GameFeelBinder : MonoBehaviour
         _wasGuarded = false;
     }
 
-    // ---------------- 적 사건 ----------------
-
     private void HandleGroggyEntered(GroggyBroadcaster source)
     {
         FeedbackPreset preset = source.Type == GroggyBroadcastType.Boss && _bossGroggy != null ? _bossGroggy : _eliteGroggy;
         Log($"그로기 진입 알림: {source.DisplayName} ({source.Type}) → {(preset != null ? preset.name : "반응 설정 없음")}", source);
         Play(preset, source.transform.position);
     }
-
-    // ---------------- 플레이어 사건 ----------------
 
     private void HandleDamageReceived(DamageInfo damageInfo)
     {

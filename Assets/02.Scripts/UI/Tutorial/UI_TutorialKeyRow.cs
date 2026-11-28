@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 튜토리얼 조작 키 표시 줄. 키 이름마다 키캡 모양 칸을 만들어 가로로 늘어놓는다.
-// "+", "/" 같은 기호는 키캡 없이 글자만 둔다. 키가 없으면 줄을 숨긴다.
-// 칸 크기는 부모의 HorizontalLayoutGroup이 글자 길이에 맞춰 정한다.
+// 튜토리얼 조작 키 표시 줄
 public class UI_TutorialKeyRow : MonoBehaviour
 {
     [Tooltip("키캡 칸 원본 (꺼 둔다). 자식에 Text가 있어야 한다")]

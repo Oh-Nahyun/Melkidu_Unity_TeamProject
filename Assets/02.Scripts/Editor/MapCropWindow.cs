@@ -6,14 +6,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // 큰 환경 씬에서 실제로 쓰는 구역만 남기고 나머지를 잘라내는 에디터 도구.
-// 사용 순서
-// 1) 원본 씬을 연 뒤 File > Save As 로 AssetStore 밖에 복사본을 만든다 (원본·외부 에셋은 그대로 둔다)
-//    잘라 낸 새 지형 데이터는 복사본 씬과 같은 폴더에 저장된다
-// 2) Tools > Map Crop 창에서 "자르기 영역 만들기"
-// 3) 씬 뷰에서 MapCropRegion 박스의 위치·크기를 남길 마을 구역에 맞춘다 (위에서 내려다보면 편하다)
-// 4) "미리 보기"로 지울 개수와 새 지형 크기를 확인한 뒤 "자르기"
-// 5) 결과를 확인하고 씬을 저장한다. 마음에 안 들면 Ctrl+Z 로 되돌린다
-// 높이(Y)는 보지 않고 위에서 본 X·Z 범위로만 판단한다.
 public class MapCropWindow : EditorWindow
 {
     private const string RegionObjectName = "MapCropRegion";
@@ -23,7 +15,7 @@ public class MapCropWindow : EditorWindow
     // 이보다 작게 잘리거나 이만큼도 안 줄어드는 지형은 건드리지 않는다 (m)
     private const float MinTerrainSize = 1f;
 
-    // 외부 에셋 폴더. 이 안의 씬은 직접 자르지 않는다
+    // 외부 에셋 폴더
     private const string ProtectedFolder = "Assets/AssetStore/";
 
     // L_MedievalEnv 마을 구역: X -550 ~ 150, Z -1375 ~ -575
@@ -192,7 +184,7 @@ public class MapCropWindow : EditorWindow
         _region = box;
     }
 
-    // 씬 파일의 건물·소품 배치를 분석해 잡은 마을 구역 (월드 좌표, 주변 절벽 일부 포함)
+    // 씬 파일의 건물·소품 배치를 분석해 잡은 마을 구역
     private void FitRegionToVillage()
     {
         Undo.RecordObject(_region.transform, "Fit Map Crop Region");
@@ -204,7 +196,7 @@ public class MapCropWindow : EditorWindow
         Selection.activeGameObject = _region.gameObject;
     }
 
-    // 회전은 무시하고 X·Z 범위만 쓴다. 꺼진 콜라이더도 쓸 수 있게 bounds 대신 직접 계산한다.
+    // 회전은 무시하고 X·Z 범위만 쓴다
     private Bounds GetKeepBounds()
     {
         Transform t = _region.transform;
@@ -449,7 +441,6 @@ public class MapCropWindow : EditorWindow
     }
 
     // 상자와 원본 지형이 겹치는 범위를 그대로 새 지형 크기로 쓴다.
-    // 높이맵·칠 해상도는 2의 거듭제곱이어야 하므로, 원본 칸 간격보다 촘촘해지도록 해상도를 고르고 다시 샘플링한다.
     private static bool TryComputeCrop(Terrain terrain, Bounds keep, out TerrainCrop crop)
     {
         crop = default;
@@ -495,7 +486,6 @@ public class MapCropWindow : EditorWindow
         var dst = new TerrainData();
 
         // 해상도와 레이어를 먼저 정하고 에셋으로 만든 뒤 데이터를 채운다.
-        // 에셋으로 만들기 전에 채운 칠(스플랫맵)은 저장되지 않는다.
         dst.heightmapResolution = crop.HeightmapResolution;
         dst.size = crop.NewSize;
         dst.terrainLayers = src.terrainLayers;
@@ -600,7 +590,6 @@ public class MapCropWindow : EditorWindow
     }
 
     // 원본 칠에서 (startU, startV)부터 (spanU, spanV) 범위를 resolution 칸으로 다시 샘플링한다.
-    // 칸 가운데 위치에서 레이어별로 양선형 보간한 뒤 레이어 합이 1이 되게 맞춘다.
     private static float[,,] ResampleAlphamaps(TerrainData src, float startU, float startV, float spanU, float spanV, int resolution)
     {
         int srcResolution = src.alphamapResolution;
