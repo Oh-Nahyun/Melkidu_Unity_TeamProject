@@ -12,7 +12,7 @@ public readonly struct BossThrownSwordSettings
     public readonly Vector3 FlatRotationEuler;
     public readonly bool IgnoresDashInvincibility;
 
-    // 플레이어가 패링할 수 있는 검인지. 패링하면 보스 쪽으로 튕겨 나간다
+    // 플레이어가 패링할 수 있는 검인지. 패링하면 보스 쪽을 피한 옆 방향으로 튕겨 나가 사라진다
     public readonly bool IsParryable;
 
     public BossThrownSwordSettings(
@@ -83,9 +83,24 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private const float ParryTargetRadius = 0.3f;
 
     /// <summary>
-    /// 튕겨 나간 검이 날아온 거리의 몇 배까지 되돌아갈지 (지금까지 날아간 거리 기준)
+    /// 패링으로 튕겨 낸 검이 보스 쪽에서 최소 몇 도 벗어나 날아가는지 (도). 보스 쪽 60도(좌우 30도씩)로는 날아가지 않는다
     /// </summary>
-    private const float DeflectTravelMultiplier = 2f;
+    private const float DeflectMinAngleFromBoss = 30f;
+
+    /// <summary>
+    /// 패링으로 튕겨 낸 검이 보스 쪽에서 최대 몇 도 벗어나 날아가는지 (도). 플레이어를 정면으로 다시 지나가지 않게 180도보다 작게 둔다
+    /// </summary>
+    private const float DeflectMaxAngleFromBoss = 150f;
+
+    /// <summary>
+    /// 튕겨 나간 검이 사라지기 전까지 날아가는 거리 (m)
+    /// </summary>
+    private const float DeflectTravelDistance = 6f;
+
+    /// <summary>
+    /// 플레이어·장애물에 닿아 멈춘 검이 사라지는 시간 (초). 멈춰 있는 모습이 보이지 않게 아주 짧게 둔다
+    /// </summary>
+    private const float StoppedVanishDuration = 0.08f;
 
     /// <summary>
     /// 닿으면 사라지는 장애물 레이어
@@ -185,8 +200,8 @@ public class BossThrownSword : MonoBehaviour, IParryable
     private bool _isVanishing;
     private BossSwordDissolver _dissolver;
 
-    // 사라지는 동안에도 계속 도는지. 플레이어를 맞힌 검은 그 자리에 멈춰 사라진다 (돌면서 한 번 더 베는 것처럼 보이지 않게)
-    private bool _spinsWhileVanishing;
+    // 사라지는 동안에도 계속 날아가며 도는지. 사거리 끝에서만 그렇고, 플레이어·장애물에 닿은 검은 그 자리에서 바로 사라진다
+    private bool _keepsFlyingWhileVanishing;
 
     // 칼끝을 따라 검 중심 둘레에 그리는 빛 원호. 날아가는 투사체 기준으로 그려서 앞으로 이동해도 원 모양을 유지한다
     private LineRenderer _tipArc;
@@ -398,17 +413,26 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
     private void Update()
     {
-        // 사라지는 중에는 아무도 맞히지 않는다. 장애물·사거리 끝에서 사라질 때만 그 자리에서 계속 돈다
+        // 사라지는 중에는 아무도 맞히지 않는다. 사거리 끝에서 사라질 때만 멈추지 않고 계속 날아가며 돈다
         if (_isVanishing)
         {
-            if (_spinsWhileVanishing)
+            if (_keepsFlyingWhileVanishing)
+            {
+                // 날아가다 장애물에 닿으면 남은 디졸브 없이 바로 없앤다
+                if (!TryMove())
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+
                 Spin();
+            }
 
             FadeTipArc();
             return;
         }
 
-        // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고 그 자리에 멈춰 사라진다
+        // 지난 프레임에 플레이어에게 닿았고 그 사이 패링되지 않았으면, 피해를 주고(가드·회피 포함) 그 자리에서 바로 사라진다
         if (_hits.HasPending)
         {
             _hits.ApplyPending();
@@ -416,18 +440,12 @@ public class BossThrownSword : MonoBehaviour, IParryable
             return;
         }
 
-        float step = _settings.Speed * Time.deltaTime;
-        Vector3 previousPosition = transform.position;
-        Vector3 nextPosition = previousPosition + _direction * step;
-
-        if (Physics.Linecast(previousPosition, nextPosition, ObstacleLayerMask, QueryTriggerInteraction.Ignore))
+        // 장애물에 막히면 그 자리에서 바로 사라진다
+        if (!TryMove())
         {
-            Vanish();
+            Vanish(false);
             return;
         }
-
-        transform.position = nextPosition;
-        _traveledDistance += step;
 
         Spin();
 
@@ -436,17 +454,34 @@ public class BossThrownSword : MonoBehaviour, IParryable
 
         if (_traveledDistance >= _maxTravelDistance)
         {
-            Vanish();
+            Vanish(true);
         }
     }
 
-    // 사라진 자리를 알리고 검을 없앤다. 디졸브 머티리얼이 있으면 그 자리에서 가장자리부터 타들어 가며 사라진 뒤 없앤다
-    private void Vanish(bool spinsWhileVanishing = true)
+    // 이번 프레임만큼 앞으로 날아간다. 장애물에 막히면 움직이지 않고 false
+    private bool TryMove()
+    {
+        float step = _settings.Speed * Time.deltaTime;
+        Vector3 previousPosition = transform.position;
+        Vector3 nextPosition = previousPosition + _direction * step;
+
+        if (Physics.Linecast(previousPosition, nextPosition, ObstacleLayerMask, QueryTriggerInteraction.Ignore))
+            return false;
+
+        transform.position = nextPosition;
+        _traveledDistance += step;
+        return true;
+    }
+
+    // 사라진 자리를 알리고 검을 없앤다. 디졸브 머티리얼이 있으면 가장자리부터 타들어 가며 사라진 뒤 없앤다.
+    // keepsFlying 이 true 면 (사거리 끝) 멈추지 않고 계속 날아가며 천천히 사라지고,
+    // false 면 (플레이어·장애물에 닿아 멈춘 경우) 멈춰 있는 모습이 보이지 않게 아주 짧게 사라진다
+    private void Vanish(bool keepsFlying)
     {
         if (_isVanishing) return;
 
         _isVanishing = true;
-        _spinsWhileVanishing = spinsWhileVanishing;
+        _keepsFlyingWhileVanishing = keepsFlying;
         Vanished?.Invoke(transform.position);
         Vanished = null;
 
@@ -461,36 +496,53 @@ public class BossThrownSword : MonoBehaviour, IParryable
             return;
         }
 
-        StartCoroutine(DissolveAndDestroy());
+        float duration = keepsFlying ? _dissolveDuration : Mathf.Min(_dissolveDuration, StoppedVanishDuration);
+        StartCoroutine(DissolveAndDestroy(duration));
     }
 
-    private IEnumerator DissolveAndDestroy()
+    private IEnumerator DissolveAndDestroy(float duration)
     {
         _dissolver = new BossSwordDissolver(_visual.gameObject, _dissolveMaterial);
 
         float elapsed = 0f;
 
-        while (elapsed < _dissolveDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            _dissolver.SetVisibility(1f - elapsed / _dissolveDuration);
+            _dissolver.SetVisibility(1f - elapsed / duration);
             yield return null;
         }
 
         Destroy(gameObject);
     }
 
-    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽으로 튕겨 낸다. 원거리 공격이라 패링 누적은 오르지 않는다
+    // 플레이어가 닿은 순간 패링하면, 보류한 피해를 버리고 보스 쪽을 피한 옆 방향으로 튕겨 내 잠시 날아간 뒤 사라지게 한다.
+    // 원거리 공격이라 패링 누적은 오르지 않는다
     public ParryResult OnParried(in ParryContext context)
     {
         if (!IsParryableAttackActive) return ParryResult.Blocked;
 
         _hits.ClearPending();
         _isDeflected = true;
-        _direction = -_direction;
-        _maxTravelDistance = _traveledDistance * DeflectTravelMultiplier;
+        _direction = GetDeflectDirection();
+        _maxTravelDistance = _traveledDistance + DeflectTravelDistance;
 
         return ParryResult.Staggered;
+    }
+
+    // 날아온 쪽(보스 쪽)을 기준으로 왼쪽이나 오른쪽으로 30~150도 벗어난 수평 방향
+    private Vector3 GetDeflectDirection()
+    {
+        Vector3 toBoss = -_direction;
+        toBoss.y = 0f;
+
+        if (toBoss.sqrMagnitude < Mathf.Epsilon)
+            toBoss = -transform.forward;
+
+        float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+        float angle = UnityEngine.Random.Range(DeflectMinAngleFromBoss, DeflectMaxAngleFromBoss) * side;
+
+        return Quaternion.AngleAxis(angle, Vector3.up) * toBoss.normalized;
     }
 
     private void Spin()

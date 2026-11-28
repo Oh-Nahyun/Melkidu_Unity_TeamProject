@@ -60,6 +60,9 @@ public class BossDashComboPattern : BossPatternBase
     [Header("검기가 사라지는 시간 (초)")]
     [SerializeField, Min(0f)] private float _swordWaveFadeOutDuration = 0.15f;
 
+    [Header("패링으로 튕겨 낸 검기가 되날아가다 부서지며 사라지기 시작할 때까지의 시간 (초)")]
+    [SerializeField, Min(0.01f)] private float _deflectedSwordWaveLifetime = 0.25f;
+
     [Header("검기가 대시 무적을 무시하는지 여부")]
     [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
@@ -200,7 +203,8 @@ public class BossDashComboPattern : BossPatternBase
             _swordWaveFadeOutDuration,
             _swordWaveIgnoresDashInvincibility,
             _swordWaveGroundSlash,
-            FindGroundY(bossTransform.position)
+            FindGroundY(bossTransform.position),
+            deflectedLifetime: _deflectedSwordWaveLifetime
         );
 
         var wave = BossSwordWave.Spawn(
