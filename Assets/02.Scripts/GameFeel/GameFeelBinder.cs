@@ -22,10 +22,6 @@ public class GameFeelBinder : MonoBehaviour
     [Tooltip("붉은 공격(패링 가능 공격)에 맞음: 화면 전체 붉게 0.5초, 흔들림 약")]
     [SerializeField] private FeedbackPreset _redHit;
 
-    [Header("확인용")]
-    [Tooltip("사건을 받을 때마다 Console에 남긴다. 연출이 가끔 안 나오는 원인을 찾을 때 켠다")]
-    [SerializeField] private bool _logEvents = true;
-
     private PlayerParry _playerParry;
 
     // 이번 프레임에 받은 공격
@@ -79,10 +75,7 @@ public class GameFeelBinder : MonoBehaviour
         }
 
         if (!_wasGuarded)
-        {
-            Log($"피격: {(_pendingHit.IsParryable ? "붉은 공격" : "일반 공격")}, 피해 {_pendingHit.Damage:0}", this);
             Play(_pendingHit.IsParryable ? _redHit : _hit, _pendingHit.HitPoint);
-        }
 
         _hasPendingHit = false;
         _wasGuarded = false;
@@ -91,7 +84,6 @@ public class GameFeelBinder : MonoBehaviour
     private void HandleGroggyEntered(GroggyBroadcaster source)
     {
         FeedbackPreset preset = source.Type == GroggyBroadcastType.Boss && _bossGroggy != null ? _bossGroggy : _eliteGroggy;
-        Log($"그로기 진입 알림: {source.DisplayName} ({source.Type}) → {(preset != null ? preset.name : "반응 설정 없음")}", source);
         Play(preset, source.transform.position);
     }
 
@@ -111,14 +103,6 @@ public class GameFeelBinder : MonoBehaviour
         if (_director == null || preset == null)
             return;
 
-        bool played = _director.Play(preset, position);
-        if (!played)
-            Log($"{preset.name}: 더 높은 우선순위 연출이 진행 중이라 화면 연출을 건너뜀", this);
-    }
-
-    private void Log(string message, Object context)
-    {
-        if (_logEvents)
-            Debug.Log($"[GameFeel] {message} (실제 시간 {Time.unscaledTime:0.00}, 게임 속도 {Time.timeScale:0.##})", context);
+        _director.Play(preset, position);
     }
 }

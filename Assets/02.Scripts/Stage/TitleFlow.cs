@@ -124,10 +124,7 @@ public class TitleFlow : MonoBehaviour
     private void OpenSettings()
     {
         if (_settings == null)
-        {
-            Debug.Log("[TitleFlow] 설정 화면이 연결되지 않았습니다. Tools > HUD > 일시정지 · 설정 화면 생성을 실행하세요.");
             return;
-        }
 
         SetMenuInput(false);
         _settings.Open();
