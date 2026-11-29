@@ -186,6 +186,40 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             SetHeldSwordVisible(_leftHandSword, false);
     }
 
+    // 연출(사망 연출 등)이 시작될 때 부른다. 날아가던 검을 없애고 다시 생겨나기를 기다리던 · 생겨나던 검을 바로 다 보이게 해,
+    // 연출 도중 손에 검이 없다가 갑자기 생겨나지 않게 한다 (왼손 검은 2페이즈일 때만)
+    public void RestoreHeldSwordsNow()
+    {
+        foreach (Coroutine routine in _returnRoutines.Values)
+        {
+            if (routine != null)
+                StopCoroutine(routine);
+        }
+
+        _returnRoutines.Clear();
+
+        foreach (BossSwordDissolver dissolver in _appearingSwords.Values)
+        {
+            dissolver.Restore();
+        }
+
+        _appearingSwords.Clear();
+
+        foreach (BossThrownSword thrownSword in _flyingSwords.Values)
+        {
+            if (thrownSword != null)
+                Destroy(thrownSword.gameObject);
+        }
+
+        _flyingSwords.Clear();
+
+        if (_rightHandSword != null)
+            _rightHandSword.SetActive(true);
+
+        if (_leftHandSword != null && IsPhase2())
+            _leftHandSword.SetActive(true);
+    }
+
     private void ReturnIfNotFlying(GameObject heldSword)
     {
         if (heldSword == null || _flyingSwords.ContainsKey(heldSword)) return;

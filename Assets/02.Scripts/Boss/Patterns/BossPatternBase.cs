@@ -130,6 +130,18 @@ public abstract class BossPatternBase : MonoBehaviour
         Telegraph.FlashWeapon(type, isLeftHand, withSmoke);
     }
 
+    // 칼에서 빨간 연기만 뿜는다 (칼날 섬광 · 패링 창 없음). 패링할 수 없는 큰 기술의 시작을 알릴 때 쓴다.
+    // withWarningSound 면 패링 불가 예고음도 낸다 (양손에 함께 뿜을 때는 한 번만 낸다)
+    protected void SmokeWeapon(bool isLeftHand = false, bool withWarningSound = true)
+    {
+        if (withWarningSound && _bossSound != null)
+            _bossSound.PlayAttackWarning(BossTelegraphType.Unparryable);
+
+        if (Telegraph == null) return;
+
+        Telegraph.PlayRedSmoke(isLeftHand);
+    }
+
     // 패턴에만 있는 효과음을 position 에서 한 번 낸다. 큐가 비어 있으면 건너뛴다
     protected static void PlaySound(SoundCue cue, Vector3 position)
     {
