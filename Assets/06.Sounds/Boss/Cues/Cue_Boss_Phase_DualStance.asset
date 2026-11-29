@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Boss_Phase_DualStance
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: 1f8b98c9beb74f6185f8fd8571949ab7, type: 3}
+  _category: 4
+  _volume: 1
+  _pitchRange: {x: 1, y: 1}
+  _ignoreCategoryPitch: 1
+  _spatialBlend: 0
+  _minDistance: 10
+  _maxDistance: 40
+  _priority: 112
+  _maxInstances: 1
+  _cooldown: 0
+  _loop: 0

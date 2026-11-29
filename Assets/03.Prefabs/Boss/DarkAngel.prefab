@@ -15618,7 +15618,7 @@ MonoBehaviour:
   _faceGlowColor: {r: 1, g: 0.08, b: 0.06, a: 1}
   _faceIgniteFovKick: 4
   _faceIgniteShakeAmplitude: 0.02
-  _faceIgniteCue: {fileID: 0}
+  _faceIgniteCue: {fileID: 11400000, guid: 65aabf14c1df4e38acfed9900cdf9c77, type: 2}
   _handLookShotDuration: 4.5
   _povCameraOffset: {x: 0, y: 0.1, z: 0.25}
   _povLookOffset: {x: 0, y: 0.06, z: 0.04}
@@ -15674,6 +15674,44 @@ MonoBehaviour:
   _chargeShakeAmplitude: 0.015
   _releaseShakeAmplitude: 0.05
   _releaseShakeDuration: 0.4
+  _scrapeShotSounds:
+  - Cue: {fileID: 11400000, guid: 012f1c4d5cad46b5aae28530420eeaab, type: 2}
+    Delay: 0.06
+  - Cue: {fileID: 11400000, guid: 550be74a32724d3f964cce3d4e3d4c1a, type: 2}
+    Delay: 0.1
+  - Cue: {fileID: 11400000, guid: 9dc52828cff9477e8b2700ad23601185, type: 2}
+    Delay: 0.1
+  - Cue: {fileID: 11400000, guid: a0e5835fe781423181795f35467e5f69, type: 2}
+    Delay: 0.69
+  - Cue: {fileID: 11400000, guid: 23d1dbab47a3461696488884e6542dd7, type: 2}
+    Delay: 3
+  - Cue: {fileID: 11400000, guid: 6191bfb4b8c54d9c84dd411143246cb7, type: 2}
+    Delay: 3.6
+  - Cue: {fileID: 11400000, guid: 57fb86767e8a4538baf2278ab6baf552, type: 2}
+    Delay: 4.1
+  _getUpShotSounds:
+  - Cue: {fileID: 11400000, guid: 735934e462484ae283310800e593f68e, type: 2}
+    Delay: 0.2
+  - Cue: {fileID: 11400000, guid: cbbb1e76842442b6902933896b3abb2f, type: 2}
+    Delay: 0.9
+  _playerSwordShotSounds:
+  - Cue: {fileID: 11400000, guid: f246858cb52b4637824d5d17bd386dd5, type: 2}
+    Delay: 0.25
+  - Cue: {fileID: 11400000, guid: 39a1ec8568b64e229971fead92ed8963, type: 2}
+    Delay: 1.25
+  _faceShotSounds:
+  - Cue: {fileID: 11400000, guid: d730868685e6459ea7d270c4960f6b4d, type: 2}
+    Delay: 0.05
+  _handLookShotSounds:
+  - Cue: {fileID: 11400000, guid: e8273b4776f049f6be18188622aa88e1, type: 2}
+    Delay: 1.27
+  _returnShotSounds:
+  - Cue: {fileID: 11400000, guid: 7278369f95d14319b8d51a6df6cb772e, type: 2}
+    Delay: 0.82
+  - Cue: {fileID: 11400000, guid: 999337ba4cf44f27800a1c0cf6bdf274, type: 2}
+    Delay: 1.29
+  _swordForgedCue: {fileID: 11400000, guid: d98a3f3bdecc44faa62302b1319d5d1c, type: 2}
+  _skipSoundFadeTime: 0.3
 --- !u!114 &1030184580900524136
 MonoBehaviour:
   m_ObjectHideFlags: 0

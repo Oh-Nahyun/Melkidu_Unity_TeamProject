@@ -343,6 +343,38 @@ public class BossPhaseCinematic : MonoBehaviour
     [SerializeField, Min(0f)] private float _releaseShakeAmplitude = 0.05f;
     [SerializeField, Min(0.01f)] private float _releaseShakeDuration = 0.4f;
 
+    // 컷 안에서 컷이 시작된 뒤 Delay 초에 내는 연출 효과음 하나
+    [System.Serializable]
+    private struct ShotSound
+    {
+        public SoundCue Cue;
+        public float Delay;
+
+        public ShotSound(SoundCue cue, float delay)
+        {
+            Cue = cue;
+            Delay = delay;
+        }
+    }
+
+    [Header("연출 효과음 : 컷마다 컷이 시작된 뒤 몇 초에 낼지 (2D 소리, 비워두면 없음). 3컷 얼굴 임팩트는 _faceIgniteCue 로 얼굴 VFX 가 켜질 때 낸다")]
+    [SerializeField] private ShotSound[] _scrapeShotSounds;
+
+    [SerializeField] private ShotSound[] _getUpShotSounds;
+    [SerializeField] private ShotSound[] _playerSwordShotSounds;
+    [SerializeField] private ShotSound[] _faceShotSounds;
+    [SerializeField] private ShotSound[] _handLookShotSounds;
+    [SerializeField] private ShotSound[] _returnShotSounds;
+
+    [Header("연출 효과음 : 4컷 검 복제가 터지며 검이 완성되는 순간 (비워두면 없음)")]
+    [SerializeField] private SoundCue _swordForgedCue;
+
+    [Header("건너뛸 때 남은 연출 효과음을 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _skipSoundFadeTime = 0.3f;
+
+    // 지금 연출에서 낸 효과음. 건너뛰면 줄여 끈다
+    private readonly List<SoundHandle> _cinematicSounds = new List<SoundHandle>();
+
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름. 연출 동안 통째로 끈다
     private const string PlayerActionMapName = "Player";
 
@@ -1143,6 +1175,7 @@ public class BossPhaseCinematic : MonoBehaviour
         StopAllCoroutines();
         _routine = null;
         _fakeDeathRoutine = null;
+        FadeOutCinematicSounds();
 
         // 첫 암전이 덮이기 전에 건너뛰었으면 전투 시작 자리로 옮기는 일이 아직 안 됐다
         if (_camera == null)
@@ -1247,29 +1280,93 @@ public class BossPhaseCinematic : MonoBehaviour
     private IEnumerator PlayRoutine()
     {
         _screen = new BossIntroScreen();
+        _cinematicSounds.Clear();
 
         // 첫 암전 동안 : 조작을 막고 HUD 를 숨기고, 연출 카메라와 레터박스를 켠 뒤 축 늘어진 손을 땅에 눕혀 둔다
         yield return Blackout(BeginCinematicView);
+        StartShotSounds(_scrapeShotSounds);
         yield return ScrapeShot();
 
         // 모든 컷 사이에 암전을 넣는다 (컷 준비는 암전이 걷히기 시작할 때 각 컷이 맨 처음에 한다)
         yield return Blackout(null);
+        StartShotSounds(_getUpShotSounds);
         yield return GetUpShot();
 
         yield return Blackout(null);
+        StartShotSounds(_playerSwordShotSounds);
         yield return PlayerSwordShot();
 
         yield return Blackout(null);
+        StartShotSounds(_faceShotSounds);
         yield return FaceShot();
 
         yield return Blackout(PrepareHandLookInBlack);
+        StartShotSounds(_handLookShotSounds);
         yield return HandLookShot();
 
         yield return Blackout(null);
+        StartShotSounds(_returnShotSounds);
         yield return ReturnShot();
 
         _routine = null;
         Finish();
+    }
+
+    // 컷이 시작될 때 부른다. 컷 효과음을 정해 둔 시간마다 낸다 (게임 시간 기준이라 느린 연출이면 그만큼 늦게 난다)
+    private void StartShotSounds(ShotSound[] sounds)
+    {
+        if (sounds == null || sounds.Length == 0) return;
+
+        StartCoroutine(PlayShotSounds(sounds));
+    }
+
+    private IEnumerator PlayShotSounds(ShotSound[] sounds)
+    {
+        float lastDelay = 0f;
+
+        foreach (ShotSound sound in sounds)
+        {
+            lastDelay = Mathf.Max(lastDelay, sound.Delay);
+        }
+
+        float previous = float.NegativeInfinity;
+        float elapsed = 0f;
+
+        while (true)
+        {
+            // 지난 프레임 뒤부터 지금까지 시간이 된 소리를 낸다 (순서와 상관없이 한 번씩)
+            foreach (ShotSound sound in sounds)
+            {
+                if (sound.Delay > previous && sound.Delay <= elapsed)
+                    PlayCinematicSound(sound.Cue);
+            }
+
+            if (elapsed >= lastDelay) yield break;
+
+            previous = elapsed;
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+    }
+
+    // 연출 효과음은 연출 카메라가 보는 장면에 맞춘 2D 소리라 자리와 상관없이 같은 크기로 들린다 (큐의 Spatial Blend 0)
+    private void PlayCinematicSound(SoundCue cue)
+    {
+        SoundHandle handle = BossSound.Play(cue, transform.position);
+
+        if (handle.IsPlaying)
+            _cinematicSounds.Add(handle);
+    }
+
+    // 건너뛰면 남은 연출 효과음(숨소리 · 사슬처럼 긴 소리)을 줄여 끈다
+    private void FadeOutCinematicSounds()
+    {
+        foreach (SoundHandle handle in _cinematicSounds)
+        {
+            handle.Stop(_skipSoundFadeTime);
+        }
+
+        _cinematicSounds.Clear();
     }
 
     // 화면을 검게 덮고 onBlack 을 부른 뒤 잠시 머물렀다가 다시 밝히기 시작한다 (밝아지는 동안 다음 컷이 돈다)
@@ -1895,7 +1992,7 @@ public class BossPhaseCinematic : MonoBehaviour
         SetRenderersEnabled(renderers, true);
 
         if (_faceIgniteCue != null)
-            BossSound.Play(_faceIgniteCue, faceTransform.position);
+            PlayCinematicSound(_faceIgniteCue);
 
         if (_camera != null)
             _camera.Shake(_faceIgniteShakeAmplitude, _faceSwellDuration);
@@ -2082,6 +2179,7 @@ public class BossPhaseCinematic : MonoBehaviour
 
         // 터짐 : 검이 다 생겨난 순간, 손바닥에서 섬광·폭발이 터지고 검날 전체에서 불티·검은 연기가 터진다 (주먹은 이때 검을 쥔다)
         RestoreLeftSword();
+        PlayCinematicSound(_swordForgedCue);
         StopEffect(charge);
         StopEffect(sourceAura);
         SpawnEffect(_releaseEffectPrefab, palm.position, Quaternion.identity, null, 1f);
@@ -2296,7 +2394,8 @@ public class BossPhaseCinematic : MonoBehaviour
         EndFaceGlow();
 
         // 체력이 0 인 보스는 고정할 수 없어, 2페이즈 체력을 먼저 채운 뒤 고정한다
-        _boss.BeginPhase2PowerUp();
+        // 전투 준비 자세 소리는 연출 효과음(_returnShotSounds)이 내므로 각성 소리는 끈다
+        _boss.BeginPhase2PowerUp(false);
         _boss.StartPhase2Health();
         BeginCameraLockOn();
 
