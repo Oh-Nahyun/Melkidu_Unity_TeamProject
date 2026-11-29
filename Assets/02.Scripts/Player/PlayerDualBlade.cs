@@ -15,10 +15,11 @@ public class PlayerDualBlade : MonoBehaviour
 
     [Header("쌍검 게이지 증감값")]
     [SerializeField] private float _normalParryGaugeReward = 15f;
-    [SerializeField] private float _eliteParryGaugeReward = 20f;
+    [SerializeField] private float _eliteParryGaugeReward = 10f;
     [SerializeField] private float _dualBladeParryGaugeReward = 20f;
     [SerializeField] private float _normalKillGaugeReward = 5f;
     [SerializeField] private float _eliteKillGaugeReward = 20f;
+    [SerializeField] private float _bossKillGaugeReward = 20f;
     [SerializeField] private float _attackHitGaugeReward = 1f;
     [SerializeField] private float _hitGaugePenalty = 10f;
 
@@ -74,12 +75,11 @@ public class PlayerDualBlade : MonoBehaviour
 
     private void OnEnemyKilled(EnemyTier tier)
     {
-        if (_isDualBladeMode) return;
-
         float reward = tier switch
         {
             EnemyTier.Normal => _normalKillGaugeReward,
             EnemyTier.Elite => _eliteKillGaugeReward,
+            EnemyTier.Boss => _bossKillGaugeReward,
             _ => 0f,
         };
 

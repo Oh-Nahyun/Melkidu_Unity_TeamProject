@@ -119,8 +119,9 @@ MonoBehaviour:
   _bossFarRange: 14
   _lockOnCenterZoneRatio: 0.35
   _lockOnRecenterSmoothTime: 0.45
+  _lockOnStrength: 1
+  _hardLockOnRecenterSmoothTime: 0.08
   _focusBlendInTime: 0.4
-  _focusBlendOutTime: 0.5
   _weaponSwitchDistanceOffset: -1
   _zoomPunchInDuration: 0.08
   _zoomPunchOutDuration: 0.25
@@ -377,10 +378,11 @@ MonoBehaviour:
   _maxGauge: 100
   _gaugePerSecond: 10
   _normalParryGaugeReward: 15
-  _eliteParryGaugeReward: 20
+  _eliteParryGaugeReward: 10
   _dualBladeParryGaugeReward: 20
   _normalKillGaugeReward: 5
   _eliteKillGaugeReward: 20
+  _bossKillGaugeReward: 20
   _attackHitGaugeReward: 1
   _hitGaugePenalty: 10
 --- !u!114 &8347534087914876472
