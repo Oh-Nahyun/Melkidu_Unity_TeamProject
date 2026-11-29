@@ -1148,6 +1148,10 @@ public class BossPhaseCinematic : MonoBehaviour
         if (_camera == null)
             MoveToBattleStart();
 
+        // 2-1컷처럼 가짜 사망으로 바닥에 눕혀 둔 몸(루트)을 되돌려 바닥 따라가기를 다시 켜고, 전투 시작 자리에 세운다
+        _boss.StandAtFallenBody();
+        StandAtBattleStart();
+
         _boss.ShowLeftHandSword(false);
         _boss.ShowFaceEffect();
         _animator.CrossFadeInFixedTime(IdleHash, 0f);
