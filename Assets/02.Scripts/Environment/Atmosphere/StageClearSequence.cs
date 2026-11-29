@@ -30,7 +30,14 @@ public class StageClearSequence : MonoBehaviour
     [SerializeField]
     private float _timeScale = 1f;
 
+    [Tooltip("보스가 쓰러지면 클리어 연출(회색 · 슬로우)을 이 시점(초)에서 멈춰 두고, 보스 처치 연출이 끝나면 이어서 재생한다")]
+    [SerializeField, Min(0f)]
+    private float _bossDeathHoldTime = 1.2f;
+
     private bool _isDrivingTimeScale;
+    private bool _isWaitingBossCinematic;
+    private bool _isHeldForCinematic;
+    private BossHealth _bossHealth;
     private bool _isPausedByGame;
     private bool _hasPausedDirector;
     private BossController _boss;
@@ -66,6 +73,8 @@ public class StageClearSequence : MonoBehaviour
 
         if (UpdatePause())
             return;
+
+        UpdateBossCinematicHold();
 
         if (_isDrivingTimeScale)
             Time.timeScale = _timeScale;
@@ -196,6 +205,41 @@ public class StageClearSequence : MonoBehaviour
         _boss = boss.GetComponentInChildren<BossController>();
         if (_boss != null)
             _boss.Phase2CombatStarted += HandlePhase2CombatStarted;
+
+        _bossHealth = boss.GetComponentInChildren<BossHealth>();
+        if (_bossHealth != null)
+            _bossHealth.Defeated += HandleBossDying;
+    }
+
+    // 보스가 쓰러지는 순간 클리어 연출을 시작한다. 처치 연출로 넘어가기 전 회색 화면 · 슬로우를 보여 준다
+    private void HandleBossDying()
+    {
+        PlayClear();
+        _isWaitingBossCinematic = IsCleared;
+    }
+
+    // 처치 연출이 재생되는 동안은 클리어 연출을 멈춰 두고, 끝나면(화면이 다시 밝아지면) 이어서 재생한다
+    private void UpdateBossCinematicHold()
+    {
+        if (_isHeldForCinematic)
+        {
+            if (CinematicManager.IsAnyPlaying)
+                return;
+
+            _isHeldForCinematic = false;
+            _director.Resume();
+            return;
+        }
+
+        if (!_isWaitingBossCinematic || _director.time < _bossDeathHoldTime)
+            return;
+
+        _isWaitingBossCinematic = false;
+        if (!CinematicManager.IsAnyPlaying)
+            return;
+
+        _director.Pause();
+        _isHeldForCinematic = true;
     }
 
     private void HandleBossDefeated(GameObject boss)
@@ -221,6 +265,12 @@ public class StageClearSequence : MonoBehaviour
 
     private void ReleaseBoss()
     {
+        if (_bossHealth != null)
+        {
+            _bossHealth.Defeated -= HandleBossDying;
+            _bossHealth = null;
+        }
+
         if (_boss == null)
             return;
 
@@ -247,6 +297,9 @@ public class StageClearSequence : MonoBehaviour
     // 다른 Timeline으로 바꿀 때는 먼저 멈추고 바꿔 끼운 뒤 처음부터 재생한다
     private void PlayFromStart(PlayableAsset timeline)
     {
+        _isWaitingBossCinematic = false;
+        _isHeldForCinematic = false;
+
         if (timeline != null && _director.playableAsset != timeline)
         {
             _director.Stop();
