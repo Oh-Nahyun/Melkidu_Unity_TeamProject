@@ -162,11 +162,30 @@ public class BossIntroCinematic : MonoBehaviour
     [SerializeField, Min(0f)] private float _handheldAmplitude = 0.025f;
     [SerializeField, Min(0f)] private float _handheldFrequency = 0.5f;
 
-    [Header("착지 먼지·효과음 (비워두면 없음)")]
+    [Header("착지 먼지·효과음 (비워두면 없음) : 도약(일어나 뛰어오르기 시작할 때), 착지(땅에 닿는 순간)")]
     [SerializeField] private GameObject _landingEffectPrefab;
 
     [SerializeField] private SoundCue _leapCue;
     [SerializeField] private SoundCue _landingCue;
+
+    [Header("연출 효과음 (비워두면 없음) : 1컷 시작 횃불, 2컷 시작 바람, 4컷 시작 검 뽑기")]
+    [SerializeField] private SoundCue _torchCue;
+
+    [SerializeField] private SoundCue _windCue;
+    [SerializeField] private SoundCue _swordDrawCue;
+
+    [Header("연출 효과음 : 2컷 망토 펄럭임과, 2컷 시작부터 몇 초 뒤에 낼지")]
+    [SerializeField] private SoundCue _capeFlapCue;
+
+    [SerializeField, Min(0f)] private float _capeFlapDelay = 5.4f;
+
+    [Header("연출 효과음 : 뛰어내리며 떨어지는 소리와, 땅에 닿기 몇 초 전에 낼지 (소리의 가장 큰 부분이 착지 직전에 오도록)")]
+    [SerializeField] private SoundCue _descentCue;
+
+    [SerializeField, Min(0f)] private float _descentLeadTime = 1.27f;
+
+    [Header("건너뛸 때 길게 이어지는 연출 소리(횃불·바람·망토)를 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _skipSoundFadeTime = 0.3f;
 
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름. 연출 동안 통째로 끈다
     private const string PlayerActionMapName = "Player";
@@ -272,6 +291,11 @@ public class BossIntroCinematic : MonoBehaviour
     private float _shakeStartTime = float.NegativeInfinity;
 
     private BossIntroScreen _screen;
+
+    // 길게 이어지는 연출 소리. 건너뛰면 줄여 끈다
+    private SoundHandle _torchSound;
+    private SoundHandle _windSound;
+    private SoundHandle _capeFlapSound;
 
     // Domain Reload 를 꺼도 이전 플레이의 상태가 남지 않게 한다
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -388,6 +412,7 @@ public class BossIntroCinematic : MonoBehaviour
         yield return null;
 
         Begin();
+        _torchSound = PlayCinematicSound(_torchCue);
 
         yield return WalkShot();
         yield return FaceRiseShot();
@@ -571,11 +596,18 @@ public class BossIntroCinematic : MonoBehaviour
         _faceGazeTarget = _bossTransform.position + forward * _faceGazeDistance;
         _faceGazeTarget.y = _landingPosition.y;
 
+        // 2컷이 시작되면 바람 소리를 깔고, 정해 둔 시간 뒤에 망토 펄럭임을 낸다
+        _windSound = PlayCinematicSound(_windCue);
+        float shotElapsed = 0f;
+        bool hasPlayedCapeFlap = false;
+
         float elapsed = 0f;
 
         while (elapsed < _faceRiseDuration)
         {
             elapsed += Time.deltaTime;
+            shotElapsed += Time.deltaTime;
+            TickCapeFlap(shotElapsed, ref hasPlayedCapeFlap);
             float t = SmoothStep01(elapsed / _faceRiseDuration);
 
             Vector3 head = GetBossHeadPosition();
@@ -600,6 +632,8 @@ public class BossIntroCinematic : MonoBehaviour
         while (elapsed < _faceHoldDuration)
         {
             elapsed += Time.deltaTime;
+            shotElapsed += Time.deltaTime;
+            TickCapeFlap(shotElapsed, ref hasPlayedCapeFlap);
             float t = SmoothStep01(elapsed / Mathf.Max(_faceHoldDuration, Mathf.Epsilon));
 
             Vector3 head = GetBossHeadPosition();
@@ -609,6 +643,21 @@ public class BossIntroCinematic : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // 2컷 시작부터 _capeFlapDelay 가 지나면 망토 펄럭임을 한 번 낸다
+    private void TickCapeFlap(float shotElapsed, ref bool hasPlayed)
+    {
+        if (hasPlayed || shotElapsed < _capeFlapDelay) return;
+
+        hasPlayed = true;
+        _capeFlapSound = PlayCinematicSound(_capeFlapCue);
+    }
+
+    // 연출 소리는 연출 카메라가 보는 장면에 맞춘 2D 소리라 자리와 상관없이 같은 크기로 들린다 (큐의 Spatial Blend 0)
+    private SoundHandle PlayCinematicSound(SoundCue cue)
+    {
+        return BossSound.Play(cue, _landingPosition);
     }
 
     // 얼굴 앞 카메라 자리. 보스의 시선(교회 앞 먼 땅) 위에 두어, 숙인 얼굴을 정면에서 마주 보게 한다.
@@ -636,6 +685,7 @@ public class BossIntroCinematic : MonoBehaviour
         bool hasTakenOff = false;
         bool hasLanded = false;
         bool isLandingAnimation = false;
+        bool hasPlayedDescent = false;
 
         _bossAnimator.CrossFadeInFixedTime(IntroRiseHash, CrossFadeDuration);
 
@@ -662,6 +712,13 @@ public class BossIntroCinematic : MonoBehaviour
                 hasLeapt = true;
                 _bossAnimator.CrossFadeInFixedTime(IntroLeapHash, CrossFadeDuration);
                 BossSound.Play(_leapCue, perch);
+            }
+
+            // 떨어지는 소리는 가장 큰 부분이 착지 직전에 오도록 땅에 닿기 _descentLeadTime 전에 낸다
+            if (!hasPlayedDescent && elapsed >= landTime - _descentLeadTime)
+            {
+                hasPlayedDescent = true;
+                PlayCinematicSound(_descentCue);
             }
 
             if (!hasTakenOff && elapsed >= takeoffTime)
@@ -727,6 +784,7 @@ public class BossIntroCinematic : MonoBehaviour
         BeginCameraLockOn();
 
         _bossAnimator.CrossFadeInFixedTime(RoarHash, CrossFadeDuration);
+        PlayCinematicSound(_swordDrawCue);
 
         BossSound bossSound = _boss.GetComponent<BossSound>();
 
@@ -794,6 +852,11 @@ public class BossIntroCinematic : MonoBehaviour
 
         StopAllCoroutines();
         _routine = null;
+
+        // 건너뛰면 길게 이어지던 횃불 · 바람 · 망토 소리를 줄여 끈다
+        _torchSound.Stop(_skipSoundFadeTime);
+        _windSound.Stop(_skipSoundFadeTime);
+        _capeFlapSound.Stop(_skipSoundFadeTime);
 
         if (_bossAnimator != null)
             _bossAnimator.CrossFadeInFixedTime(IdleHash, 0f);
