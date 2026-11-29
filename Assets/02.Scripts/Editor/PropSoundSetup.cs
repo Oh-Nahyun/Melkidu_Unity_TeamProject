@@ -4,14 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 소품 효과음을 쓸 준비를 하고 지금 열린 씬의 소품에 연결하는 에디터 전용 도구. 「사운드 매니저 사용 가이드」 규칙을 따른다.
-// 메뉴: Tools/Stage/소품 효과음 생성 + 씬 연결
-// - 소리 파일: 06.Sounds/Environment/SFX/SFX_Environment_<종류>_01~ (번호가 여러 개면 큐가 무작위로 하나 고른다)
-// - 가져오기 설정: 짧은 3D 효과음 = Decompress On Load · ADPCM · Force To Mono, 2초가 넘는 것(장작더미) = Compressed In Memory · Vorbis
-// - 큐: 06.Sounds/Environment/Cues/Cue_Environment_<종류>. 없으면 만들고, 있으면 클립 목록만 다시 채운다 (인스펙터에서 고친 볼륨 등은 지킨다)
-// - 씬: 부서지는 소품(BreakableProp)은 이름에 따라 부서지는 소리를, 날아가는 소품(ScatterProp)은 맞는 소리를 넣는다
-//   소품 부서짐 설정으로 소품을 다시 분류했다면 이 메뉴를 다시 실행한다
-// 게임 빌드에는 포함되지 않는다.
+// 소품 효과음을 쓸 준비를 하고 지금 열린 씬의 소품에 연결하는 에디터 전용 도구
 public static class PropSoundSetup
 {
     private const string SfxFolder = "Assets/06.Sounds/Environment/SFX";
@@ -22,7 +15,7 @@ public static class PropSoundSetup
     // 이보다 긴 클립은 메모리에 압축해 둔다 (초)
     private const float LongClipLength = 2f;
 
-    // 부서지는 소품: 앞에 있는 것부터 이름을 확인한다. 어느 것에도 맞지 않으면(울타리·말뚝·상자·여물통 등) 나무 소리
+    // 부서지는 소품: 앞에 있는 것부터 이름을 확인한다
     private static readonly SoundKind[] BreakKinds =
     {
         new SoundKind("HayBreak", 0.8f, new[] { "HayBayle" }),
@@ -32,7 +25,7 @@ public static class PropSoundSetup
 
     private static readonly SoundKind DefaultBreakKind = new SoundKind("WoodBreak", 0.8f, System.Array.Empty<string>());
 
-    // 날아가는 소품: 작은 통은 속이 빈 통 타격음, 작은 벤치는 나무 타격음, 어느 것에도 맞지 않으면(양동이·컵·대야) 통 부서지는 소리와 같은 큐를 쓴다. 자루(Bag)는 소리를 넣지 않는다
+    // 날아가는 소품: 작은 통은 속이 빈 통 타격음, 작은 벤치는 나무 타격음, 어느 것에도 맞지 않으면(양동이·컵·대야) 통 부서지는 소리와 같은 큐를 쓴다
     private static readonly SoundKind[] HitKinds =
     {
         new SoundKind("MetalHit", 0.7f, new[] { "Pot_Steel", "Smith", "Sword", "Shield" }),
@@ -80,8 +73,6 @@ public static class PropSoundSetup
         Debug.Log($"[PropSoundSetup] 부서지는 소품 {breakCount}개, 날아가는 소품 {hitCount}개에 효과음을 넣었습니다. 씬을 저장하세요.");
     }
 
-    // ---------------- 큐 ----------------
-
     private static void AddCue(Dictionary<string, SoundCue> cues, SoundKind kind)
     {
         if (kind.Name == null || cues.ContainsKey(kind.Name))
@@ -106,7 +97,7 @@ public static class PropSoundSetup
         return cue;
     }
 
-    // SFX_Environment_<종류>_01, _02 ... 을 번호가 끊길 때까지 읽고 가져오기 설정을 맞춘다
+    // SFX_Environment_<종류>_01, _02 ..
     private static AudioClip[] LoadClips(string kindName)
     {
         var clips = new List<AudioClip>();
@@ -144,7 +135,7 @@ public static class PropSoundSetup
         importer.SaveAndReimport();
     }
 
-    // 없으면 만든다. 있으면 클립 목록만 바꾸고 나머지(볼륨 등 인스펙터에서 고친 값)는 그대로 둔다
+    // 없으면 만든다
     private static SoundCue GetOrCreateCue(string path, AudioClip[] clips, float volume)
     {
         SoundCue cue = AssetDatabase.LoadAssetAtPath<SoundCue>(path);
@@ -183,8 +174,6 @@ public static class PropSoundSetup
         return cue;
     }
 
-    // ---------------- 씬 ----------------
-
     private static SoundKind FindKind(string objectName, SoundKind[] kinds, SoundKind fallback)
     {
         foreach (SoundKind kind in kinds)
@@ -222,7 +211,7 @@ public static class PropSoundSetup
         AssetDatabase.CreateFolder(parent, path.Substring(slash + 1));
     }
 
-    // 소리 종류 하나. Name이 null이면 소리를 넣지 않는다
+    // 소리 종류 하나
     private readonly struct SoundKind
     {
         public readonly string Name;

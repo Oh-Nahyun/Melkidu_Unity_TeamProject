@@ -5,22 +5,11 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Tools → Map → LOD 높이 점검.
-// 울타리 등이 거리에 따라 바닥에 쑥 들어가 보였다 제대로 보였다 하는 문제를 찾는다.
-// 거리에 따라 바뀌는 LOD 단계(LOD0, LOD1, LOD2 …) 중 어느 단계의 메시만 위아래로 어긋나 있으면 그렇게 보인다.
-// - 점검: 지금 씬의 LODGroup을 원본 프리팹별로 묶어, 단계별 높이(LOD0 기준)를 Console에 적고 해당 오브젝트를 선택한다.
-//   LOD1 높이에서 Threshold 이상 벗어난 단계가 있으면 어긋난 것으로 본다 (멀리서 보이는 LOD1이 지면에 맞게 놓여 있다)
-// - 맞추기: 점검에서 찾은 씬 오브젝트마다, 어긋난 단계(가까이서 보이는 LOD0 등)를 LOD1에 맞춘다 (원본 프리팹은 건드리지 않는다).
-//   씬에서 LOD1 자식만 옮겨 지면에 맞춰 둔 경우가 있어(예: SM_WoodenRailing_a426 (1)), 같은 부모 아래 있으면 LOD1의 위치 · 회전 · 크기를 그대로 복사하고,
-//   부모가 다르면 높이 차이만큼 위아래로 옮긴다. Ctrl+Z로 되돌릴 수 있다
-// 빈 LOD 칸: 씬에서 어느 단계의 렌더러 칸을 비워 둔 경우가 있다(예: SM_WoodenRailing_c127의 LOD1). 그 단계 메시는 LOD 관리 밖에서 늘 그려지고,
-//   점검에서도 높이를 잴 수 없다. 점검은 이런 오브젝트도 찾아 적고, 맞추기는 이름이 "_LOD숫자"로 끝나는 자식 렌더러를 그 칸에 다시 넣은 뒤 높이를 맞춘다.
-//   기준 단계(LOD1)를 잴 수 없으면 그 다음 단계(LOD2 …)를 기준으로 쓴다
-// 점검 결과가 없으면 LOD 문제가 아니다. 이때는 지형(Terrain)을 의심한다: 지형은 멀수록 단순하게 그려(Pixel Error) 높이가 달라 보인다.
 public static class LodHeightCheck
 {
     private const string MenuRoot = "Tools/Map/LOD 높이 점검/";
 
-    // 이보다 크게 어긋난 단계만 문제로 본다 (m). 단순화로 생기는 작은 차이는 넘긴다
+    // 이보다 크게 어긋난 단계만 문제로 본다 (m)
     private const float Threshold = 0.05f;
 
     // 다른 단계를 맞출 기준 단계
@@ -131,7 +120,7 @@ public static class LodHeightCheck
         return mismatches;
     }
 
-    // LOD 단계별 높이(위아래 끝의 평균, LODGroup 기준 m)를 LOD0과의 차이로 돌려준다. 잴 수 없는 단계(빈 칸)는 NaN. LOD0을 못 재면 null
+    // LOD 단계별 높이(위아래 끝의 평균, LODGroup 기준 m)를 LOD0과의 차이로 돌려준다
     private static float[] MeasureOffsets(LODGroup group)
     {
         LOD[] lods = group.GetLODs();
@@ -149,8 +138,7 @@ public static class LodHeightCheck
         return offsets;
     }
 
-    // 기준 높이 = LOD1 (멀리서 보이는 단계. 지면에 맞게 놓여 있다). LOD1을 잴 수 없으면 그 다음 잴 수 있는 단계.
-    // 여기서 Threshold 넘게 벗어난 단계가 있으면 true
+    // 기준 높이 = LOD1
     private static bool TryGetReference(float[] offsets, out float reference, out int referenceIndex)
     {
         reference = 0f;
@@ -271,7 +259,7 @@ public static class LodHeightCheck
         return hasBounds;
     }
 
-    // 어긋난 단계의 렌더러를 LOD1에 맞춘다. 같은 부모 아래면 LOD1의 자리를 그대로 복사하고, 아니면 높이 차이만큼 옮긴다
+    // 어긋난 단계의 렌더러를 LOD1에 맞춘다
     private static bool FixGroup(LODGroup group)
     {
         float[] offsets = group != null ? MeasureOffsets(group) : null;

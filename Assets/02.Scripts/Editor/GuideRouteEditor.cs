@@ -2,13 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// 빛무리 길(GuideRoute)의 경유점을 씬 뷰에서 편집하는 도구. StageZone 꼭짓점 편집과 같은 방식이다.
-// - Inspector "경로 새로 그리기": 씬 뷰에서 클릭한 곳마다 경유점을 찍는다 (출구 앞 → 다음 구역 입구 순서)
-//   (Enter 끝내기 / Backspace 마지막 점 취소 / Esc 그리기 전으로 되돌리기)
-// - Inspector "초안 만들기": 시작 구역의 출입구(훈련장은 뚫린 변) 앞에서 다음 구역 출입구까지 곧게 이은 초안을 만든다. 이동 길을 따라 점을 옮겨 다듬는다
-// - 경유점(금빛 공)을 끌면 마우스 아래 지형 위로 옮겨진다. Ctrl+클릭하면 지운다
-// - 두 점 사이 작은 점을 누르면 그 자리에 경유점이 추가된다
-// 선택하지 않아도 모든 길을 금빛 선으로 그린다 (빛무리가 뜨는 높이 1.5m 선도 함께).
+// 빛무리 길(GuideRoute)의 경유점을 씬 뷰에서 편집하는 도구
 [CustomEditor(typeof(GuideRoute))]
 public class GuideRouteEditor : Editor
 {
@@ -30,7 +24,7 @@ public class GuideRouteEditor : Editor
     private const float DraftInset = 3f;
     private const float DraftSpacing = 10f;
 
-    // 지면 찾기에서 빼는 레이어 (투명 벽·감지 영역·캐릭터)
+    // 지면 찾기에서 빼는 레이어
     private const int GroundMask = ~((1 << Layers.Barrier) | (1 << Layers.Trigger) | (1 << Layers.Player) | (1 << Layers.Enemy));
 
     private static readonly Color RouteColor = new Color(0.96f, 0.89f, 0.69f);
@@ -168,8 +162,6 @@ public class GuideRouteEditor : Editor
         serializedObject.ApplyModifiedProperties();
     }
 
-    // ---------------- 그리기 ----------------
-
     private void StartDrawing()
     {
         _backupPoints = new Vector3[_points.arraySize];
@@ -296,8 +288,6 @@ public class GuideRouteEditor : Editor
             _points.GetArrayElementAtIndex(i).vector3Value = points[i];
     }
 
-    // ---------------- 초안 ----------------
-
     private void MakeDraft(GuideRoute route)
     {
         List<Vector3> draft = BuildDraft(route);
@@ -311,7 +301,6 @@ public class GuideRouteEditor : Editor
     }
 
     // 정화한 구역과 다음 구역에서 가장 가까운 출입구 한 쌍을 골라, 출구 안쪽 → 다음 구역 출입구까지 곧게 잇는다.
-    // 이동 길이 굽어 있으면 직선이 벽을 지나므로, 만든 뒤 점을 이동 길을 따라 옮긴다
     public static List<Vector3> BuildDraft(GuideRoute route)
     {
         StageZone from = route.SourceZone;
@@ -355,7 +344,7 @@ public class GuideRouteEditor : Editor
         return points;
     }
 
-    // 출입구 변의 가운데 점들. 출입구가 없으면 구역 가운데 하나
+    // 출입구 변의 가운데 점들
     private static List<Vector3> GetGateCenters(StageZone zone)
     {
         var centers = new List<Vector3>();
@@ -372,7 +361,7 @@ public class GuideRouteEditor : Editor
         return centers;
     }
 
-    // 결계를 닫지 않는 구역(훈련장)의 나가는 곳: 출입구와 뚫린 변의 가운데 점들. 없으면 구역 가운데 하나
+    // 결계를 닫지 않는 구역(훈련장)의 나가는 곳: 출입구와 뚫린 변의 가운데 점들
     private static List<Vector3> GetExitCenters(StageZone zone)
     {
         var centers = new List<Vector3>();
@@ -401,9 +390,7 @@ public class GuideRouteEditor : Editor
         return sum / zone.PointCount;
     }
 
-    // ---------------- 기즈모 ----------------
-
-    // 선택 여부와 상관없이 모든 길을 그린다. 실선: 지면 경유점, 옅은 선: 빛무리가 나는 높이
+    // 선택 여부와 상관없이 모든 길을 그린다
     [DrawGizmo(GizmoType.NonSelected | GizmoType.Selected | GizmoType.Pickable)]
     private static void DrawRouteGizmo(GuideRoute route, GizmoType gizmoType)
     {
@@ -440,8 +427,6 @@ public class GuideRouteEditor : Editor
         Handles.Label(route.GetPoint(0) + air * 1.5f, $"빛무리 시작 ({route.name})");
     }
 
-    // ---------------- 지면 ----------------
-
     private static void ShowSceneNotification(string message)
     {
         SceneView view = SceneView.lastActiveSceneView;
@@ -454,7 +439,7 @@ public class GuideRouteEditor : Editor
         return TryGetMouseGround(Event.current.mousePosition, out Vector3 ground) ? ground : SnapDown(fallback);
     }
 
-    // 마우스 아래 지면 위치. 지형을 먼저 보고, 지형이 없으면 다른 충돌체에 쏜다
+    // 마우스 아래 지면 위치
     private static bool TryGetMouseGround(Vector2 mousePosition, out Vector3 ground)
     {
         Ray ray = HandleUtility.GUIPointToWorldRay(mousePosition);
@@ -478,7 +463,7 @@ public class GuideRouteEditor : Editor
         return false;
     }
 
-    // 위치를 바로 아래 지면 높이로 옮긴다. 지형이 있으면 지형 높이를, 없으면 아래쪽 충돌체를 쓴다
+    // 위치를 바로 아래 지면 높이로 옮긴다
     public static Vector3 SnapDown(Vector3 position)
     {
         foreach (Terrain terrain in Terrain.activeTerrains)

@@ -1,10 +1,6 @@
 using UnityEngine;
 
-// 반응(FeedbackPreset)을 실제로 내보내는 곳. 화면 단위 연출(멈춤 · 주변 어둡게 · 화면 붉게 · 카메라 흔들림)은 모두 여기를 거친다.
-// 「게임 필 · 사운드 세부 기획서」 1장 원칙:
-// - 한 순간에 주인공은 하나: 우선순위가 더 높은 반응이 진행 중이면, 낮은 반응의 화면 단위 연출은 건너뛰고 이펙트·소리만 낸다
-// - 멈춤은 화면 전체를 멈춘다 (GameTimeController)
-// 언제 어떤 반응을 낼지는 GameFeelBinder가 정한다. 플레이어·적 코드는 이 스크립트를 몰라도 된다.
+// 반응(FeedbackPreset)을 실제로 내보내는 곳
 public class GameFeelDirector : MonoBehaviour
 {
     [SerializeField] private GameTimeController _timeController;
@@ -48,8 +44,7 @@ public class GameFeelDirector : MonoBehaviour
             Instance = null;
     }
 
-    // position: 반응이 일어난 월드 위치 (이펙트·소리·흔들림 기준)
-    // 반환: 화면 단위 연출까지 냈으면 true, 더 높은 반응에 밀려 이펙트·소리만 냈으면 false
+    // 반응을 낸다. 화면 연출까지 냈으면 true, 이펙트·소리만 냈으면 false
     public bool Play(FeedbackPreset preset, Vector3 position)
     {
         if (preset == null)
@@ -101,7 +96,7 @@ public class GameFeelDirector : MonoBehaviour
         float until = Time.unscaledTime + preset.HoldPriorityDuration;
         bool isHolding = Time.unscaledTime < _priorityUntil;
 
-        // 같은 우선순위가 이어지면 더 늦게 끝나는 쪽으로 늘린다. 더 낮은 반응은 IsBlockedBy에서 이미 걸러졌다
+        // 같은 우선순위가 이어지면 더 늦게 끝나는 쪽으로 늘린다
         if (isHolding && preset.Priority == _activePriority)
         {
             _priorityUntil = Mathf.Max(_priorityUntil, until);
@@ -153,7 +148,7 @@ public class GameFeelDirector : MonoBehaviour
         }
     }
 
-    // 흔들림이 보이려면 플레이어 카메라에 CinemachineImpulseListener가 있어야 한다 (CameraShakePreset 참고)
+    // 흔들림이 보이려면 플레이어 카메라에 CinemachineImpulseListener가 있어야 한다
     private static void PlayCameraShake(FeedbackPreset preset, Vector3 position)
     {
         if (preset.CameraShake != null)

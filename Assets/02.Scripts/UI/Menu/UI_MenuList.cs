@@ -2,12 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 메뉴 칸(UI_MenuItem) 묶음. 키는 MenuInput 공통 배치를 따른다: W · A · ↑ = 이전, S · D · ↓ = 다음, Space · Enter = 확인.
-// 마우스를 올리면 그 칸이 선택되고, 왼쪽 버튼으로 누르면 정한다. 끝에서 넘어가면 반대쪽 끝으로 돈다.
-// 켜질 때마다(OnEnable) 기본 칸(_defaultIndex)을 다시 고른다.
-// 켜진 프레임에는 키를 받지 않는다. 다른 화면에서 누른 확인 키가 이 메뉴에서 한 번 더 눌리지 않게 하기 위해서다.
-// 무엇을 할지는 Chosen을 받는 쪽이 정한다.
-// 칸을 옮기면 이동음, 정하면 확인음을 낸다(MenuSound). 켜질 때 기본 칸을 고르는 것은 소리 없이 한다.
+// 메뉴 칸(UI_MenuItem) 묶음
 public class UI_MenuList : MonoBehaviour
 {
     // 이전 → 다음 순서
@@ -60,7 +55,7 @@ public class UI_MenuList : MonoBehaviour
             Choose();
     }
 
-    // 키보드 · 마우스 입력을 받을지 정한다. 다시 켜면 그 프레임에는 키를 받지 않는다
+    // 키보드 · 마우스 입력을 받을지 정한다
     public void SetInputEnabled(bool isEnabled)
     {
         _isInputEnabled = isEnabled;
@@ -82,7 +77,7 @@ public class UI_MenuList : MonoBehaviour
             _items[i].SetSelected(i == _selectedIndex);
     }
 
-    // 사용자가 칸을 옮길 때. 실제로 바뀌었을 때만 이동음을 낸다
+    // 사용자가 칸을 옮길 때
     private void MoveTo(int index)
     {
         int previous = _selectedIndex;

@@ -3,11 +3,6 @@ using UnityEditor;
 using UnityEngine;
 
 // 오르기 방지 벽: 직접 고른 오브젝트에만 보이지 않는 높은 상자(ClimbBlocker)를 자식으로 단다.
-// 플레이어가 장작더미·식탁 같은 소품 위로 올라가, 적이 닿지 못하는 자리(무적 자리)가 생기지 않게 한다.
-// - 하이어라키에서 오브젝트를 고르고 Tools > Map > 오르기 방지 벽 > 선택한 것에 달기 (하이어라키 우클릭 GameObject 메뉴에도 있다)
-// - 상자는 오브젝트 모양 범위와 같은 바닥 넓이로, 바닥에서 2.5m 솟는다. 다시 달면 예전 상자를 지우고 새로 만든다
-// - Barrier 레이어라 플레이어·적과만 부딪히고, 길찾기 굽기(ZoneNavMeshBaker)에서 빠지므로 NavMesh는 그대로다
-// - 부서지는 소품(BreakableProp)이면 부서질 때 자식 충돌체가 함께 꺼지므로 상자도 사라진다
 public static class ClimbBlockerMenu
 {
     private const string BlockerName = "ClimbBlocker";
@@ -52,7 +47,7 @@ public static class ClimbBlockerMenu
         return Selection.gameObjects.Length > 0;
     }
 
-    // 고른 오브젝트들 (상자 자체를 골랐으면 그 부모, 우클릭 메뉴가 오브젝트마다 불려도 한 번만 처리되게 중복 제거)
+    // 고른 오브젝트들
     private static List<GameObject> GetSelectedRoots()
     {
         var result = new List<GameObject>();
@@ -104,7 +99,7 @@ public static class ClimbBlockerMenu
         return blockers.Count;
     }
 
-    // 오브젝트 기준(로컬) 모양 범위. LOD가 있으면 LOD0 메시만 잰다
+    // 오브젝트 기준(로컬) 모양 범위
     private static bool TryGetLocalBounds(GameObject root, out Bounds bounds)
     {
         bounds = default;

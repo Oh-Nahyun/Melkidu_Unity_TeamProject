@@ -1,11 +1,6 @@
 using UnityEngine;
 
 // 엘리트 한 마리를 화면 위 엘리트 바에 연결한다.
-// Bind로 대상을 정하면 바가 나타나고, 체력 · 패링 누적 · 그로기를 따라가다가 처치되면 바가 불타서 사라진다.
-// _battleZones(잡몹 담당 BattleZone)가 엘리트를 내보내면 그 엘리트에 연결하고, 구역을 처음부터 다시 하면 바를 내린다.
-// 씬에 미리 놓은 엘리트는 _startTarget에 넣으면 시작할 때 연결한다.
-// 엘리트 등장 연출(EliteIntroCinematicTrigger)이 씬에 있으면, 나오자마자가 아니라 연출 중 포효하는 순간에 바를 띄운다.
-// 맞을 때마다 실제로 깎인 체력(맞기 전 - 맞은 뒤)을 누적 데미지로 넘긴다. 광폭화 중이면 강조 대상으로 표시한다.
 public class UI_EliteBarBinder : MonoBehaviour
 {
     [SerializeField]
@@ -118,7 +113,6 @@ public class UI_EliteBarBinder : MonoBehaviour
     }
 
     // 엘리트 부품은 Awake에서 준비되고, 구역은 엘리트를 만든 직후에 알리므로 바로 연결해도 된다
-    // 등장 연출이 있으면 연출이 알려 줄 때(EliteReadyForHud) 띄운다
     private void HandleEliteAppeared(GameObject elite)
     {
         if (_introTrigger != null)

@@ -8,14 +8,6 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 // Tools → Map → 구역 NavMesh 굽기.
-// 씬의 구역(StageZone)들만 감싸는 범위에서 NavMesh를 굽는다.
-// 구역의 투명 벽은 플레이할 때만 생기므로, 굽는 동안만 벽·출입구 변을 따라 임시 상자를 세워 길을 막는다.
-// 그래서 구역 안의 NavMesh는 벽 밖과 이어지지 않고, 적이 길찾기로 구역 밖으로 나가지 않는다.
-// 부서지는 소품은 굽기에서 빼고 NavMeshObstacle(구멍 뚫기)로 막는다. 부서지면 장애물이 꺼져서 그 자리로 다닐 수 있다.
-// 장애물 크기는 소품의 보이는 모습(메시)에 맞춘다. 적이 소품을 뚫고 지나가거나, 보이지 않는 벽에 막히지 않게 한다.
-// 구멍 뚫기는 장애물 둘레에 에이전트 반경(0.8m)만큼 더 뚫으므로, 그만큼 장애물을 줄여 구멍이 소품 둘레 CarveMargin까지만 뚫리게 한다.
-// 구멍이 크면 플레이어가 소품에 붙어 섰을 때 작은 몹의 공격이 닿지 않는다 (작은 몹 공격 거리 약 1m).
-// 적이 부딪히면 부서지는 작은 소품(접시·항아리)은 굽기에서만 빼고 장애물을 두지 않는다. 적이 그냥 지나가며 부순다.
 public static class ZoneNavMeshBaker
 {
     private const string MenuPath = "Tools/Map/구역 NavMesh 굽기";
@@ -28,18 +20,18 @@ public static class ZoneNavMeshBaker
     // 구역 꼭짓점 높이 기준으로 위아래로 넓히는 굽기 범위 (m)
     private const float VolumeHeightMargin = 20f;
 
-    // 임시 벽 크기 (m). 지면 아래로 묻어 경사에서도 틈이 없게 한다
+    // 임시 벽 크기 (m)
     private const float TempWallHeight = 6f;
     private const float TempWallDepth = 3f;
     private const float TempWallThickness = 0.5f;
 
-    // 부서지는 소품 둘레에 남기는 구멍 폭 (m). 적이 소품에 이만큼 가까이 붙을 수 있다
+    // 부서지는 소품 둘레에 남기는 구멍 폭 (m)
     private const float CarveMargin = 0.3f;
 
-    // 줄인 장애물의 최소 크기 (m). 말뚝처럼 작은 소품도 구멍은 남긴다
+    // 줄인 장애물의 최소 크기 (m)
     private const float MinObstacleSize = 0.1f;
 
-    // 굽기에서 뺄 레이어. 움직이는 캐릭터·판정·시체·결계·감지 영역은 지형이 아니다
+    // 굽기에서 뺄 레이어
     private static readonly int[] ExcludedLayers =
     {
         Layers.Player,
@@ -108,7 +100,7 @@ public static class ZoneNavMeshBaker
             "확인");
     }
 
-    // 부서지는 소품마다 굽기 제외 + 구멍 뚫는 장애물을 붙인다. 이미 붙어 있으면 크기만 다시 맞춘다
+    // 부서지는 소품마다 굽기 제외 + 구멍 뚫는 장애물을 붙인다
     private static int PrepareBreakableProps(float agentRadius)
     {
         // 구멍 뚫기가 에이전트 반경만큼 더 뚫으므로, 둘레마다 (반경 - 남길 폭)만큼 장애물을 줄인다
@@ -149,7 +141,7 @@ public static class ZoneNavMeshBaker
             obstacle.size = ShrinkFootprint(localBounds.size, prop.transform.lossyScale, shrinkPerSide);
             obstacle.carving = true;
 
-            // 서 있는 동안은 한 번만 구멍을 뚫는다. 매 프레임 다시 뚫지 않아 가볍다
+            // 서 있는 동안은 한 번만 구멍을 뚫는다
             obstacle.carveOnlyStationary = true;
             obstacle.enabled = true;
             count++;
@@ -158,7 +150,7 @@ public static class ZoneNavMeshBaker
         return count;
     }
 
-    // 바닥 넓이(X·Z)만 둘레마다 shrinkPerSide(m, 월드)만큼 줄인다. 높이는 그대로 둔다
+    // 바닥 넓이(X·Z)만 둘레마다 shrinkPerSide(m, 월드)만큼 줄인다
     private static Vector3 ShrinkFootprint(Vector3 localSize, Vector3 lossyScale, float shrinkPerSide)
     {
         float scaleX = Mathf.Max(Mathf.Abs(lossyScale.x), 0.0001f);
@@ -170,7 +162,6 @@ public static class ZoneNavMeshBaker
     }
 
     // 소품의 보이는 모습(가장 가까운 LOD의 메시)을 감싸는 상자 (소품 기준 로컬 좌표).
-    // 충돌체는 보이는 모습보다 작은 경우(건초더미 윗부분·말뚝 등)가 있어 메시를 먼저 쓰고, 메시가 없을 때만 충돌체를 쓴다
     private static bool TryGetLocalPropBounds(Transform root, out Bounds bounds)
     {
         bounds = default;
@@ -234,8 +225,7 @@ public static class ZoneNavMeshBaker
         return found;
     }
 
-    // 충돌체 모양을 자기 기준 상자로 바꾼다. 월드 경계 상자를 쓰면 회전된 소품에서 실제보다 크게 잡히므로,
-    // 모양을 아는 충돌체는 자기 좌표계에서 재고, 모르는 것만 월드 경계 상자를 쓴다(space = null)
+    // 충돌체 모양을 자기 기준 상자로 바꾼다
     private static void GetLocalShape(Collider collider, out Vector3 center, out Vector3 extents, out Transform space)
     {
         space = collider.transform;
@@ -331,8 +321,7 @@ public static class ZoneNavMeshBaker
         surface.collectObjects = CollectObjects.Volume;
         surface.center = volume.center;
         surface.size = volume.size;
-        // 보이는 메시가 아니라 충돌체로 굽는다. 지형에 나무로 심어 둔 풀·풀숲은 충돌체가 없어서
-        // 메시로 구우면 바닥 전체가 막히고, 충돌체로 구우면 실제로 부딪히는 나무·소품·건물만 막는다
+        // 보이는 메시가 아니라 충돌체로 굽는다
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
 
         int layerMask = ~0;
@@ -342,7 +331,7 @@ public static class ZoneNavMeshBaker
         surface.layerMask = layerMask;
     }
 
-    // 벽·출입구 변마다 굽기용 상자를 세운다. 뚫림 변은 그대로 둔다
+    // 벽·출입구 변마다 굽기용 상자를 세운다
     private static void CreateTempWalls(StageZone[] zones, List<GameObject> tempWalls)
     {
         int notWalkableArea = NavMesh.GetAreaFromName(NotWalkableAreaName);

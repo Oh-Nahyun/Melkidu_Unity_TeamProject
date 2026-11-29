@@ -17,7 +17,7 @@ using UnityEngine.InputSystem;
 // BossController 가 기록)로 옮기고, 2-1컷부터는 보스를 그 자리에 세워 2페이즈 전투도 그 자리에서 시작한다.
 // 전투를 시작한 자리는 등장 연출이 착지한 자리다 (BossIntroCinematic._fixedLandingPosition). 따로 정하려면 _bossStagePosition 을 켠다.
 // 암전부터는 연출 전용 카메라(BossCinematicCamera)로 찍고, 플레이어 조작을 막고 HUD 를 숨긴 채 위아래 레터박스를 띄운다.
-// 전환할 때마다 처음부터 끝까지 재생하고 건너뛸 수 없다
+// 암전부터는 ESC 두 번으로 건너뛸 수 있다. 건너뛰면 왼손 검 · 얼굴 VFX 를 켜고 대기 자세로 세워 2페이즈 모습으로 맞춘다
 [DefaultExecutionOrder(ExecutionOrder)]
 public class BossPhaseCinematic : MonoBehaviour
 {
@@ -1096,7 +1096,7 @@ public class BossPhaseCinematic : MonoBehaviour
         if (_request != null) return;
 
         _onFinished = onFinished;
-        _request = new BossCinematicRequest(nameof(BossPhaseCinematic), Play);
+        _request = new BossCinematicRequest(nameof(BossPhaseCinematic), Play, Skip);
         _request.Submit();
     }
 
@@ -1133,6 +1133,26 @@ public class BossPhaseCinematic : MonoBehaviour
         // 차례를 기다리던 중이면 요청만 거둔다
         RestoreRightSword();
         CompleteRequest();
+    }
+
+    // 연출 매니저가 건너뛰면 남은 컷을 멈추고, 연출이 끝났을 때의 2페이즈 모습(왼손 검 · 얼굴 VFX · 대기 자세)으로 맞춘 뒤 끝낸다
+    private void Skip()
+    {
+        if (!IsPlaying) return;
+
+        StopAllCoroutines();
+        _routine = null;
+        _fakeDeathRoutine = null;
+
+        // 첫 암전이 덮이기 전에 건너뛰었으면 전투 시작 자리로 옮기는 일이 아직 안 됐다
+        if (_camera == null)
+            MoveToBattleStart();
+
+        _boss.ShowLeftHandSword(false);
+        _boss.ShowFaceEffect();
+        _animator.CrossFadeInFixedTime(IdleHash, 0f);
+
+        Finish();
     }
 
     // 연출 매니저에 끝났다고 알리고 BossController 에 돌려준다

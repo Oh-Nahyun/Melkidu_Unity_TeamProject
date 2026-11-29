@@ -4,12 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Tools → HUD → 잡몹 체력바 생성 · 연결.
-// 1) 03.Prefabs/UI/HUD/HUD_EnemyBar 프리팹을 만든다 (월드 공간 캔버스 + 체력바 + 누적 데미지, UI_EnemyHealthBar)
-// 2) 잡몹 프리팹(NormalMonster) 루트에 그 프리팹을 자식으로 넣는다. 이미 있으면 새로 바꿔 넣는다
-//    (테스트 씬의 MonsterPool_Stage도 원본 NormalMonster를 쓰므로 원본 하나만 고친다)
-// 체력바는 엘리트 바의 트랙 · 채움 그림을 작게 쓰고, 둘레에 어두운 테두리(옅은 금빛 외곽선)를 두른다.
-// 지연 감소 잔상은 누런색이다(흰 그림 HUD_EnemyWhite에 색을 입힌다. 없으면 만든다). 이름 · 칭호 · 그로기 칸은 없다.
-// 다시 실행하면 같은 경로의 프리팹을 덮어쓴다(GUID 유지).
 public static class EnemyBarSetup
 {
     private const string SpriteRoot = "Assets/04.Images/UI/HUD/";
@@ -26,7 +20,7 @@ public static class EnemyBarSetup
         "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab"
     };
 
-    // 캔버스 단위(px). 실제 크기는 UI_EnemyHealthBar._worldScale(기본 0.008 m/px)을 곱한다 → 바 폭 약 0.77m, 두께 약 2cm
+    // 캔버스 단위(px)
     private const float BarWidth = 96f;
     private const float BarHeight = 2.5f;
     private const float DamageGap = 2f;
@@ -151,7 +145,7 @@ public static class EnemyBarSetup
         return prefab;
     }
 
-    // 잡몹 프리팹 루트에 체력바를 자식(중첩 프리팹)으로 넣는다. 예전 것은 지운다
+    // 잡몹 프리팹 루트에 체력바를 자식(중첩 프리팹)으로 넣는다
     private static bool AttachTo(string monsterPath, GameObject barPrefab)
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(monsterPath) == null)
@@ -214,7 +208,7 @@ public static class EnemyBarSetup
         return rect;
     }
 
-    // 색을 입혀 쓰는 흰 그림 (테두리 · 잔상). 없으면 만들어 Sprite로 가져온다
+    // 색을 입혀 쓰는 흰 그림 (테두리 · 잔상)
     private static Sprite EnsureWhiteSprite()
     {
         if (!File.Exists(WhiteSpritePath))

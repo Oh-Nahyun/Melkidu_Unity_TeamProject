@@ -1,13 +1,6 @@
 using UnityEngine;
 
 // 플레이어 쪽 이벤트를 HUD(체력 바 · 쌍검 게이지 · 화면 테두리)에 연결한다.
-// - 체력: PlayerHealth.HealthChangedEvent → 체력 바. 줄어들면 바가 흔들리고 화면 테두리가 번쩍인다
-//   회색 체력(가드로 깎여 패링으로 되찾을 수 있는 체력)은 채움 뒤 회색 구간으로 보여 준다 (현재 체력 + 회색 체력까지)
-//   (대시로 피할 수 없는 강공격에 맞았으면 붉은 테두리)
-// - 스테미나: PlayerStamina.StaminaChangedEvent → 스테미나 바
-// - 쌍검 게이지: PlayerDualBlade.GaugeChangedEvent → 한손검이면 충전량, 쌍검이면 남은 시간
-//   쌍검 중에는 같은 게이지가 시간에 따라 줄어든다(가득 = 쌍검 지속 시간). 패링으로 늘고 피격으로 줄어드는 것도 그대로 보인다
-//   쌍검 전환은 알리는 이벤트가 없어 상태를 매 프레임 확인한다
 public class UI_PlayerHudBinder : MonoBehaviour
 {
     [Header("플레이어")]
@@ -115,7 +108,7 @@ public class UI_PlayerHudBinder : MonoBehaviour
             _screenBorder.SetDual(isDual);
     }
 
-    // 맞은 공격의 종류만 기억한다. 패링·가드로 막을 수도 있으므로 실제 체력이 줄었을 때 연출한다
+    // 맞은 공격의 종류만 기억한다
     private void HandleDamageReceived(DamageInfo damageInfo)
     {
         _isLastHitHeavy = damageInfo.IgnoresDashInvincibility;

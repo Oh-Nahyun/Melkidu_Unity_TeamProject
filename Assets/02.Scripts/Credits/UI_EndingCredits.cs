@@ -229,6 +229,16 @@ public class UI_EndingCredits : MonoBehaviour
         }
     }
 
+    // 연출 매니저가 건너뛰면 남은 크레딧 없이 바로 타이틀로 돌아간다
+    public void Skip()
+    {
+        if (_playRoutine == null) return;
+
+        StopCoroutine(_playRoutine);
+        _playRoutine = null;
+        LoadTitle();
+    }
+
     private void LoadTitle()
     {
         if (!Application.CanStreamedLevelBeLoaded(_titleSceneName))

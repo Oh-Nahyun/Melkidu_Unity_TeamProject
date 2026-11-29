@@ -5,12 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 튜토리얼 팝업 (소울류 방식). 게임을 멈추고, 가장자리가 어두운 화면 가운데에 어두운 띠와 금빛 선을 펼쳐
-// 분류 · 제목 · 그림 · 조작 키 · 설명을 띄운다. 잠깐 뒤 "아무 키나 눌러 계속"이 깜박이고, 키를 누르면 닫힌다.
-// - 내용은 세로 정렬(VerticalLayoutGroup)이라 그림이 있으면 그 아래로 설명이 밀려 내려간다
-// - 멈춤: GameTimeController.Pause (일시정지 중에는 소리도 멈춘다). 없으면 Time.timeScale을 직접 0으로 둔다
-// - 입력: 열려 있는 동안 넘겨받은 입력 컴포넌트(PlayerInputReader)를 꺼서, 닫는 키가 공격 등으로 들어가지 않게 한다
-// 실제 시간으로 움직인다.
+// 튜토리얼 팝업 (소울류 방식)
 [RequireComponent(typeof(CanvasGroup))]
 public class UI_TutorialPopup : MonoBehaviour
 {
@@ -63,7 +58,7 @@ public class UI_TutorialPopup : MonoBehaviour
             Close(false);
     }
 
-    // inputToBlock: 열려 있는 동안 끌 입력 컴포넌트. onClosed: 닫힌 뒤 부를 일
+    // inputToBlock: 열려 있는 동안 끌 입력 컴포넌트
     public void Show(string category, string title, string body, IReadOnlyList<string> keys, Sprite picture,
         Behaviour inputToBlock, Action onClosed)
     {
@@ -98,7 +93,7 @@ public class UI_TutorialPopup : MonoBehaviour
         PlayRoutine(OpenRoutine());
     }
 
-    // 튜토리얼이 끝나는 등 바로 닫아야 할 때. 닫힌 뒤 할 일은 부르지 않는다
+    // 튜토리얼이 끝나는 등 바로 닫아야 할 때
     public void ForceClose()
     {
         if (_isOpen)
@@ -148,8 +143,6 @@ public class UI_TutorialPopup : MonoBehaviour
         if (invokeCallback)
             callback?.Invoke();
     }
-
-    // ---------------- 연출 ----------------
 
     private void PlayRoutine(IEnumerator routine)
     {
@@ -248,8 +241,6 @@ public class UI_TutorialPopup : MonoBehaviour
         if (label != null)
             label.text = text;
     }
-
-    // ---------------- 멈춤 ----------------
 
     private void PauseGame()
     {

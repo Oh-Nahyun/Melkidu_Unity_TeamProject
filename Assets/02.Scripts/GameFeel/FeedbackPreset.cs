@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 반응 한 종류의 설정 (「게임 필 · 사운드 세부 기획서」 2장 강도 표의 한 줄).
-// 멈춤 · 화면 효과 · 카메라 흔들림 · 이펙트 · 소리를 한 에셋에 모아, 수치를 인스펙터에서 맞춘다.
-// 비워 둔 칸은 쓰지 않는다. 에셋은 11.ScriptableObjects/GameFeel 폴더에 둔다.
+// 반응 한 종류의 설정
 [CreateAssetMenu(fileName = "FB_Feedback", menuName = "Scriptable Objects/GameFeel/FeedbackPreset")]
 public class FeedbackPreset : ScriptableObject
 {

@@ -1,13 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-// 메뉴 효과음을 쓸 준비를 하는 에디터 전용 도구. 「사운드 매니저 사용 가이드」 규칙을 따른다.
-// 메뉴: Tools/HUD/메뉴 효과음 생성
-// - 소리 파일: 06.Sounds/UI/SFX/SFX_UI_MenuMove_01 · MenuConfirm_01 · MenuCancel_01
-// - 가져오기 설정: 2D UI 소리라 모노로 바꾸지 않는다. 2초가 넘는 것(확인음 6초)은 Compressed In Memory · Vorbis, 나머지는 Decompress On Load · ADPCM
-// - 큐: 06.Sounds/UI/Cues/Cue_UI_MenuMove · MenuConfirm · MenuCancel (UI, 2D). 없으면 만들고, 있으면 클립만 다시 넣는다
-// - 묶음: Assets/Resources/MenuSoundSet (MenuSound가 불러 쓴다). 씬에는 연결할 것이 없다
-// 게임 빌드에는 포함되지 않는다.
+// 메뉴 효과음을 쓸 준비를 하는 에디터 전용 도구
 public static class MenuSoundSetup
 {
     private const string SfxFolder = "Assets/06.Sounds/UI/SFX";

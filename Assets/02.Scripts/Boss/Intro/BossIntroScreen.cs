@@ -44,6 +44,9 @@ public class BossIntroScreen
 
             if (!isHud || canvas.gameObject == _root) continue;
 
+            // 연출 매니저의 건너뛰기 안내 · 검은 막은 연출 중에도 보여야 한다
+            if (canvas.TryGetComponent(out UI_CinematicSkipPrompt _)) continue;
+
             canvas.enabled = false;
             _hiddenCanvases.Add(canvas);
         }

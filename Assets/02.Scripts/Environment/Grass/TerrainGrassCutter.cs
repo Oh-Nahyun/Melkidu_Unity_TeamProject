@@ -3,18 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 지형에 Paint Trees로 심은 풀을 플레이어 공격으로 베어 낸다.
-// 원본 TerrainData 에셋은 건드리지 않도록 실행할 때 복제본을 만들어 지형과 지형 충돌체에 끼운다.
-// 베인 풀은 칼이 지나가는 순서대로(한쪽 끝 → 반대쪽 끝) 하나씩 지형에서 지워지고,
-// 그 자리에 같은 모양의 풀이 나타나 끝에서부터 들쭉날쭉하게 깎여 나가며 사라진다. 다시 자라지 않는다.
-// 짝이 없는 프로토타입(나무 등)은 베지 않는다.
-// 짝(BurnPair)과 사라지는 풀 프리팹은 Tools/Map/풀 베기 설정 메뉴가 만든다.
 [DisallowMultipleComponent]
 public class TerrainGrassCutter : MonoBehaviour
 {
-    // 칼이 지나가는 방향. 플레이어 코드가 휘두르는 방향을 알려주지 않아 정해진 규칙으로 고른다
+    // 칼이 지나가는 방향
     public enum SweepDirection
     {
-        // 한 번은 오른쪽→왼쪽, 다음은 왼쪽→오른쪽 (연격이 좌우로 번갈아 베는 것에 맞춘다)
+        // 한 번은 오른쪽→왼쪽, 다음은 왼쪽→오른쪽
         Alternate,
         RightToLeft,
         LeftToRight
@@ -72,18 +67,18 @@ public class TerrainGrassCutter : MonoBehaviour
     // 비워 두면 같은 오브젝트나 씬의 활성 지형을 쓴다
     [SerializeField] private Terrain _terrain;
 
-    // 비워 두면 씬에서 찾는다. 연격·강공격·스킬이 판정한 범위를 여기서 받는다
+    // 비워 두면 씬에서 찾는다
     [SerializeField] private PlayerCombat _playerCombat;
 
     [SerializeField] private BurnPair[] _burnPairs;
 
     [Header("베는 범위")]
-    // 공격 판정 범위가 이보다 작아도 최소 이만큼은 벤다 (연격처럼 판정이 좁은 공격도 풀이 시원하게 베이도록)
+    // 공격 판정 범위가 이보다 작아도 최소 이만큼은 벤다
     [SerializeField] private float _cutRadius = 1.8f;
 
     [SerializeField, Range(0f, 360f)] private float _cutAngle = 160f;
 
-    // 플레이어 발 높이와 이만큼 넘게 차이 나는 풀은 베지 않는다 (m). 절벽 위·아래 풀 보호
+    // 플레이어 발 높이와 이만큼 넘게 차이 나는 풀은 베지 않는다 (m)
     [SerializeField] private float _cutHeightRange = 1.5f;
 
     [Header("칼 궤적 순서")]
@@ -99,10 +94,10 @@ public class TerrainGrassCutter : MonoBehaviour
     // 끝에서 뿌리까지 다 사라지는 데 걸리는 시간 (초)
     [SerializeField] private float _burnDuration = 0.9f;
 
-    // 사라지는 진행 곡선 (가로: 시간 비율, 세로: _Burn)
+    // 사라지는 진행 곡선
     [SerializeField] private AnimationCurve _burnCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-    // 동시에 사라지는 풀 수 상한. 넘으면 그 풀은 바로 사라진다
+    // 동시에 사라지는 풀 수 상한
     [SerializeField] private int _maxBurningGrass = 64;
 
     [Header("공간 분할")]
@@ -117,13 +112,13 @@ public class TerrainGrassCutter : MonoBehaviour
     private TreeInstance[] _instances;
     private Vector3[] _worldPositions;
 
-    // 이미 베기로 정해진 풀 (칼이 지나가기를 기다리는 풀 포함)
+    // 이미 베기로 정해진 풀
     private bool[] _isClaimed;
 
-    // 프로토타입 번호 → 짝 번호 (없으면 NotCuttable)
+    // 프로토타입 번호 → 짝 번호
     private int[] _pairOfPrototype;
 
-    // 격자: 칸마다 _cellItems에서 시작 위치. 칸 c의 풀은 _cellItems[_cellStart[c] .. _cellStart[c + 1])
+    // 격자: 칸마다 _cellItems에서 시작 위치
     private int[] _cellStart;
     private int[] _cellItems;
     private int _cellCountX;
@@ -143,7 +138,7 @@ public class TerrainGrassCutter : MonoBehaviour
 
     public int CutCount { get; private set; }
 
-    // 풀을 벴다 (판정 중심, 이번에 벤 수). 소리 등에서 구독한다
+    // 풀을 벴다
     public event Action<Vector3, int> GrassCut;
 
     private void Awake()
@@ -221,8 +216,7 @@ public class TerrainGrassCutter : MonoBehaviour
         CutAlong(groundFrom, groundTo, radius);
     }
 
-    // origin에서 forward 쪽 부채꼴 안의 풀을 벤다. 벤 수를 돌려준다.
-    // 다른 공격(스킬·적 공격 등)에서 범위를 직접 넘겨 부를 수도 있다
+    // origin에서 forward 쪽 부채꼴 안의 풀을 벤다
     public int Cut(Vector3 origin, Vector3 forward, float radius, float angle, float forwardOffset)
     {
         forward.y = 0f;
@@ -231,7 +225,7 @@ public class TerrainGrassCutter : MonoBehaviour
         return CutArea(origin, origin + forward * forwardOffset, forward, radius, angle);
     }
 
-    // from에서 to까지 지나간 길 양옆 radius 안의 풀을 벤다. 벤 수를 돌려준다
+    // from에서 to까지 지나간 길 양옆 radius 안의 풀을 벤다
     public int CutAlong(Vector3 from, Vector3 to, float radius)
     {
         if (_instances == null) return 0;
@@ -313,7 +307,7 @@ public class TerrainGrassCutter : MonoBehaviour
                     float dz = grass.z - center.z;
                     if (dx * dx + dz * dz > radiusSqr) continue;
 
-                    // 오른쪽이 +인 각도. 부채꼴 밖이면 건너뛴다
+                    // 오른쪽이 +인 각도
                     float signedAngle = GetSignedAngle(origin, forward, grass);
                     if (Mathf.Abs(signedAngle) > halfAngle) continue;
 
@@ -402,7 +396,7 @@ public class TerrainGrassCutter : MonoBehaviour
         TreeInstance instance = _instances[pending.Index];
         Vector3 grass = _worldPositions[pending.Index];
 
-        // 지형 풀은 크기를 0으로 만들어 숨긴다 (배열 순서를 지켜 격자 번호가 어긋나지 않게)
+        // 지형 풀은 크기를 0으로 만들어 숨긴다
         _instances[pending.Index].widthScale = 0f;
         _instances[pending.Index].heightScale = 0f;
         _isDirty = true;
@@ -410,7 +404,7 @@ public class TerrainGrassCutter : MonoBehaviour
         TrySpawnBurning(pending.Pair, instance, grass);
     }
 
-    // 상한을 넘었거나 프리팹이 없으면 아무것도 만들지 않는다 (지형에서 지운 풀은 그대로 사라진다)
+    // 상한을 넘었거나 프리팹이 없으면 아무것도 만들지 않는다
     private void TrySpawnBurning(int pair, TreeInstance instance, Vector3 grass)
     {
         if (pair == NotCuttable || _burningGrass.Count >= _maxBurningGrass) return;
@@ -540,7 +534,7 @@ public class TerrainGrassCutter : MonoBehaviour
         return NotCuttable;
     }
 
-    // 벨 수 있는 풀만 격자 칸별로 모은다 (칸별 개수 → 시작 위치 → 채우기)
+    // 벨 수 있는 풀만 격자 칸별로 모은다
     private void BuildGrid()
     {
         Vector3 size = _runtimeData.size;

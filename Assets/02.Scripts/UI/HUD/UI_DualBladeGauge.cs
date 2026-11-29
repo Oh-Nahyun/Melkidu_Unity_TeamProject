@@ -2,8 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 오른쪽 아래 쌍검 게이지.
-// 충전량과 쌍검 남은 시간을 칼날 채움으로 보여 주고, 상태(충전 / 가득 / 쌍검 / 쌍검 끝무렵)는 Animator에 넘긴다.
-// 빛남·번쩍임·깜빡임은 애니메이션 클립이 담당한다.
 public class UI_DualBladeGauge : MonoBehaviour
 {
     private static readonly int IsFullHash = Animator.StringToHash("IsFull");
@@ -29,7 +27,7 @@ public class UI_DualBladeGauge : MonoBehaviour
 
     public bool IsDual => _isDual;
 
-    // 한손검 충전량(0~1). 1이 되면 Tab 키캡이 빛난다.
+    // 한손검 충전량(0~1)
     public void SetCharge(float normalized)
     {
         float value = Mathf.Clamp01(normalized);
@@ -66,7 +64,7 @@ public class UI_DualBladeGauge : MonoBehaviour
             _animator.SetBool(IsLowHash, _isDual && value < _lowThreshold);
     }
 
-    // 쌍검이 끝나 한손검으로 돌아간다. 충전은 처음부터 다시 시작한다.
+    // 쌍검이 끝나 한손검으로 돌아간다
     public void ExitDual()
     {
         _isDual = false;

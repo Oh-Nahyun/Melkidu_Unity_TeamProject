@@ -4,17 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 엔딩(게임 클리어) 화면. Show()를 부르면 아래 순서로 나타난다.
-// 화면 분위기는 보스를 처치할 때 나오는 스테이지 클리어 연출(StageClearSequence)을 그대로 쓰고, 여기서는 문구만 올린다.
-// 1. 그을린 띠와 제목 "DAWN BREAKS", 선·마름모, 마무리 문장이 화면 가운데부터 불길이 번지듯 드러난다
-// 2. 이어서 플레이 기록(그을린 띠 · 클리어 시간 · 패링 · 그로기 · 사망)이 같은 방식으로 드러난다
-//    드러나는 모양과 그을린 띠의 불씨 깜빡임은 HUD/Ending Reveal 셰이더가 그리고, 여기서는 묶음마다 진행 값(_Reveal)만 움직인다
-//    실행 중 묶음마다 머티리얼을 복제해 쓰므로 원본 머티리얼 에셋은 바뀌지 않는다
-// 3. 잠시 뒤 "PRESS ANY KEY TO RETURN TO TITLE"이 깜빡이고, 아무 키(또는 마우스 버튼)를 누르면
-// 4. 사망 화면과 같은 불길이 오른쪽 위부터 왼쪽 아래까지 화면을 태운다(HUD/Death Screen 셰이더, 타기 전에는 투명)
-// 5. 다 타면 잠시 두었다가 ReturnRequested를 알린다. 무엇을 할지(타이틀 씬 불러오기)는 받는 쪽(EndingFlow)이 정한다
-// 사망 화면과 같은 방식이라 커서 잠금은 건드리지 않는다.
-// 클리어 연출로 시간이 느려져 있어도 같은 빠르기로 흐르도록 실제 시간을 쓴다.
+// 엔딩(게임 클리어) 화면
 [RequireComponent(typeof(Canvas), typeof(CanvasGroup))]
 public class UI_EndingScreen : MonoBehaviour
 {
@@ -24,7 +14,7 @@ public class UI_EndingScreen : MonoBehaviour
     private static readonly int RevealId = Shader.PropertyToID("_Reveal");
     private static readonly int BurnId = Shader.PropertyToID("_Burn");
 
-    // 제목 묶음(그을린 띠 · 제목 · 선 · 마무리 문장)
+    // 제목 묶음
     [SerializeField]
     private Transform _header;
 
@@ -32,7 +22,7 @@ public class UI_EndingScreen : MonoBehaviour
     [SerializeField]
     private float _headerRevealDuration = 2.5f;
 
-    // 플레이 기록 묶음(그을린 띠 · 숫자 · 이름 · 세로선)
+    // 플레이 기록 묶음
     [SerializeField]
     private Transform _stats;
 
@@ -233,7 +223,7 @@ public class UI_EndingScreen : MonoBehaviour
         return hours > 0 ? $"{hours}:{minutes:00}:{remain:00}" : $"{minutes:00}:{remain:00}";
     }
 
-    // 묶음 안의 Graphic 중 드러나는 셰이더를 쓰는 것만 머티리얼을 복제해 바꿔 끼운다. 같은 원본은 복제본 하나를 함께 쓴다
+    // 묶음 안의 Graphic 중 드러나는 셰이더를 쓰는 것만 머티리얼을 복제해 바꿔 끼운다
     private static void CreateMaterialInstances(Transform root, List<Material> instances)
     {
         if (root == null)

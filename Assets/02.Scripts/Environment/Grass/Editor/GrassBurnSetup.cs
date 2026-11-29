@@ -5,12 +5,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // 지형 풀 베기(칼 궤적 순서 + 끝에서부터 깎여 사라지기)를 한 번에 설정한다.
-// 1. 지형의 Paint Trees 프로토타입 중 풀(낮은 것)만 골라, 같은 메시에 Grass Burn 머티리얼을 쓴 사라지는 풀 프리팹을 새로 만든다.
-//    원본 프리팹·메시·머티리얼은 읽기만 하고 바꾸지 않는다 (메시는 참조만, 머티리얼은 텍스처만 복사).
-// 2. 열린 씬에 TerrainGrassCutter를 두고 지형·짝을 연결한다. 불씨 파티클은 쓰지 않는다.
-// 지형 에셋(TerrainData)은 바꾸지 않는다.
-// 이전 방식(그루터기·윗동·불씨 파티클)으로 만들었던 에셋이 남아 있으면 지운다.
-// 다시 실행하면 같은 경로의 에셋을 덮어쓴다 (프리팹·머티리얼 GUID 유지).
 public static class GrassBurnSetup
 {
     private const string PrefabFolder = "Assets/03.Prefabs/Environment/GrassBurn";
@@ -22,7 +16,7 @@ public static class GrassBurnSetup
     private const string BaseMapProperty = "_BaseMap";
     private const string CutoffProperty = "_Cutoff";
 
-    // 이전 방식(그루터기·윗동·불씨 파티클)에서 만든 에셋. 남아 있으면 지운다
+    // 이전 방식(그루터기·윗동·불씨 파티클)에서 만든 에셋
     private static readonly string[] ObsoletePaths =
     {
         "Assets/03.Prefabs/Environment/GrassStub",
@@ -193,7 +187,7 @@ public static class GrassBurnSetup
         return prefab;
     }
 
-    // 가장 가까운 LOD 단계의 메시. LODGroup이 없으면 첫 메시
+    // 가장 가까운 LOD 단계의 메시
     private static MeshFilter FindLod0Filter(GameObject source)
     {
         LODGroup group = source.GetComponent<LODGroup>();
@@ -217,7 +211,7 @@ public static class GrassBurnSetup
         return null;
     }
 
-    // 원본 머티리얼마다 Grass Burn 머티리얼을 하나씩 만든다. 텍스처·타일링·알파 컷만 옮긴다
+    // 원본 머티리얼마다 Grass Burn 머티리얼을 하나씩 만든다
     private static Material GetBurnMaterial(Material source, Dictionary<Material, Material> burnMaterials)
     {
         if (source == null) return null;

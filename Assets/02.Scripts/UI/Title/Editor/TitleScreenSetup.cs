@@ -8,15 +8,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 타이틀 화면 프리팹(HUD_Title)과 테스트 씬(Test_Title)을 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 타이틀 화면 생성
-// - 그림: 04.Images/UI/Title의 배경 2장(푸른 밤·붉은 밤)과 노이즈 2장의 가져오기 설정을 맞추고, 금빛 선·마름모를 코드로 그린다
-// - 머티리얼: 09.Materials/UI/Title/Title_Background (HUD/Title Background 셰이더), Title_Burn (START 때 화면을 태우는 덮개, ScreenTransitionSetup.CreateBurnMaterial)
-// - 프리팹: 오른쪽 정렬 제목 "MELKIDU" + 금빛 선 + 메뉴(START · SETTINGS · QUIT). 글꼴: 08.Fonts/LiberationSerif (SIL OFL)
-//   제목·선·메뉴는 Content 묶음에 넣고, 시작 연출(UI_TitleIntro)이 배경이 식어 푸른 밤이 드러난 뒤에 보이게 한다
-//   SETTINGS를 고르면 여는 설정 화면(Settings)과 START 때 묻는 이어서 하기 창(ContinuePrompt)은 MenuScreenSetup으로 만든다
-//   다시 실행하면 덮어쓴다(GUID 유지)
-// - 씬: 01.Scenes/Test/SJY/Test_Title (카메라 · EventSystem · 프리팹). 이미 있으면 덮어쓰지 않고 연다
-// 게임 빌드에는 포함되지 않는다.
 public static class TitleScreenSetup
 {
     private const string ImageFolder = "Assets/04.Images/UI/Title";
@@ -54,7 +45,7 @@ public static class TitleScreenSetup
     private const float DiamondGlowAlpha = 0.45f;
     private const float DiamondEdgeSoftness = 0.02f;
 
-    // 배치 (1080p 기준). x는 화면 오른쪽 끝 기준, y는 화면 가운데 기준
+    // 배치 (1080p 기준)
     private const float ReferenceWidth = 1920f;
     private const float ReferenceHeight = 1080f;
     private const float MatchWidthOrHeight = 0.5f;
@@ -103,8 +94,6 @@ public static class TitleScreenSetup
         Debug.Log("[TitleScreenSetup] 타이틀 화면 프리팹과 테스트 씬을 만들었습니다.");
     }
 
-    // ---------------- 그림 ----------------
-
     private static bool ConfigureImages()
     {
         bool ok = ConfigureTexture(NightTexturePath, true, TextureWrapMode.Clamp);
@@ -133,7 +122,7 @@ public static class TitleScreenSetup
         return true;
     }
 
-    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다. 색은 Image 색으로 입힌다
+    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다
     private static Sprite CreateSprite(string path, int width, int height, System.Func<float, float, float> alphaAt)
     {
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -221,8 +210,6 @@ public static class TitleScreenSetup
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    // ---------------- 프리팹 ----------------
-
     private static GameObject BuildPrefab(Material material, Material burnMaterial, Sprite lineSprite, Sprite diamondSprite)
     {
         RectTransform root = CreateRect("HUD_Title", null);
@@ -242,7 +229,7 @@ public static class TitleScreenSetup
         backgroundImage.raycastTarget = false;
         UI_TitleBackground titleBackground = background.gameObject.AddComponent<UI_TitleBackground>();
 
-        // 제목·선·메뉴 묶음. 시작 연출이 끝난 뒤 나타난다
+        // 제목·선·메뉴 묶음
         RectTransform content = CreateRect("Content", root);
         Stretch(content);
         CanvasGroup contentGroup = content.gameObject.AddComponent<CanvasGroup>();
@@ -271,13 +258,13 @@ public static class TitleScreenSetup
 
         serializedMenu.ApplyModifiedPropertiesWithoutUndo();
 
-        // SETTINGS를 고르면 여는 설정 화면(MenuScreenSetup). 처음에는 꺼 두고, 열려 있는 동안 제목 · 메뉴 묶음을 가린다
+        // SETTINGS를 고르면 여는 설정 화면
         UI_SettingsPanel settings = MenuScreenSetup.BuildSettings(root, contentGroup);
 
-        // START를 골랐을 때 저장이 있으면 여는 이어서 하기 창(MenuScreenSetup). 처음에는 꺼 둔다
+        // START를 골랐을 때 저장이 있으면 여는 이어서 하기 창
         UI_ContinuePrompt continuePrompt = MenuScreenSetup.BuildContinuePrompt(root, contentGroup);
 
-        // START를 고르면 화면을 태우는 덮개. 모든 글자 위에 그리도록 맨 마지막에 만든다
+        // START를 고르면 화면을 태우는 덮개
         RectTransform burnRect = CreateRect("ScreenBurn", root);
         Stretch(burnRect);
         RawImage burnImage = burnRect.gameObject.AddComponent<RawImage>();
@@ -302,7 +289,7 @@ public static class TitleScreenSetup
         return prefab;
     }
 
-    // 메뉴 한 줄: 글자(오른쪽 정렬) + 선택 표시(글자 왼쪽 금빛 선, 오른쪽 마름모)
+    // 메뉴 한 줄: 글자(오른쪽 정렬) + 선택 표시
     private static UI_TitleMenuItem BuildMenuItem(RectTransform parent, int index, Font font, Sprite lineSprite, Sprite diamondSprite)
     {
         string text = MenuLabels[index];
@@ -328,7 +315,7 @@ public static class TitleScreenSetup
         diamond.anchoredPosition = new Vector2(DiamondOffsetX, 0f);
         AddImage(diamond, diamondSprite, GoldColor);
 
-        // 처음에는 맨 위 항목만 선택된 모습으로 둔다. 실행하면 UI_TitleMenu가 다시 정한다
+        // 처음에는 맨 위 항목만 선택된 모습으로 둔다
         marker.gameObject.SetActive(index == 0);
         label.color = index == 0 ? SelectedColor : NormalColor;
 
@@ -436,9 +423,7 @@ public static class TitleScreenSetup
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // ---------------- 테스트 씬 ----------------
-
-    // 테스트 씬이 없으면 만들고, 있으면 연다. 지금 열린 씬에 저장하지 않은 변경이 있으면 먼저 물어본다
+    // 테스트 씬이 없으면 만들고, 있으면 연다
     private static void OpenTestScene(GameObject prefab)
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())

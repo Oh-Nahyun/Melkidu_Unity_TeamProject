@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 스테이지 클리어 때 HUD가 잠깐 잿빛으로 식는 연출. 값은 Timeline(TL_StageClear)이 움직인다.
-// 잿빛: HUD 셰이더 3종이 읽는 전역값 _HudDesaturate. 투명도: HUD 캔버스의 CanvasGroup 알파(지금 연출은 1로 유지).
-// 웨이브 표시: 클리어·보스 등장 때 StageClearSequence가 BurnOutWave()를 불러 불태워 없앤다.
+// 스테이지 클리어 때 HUD가 잠깐 잿빛으로 식는 연출
 public class UI_HudCalm : MonoBehaviour
 {
     private static readonly int HudDesaturateId = Shader.PropertyToID("_HudDesaturate");

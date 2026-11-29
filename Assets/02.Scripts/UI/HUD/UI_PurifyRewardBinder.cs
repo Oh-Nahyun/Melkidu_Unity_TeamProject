@@ -1,7 +1,6 @@
 using UnityEngine;
 
 // 구역 정화 보상(PurifyReward)을 정화 보상 화면에 연결한다.
-// 보상을 주면 그 구역의 스토리 한 줄과 함께 화면을 띄운다. 체력 회복은 글로 띄우지 않는다(체력 바로 보인다).
 public class UI_PurifyRewardBinder : MonoBehaviour
 {
     // 보상을 주는 쪽

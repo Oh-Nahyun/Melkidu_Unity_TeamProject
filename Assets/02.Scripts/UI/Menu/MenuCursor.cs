@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 마우스 커서 모양(금빛 창촉). 평소에는 '기본', 메뉴 칸 위에서는 '메뉴 위' 모양을 쓴다.
-// 그림은 Assets/Resources/Cursor 폴더에서 처음 쓸 때 한 번 읽는다. 그림이 없으면 운영체제 기본 커서를 쓴다.
-// 게임 중에는 PlayerCamera가 커서를 숨기므로 타이틀 · 일시정지 · 설정 화면에서만 보인다.
+// 마우스 커서 모양(금빛 창촉)
 public static class MenuCursor
 {
     private const string NormalPath = "Cursor/Cursor_Normal";
@@ -15,7 +13,7 @@ public static class MenuCursor
     private static Texture2D _hover;
     private static bool _isLoaded;
 
-    // 지금 커서가 올라와 있는 메뉴 칸. 없으면 '기본' 모양
+    // 지금 커서가 올라와 있는 메뉴 칸
     private static Object _hoverOwner;
 
     // 게임을 켜자마자 '기본' 모양으로 바꾼다
@@ -33,7 +31,7 @@ public static class MenuCursor
         Apply();
     }
 
-    // 메뉴 칸에서 마우스가 나가거나 칸이 꺼졌을 때. 다른 칸이 이미 차지했으면 그대로 둔다
+    // 메뉴 칸에서 마우스가 나가거나 칸이 꺼졌을 때
     public static void Exit(Object owner)
     {
         if (_hoverOwner != owner)
