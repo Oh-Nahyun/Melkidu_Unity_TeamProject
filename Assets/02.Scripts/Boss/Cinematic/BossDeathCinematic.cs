@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -228,6 +229,34 @@ public class BossDeathCinematic : MonoBehaviour
     [SerializeField, Min(1f)] private float _guideDepartDistance = 25f;
 
     [SerializeField, Range(0f, 1f)] private float _guideFadeOutRatio = 0.25f;
+
+    // 정해 둔 시점(기준 순간부터 Delay 초)에 내는 연출 효과음 하나
+    [Serializable]
+    private struct TimedSound
+    {
+        public SoundCue Cue;
+        public float Delay;
+
+        public TimedSound(SoundCue cue, float delay)
+        {
+            Cue = cue;
+            Delay = delay;
+        }
+    }
+
+    [Header("연출 효과음 (2D 소리, 비워두면 없음) : 처형 동작이 시작된 뒤 몇 초에 낼지 (2컷)")]
+    [SerializeField] private TimedSound[] _executionSounds;
+
+    [Header("연출 효과음 : 3컷(영혼 · 길잡이), 4컷(달) 이 시작된 뒤 몇 초에 낼지")]
+    [SerializeField] private TimedSound[] _soulShotSounds;
+
+    [SerializeField] private TimedSound[] _moonShotSounds;
+
+    [Header("건너뛸 때 남은 연출 효과음을 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _skipSoundFadeTime = 0.3f;
+
+    // 지금 연출에서 낸 효과음. 건너뛰면 줄여 끈다
+    private readonly List<SoundHandle> _cinematicSounds = new List<SoundHandle>();
 
     [Header("끝 : 암전 뒤 플레이어 화면으로 돌아간다 (어두워짐 → 머묾 → 밝아짐, 초)")]
     [SerializeField, Min(0.01f)] private float _endFadeOutDuration = 0.75f;
@@ -603,10 +632,13 @@ public class BossDeathCinematic : MonoBehaviour
 
         yield return new WaitForSeconds(_blackHoldDuration);
         StartCoroutine(Fade(1f, 0f, _fadeInDuration));
+        _cinematicSounds.Clear();
 
         yield return RunShot();
         yield return ExecutionShot();
+        StartTimedSounds(_soulShotSounds);
         yield return SoulShot();
+        StartTimedSounds(_moonShotSounds);
         yield return MoonShot();
 
         // 암전 동안 진짜 플레이어를 대역 자리로 옮겨 돌려준다
@@ -874,6 +906,7 @@ public class BossDeathCinematic : MonoBehaviour
         }
 
         StartExecution(executionPoint);
+        StartTimedSounds(_executionSounds);
 
         float executionStart = _shotElapsed;
         bool hasImpacted = false;
@@ -895,6 +928,63 @@ public class BossDeathCinematic : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // 기준 순간(처형 시작, 컷 시작)에 부른다. 효과음을 정해 둔 시간마다 낸다
+    private void StartTimedSounds(TimedSound[] sounds)
+    {
+        if (sounds == null || sounds.Length == 0) return;
+
+        StartCoroutine(PlayTimedSounds(sounds));
+    }
+
+    private IEnumerator PlayTimedSounds(TimedSound[] sounds)
+    {
+        float lastDelay = 0f;
+
+        foreach (TimedSound sound in sounds)
+        {
+            lastDelay = Mathf.Max(lastDelay, sound.Delay);
+        }
+
+        float previous = float.NegativeInfinity;
+        float elapsed = 0f;
+
+        while (true)
+        {
+            // 지난 프레임 뒤부터 지금까지 시간이 된 소리를 낸다 (순서와 상관없이 한 번씩)
+            foreach (TimedSound sound in sounds)
+            {
+                if (sound.Delay > previous && sound.Delay <= elapsed)
+                    PlayCinematicSound(sound.Cue);
+            }
+
+            if (elapsed >= lastDelay) yield break;
+
+            previous = elapsed;
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+    }
+
+    // 연출 효과음은 연출 카메라가 보는 장면에 맞춘 2D 소리라 자리와 상관없이 같은 크기로 들린다 (큐의 Spatial Blend 0)
+    private void PlayCinematicSound(SoundCue cue)
+    {
+        SoundHandle handle = BossSound.Play(cue, transform.position);
+
+        if (handle.IsPlaying)
+            _cinematicSounds.Add(handle);
+    }
+
+    // 건너뛰면 남은 연출 효과음을 줄여 끈다
+    private void FadeOutCinematicSounds()
+    {
+        foreach (SoundHandle handle in _cinematicSounds)
+        {
+            handle.Stop(_skipSoundFadeTime);
+        }
+
+        _cinematicSounds.Clear();
     }
 
     // 칼을 뽑는 순간 엎드린 보스의 심장 (등 쪽 왼쪽 가슴)에서 피가 위로 뿜어져 나온다
@@ -1834,6 +1924,7 @@ public class BossDeathCinematic : MonoBehaviour
         StopAllCoroutines();
         _routine = null;
         _bossDissolveRoutine = null;
+        FadeOutCinematicSounds();
 
         RestoreGameplay();
         BurnAwayBossNow();
