@@ -3,9 +3,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // 지금 열린 씬(테스트 씬)에 보스 첫 등장 연출 리그(보스 담당의 BossIntroRig 프리팹)를 놓는 에디터 전용 도구.
-// 메뉴: Tools/Stage/보스 등장 연출 배치
-// 위치는 보스 담당 테스트 씬(BossInGameTestScene)과 같은 교회 앞 자리다. 이미 씬에 있으면 새로 놓지 않고 그것을 고른다.
-// 리그 프리팹은 고치지 않는다. Stage_Melkidu로 복사할 때도 그대로 따라간다.
 public static class BossIntroPlacer
 {
     private const string RigPrefabPath = "Assets/03.Prefabs/Boss/BossIntroRig.prefab";

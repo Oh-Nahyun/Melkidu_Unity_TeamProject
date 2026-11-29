@@ -1,15 +1,6 @@
 using UnityEngine;
 
-// 잡몹 머리 위 체력바 (월드 공간 캔버스). 이름 · 칭호 없이 체력과 누적 데미지만 보여 준다.
-// - 몬스터 프리팹 루트의 자식으로 둔다(Tools/HUD/잡몹 체력바 생성 · 연결).
-//   높이(_localHeight)는 몬스터 루트 기준이라 크기 종류(NormalMonsterSizeVariant)에 따라 함께 올라가고,
-//   바 크기는 몬스터 크기와 상관없이 늘 같게 맞춘다(_worldScale: 캔버스 1px = 몇 m)
-// - 항상 플레이어 카메라를 바라본다 (카메라와 같은 방향으로 세워 화면에 똑바로 보인다)
-// - 체력은 NormalMonster.Health를 매 프레임 읽는다(잡몹 코드에 이벤트를 더하지 않는다).
-//   줄면 바가 줄고 깎인 만큼 잠깐 남았다가 빠지는 잔상(UI_ResourceBar, 지연 감소)과 누적 데미지(UI_DamageCounter)를 갱신한다.
-//   늘면(풀에서 다시 나와 체력이 다시 찬 경우) 바로 가득 채우고 누적을 지운다
-// - 처음에는 보이지 않다가 처음 맞아 체력이 줄면 나타난다(페이드). 그 뒤로는 죽을 때까지 보인다.
-//   소환 중 · 죽은 뒤 · 연출 중에는 숨긴다. 풀에서 다시 나오면 다시 숨긴 상태로 시작한다
+// 잡몹 머리 위 체력바 (월드 공간 캔버스)
 [DisallowMultipleComponent]
 public class UI_EnemyHealthBar : MonoBehaviour
 {
@@ -40,7 +31,7 @@ public class UI_EnemyHealthBar : MonoBehaviour
     private float _lastHealth;
     private float _alpha;
 
-    // 이번 생애에 한 번이라도 맞았는지. 맞기 전에는 바를 숨긴다
+    // 이번 생애에 한 번이라도 맞았는지
     private bool _hasBeenHit;
 
     private void Awake()
@@ -112,7 +103,7 @@ public class UI_EnemyHealthBar : MonoBehaviour
             transform.rotation = _camera.transform.rotation;
     }
 
-    // 체력을 가득 찬 상태로 다시 맞추고 누적을 지운다. 다시 맞을 때까지 숨긴다 (풀에서 다시 나왔을 때)
+    // 체력을 가득 찬 상태로 다시 맞추고 누적을 지운다
     private void ResetBar()
     {
         _hasBeenHit = false;

@@ -10,18 +10,6 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 // 일시정지 메뉴와 타이틀 설정 화면을 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 일시정지 · 설정 화면 생성
-// - 그림: 04.Images/UI/Menu에 띠 · 금빛 선 · 빛 띠 · 마름모 · 키캡 · 테두리 · 화살표 · 원 · 마우스 그림을 코드로 그린다 (흰색 + 투명도, 색은 Image 색)
-// - 일시정지: 03.Prefabs/UI/Menu/HUD_PauseMenu (가운데 띠 메뉴 · 조작법 · 설정 · 종료 확인 · 계속하기 카운트다운).
-//   지금 열린 씬이 게임 씬이면(타이틀이 아니면) 프리팹을 두고, 엔딩 화면을 "열지 않을 화면"으로 연결한다. EventSystem이 없으면 만든다.
-//   이어하기 저장 · 불러오기(StageProgress)도 씬에 없으면 만든다
-// - 일시정지 메뉴에는 마지막 저장 지점 줄, 타이틀로 확인 창, 종료 확인 창의 이어하기 안내가 들어간다 (내용은 실행 중에 채운다)
-// - 타이틀: HUD_Title 프리팹 안에 Settings(가운데 띠, 마스터 · BGM · 효과음 0 ~ 10단계)와
-//   ContinuePrompt(이어서 하시겠습니까? · 처음부터 다시 할까요?)를 만들어 넣고 TitleFlow에 연결한다.
-//   타이틀 화면 생성(TitleScreenSetup)도 같은 함수(BuildSettings · BuildContinuePrompt)로 만든다
-// - 글꼴: 한글은 08.Fonts/NanumMyeongjo (나눔명조), 영문 · 숫자는 08.Fonts/LiberationSerif (모두 SIL OFL)
-// - 글자는 UI_LetterSpacing으로 자간을 주고, 가운데 맞춤 글자는 그려지는 글자 모양 기준으로 가로 · 세로 가운데에 맞춘다
-// 다시 실행하면 그림 · 프리팹을 덮어쓴다(GUID 유지). 게임 빌드에는 포함되지 않는다.
 public static class MenuScreenSetup
 {
     private const string SpriteFolder = "Assets/04.Images/UI/Menu";
@@ -43,8 +31,7 @@ public static class MenuScreenSetup
     private const float MatchWidthOrHeight = 0.5f;
     private const int PauseSortingOrder = 30;
 
-    // 일시정지 메뉴 (1080p 기준 px, 화면 가운데가 0)
-    // 띠는 위아래 끝 18%가 흐려지므로, 머리글(PAUSED)부터 마지막 칸(게임 종료)까지 진한 부분에 들도록 넉넉히 잡는다
+    // 일시정지 메뉴
     private const float MenuBandHeight = 760f;
     private const float MenuLineWidth = 1400f;
     private const float MenuItemWidth = 520f;
@@ -70,7 +57,7 @@ public static class MenuScreenSetup
     private const float KeyCapPadding = 24f;
     private const float PartGap = 10f;
 
-    // 확인 창 (타이틀로 · 게임 종료 · 이어서 하기 · 처음부터)
+    // 확인 창
     private const float ConfirmBandHeight = 400f;
     private const float PromptBandHeight = 420f;
     private const float ConfirmLineWidth = 1080f;
@@ -135,7 +122,7 @@ public static class MenuScreenSetup
 
     private static readonly string[] PauseLabels = { "계속하기", "조작법", "설정", "타이틀로", "게임 종료" };
 
-    // 조작법 줄: 이름과 내용. 내용 조각은 [키] · {L} 마우스 왼쪽 · {R} 마우스 오른쪽 · {M} 마우스 이동 · 나머지는 글
+    // 조작법 줄: 이름과 내용
     private static readonly string[][] BasicControls =
     {
         new[] { "이동", "[W]", "[A]", "[S]", "[D]" },
@@ -181,7 +168,7 @@ public static class MenuScreenSetup
         public Font Latin;
     }
 
-    // 확인 창 하나 (가운데 띠 · 분류 · 제목 · 설명 · 버튼 두 개)
+    // 확인 창 하나
     private class ConfirmPanel
     {
         public RectTransform Panel;
@@ -204,19 +191,17 @@ public static class MenuScreenSetup
         Debug.Log($"[MenuScreenSetup] 일시정지 메뉴 프리팹을 만들었습니다. {titleText}. {sceneText}.", pausePrefab);
     }
 
-    // 타이틀 화면 생성(TitleScreenSetup)에서도 쓴다. parent(타이틀 캔버스) 아래에 꺼 둔 설정 화면을 만든다
+    // 타이틀 화면 생성(TitleScreenSetup)에서도 쓴다
     public static UI_SettingsPanel BuildSettings(Transform parent, CanvasGroup hideWhileOpen)
     {
         return BuildSettings(parent, hideWhileOpen, CreateAssets());
     }
 
-    // 타이틀 화면 생성(TitleScreenSetup)에서도 쓴다. parent(타이틀 캔버스) 아래에 꺼 둔 이어서 하기 창을 만든다
+    // 타이틀 화면 생성(TitleScreenSetup)에서도 쓴다
     public static UI_ContinuePrompt BuildContinuePrompt(Transform parent, CanvasGroup hideWhileOpen)
     {
         return BuildContinuePrompt(parent, hideWhileOpen, CreateAssets());
     }
-
-    // ---------------- 그림 · 글꼴 ----------------
 
     private static MenuAssets CreateAssets()
     {
@@ -338,7 +323,7 @@ public static class MenuScreenSetup
         return outer - inner;
     }
 
-    // 키캡: 둥근 사각형. 테두리는 진하고 안쪽은 옅다 (9분할)
+    // 키캡: 둥근 사각형
     private static float KeyCapAlphaAt(float u, float v)
     {
         const float size = 64f;
@@ -372,7 +357,7 @@ public static class MenuScreenSetup
         return cx > 0f && cy > 0f ? radius - Mathf.Sqrt(cx * cx + cy * cy) : Mathf.Min(x, y);
     }
 
-    // 오른쪽을 가리키는 화살표 (›). 왼쪽 화살표는 좌우를 뒤집어 쓴다
+    // 오른쪽을 가리키는 화살표 (›)
     private static float ChevronAlphaAt(float u, float v)
     {
         var point = new Vector2(u * 32f, v * 48f);
@@ -410,7 +395,7 @@ public static class MenuScreenSetup
         return 1f - Mathf.SmoothStep(0f, 1f, distance);
     }
 
-    // 마우스 그림: 몸통 테두리 + 버튼 경계선. button이 -1이면 왼쪽, 1이면 오른쪽 버튼을 채운다
+    // 마우스 그림: 몸통 테두리 + 버튼 경계선
     private static float MouseAlphaAt(float u, float v, int button)
     {
         const float width = 48f;
@@ -459,8 +444,6 @@ public static class MenuScreenSetup
         Debug.LogWarning($"[MenuScreenSetup] {path} 글꼴이 없어 기본 글꼴을 씁니다.");
         return Resources.GetBuiltinResource<Font>(LegacyFontName);
     }
-
-    // ---------------- 일시정지 프리팹 ----------------
 
     private static GameObject BuildPausePrefab(MenuAssets assets)
     {
@@ -520,11 +503,11 @@ public static class MenuScreenSetup
         serialized.FindProperty("_controlsPanel").objectReferenceValue = controlsPanel.gameObject;
         serialized.FindProperty("_controlsBack").objectReferenceValue = controlsBack;
 
-        // 설정 (타이틀과 같은 화면. 메뉴는 UI_PauseMenu가 꺼 두므로 가릴 화면은 없다)
+        // 설정
         UI_SettingsPanel settings = BuildSettings(root, null, assets);
         serialized.FindProperty("_settings").objectReferenceValue = settings;
 
-        // 타이틀로 확인 (설명은 실행 중에 저장 상태에 맞춰 채운다)
+        // 타이틀로 확인
         ConfirmPanel titlePanel = BuildConfirmPanel(root, assets, "TitleConfirm", "RETURN TO TITLE", "타이틀로 돌아갈까요?",
             "아직 저장된 진행이 없어 다음에는 처음부터 시작합니다.", "계속하기", "타이틀로", false, false, ConfirmBandHeight, ConfirmButtonWidth);
         serialized.FindProperty("_titlePanel").objectReferenceValue = titlePanel.Panel.gameObject;
@@ -547,7 +530,7 @@ public static class MenuScreenSetup
         serialized.FindProperty("_countdown").objectReferenceValue = countdown;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // 처음에는 모두 꺼 둔다 (실행하면 UI_PauseMenu가 ESC에 맞춰 켠다)
+        // 처음에는 모두 꺼 둔다
         menuPanel.gameObject.SetActive(false);
         controlsPanel.gameObject.SetActive(false);
         titlePanel.Panel.gameObject.SetActive(false);
@@ -608,7 +591,7 @@ public static class MenuScreenSetup
         AddOrnament(parent, assets, ornamentY, 0f, accent);
     }
 
-    // 가운데 마름모와 양옆으로 흐려지는 선. gapHalf만큼 가운데를 비운다(가운데에 글자를 둘 때)
+    // 가운데 마름모와 양옆으로 흐려지는 선
     private static void AddOrnament(Transform parent, MenuAssets assets, float y, float gapHalf, Color color)
     {
         const float lineLength = 120f;
@@ -630,7 +613,7 @@ public static class MenuScreenSetup
         AddImage(diamond, assets.Diamond, color);
     }
 
-    // 일시정지 메뉴 한 칸: 가운데 맞춘 글자 + 선택 표시(빛 띠 · 글자 양옆 마름모)
+    // 일시정지 메뉴 한 칸: 가운데 맞춘 글자 + 선택 표시
     private static UI_MenuItem BuildPauseItem(Transform parent, MenuAssets assets, string text, float y, bool isDanger)
     {
         const float spacing = 6f;
@@ -666,7 +649,7 @@ public static class MenuScreenSetup
         return AddMenuItem(itemRect, label, marker, normal, selected);
     }
 
-    // 확인 창 버튼: 늘 보이는 흐린 테두리 + 선택 표시(밝은 테두리 · 안쪽 빛 · 마름모)
+    // 확인 창 버튼: 늘 보이는 흐린 테두리 + 선택 표시
     private static UI_MenuItem BuildConfirmButton(Transform parent, MenuAssets assets, string text, float x, float width, bool isDanger)
     {
         const float spacing = 6f;
@@ -703,7 +686,6 @@ public static class MenuScreenSetup
     }
 
     // 확인 창: 가운데 띠(위험하면 붉은 선) · 영문 분류 · 제목 · 설명(두 줄까지, 리치 텍스트) · [취소 쪽] [확인 쪽] 버튼.
-    // 처음 선택은 왼쪽(취소 쪽) 버튼이다. isDangerConfirm이면 오른쪽 버튼을 붉게 둔다
     private static ConfirmPanel BuildConfirmPanel(Transform parent, MenuAssets assets, string name, string category, string title,
         string body, string cancelLabel, string confirmLabel, bool isDangerPanel, bool isDangerConfirm, float bandHeight, float buttonWidth)
     {
@@ -752,7 +734,7 @@ public static class MenuScreenSetup
         serialized.FindProperty("_selectedColor").colorValue = selected;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // 처음 모습은 선택 안 됨. 실행하면 UI_MenuList가 다시 정한다
+        // 처음 모습은 선택 안 됨
         marker.gameObject.SetActive(false);
         label.color = normal;
         return item;
@@ -823,7 +805,7 @@ public static class MenuScreenSetup
         return x + width;
     }
 
-    // 화면 아래 가운데 안내: 키캡 + 글. 묶음 전체를 가운데에 맞춘다
+    // 화면 아래 가운데 안내: 키캡 + 글
     private static RectTransform AddHint(Transform parent, MenuAssets assets, float y, string key, string text)
     {
         const float gap = 14f;
@@ -905,8 +887,6 @@ public static class MenuScreenSetup
         SetArray(countdown, "_steps", stepTexts);
         return countdown;
     }
-
-    // ---------------- 설정 화면 ----------------
 
     private static UI_SettingsPanel BuildSettings(Transform parent, CanvasGroup hideWhileOpen, MenuAssets assets)
     {
@@ -1095,9 +1075,7 @@ public static class MenuScreenSetup
             Object.DestroyImmediate(child.gameObject);
     }
 
-    // ---------------- 씬 ----------------
-
-    // 열린 씬이 게임 씬이면(타이틀 화면이 없으면) 일시정지 메뉴를 둔다. 이미 있으면 그것을 쓴다
+    // 열린 씬이 게임 씬이면(타이틀 화면이 없으면) 일시정지 메뉴를 둔다
     private static bool PlacePauseMenuInScene(GameObject prefab)
     {
         if (Object.FindAnyObjectByType<TitleFlow>(FindObjectsInactive.Include) != null)
@@ -1126,7 +1104,7 @@ public static class MenuScreenSetup
         return true;
     }
 
-    // 이어하기 저장 · 불러오기. 연결 칸은 실행할 때 씬에서 찾는다
+    // 이어하기 저장 · 불러오기
     private static void EnsureStageProgress()
     {
         if (Object.FindAnyObjectByType<StageProgress>(FindObjectsInactive.Include) != null)
@@ -1149,9 +1127,7 @@ public static class MenuScreenSetup
         Undo.RegisterCreatedObjectUndo(eventSystem, "Pause Menu Setup");
     }
 
-    // ---------------- 공통 ----------------
-
-    // 글자를 만든다. center면 그려지는 글자 모양 기준으로 가로 · 세로 가운데에 맞춘다
+    // 글자를 만든다
     private static Text CreateText(Transform parent, string name, string text, Font font, int size, Color color,
         TextAnchor alignment, float spacing, bool center)
     {
@@ -1191,7 +1167,7 @@ public static class MenuScreenSetup
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 자간까지 더한 글자 폭. UI_LetterSpacing은 공백을 글자로 세지 않는다
+    // 자간까지 더한 글자 폭
     private static float TextWidth(Text label, string text, float spacing)
     {
         int glyphs = text.Replace(" ", string.Empty).Length;

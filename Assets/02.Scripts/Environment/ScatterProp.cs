@@ -1,10 +1,6 @@
 using UnityEngine;
 
 // 맞으면 날아가는 작은 소품 (컵·접시·통·항아리 등).
-// 평소에는 키네마틱 리지드바디로 가만히 있다가, 맞으면 물리를 켜서 날아가고 구르다가 멈춘다.
-// 적이 몸으로 부딪히면 적이 오는 반대쪽으로 밀려난다 (적은 길찾기에서 소품을 피하지 않고 그냥 지나간다).
-// 다시 맞거나 부딪히면 또 날아간다. 사라지지 않는다.
-// 받치고 있던 부서지는 소품이 부서지면(Release) 힘 없이 물리만 켜져 떨어진다.
 [DisallowMultipleComponent]
 public class ScatterProp : MonoBehaviour, IDamageable
 {
@@ -28,7 +24,7 @@ public class ScatterProp : MonoBehaviour, IDamageable
 
     [SerializeField] private float _mass = 1f;
 
-    // 공격에 맞을 때 소리 (클립 여러 개면 무작위). 몸으로 밀리거나 떨어질 때는 내지 않는다. 비워 두면 내지 않는다
+    // 공격에 맞을 때 소리 (클립 여러 개면 무작위)
     [SerializeField] private SoundCue _hitSound;
 
     [Header("몸으로 밀기")]
@@ -69,7 +65,7 @@ public class ScatterProp : MonoBehaviour, IDamageable
             SoundManager.Instance.Play(_hitSound, transform.position);
     }
 
-    // 받침이 사라졌을 때 힘을 주지 않고 물리만 켠다. 그대로 아래로 떨어진다
+    // 받침이 사라졌을 때 힘을 주지 않고 물리만 켠다
     public void Release()
     {
         if (_body == null || !_body.isKinematic)
@@ -116,7 +112,7 @@ public class ScatterProp : MonoBehaviour, IDamageable
         _body.AddTorque(Random.insideUnitSphere * spinForce, ForceMode.Impulse);
     }
 
-    // 처음에는 키네마틱으로 두어 가만히 있게 한다. 키네마틱이어도 감지 트리거가 동작한다
+    // 처음에는 키네마틱으로 두어 가만히 있게 한다
     private Rigidbody CreateBody()
     {
         Rigidbody body = GetComponent<Rigidbody>();
@@ -131,7 +127,6 @@ public class ScatterProp : MonoBehaviour, IDamageable
     }
 
     // 소품을 감싸는 트리거를 자식으로 만든다.
-    // 레이캐스트 무시 레이어에 두어 플레이어 공격 판정에 잡히지 않게 하고, 밀 레이어 외에는 아무것과도 반응하지 않게 한다
     private void CreatePushSensor()
     {
         Collider source = GetComponent<Collider>();

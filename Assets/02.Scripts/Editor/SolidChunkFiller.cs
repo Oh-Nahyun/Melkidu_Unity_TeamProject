@@ -1,19 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 부서진 조각의 잘린 면을 막는 단면 메시를 만든다 (에디터에서 조각을 만들 때 쓴다).
-// 소품을 격자로 나눈 칸의 경계면마다, 그 면을 지나는 원래 삼각형의 변과 면이 만나는 점을 모아 소품 전체의 단면 다각형을 만든다.
-// 단면을 경계면 위 칸마다 잘라, 경계 양쪽 조각에 하나씩 서로 반대쪽을 보게 붙인다.
-// 그래서 여러 조각을 겹쳐 만든 둥근 건초더미처럼 속이 빈 모델도, 잘린 쪽에서 보면 꽉 찬 단면이 보인다.
-// 다각형은 가운데에서 방향별로 가장 먼 점을 이어 만든다. 볼록 껍질과 달리 잘록한 허리(건초더미 등) 밖으로 삐져나오지 않는다.
-// 막대 묶음처럼 서로 떨어진 덩어리는 덩어리마다 따로 단면을 만들어, 막대 사이가 판으로 이어지지 않게 한다.
-// 단면은 그 자리에 가장 많이 걸친 재질로 칠한다. 오크통·상자처럼 원래 속이 빈 소품에는 쓰지 않는다
+// 부서진 조각의 잘린 면을 막는 단면 메시를 만든다
 public static class SolidChunkFiller
 {
     // 들쭉날쭉한 조각 가장자리 밖으로 삐져나오지 않게 단면을 가운데 쪽으로 줄이는 비율
     private const float CapShrink = 0.95f;
 
-    // 단면 UV를 한 점 쪽으로 모으는 비율. 여러 소품이 한 장에 그려진 텍스처에서 다른 그림으로 넘어가지 않게 좁힌다
+    // 단면 UV를 한 점 쪽으로 모으는 비율
     private const float CapUvSpread = 0.25f;
 
     // 다각형을 만들 수 있는 최소 점 수
@@ -22,7 +16,7 @@ public static class SolidChunkFiller
     // 단면 둘레를 나누는 방향 수
     private const int RingDirections = 24;
 
-    // 위치가 이 거리(m) 안이면 같은 점으로 본다. UV 이음매 때문에 갈라진 꼭짓점을 이어 덩어리를 찾기 위해서다
+    // 위치가 이 거리(m) 안이면 같은 점으로 본다
     private const float WeldDistance = 0.001f;
 
     // 이보다 넓이가 작은 단면 조각은 버린다 (m²)
@@ -64,7 +58,7 @@ public static class SolidChunkFiller
         }
     }
 
-    // 조각 하나에 붙일 단면. 정점·삼각형은 소품 루트 기준이며 삼각형은 Normal 쪽이 앞면이다
+    // 조각 하나에 붙일 단면
     public class Cap
     {
         public Vector3Int Cell;
@@ -90,7 +84,7 @@ public static class SolidChunkFiller
         }
     }
 
-    // 경계면 위 평면 좌표와 UV를 함께 가진 점 (칸 경계로 자를 때 UV도 같이 나눈다)
+    // 경계면 위 평면 좌표와 UV를 함께 가진 점
     private readonly struct FlatVertex
     {
         public readonly Vector2 Position;
@@ -132,8 +126,7 @@ public static class SolidChunkFiller
         }
     }
 
-    // filledCells: 조각이 있는 칸. 양쪽 중 조각이 있는 쪽에만 단면을 붙인다
-    // separateLumps: 서로 떨어진 덩어리마다 따로 단면을 만든다 (막대 묶음 등)
+    // filledCells: 조각이 있는 칸
     public static List<Cap> Build(
         List<SourceTriangle> triangles,
         Bounds bounds,
@@ -263,7 +256,7 @@ public static class SolidChunkFiller
         }
     }
 
-    // 칸 경계 좌표. 맨 앞과 맨 끝은 끝없이 열어 두어 소품 범위 밖으로 조금 나간 단면도 버리지 않는다
+    // 칸 경계 좌표
     private static float[] GetCellEdges(Bounds bounds, Vector3Int cells, int axis)
     {
         float[] edges = new float[cells[axis] + 1];
@@ -331,7 +324,7 @@ public static class SolidChunkFiller
         return Mathf.Abs(twiceArea) * 0.5f;
     }
 
-    // 볼록한 단면 조각을 부채꼴 삼각형으로 나눈다. normal 쪽이 앞면이 되게 감는다
+    // 볼록한 단면 조각을 부채꼴 삼각형으로 나눈다
     private static Cap CreateCap(List<FlatVertex> piece, in CutPlane plane, Vector3Int cell, Vector3 normal, Material material)
     {
         var cap = new Cap { Cell = cell, Normal = normal, Material = material };

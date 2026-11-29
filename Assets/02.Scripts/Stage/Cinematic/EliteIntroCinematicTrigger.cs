@@ -4,18 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Playables;
 
-// 엘리트 등장 연출을 게임 흐름에 연결한다 (연출 본체는 엘리트 담당의 EliteIntroDirector).
-// 구역(BattleZone)이 엘리트를 내보내면 CinematicManager에 연출을 요청한다. 엘리트는 웨이브의 잡몹을 모두 잡은 뒤 나온다
-// (StageWaveData의 엘리트 등장 조건 = 남은 잡몹 0. 연출 연결 메뉴가 맞춘다). 밟힐 잡몹이 없으면 디렉터가 연출용으로 하나 꺼낸다.
-// 엘리트 HP바는 연출 중 포효하는 순간에 띄우도록 EliteReadyForHud를 보낸다(연출을 못 하면 바로 보낸다).
-// 엘리트 격노 연출은 EliteRageCinematic이 직접 CinematicManager.PlayImmediately로 알린다(여기서는 다루지 않는다).
-// 등장 연출은 ESC 두 번으로 건너뛸 수 있다(연출 리그의 Timeline을 끝 직전으로 넘겨 엘리트 담당 코드가 평소처럼 정리하게 한다).
-// 등장 연출은 HUD를 숨긴다. 엘리트 HP바는 포효 때 연결해 두고, 연출이 끝나 HUD가 돌아올 때 함께 보인다.
-// 엘리트 단독 웨이브(잡몹 0 + 엘리트, 예: 2-2): 앞 웨이브의 잡몹을 모두 잡으면 그때부터 플레이어 조작을 막고 대기시킨 뒤
-//   화면을 검게 덮는다(페이드 아웃) → 검은 화면에서 다음 웨이브가 시작돼 엘리트가 나오면 등장 연출을 밝히며 시작한다 →
-//   연출 끝 무렵 다시 검게 덮고 → 게임 화면으로 밝힌다(페이드 인). 다 밝아질 때까지 플레이어와 엘리트는 대기 자세로 서 있고 조작도 받지 않는다.
-//   어느 웨이브가 엘리트 단독인지는 구역별 웨이브 설정(_zoneWaves, 연출 연결 메뉴가 채운다)을 보고 안다.
-// 웨이브 · 엘리트 코드는 고치지 않는다.
+// 엘리트 등장 연출을 게임 흐름에 연결한다
 public class EliteIntroCinematicTrigger : MonoBehaviour
 {
     [Tooltip("비워 두면 씬에서 찾는다")]
@@ -54,7 +43,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
     private Action _startIntroWhenBlack;
     private EliteIntroCinematic _activeIntro;
 
-    // 엘리트 HP바를 띄울 때가 됐다 (연출 중 포효하는 순간, 연출을 못 하면 바로)
+    // 엘리트 HP바를 띄울 때가 됐다
     public event Action<EliteRig> EliteReadyForHud;
 
     private void Awake()
@@ -134,8 +123,6 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
         _activeIntro?.Tick();
     }
 
-    // ---------------- 엘리트 단독 웨이브 앞 화면 전환 ----------------
-
     // 끝난 웨이브 다음이 엘리트 단독 웨이브면, 지금부터 모두 대기시키고 화면을 검게 덮는다
     private void HandleWaveCleared(StageWaveData waveData, int clearedNumber)
     {
@@ -155,7 +142,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
         return next != null && next.TotalMobs == 0 && next.Elite.Enabled;
     }
 
-    // 대기 → 페이드 아웃 → 검은 화면에서 등장 연출을 기다린다. 연출이 시작되면 연출 쪽이 이어받는다
+    // 대기 → 페이드 아웃 → 검은 화면에서 등장 연출을 기다린다
     private IEnumerator LeadIn()
     {
         CinematicManager manager = CinematicManager.Instance;
@@ -182,7 +169,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
             Resume();
     }
 
-    // 등장 연출이 앞 화면 전환을 이어받는다. 이미 검게 덮였으면 바로, 아니면 다 덮인 뒤에 startIntro를 부른다
+    // 등장 연출이 앞 화면 전환을 이어받는다
     private void TakeOverLeadIn(Action startIntro)
     {
         if (_isWaitingForIntro)
@@ -202,7 +189,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
         }
     }
 
-    // 게임 화면으로 밝힌다. 다 밝아지면 플레이어와 엘리트를 풀어 준다
+    // 게임 화면으로 밝힌다
     private void Resume()
     {
         _isWaitingForIntro = false;
@@ -282,8 +269,6 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
         CinematicManager.Instance.Request(new EliteIntroCinematic(this, elite));
     }
 
-    // ---------------- 등장 연출 ----------------
-
     // 지금 살아 있는 잡몹 (밟힐 잡몹 후보)
     private static List<NormalMonster> CollectAliveMobs()
     {
@@ -300,7 +285,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
     // 엘리트 한 마리의 등장 연출
     private sealed class EliteIntroCinematic : ICinematic
     {
-        // 건너뛸 때 Timeline을 끝에서 이만큼(초) 앞으로 넘긴다. 마지막 자세를 몇 프레임 보여 준 뒤 스스로 끝나게 한다
+        // 건너뛸 때 Timeline을 끝에서 이만큼(초) 앞으로 넘긴다
         private const double SkipEndMargin = 0.05;
 
         private readonly EliteIntroCinematicTrigger _owner;
@@ -320,7 +305,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
 
         public string Name => "엘리트 등장";
 
-        // 디렉터가 직접 조작을 막고 레터박스를 띄운다. HUD는 연출 동안 숨긴다
+        // 디렉터가 직접 조작을 막고 레터박스를 띄운다
         public bool LocksPlayerInput => false;
         public bool HidesHud => true;
 
@@ -339,7 +324,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
                 StartDirector();
         }
 
-        // 화면 전환을 쓰면 연출 끝 무렵 다시 검게 덮는다 (EliteIntroCinematicTrigger.Update가 부른다)
+        // 화면 전환을 쓰면 연출 끝 무렵 다시 검게 덮는다
         public void Tick()
         {
             if (!_usesTransition || _hasStartedEndFade || _hasSkipped || _timeline == null)
@@ -393,7 +378,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
                 manager.FadeScreen(0f, _owner._introFadeInDuration);
         }
 
-        // 연출 리그의 Timeline을 끝 직전으로 넘긴다. 몇 프레임 뒤 Timeline이 끝나면 리그 · 디렉터가 평소처럼 정리하고 Finished를 보낸다
+        // 연출 리그의 Timeline을 끝 직전으로 넘긴다
         public void Skip()
         {
             EliteIntroRig rig = FindAnyObjectByType<EliteIntroRig>();
@@ -443,7 +428,6 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
             onFinished?.Invoke();
 
             // 화면 전환: 검은 화면이 다 덮이면 게임 화면으로 밝히고, 다 밝아지면 모두 풀어 준다.
-            // 건너뛰었으면 건너뛰기 페이드 인이 대신 밝히므로 붙잡은 것만 넘긴다
             if (!_usesTransition)
                 return;
 
@@ -457,7 +441,7 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
         }
     }
 
-    // 구역과 그 구역이 쓰는 웨이브 설정 (BattleZone의 웨이브 설정은 밖에서 읽을 수 없어 연출 연결 메뉴가 따로 채운다)
+    // 구역과 그 구역이 쓰는 웨이브 설정
     [Serializable]
     private struct ZoneWaves
     {

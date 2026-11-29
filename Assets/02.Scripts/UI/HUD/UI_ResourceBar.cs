@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 체력·스테미나·엘리트 체력처럼 비율로 차는 바.
-// 채움 양, 깎인 만큼 잠깐 남았다가 빠지는 잔상, 채움 끝에 붙는 빛의 위치를 갱신한다.
-// 회색 구간(_guard)이 있으면 채움 뒤에 회색 체력(가드로 깎여 패링으로 되찾을 수 있는 체력)만큼 남겨 보여 준다.
-// 회복 미리보기(_healPreview)가 있으면 회복할 때 회복될 만큼 먼저 보여 주고, 채움이 그 안으로 차오른다(잔상의 반대).
-// 흔들림·회복 빛 같은 움직임은 애니메이션 클립이 담당하고, 여기서는 트리거만 보낸다.
 public class UI_ResourceBar : MonoBehaviour
 {
     private static readonly int HitHash = Animator.StringToHash("Hit");
@@ -68,7 +64,7 @@ public class UI_ResourceBar : MonoBehaviour
 
     public float Value => _value;
 
-    // 채움 색. 보스 2페이즈처럼 바 색을 바꿀 때 쓴다
+    // 채움 색
     public Color FillColor
     {
         get => _fill != null ? _fill.color : Color.white;
@@ -84,7 +80,7 @@ public class UI_ResourceBar : MonoBehaviour
         SetImmediate(_value);
     }
 
-    // 잔상·회복 연출 없이 바로 값을 맞춘다. 등장하거나 다시 채울 때 쓴다.
+    // 잔상·회복 연출 없이 바로 값을 맞춘다
     public void SetImmediate(float normalized)
     {
         _value = Mathf.Clamp01(normalized);
@@ -97,7 +93,7 @@ public class UI_ResourceBar : MonoBehaviour
         ApplyHealPreview();
     }
 
-    // 값을 바꾼다. 줄어들면 줄어든 만큼 잔상이 남고, 늘어나면(회복 미리보기가 있을 때) 미리보기 안으로 차오른다.
+    // 값을 바꾼다
     public void SetValue(float normalized)
     {
         float next = Mathf.Clamp01(normalized);
@@ -113,7 +109,7 @@ public class UI_ResourceBar : MonoBehaviour
         ApplyHealPreview();
     }
 
-    // 회색 구간의 끝을 맞춘다 (0~1, 채움 + 회색 체력). 채움보다 작으면 채움에 가려 보이지 않는다
+    // 회색 구간의 끝을 맞춘다
     public void SetGuard(float normalized)
     {
         if (_guard != null)

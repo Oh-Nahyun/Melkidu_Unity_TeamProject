@@ -7,32 +7,19 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // 씬의 소품을 "날아감 / 부서짐 / 부서지지 않음"으로 나눠 한 번에 설정하는 창.
-// Tools > Map > 소품 부서짐 설정
-// - 이름으로 자동 분류한다 (단어 목록은 창에서 고칠 수 있다). 부서짐 단어를 먼저 보고, 그다음 날아감 단어를 본다
-// - 선택한 오브젝트만, 또는 열린 씬 전체에 적용한다
-// - 날아감: ScatterProp + 충돌체, 부서짐: BreakableProp + 충돌체 + 조각 모음(프리팹마다 한 번 자동 생성)
-// - 부서짐 중 속이 찬 소품(건초더미·장작더미 등)은 잘린 면을 단면으로 막아 껍데기처럼 비어 보이지 않게 한다 (오크통·상자는 제외)
-// - 부서짐 중 작은 도기류(접시·항아리)는 적이 몸으로 부딪혀도 부서지게 한다. 길찾기 장애물로 두지 않아 적이 그냥 지나간다
-// - "날아감 소품 다시 분류": 지금 날아감인 소품 중 부서짐 단어에 맞는 것만 부서짐으로 바꾼다 (단어 목록을 고친 뒤 다른 소품은 건드리지 않고 반영)
-// - 두 경우 모두 레이어를 Destructible로 바꾸고 Static을 끈다 (움직여야 하므로)
-// - 부서진 조각이 지형 위에 떨어지도록 지형을 Ground 레이어로 바꾼다
-// - 날아감 소품은 길찾기(NavMesh) 굽기에서 뺀다. 적은 소품을 피해 돌아가지 않고 그냥 지나가며 밀어낸다
-//   (Static을 끄므로 예전 Navigation 창 굽기에서도 빠지고, NavMeshSurface 굽기는 NavMeshModifier로 뺀다)
-// - "구역 안" 범위: 고른 StageZone 안의 소품에만 적용한다. 구역의 벽 변 가까이에 있는 소품(길을 막는 울타리·수레·나무더미 등)은
-//   경계 보호 거리 안에 있으면 부서지지 않음으로 둔다. 출입구·뚫림 변(구역끼리 이어지는 곳)은 보호하지 않는다
 public class PropDestructionSetup : EditorWindow
 {
     private const string ChunkFolder = "Assets/05.Models/BreakChunks";
     private const string DefaultBreakNames = "Bench_a, Table, Railing, Stakes, WoodPile, WoodenPile, TimberPile, HayBayle, BarrelHolder, Barrels, Barrel_b, Handwheel, WoodenBox, Shelf, Trough, CutLog, Plate, Pot_a, Pot_b, Pot_c";
     private const string DefaultScatterNames = "Cup, Pot, Bucket, Basket, Bag, Barrel, Basin, Smith, Sword, Shield, Bench_b";
 
-    // 부서짐 소품 중 적이 몸으로 부딪혀도 부서지는 것 (작은 도기류). 길찾기 장애물로 두지 않는다
+    // 부서짐 소품 중 적이 몸으로 부딪혀도 부서지는 것 (작은 도기류)
     private const string DefaultContactNames = "Plate, Pot_a, Pot_b, Pot_c";
 
-    // 부서짐 소품 중 속이 꽉 찬 것 (잘린 면을 단면으로 막는다). 오크통·상자처럼 원래 속이 빈 소품은 넣지 않는다
+    // 부서짐 소품 중 속이 꽉 찬 것
     private const string DefaultSolidNames = "HayBayle, WoodPile, WoodenPile, TimberPile, CutLog, Stakes";
 
-    // 속이 찬 것 중 막대처럼 서로 떨어진 것 (장작 한 개씩 따로 단면을 만든다). 나머지는 단면 전체를 한 번에 채운다
+    // 속이 찬 것 중 막대처럼 서로 떨어진 것
     private const string DefaultSeparateNames = "Stakes";
 
     // 단면을 붙인 조각 모음 파일 이름 뒤에 붙인다
@@ -68,7 +55,7 @@ public class PropDestructionSetup : EditorWindow
     // 조각의 잘린 면을 어떻게 막을지
     private enum ChunkFill
     {
-        // 막지 않는다 (오크통·상자처럼 원래 속이 빈 소품)
+        // 막지 않는다
         Hollow,
 
         // 잘린 단면 전체를 채운다 (건초더미·장작더미)
@@ -167,7 +154,7 @@ public class PropDestructionSetup : EditorWindow
         EditorGUILayout.EndScrollView();
     }
 
-    // 씬의 StageZone 목록을 보여 주고 적용할 구역을 고른다 (스테이지 1·2·이동 길은 기본으로 켠다)
+    // 씬의 StageZone 목록을 보여 주고 적용할 구역을 고른다
     private void DrawZoneOptions()
     {
         StageZone[] zones = FindObjectsByType<StageZone>(FindObjectsSortMode.InstanceID);
@@ -183,7 +170,7 @@ public class PropDestructionSetup : EditorWindow
         EditorGUILayout.HelpBox("구역의 '벽' 변에서 이 거리 안에 걸친 소품은 부서지지 않게 둡니다.", MessageType.None);
     }
 
-    // 적용 대상을 모은다. 구역 범위에서는 경계 가까운 소품을 _protected에 따로 담는다
+    // 적용 대상을 모은다
     private List<GameObject> CollectTargets()
     {
         var targets = new List<GameObject>();
@@ -229,7 +216,7 @@ public class PropDestructionSetup : EditorWindow
         return targets;
     }
 
-    // 소품 범위가 구역의 "벽" 변에 얼마나 가까운지 (위에서 본 거리, 범위 크기만큼 뺀다)
+    // 소품 범위가 구역의 "벽" 변에 얼마나 가까운지
     private static float GetDistanceToWallEdge(StageZone zone, Bounds bounds)
     {
         var center = new Vector2(bounds.center.x, bounds.center.z);
@@ -471,7 +458,7 @@ public class PropDestructionSetup : EditorWindow
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 지금 날아감인 소품 중 이름이 부서짐 단어에 맞는 것만 부서짐으로 바꾼다. 다른 소품 설정은 그대로 둔다
+    // 지금 날아감인 소품 중 이름이 부서짐 단어에 맞는 것만 부서짐으로 바꾼다
     private void ReclassifyScatter()
     {
         string[] breakTokens = ParseTokens(_breakNames);
@@ -540,7 +527,7 @@ public class PropDestructionSetup : EditorWindow
         }
     }
 
-    // 충돌체가 없으면 모양에 맞는 상자 충돌체를 붙인다. 날아가는 소품은 메시 충돌체를 볼록으로 바꾼다 (물리 이동에 필요)
+    // 충돌체가 없으면 모양에 맞는 상자 충돌체를 붙인다
     private static void EnsureCollider(GameObject go, bool needsConvex)
     {
         Collider[] colliders = go.GetComponentsInChildren<Collider>(true);
@@ -568,7 +555,7 @@ public class PropDestructionSetup : EditorWindow
         }
     }
 
-    // 루트 기준 로컬 좌표로 본 메시 범위 (LOD가 있으면 LOD0만)
+    // 루트 기준 로컬 좌표로 본 메시 범위
     private static bool TryGetLocalBounds(GameObject root, out Bounds bounds)
     {
         bounds = default;
@@ -644,7 +631,6 @@ public class PropDestructionSetup : EditorWindow
     // ── 조각 만들기 ──────────────────────────────────────────────
 
     // 소품의 원본 프리팹마다 조각 모음을 한 번 만들어 저장하고, 있으면 다시 쓴다
-    // fill: 잘린 면을 막는 방식. 방식마다 따로 저장한다
     private static BreakChunkSet GetOrCreateChunks(GameObject go, int chunkCount, ChunkFill fill)
     {
         string key = GetSourceName(go);
@@ -706,7 +692,6 @@ public class PropDestructionSetup : EditorWindow
     }
 
     // 소품 메시를 격자로 나눠, 삼각형 가운데가 속한 칸끼리 한 조각으로 묶는다
-    // fill이 Hollow가 아니면 칸 경계마다 잘린 면을 단면으로 막아 속이 찬 덩어리처럼 보이게 한다
     private static List<BreakChunkSet.Chunk> BuildChunks(GameObject root, int chunkCount, ChunkFill fill)
     {
         List<MeshFilter> filters = GetLod0Filters(root);
@@ -823,7 +808,6 @@ public class PropDestructionSetup : EditorWindow
     }
 
     // 칸 경계에서 잘린 면을 막는 단면을 양쪽 조각에 더한다
-    // separateLumps: 서로 떨어진 덩어리마다 따로 단면을 만든다
     private static void AddCaps(
         Dictionary<int, ChunkBuilder> builders,
         List<SolidChunkFiller.SourceTriangle> sourceTriangles,

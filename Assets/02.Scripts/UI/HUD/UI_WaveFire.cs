@@ -1,12 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 웨이브 점에 붙는 불. 웨이브가 시작되면 지금 점에 불이 붙고(Ignite), 그 웨이브의 적을 모두 잡으면 붉은 공이 타서 없어진다(BurnDown).
-// 불붙음: 점 아래에 불씨가 반짝이고 → 불씨 고리가 점 둘레를 따라 번져 한 바퀴를 두르고 → 점 뒤에서 불꽃이 피어오른다.
-// 타서 없어짐: 불이 확 타오른 뒤 붉은 공(덮개)이 HUD 바처럼 오른쪽부터 노이즈를 따라 타 들어가며(HUD_Burn.cginc) 불티가 튀고,
-// 다 타면 그을린 빈 자리만 남는다. 불꽃과 불씨 고리는 잦아든다.
-// 그림들은 점과 같은 부모(Points) 아래, 왼쪽 위 기준으로 놓여 있어야 한다(HudPrefabBuilder가 만든다).
-// 시간은 실제 시간으로 흐르고 일시정지 중에는 멈춘다(UnpausedTime). 클리어 순간 느려지는 연출과 상관없다.
+// 웨이브 점에 붙는 불
 public class UI_WaveFire : MonoBehaviour
 {
     private static readonly int BurnProgressId = Shader.PropertyToID("_BurnProgress");
@@ -142,7 +137,7 @@ public class UI_WaveFire : MonoBehaviour
     private Material _coverMaterial;
     private Canvas _canvas;
 
-    // 타들어가는 중인지. 웨이브 표시 전체가 불타 없어지는 연출은 이게 끝난 뒤에 시작한다
+    // 타들어가는 중인지
     public bool IsBurningDown => _state == State.BurningDown;
 
     private void Awake()
@@ -200,7 +195,7 @@ public class UI_WaveFire : MonoBehaviour
         HideSparks();
     }
 
-    // 웨이브의 적을 모두 잡음: 이 점이 타들어간다. 점 그림은 미리 그을린 점으로 바꿔 둔다
+    // 웨이브의 적을 모두 잡음: 이 점이 타들어간다
     public void BurnDown(RectTransform dot)
     {
         Place(dot);
@@ -213,7 +208,7 @@ public class UI_WaveFire : MonoBehaviour
         SetCoverProgress(0f);
     }
 
-    // 연출 없이 바로 끈다(구역 재시작 · 웨이브 표시가 통째로 불타 없어질 때)
+    // 연출 없이 바로 끈다
     public void Stop()
     {
         _state = State.Off;
@@ -230,7 +225,7 @@ public class UI_WaveFire : MonoBehaviour
             _cover.rectTransform.sizeDelta = dot.sizeDelta;
     }
 
-    // 불붙음: 불씨 → 불씨 고리가 둘레를 따라 번짐 → 불꽃이 피어오름. 다 붙은 뒤에는 불꽃만 일렁인다
+    // 불붙음: 불씨 → 불씨 고리가 둘레를 따라 번짐 → 불꽃이 피어오름
     private void UpdateLit()
     {
         float e = _elapsed;
@@ -309,7 +304,7 @@ public class UI_WaveFire : MonoBehaviour
         _coverMaterial.SetVector(BurnRectId, UI_BurnAway.ScreenRect(_cover.rectTransform, _canvas, _corners));
     }
 
-    // 불티: 타 들어가는 자리(오른쪽 → 왼쪽)를 따라 차례로 튀어 올라 사라진다 (HUD 바가 탈 때와 같은 방식)
+    // 불티: 타 들어가는 자리(오른쪽 → 왼쪽)를 따라 차례로 튀어 올라 사라진다
     private void UpdateSparks(float elapsed)
     {
         if (_sparks == null)

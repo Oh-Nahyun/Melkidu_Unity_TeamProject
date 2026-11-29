@@ -40,7 +40,6 @@ public class PlayerCamera : MonoBehaviour
 
     [Header("잠깐 비추기 설정값 (빛무리 길 안내 등)")]
     [SerializeField] private float _focusBlendInTime = 0.4f;  // 대상 쪽으로 도는 시간 (비추는 시간에 포함)
-    [SerializeField] private float _focusBlendOutTime = 0.5f; // 원래 시점으로 돌아오는 시간
 
     [Header("무기 전환 구도 설정값")]
     [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
@@ -162,41 +161,32 @@ public class PlayerCamera : MonoBehaviour
         _playerCameraTransform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
     }
 
-    // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간, 일시정지 중에는 멈춘다) 동안 비춘 뒤 원래 시점으로 되돌린다.
-    // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 원래 시점은 그대로 두고 대상과 시간만 바꾼다
+    // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간, 일시정지 중에는 멈춘다) 동안 비춘 뒤, 그 자리에서 고정을 푼다 (원래 시점으로 되돌리지 않는다).
+    // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 지금 시점에서 대상과 시간만 바꾼다
     public void FocusOn(Transform target, float duration)
     {
         if (target == null)
             return;
 
-        if (_focusTarget == null)
-        {
-            _focusReturnYaw = _yaw;
-            _focusReturnPitch = _pitch;
-        }
-
+        _focusReturnYaw = _yaw;
+        _focusReturnPitch = _pitch;
         _focusTarget = target;
         _focusDuration = Mathf.Max(duration, _focusBlendInTime);
         _focusElapsed = 0f;
         _yawVelocity = 0f;
     }
 
-    // 대상 쪽으로 돌고(_focusBlendInTime) → 비추고 → 원래 시점으로 돌아온다(_focusBlendOutTime)
+    // 대상 쪽으로 돌고(_focusBlendInTime) → 비춘 뒤 → 그 시점 그대로 고정을 푼다
     private void UpdateFocus()
     {
         _focusElapsed += UnpausedTime.DeltaTime;
-        float elapsed = _focusElapsed;
-        if (elapsed >= _focusDuration + _focusBlendOutTime || !_focusTarget.gameObject.activeInHierarchy)
+        if (_focusElapsed >= _focusDuration || !_focusTarget.gameObject.activeInHierarchy)
         {
-            _yaw = _focusReturnYaw;
-            _pitch = _focusReturnPitch;
             _focusTarget = null;
             return;
         }
 
-        float weight = elapsed < _focusDuration
-            ? SmoothStep01(elapsed / Mathf.Max(_focusBlendInTime, Mathf.Epsilon))
-            : 1f - SmoothStep01((elapsed - _focusDuration) / Mathf.Max(_focusBlendOutTime, Mathf.Epsilon));
+        float weight = SmoothStep01(_focusElapsed / Mathf.Max(_focusBlendInTime, Mathf.Epsilon));
 
         Vector3 toTarget = _focusTarget.position - _playerCameraTransform.position;
         var flat = new Vector3(toTarget.x, 0f, toTarget.z);

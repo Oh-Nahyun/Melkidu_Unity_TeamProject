@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 화면 아래 가운데 스킬 칸(마름모 인장) 프리팹을 만들고, 열린 씬의 HUD 캔버스 아래에 둔다.
-// 이미지는 04.Images/UI/HUD/Skill에 있는 것을 쓴다 (스프라이트로 가져오기 설정만 맞춘다).
-// 다시 실행하면 프리팹을 덮어쓴다 (GUID 유지). 씬에 이미 스킬 칸이 있으면 새로 두지 않는다.
 public static class SkillSlotSetup
 {
     private const string SpriteFolder = "Assets/04.Images/UI/HUD/Skill/";
@@ -14,7 +12,7 @@ public static class SkillSlotSetup
     private const string LegacyFontName = "LegacyRuntime.ttf";
     private const string UiLayerName = "UI";
 
-    // 배치 (1080p 기준 px). 루트는 화면 아래 가운데에 붙고, 마름모 가운데가 DiamondY 높이에 온다
+    // 배치 (1080p 기준 px)
     private const float RootWidth = 140f;
     private const float RootHeight = 156f;
     private const float RootBottom = 30f;
@@ -125,7 +123,7 @@ public static class SkillSlotSetup
         binderSerialized.FindProperty("_slot").objectReferenceValue = slot;
         binderSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // 처음에는 봉인 · 쿨타임 표시를 꺼 둔다 (실행하면 UI_SkillSlot이 상태에 맞게 켠다)
+        // 처음에는 봉인 · 쿨타임 표시를 꺼 둔다
         seal.gameObject.SetActive(false);
         shade.enabled = false;
         ember.gameObject.SetActive(false);
@@ -136,7 +134,7 @@ public static class SkillSlotSetup
         return prefab;
     }
 
-    // HUD 캔버스(쌍검 게이지가 있는 캔버스) 아래에 둔다. 이미 있으면 그것을 쓴다
+    // HUD 캔버스(쌍검 게이지가 있는 캔버스) 아래에 둔다
     private static GameObject Place(GameObject prefab)
     {
         UI_SkillSlot existing = Object.FindAnyObjectByType<UI_SkillSlot>(FindObjectsInactive.Include);

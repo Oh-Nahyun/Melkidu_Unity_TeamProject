@@ -2,19 +2,13 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 스테이지 흐름·웨이브 진행 테스트용. 실제 게임 씬에는 넣지 않는다. (키는 플레이 중 Game 뷰를 클릭한 뒤 누른다)
-// - 5: 플레이어를 바로 죽인다 (죽으면 스테이지 입구에서 다시 시작하는지 확인용)
-// - 6: 아직 시작하지 않은 다음 웨이브 시작 영역 안으로 플레이어를 옮겨 웨이브를 시작한다
-// - 7: 필드의 적(잡몹·엘리트·보스)을 한 번에 처치한다. 웨이브마다 보충분이 있어 몇 번 누르면 웨이브가 끝난다
-// - 8: 자동 처치를 켜고 끈다. 켜 두면 진행 중인 구역이 클리어될 때까지 일정 간격으로 적을 처치한다(웨이브 사이 휴식은 기다린다)
-// - 9: 마지막으로 웨이브가 시작된 구역의 재시작 위치(StageZone 스폰 지점)로 플레이어를 옮긴다
-// - 0: 웨이브 시작 영역을 모두 되돌리고(필드 잡몹 회수) 출입구를 열어 다시 시험할 수 있게 한다
+// 스테이지 흐름·웨이브 진행 테스트용
 public class StageFlowTester : MonoBehaviour
 {
-    // 한 번에 확실히 죽이는 피해량. 어떤 체력이든 한 번에 0이 된다
+    // 한 번에 확실히 죽이는 피해량
     private const float KillDamage = 1000000f;
 
-    // 웨이브 시작 영역 안으로 옮길 때 바닥 위로 띄우는 높이 (m). 떨어지면서 바닥에 선다
+    // 웨이브 시작 영역 안으로 옮길 때 바닥 위로 띄우는 높이 (m)
     private const float TeleportHeight = 1f;
 
     private const float GuideMargin = 10f;
@@ -91,7 +85,7 @@ public class StageFlowTester : MonoBehaviour
         Debug.Log($"[StageFlowTester] 웨이브 시작: {area.Zone.name}", area);
     }
 
-    // 목록 순서대로 아직 시작하지 않은 첫 영역의 가운데로 옮긴다. 영역 트리거에 닿으면서 웨이브가 시작된다
+    // 목록 순서대로 아직 시작하지 않은 첫 영역의 가운데로 옮긴다
     private void MovePlayerToNextWaveStart()
     {
         foreach (WaveStartArea area in _waveStartAreas)
@@ -109,8 +103,7 @@ public class StageFlowTester : MonoBehaviour
         Debug.Log("[StageFlowTester] 모든 웨이브 시작 영역이 이미 시작됐습니다. 0으로 되돌린 뒤 다시 시험하세요.");
     }
 
-    // 잡몹은 체력을 직접 0으로 만든다(소환 중에는 피해를 받지 않기 때문). 엘리트·보스는 큰 피해를 준다
-    // 키를 누를 때만 씬을 찾으므로 매 프레임 비용은 없다
+    // 잡몹은 체력을 직접 0으로 만든다
     private static int KillAllEnemies()
     {
         int killed = 0;

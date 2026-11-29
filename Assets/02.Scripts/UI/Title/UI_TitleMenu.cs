@@ -2,10 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 타이틀 메뉴. 키는 MenuInput 공통 배치를 따른다: W·A·↑ = 위, S·D·↓ = 아래, Space·Enter = 확인. 마우스를 올리면 그 항목이 선택되고, 누르면 정한다.
-// 시작 연출 중에는 SetInputEnabled(false)로 입력을 막아 둔다(UI_TitleIntro).
-// 무엇을 할지는 ItemChosen을 받는 쪽(TitleFlow)이 정한다. QUIT를 정하면 다시 열기 전까지 입력을 받지 않는다.
-// 칸을 옮기면 이동음, 정하면 확인음을 낸다(MenuSound). 켜질 때 첫 칸을 고르는 것은 소리 없이 한다.
+// 타이틀 메뉴
 public class UI_TitleMenu : MonoBehaviour
 {
     // 위에서부터 차례대로
@@ -80,12 +77,12 @@ public class UI_TitleMenu : MonoBehaviour
 
         MenuSound.PlayConfirm();
 
-        // START · SETTINGS는 창(이어서 하기 · 설정)을 닫으면 메뉴로 돌아올 수 있어 잠그지 않는다 (열려 있는 동안 입력은 TitleFlow가 막는다)
+        // START · SETTINGS는 창(이어서 하기 · 설정)을 닫으면 메뉴로 돌아올 수 있어 잠그지 않는다
         _isLocked = action == TitleMenuAction.Quit;
         ItemChosen?.Invoke(action);
     }
 
-    // 사용자가 칸을 옮길 때. 실제로 바뀌었을 때만 이동음을 낸다
+    // 사용자가 칸을 옮길 때
     private void MoveTo(int index)
     {
         int previous = _selectedIndex;

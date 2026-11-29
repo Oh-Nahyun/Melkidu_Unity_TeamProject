@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// 메뉴 효과음 묶음 (이동 · 확인 · 취소). Resources/MenuSoundSet 에 하나만 두고 MenuSound가 불러 쓴다.
-// 메뉴 효과음 메뉴(Tools/HUD/메뉴 효과음 생성)가 만든다.
+// 메뉴 효과음 묶음 (이동 · 확인 · 취소)
 public class MenuSoundSet : ScriptableObject
 {
     [Tooltip("칸을 옮길 때 · 값을 바꿀 때")]

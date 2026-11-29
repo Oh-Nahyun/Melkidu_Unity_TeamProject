@@ -7,15 +7,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Tools → Stage → 테스트 씬을 Stage_Melkidu로 복사.
-// 테스트 씬(Real_Test_Map)을 그대로 Stage_Melkidu에 덮어쓰고, 실제 플레이처럼 돌려 보도록 테스트용 내용을 걷어낸다.
-// - 씬 파일만 덮어쓴다. Stage_Melkidu의 GUID(.meta)는 그대로라 빌드 설정 등의 참조가 끊기지 않는다
-// - 테스트 스크립트: 02.Scripts/Test · PlayerTest 폴더의 스크립트와 이름이 Tester로 끝나는 스크립트
-//   혼자 붙은 오브젝트(FlowTester 등)는 지우고, 프리팹 안에 붙은 것(HUD_TestRig의 UI_HudDummyTester 등)은 끈다
-// - 테스트 표시 끄기: 이름이 정해진 bool 칸(_showDebugGui · _useTestKeys · _logEvents)을 가진 스크립트는 모두 끈다
-//   (BattleZone · AttackManager 진행 표시, StageClearSequence 테스트 키, GameFeelBinder 로그 등)
-// - 복사본 프리팹(SJY 폴더의 *_Stage)을 03.Prefabs 원본으로 바꾼다. 씬에서 바꾼 값(위치 등)과 다른 오브젝트의 참조는 유지한다
-// - NavMesh 데이터는 Stage_Melkidu 폴더로 복사해 따로 쓴다 (다시 구워도 테스트 씬과 섞이지 않게)
-// 테스트 씬을 고친 뒤 다시 실행하면 처음부터 다시 복사한다.
 public static class StageSceneCopier
 {
     private const string MenuPath = "Tools/Stage/테스트 씬을 Stage_Melkidu로 복사";
@@ -56,7 +47,7 @@ public static class StageSceneCopier
             return;
         }
 
-        // 씬 파일 내용만 덮어쓴다 (.meta는 그대로라 GUID 유지)
+        // 씬 파일 내용만 덮어쓴다
         File.Copy(SourceScenePath, TargetScenePath, true);
         AssetDatabase.ImportAsset(TargetScenePath, ImportAssetOptions.ForceUpdate);
 
@@ -77,8 +68,6 @@ public static class StageSceneCopier
         EditorUtility.DisplayDialog("테스트 씬 복사", $"Stage_Melkidu로 복사했습니다.\n\n{summary}", "확인");
     }
 
-    // ---------------- 테스트 스크립트 ----------------
-
     private static void RemoveTestScripts(Scene scene, List<string> report)
     {
         var testScripts = new List<MonoBehaviour>();
@@ -96,7 +85,7 @@ public static class StageSceneCopier
             GameObject owner = behaviour.gameObject;
             string label = $"{owner.name} ({behaviour.GetType().Name})";
 
-            // 프리팹 안에 붙은 것은 지우지 않고 끈다 (프리팹 원본은 건드리지 않는다)
+            // 프리팹 안에 붙은 것은 지우지 않고 끈다
             if (PrefabUtility.IsPartOfPrefabInstance(behaviour))
             {
                 behaviour.enabled = false;
@@ -150,8 +139,6 @@ public static class StageSceneCopier
         return true;
     }
 
-    // ---------------- 테스트 표시 ----------------
-
     private static void TurnOffTestDisplays(Scene scene, List<string> report)
     {
         var turnedOff = new List<string>();
@@ -181,9 +168,7 @@ public static class StageSceneCopier
         return 1;
     }
 
-    // ---------------- 복사본 프리팹 → 원본 ----------------
-
-    // 씬에 놓인 복사본 프리팹(Player_Stage 등)을 원본으로 바꾼다. 이름·계층이 같은 오브젝트끼리 짝지어 씬 수정값과 참조를 유지한다
+    // 씬에 놓인 복사본 프리팹(Player_Stage 등)을 원본으로 바꾼다
     private static void ReplaceStagePrefabs(Scene scene, List<string> report)
     {
         var instances = new List<GameObject>();
@@ -278,9 +263,7 @@ public static class StageSceneCopier
         return target.gameObject;
     }
 
-    // ---------------- NavMesh ----------------
-
-    // 테스트 씬 폴더의 NavMesh 데이터를 Stage_Melkidu 폴더로 복사해 연결한다 (ZoneNavMeshBaker가 저장하는 위치와 같다)
+    // 테스트 씬 폴더의 NavMesh 데이터를 Stage_Melkidu 폴더로 복사해 연결한다
     private static void CopyNavMeshData(Scene scene, List<string> report)
     {
         string sceneDirectory = Path.GetDirectoryName(scene.path)?.Replace('\\', '/');
@@ -312,8 +295,6 @@ public static class StageSceneCopier
             report.Add($"NavMesh 데이터 복사: {targetPath}");
         }
     }
-
-    // ---------------- 공통 ----------------
 
     private static List<MonoBehaviour> GetSceneBehaviours(Scene scene)
     {

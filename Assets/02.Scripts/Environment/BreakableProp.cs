@@ -4,14 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// 맞으면 조각나는 소품 (울타리·의자·나무더미·건초더미·접시·항아리 등).
-// 체력이 0이 되면 원래 모습을 숨기고 미리 잘라 둔 조각을 흩뿌린다.
-// 조각은 잠시 뒤 바닥 아래로 가라앉으며 사라지고, 소품도 꺼진다.
-// 조각은 Corpse 레이어라서 지면하고만 부딪히고 플레이어·적의 길을 막지 않는다.
-// 길찾기 장애물(NavMeshObstacle)이 붙어 있으면 부서질 때 꺼서, 적이 그 자리로 지나갈 수 있게 한다.
-// 위에 얹혀 있던 날아가는 소품(ScatterProp)은 부서질 때 물리를 켜서 아래로 떨어지게 하고,
-// 얹혀 있던 부서지는 소품(접시·항아리 등)은 받침이 없어지면 물리로 떨어지다가 바닥 등에 부딪히면 부서진다.
-// 작은 도기류처럼 _breakOnEnemyContact를 켠 소품은 적이 몸으로 부딪혀도 부서진다 (길찾기 장애물로 두지 않으므로 적이 그냥 지나간다).
+// 맞으면 조각나는 소품
 [DisallowMultipleComponent]
 public class BreakableProp : MonoBehaviour, IDamageable
 {
@@ -24,22 +17,22 @@ public class BreakableProp : MonoBehaviour, IDamageable
     // 받침이 남아 있는지 볼 때, 소품 바닥 아래로 확인하는 두께 (m)
     private const float SupportCheckDepth = 0.15f;
 
-    // 받침을 확인할 때 소품 바닥 넓이를 이만큼으로 줄여서 본다 (옆 소품에 살짝 걸친 것은 받침으로 보지 않는다)
+    // 받침을 확인할 때 소품 바닥 넓이를 이만큼으로 줄여서 본다
     private const float SupportFootprintScale = 0.5f;
 
     // 떨어지다 이 속도(m/s) 이상으로 부딪히면 부서진다
     private const float FallBreakSpeed = 1f;
 
-    // 떨어지기 시작한 뒤 이 시간(초)이 지나면 부딪히지 않았어도 부서진다 (어딘가에 걸려 멈춘 경우)
+    // 떨어지기 시작한 뒤 이 시간(초)이 지나면 부딪히지 않았어도 부서진다
     private const float FallBreakTimeout = 3f;
 
-    // 받침으로 보지 않는 레이어 (캐릭터 · 판정 · 조각 · 결계 · 감지 영역)
+    // 받침으로 보지 않는 레이어
     private const int NonSupportLayers = (1 << Layers.Player) | (1 << Layers.Enemy) | (1 << Layers.PlayerAttack)
         | (1 << Layers.EnemyAttack) | (1 << Layers.Corpse) | (1 << Layers.Barrier) | (1 << Layers.Trigger);
 
     [SerializeField] private float _maxHp = 1f;
 
-    // 미리 잘라 둔 조각. 비어 있으면 조각 없이 바로 사라진다
+    // 미리 잘라 둔 조각
     [SerializeField] private BreakChunkSet _chunkSet;
 
     [Header("조각 튀기기")]
@@ -69,14 +62,14 @@ public class BreakableProp : MonoBehaviour, IDamageable
     // 조각 높이에 더해 더 내려가는 거리 (m)
     [SerializeField] private float _extraSinkDepth = 0.5f;
 
-    // 부서질 때 만들 이펙트 (먼지·나뭇조각 파티클 등). 비워 두면 만들지 않는다
+    // 부서질 때 만들 이펙트
     [SerializeField] private GameObject _breakEffect;
 
-    // 부서질 때 소리 (클립 여러 개면 무작위). 비워 두면 내지 않는다. 소품 효과음 메뉴가 이름에 맞춰 넣는다
+    // 부서질 때 소리 (클립 여러 개면 무작위)
     [SerializeField] private SoundCue _breakSound;
 
     [Header("몸으로 부딪히면 부서짐")]
-    // 켜면 적이 몸으로 부딪혀도 부서진다. 작은 도기류(접시·항아리)에 쓴다
+    // 켜면 적이 몸으로 부딪혀도 부서진다
     [SerializeField] private bool _breakOnEnemyContact;
 
     // 이 레이어의 오브젝트가 닿으면 부서진다
@@ -94,10 +87,10 @@ public class BreakableProp : MonoBehaviour, IDamageable
 
     public bool IsBroken => _isBroken;
 
-    // 적이 부딪히면 부서지는 소품인지. 길찾기 굽기에서 장애물로 두지 않을 때 쓴다
+    // 적이 부딪히면 부서지는 소품인지
     public bool BreaksOnEnemyContact => _breakOnEnemyContact;
 
-    // 부서졌다. 소리·점수 등에서 구독한다
+    // 부서졌다
     public event Action<BreakableProp> Broken;
 
     private void Awake()
@@ -222,7 +215,6 @@ public class BreakableProp : MonoBehaviour, IDamageable
     }
 
     // 소품 위(와 둘레)에 닿아 있던 날아가는 소품의 물리를 켜서, 받침이 사라지면 떨어지게 한다.
-    // 얹혀 있던 부서지는 소품(접시·항아리 등)은 아래에 받칠 것이 더 없으면 떨어진다 (선반 아래 칸에 놓인 것도 포함)
     private void ReleaseSupportedProps(Bounds bounds)
     {
         Vector3 center = bounds.center + Vector3.up * (SupportedSearchHeight / 2f);
@@ -268,7 +260,7 @@ public class BreakableProp : MonoBehaviour, IDamageable
         return false;
     }
 
-    // 물리를 켜서 떨어뜨린다. 부딪히면(OnCollisionEnter) 부서진다
+    // 물리를 켜서 떨어뜨린다
     private void StartFalling()
     {
         _isFalling = true;
@@ -293,8 +285,6 @@ public class BreakableProp : MonoBehaviour, IDamageable
     }
 
     // 소품을 감싸는 감지 트리거를 자식으로 만든다.
-    // 레이캐스트 무시 레이어에 두어 플레이어 공격 판정에 잡히지 않게 하고, 닿을 레이어 외에는 아무것과도 반응하지 않게 한다.
-    // 트리거 이벤트를 받으려면 리지드바디가 필요하므로 움직이지 않는 키네마틱으로 붙인다
     private void CreateContactSensor()
     {
         if (!TryGetColliderBounds(out Bounds bounds))

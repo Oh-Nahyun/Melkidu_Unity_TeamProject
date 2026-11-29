@@ -1,9 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 타이틀 씬의 시작 연출 순서를 맞춘다. 게임을 처음 켰을 때도, 엔딩에서 돌아왔을 때도 같다.
-// 배경(UI_TitleBackground)이 그을린 화면에서 식어 푸른 밤이 드러나는 동안 제목·메뉴는 숨기고 메뉴 입력을 막아 둔다.
-// 배경 연출이 끝나면(IntroFinished) 제목·메뉴를 천천히 보이고, 다 보이면 메뉴 입력을 받는다.
+// 타이틀 씬의 시작 연출 순서를 맞춘다
 public class UI_TitleIntro : MonoBehaviour
 {
     // 시작 연출을 하는 배경

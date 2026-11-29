@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 그로기 포인트(마름모) 한 칸. 찬 칸을 보이고, 새로 찰 때 번쩍임 클립을 재생한다.
+// 그로기 포인트(마름모) 한 칸
 public class UI_GroggyPoint : MonoBehaviour
 {
     private static readonly int IsOnHash = Animator.StringToHash("IsOn");

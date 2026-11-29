@@ -15,10 +15,11 @@ public class PlayerDualBlade : MonoBehaviour
 
     [Header("쌍검 게이지 증감값")]
     [SerializeField] private float _normalParryGaugeReward = 15f;
-    [SerializeField] private float _eliteParryGaugeReward = 20f;
+    [SerializeField] private float _eliteParryGaugeReward = 10f;
     [SerializeField] private float _dualBladeParryGaugeReward = 20f;
     [SerializeField] private float _normalKillGaugeReward = 5f;
     [SerializeField] private float _eliteKillGaugeReward = 20f;
+    [SerializeField] private float _bossKillGaugeReward = 20f;
     [SerializeField] private float _attackHitGaugeReward = 1f;
     [SerializeField] private float _hitGaugePenalty = 10f;
 
@@ -58,7 +59,7 @@ public class PlayerDualBlade : MonoBehaviour
     {
         if (!IsDualBladeMode) return;
 
-        SetGauge(_gauge - _gaugePerSecond * Time.deltaTime, false);
+        SetGauge(_gauge - _gaugePerSecond * Time.deltaTime);
     }
 
     public void ApplyParryReward(EnemyTier tier)
@@ -74,12 +75,11 @@ public class PlayerDualBlade : MonoBehaviour
 
     private void OnEnemyKilled(EnemyTier tier)
     {
-        if (_isDualBladeMode) return;
-
         float reward = tier switch
         {
             EnemyTier.Normal => _normalKillGaugeReward,
             EnemyTier.Elite => _eliteKillGaugeReward,
+            EnemyTier.Boss => _bossKillGaugeReward,
             _ => 0f,
         };
 
@@ -96,6 +96,9 @@ public class PlayerDualBlade : MonoBehaviour
 
     public void ApplyHitPenalty()
     {
+        // 한손검으로 게이지를 가득 채운 상태는 피격으로 잃지 않는다
+        if (!_isDualBladeMode && IsGaugeFull) return;
+
         ChangeGauge(-_hitGaugePenalty);
     }
 
@@ -104,7 +107,7 @@ public class PlayerDualBlade : MonoBehaviour
         SetGauge(_gauge + amount);
     }
 
-    private void SetGauge(float value, bool debug = true)
+    private void SetGauge(float value)
     {
         float previous = _gauge;
         _gauge = Mathf.Clamp(value, 0f, _maxGauge);
@@ -112,7 +115,6 @@ public class PlayerDualBlade : MonoBehaviour
         if (Mathf.Approximately(previous, _gauge)) return;
 
         GaugeChangedEvent?.Invoke(_gauge, _maxGauge);
-        if (debug) Debug.Log($"[PlayerDualBlade] 게이지 {_gauge - previous:+0;-0} → {_gauge:0}/{_maxGauge:0}");
     }
 
     public void StartWeaponSwitch()

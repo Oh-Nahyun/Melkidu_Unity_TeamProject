@@ -3,11 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 화면 아래 가운데 스킬 칸(마름모 인장).
-// - 사용 가능: 아이콘이 밝고 테두리가 무기 색(한손검 금빛 / 쌍검 진홍)으로 빛난다. 다시 쓸 수 있게 되는 순간 한 번 반짝인다
-// - 쿨타임: 아이콘이 어두워지고, 남은 비율만큼 시계 방향 그림자가 덮이며 경계에 불씨 선과 남은 초가 붙는다
-// - 사용함(쌍검): 쌍검 모드마다 한 번만 쓰는 스킬이라 남은 초 없이 어둡게만 둔다
-// - 봉인(보스 기술): 붉게 물들고 사슬과 자물쇠가 걸린다. 남은 초는 보여 주지 않는다. 다른 상태보다 앞선다
-// 무기를 바꾸면 아이콘 묶음(한손검 / 쌍검)을 바꾼다. 상태는 UI_SkillSlotBinder가 넣는다.
 public class UI_SkillSlot : MonoBehaviour
 {
     private const float FullTurnDegrees = 360f;
@@ -264,7 +259,7 @@ public class UI_SkillSlot : MonoBehaviour
         transform.localScale = Vector3.one;
     }
 
-    // 살짝 커졌다가 돌아오며 빛이 한 번 세게 번진다. 시간 정지(히트스톱)와 상관없이 흐른다
+    // 살짝 커졌다가 돌아오며 빛이 한 번 세게 번진다
     private IEnumerator FlashRoutine()
     {
         float elapsed = 0f;

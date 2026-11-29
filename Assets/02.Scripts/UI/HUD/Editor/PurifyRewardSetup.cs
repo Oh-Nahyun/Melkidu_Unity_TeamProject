@@ -5,17 +5,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 정화 보상 화면 프리팹(HUD_PurifyReward)을 만들고, 지금 열린 씬에 연결하는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 정화 보상 화면 생성 + 씬 연결
-// - 그림: 부드러운 띠 · 금빛 선 (04.Images/UI/HUD/Purify, 코드로 그린다)
-// - 프리팹: 소울류 처치 문구처럼 화면 가운데 띠 + 금빛 선 + "DAWN RETURNS"(잔상) + 구역별 스토리 한 줄(후보 3개 중 무작위).
-//   제목은 장식이라 영어로 두고, 읽어야 하는 스토리 한 줄은 한국어로 쓴다
-//   글꼴: 제목 08.Fonts/LiberationSerif, 스토리 08.Fonts/NanumMyeongjo (둘 다 SIL OFL)
-//   글자는 실제 글자 모양 기준으로 가운데에 맞춘다 (UI_LetterSpacing)
-// - 소리: 06.Sounds/UI/SFX/SFX_UI_Purify_01(받은 파일 그대로)로 Cue_UI_Purify(UI, 2D)를 만들어 제목이 떠오를 때 낸다
-//   다시 실행하면 덮어쓴다(GUID 유지)
-// - 씬: HUD 캔버스(웨이브 표시가 있는 캔버스) 아래에 화면을 놓고, PurifyReward(스테이지 1·2 구역)와
-//   UI_PurifyRewardBinder(HUD 바인더 오브젝트)를 만들어 서로 연결한다. 이미 있으면 새로 만들지 않고 연결만 다시 한다
-// 게임 빌드에는 포함되지 않는다.
 public static class PurifyRewardSetup
 {
     private const string PrefabPath = "Assets/03.Prefabs/UI/HUD/HUD_PurifyReward.prefab";
@@ -45,7 +34,7 @@ public static class PurifyRewardSetup
     // 선: 가운데가 가장 밝고 양 끝으로 갈수록 흐려지는 정도
     private const float LineFalloff = 1.6f;
 
-    // 배치 (1080p 기준, 화면 가운데 기준 y)
+    // 배치
     private const float PanelOffsetY = 60f;
     private const float BandWidth = 1920f;
     private const float BandHeight = 420f;
@@ -75,7 +64,7 @@ public static class PurifyRewardSetup
     private static readonly Color ShadowColor = new Color(0.02f, 0.016f, 0.016f, 0.9f);
     private static readonly Vector2 ShadowDistance = new Vector2(2f, -2f);
 
-    // 구역별 스토리 문구 후보 (정화할 때마다 하나를 무작위로 고른다)
+    // 구역별 스토리 문구 후보
     private static readonly string[] Stage1Stories =
     {
         "첫 번째 봉인이 부서졌다. 핏빛 하늘 너머로 새벽이 스민다.",
@@ -109,9 +98,7 @@ public static class PurifyRewardSetup
         Debug.Log("[PurifyRewardSetup] 정화 보상 화면을 만들고 씬에 연결했습니다. 씬을 저장하세요.");
     }
 
-    // ---------------- 그림 ----------------
-
-    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다. 색은 Image 색으로 입힌다
+    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다
     private static Sprite CreateSprite(string path, int width, int height, System.Func<float, float, float> alphaAt)
     {
         EnsureFolder(SpriteFolder);
@@ -175,9 +162,7 @@ public static class PurifyRewardSetup
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    // ---------------- 소리 ----------------
-
-    // 7초짜리라 메모리에 압축해 두고, 2D UI 소리라 모노로 바꾸지 않는다. 큐가 이미 있으면 클립만 다시 넣는다
+    // 7초짜리라 메모리에 압축해 두고, 2D UI 소리라 모노로 바꾸지 않는다
     private static SoundCue GetOrCreatePurifyCue()
     {
         var importer = AssetImporter.GetAtPath(PurifySoundPath) as AudioImporter;
@@ -228,8 +213,6 @@ public static class PurifyRewardSetup
         return cue;
     }
 
-    // ---------------- 프리팹 ----------------
-
     private static GameObject BuildPrefab(Sprite bandSprite, Sprite lineSprite, SoundCue purifyCue)
     {
         RectTransform root = CreateRect("HUD_PurifyReward", null);
@@ -246,7 +229,7 @@ public static class PurifyRewardSetup
         RectTransform content = CreateRect("Content", root);
         PlaceCenter(content, 0f, PanelOffsetY, BandWidth, BandHeight);
 
-        // 띠는 위 금빛 선부터 스토리 한 줄 아래까지의 가운데에 둔다. 진한 부분이 제목과 스토리를 고르게 덮는다
+        // 띠는 위 금빛 선부터 스토리 한 줄 아래까지의 가운데에 둔다
         RectTransform band = CreateRect("Band", content);
         PlaceCenter(band, 0f, BandCenterY, BandWidth, BandHeight);
         AddImage(band, bandSprite, Color.black, BandAlpha);
@@ -362,9 +345,7 @@ public static class PurifyRewardSetup
         rect.anchoredPosition = new Vector2(x, y);
     }
 
-    // ---------------- 씬 연결 ----------------
-
-    // HUD 캔버스 아래에 화면을 하나 둔다. 이미 있으면 그것을 쓴다
+    // HUD 캔버스 아래에 화면을 하나 둔다
     private static UI_PurifyRewardPanel PlacePanel(GameObject prefab)
     {
         UI_PurifyRewardPanel existing = Object.FindAnyObjectByType<UI_PurifyRewardPanel>(FindObjectsInactive.Include);
@@ -381,7 +362,7 @@ public static class PurifyRewardSetup
         return instance.GetComponent<UI_PurifyRewardPanel>();
     }
 
-    // 스테이지 1·2 구역에 보상을 연결한다. 보스 구역은 넣지 않는다
+    // 스테이지 1·2 구역에 보상을 연결한다
     private static PurifyReward SetupReward()
     {
         PurifyReward reward = Object.FindAnyObjectByType<PurifyReward>(FindObjectsInactive.Include);

@@ -1,14 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 체력바 아래 누적 데미지 숫자 (엘리트 · 보스 바. 잡몹 체력바에도 붙일 수 있다).
-// 플레이어가 때릴 때마다(Add) 숫자에 더하고, 마지막 타격 뒤 _holdTime 동안 다음 타격이 없으면 숫자를 지우고 누적을 0으로 되돌린다.
-// 공격이 이어지는 동안은 시간이 계속 처음부터 다시 세어지므로 얼마나 오래 때리든 누적은 이어진다.
-// 나타날 때는 _fadeInDuration(0.1초) 안에 페이드 인, 사라질 때는 _fadeOutDuration 동안 페이드 아웃한다.
-// 사라지기 시작하는 순간 누적은 0이 되고, 페이드 아웃 중에 다시 맞으면 새 누적으로 다시 페이드 인한다.
-// 시간은 일시정지 중에는 멈추고, 히트 스톱 · 느린 연출과는 상관없이 실제 시간으로 흐른다(UnpausedTime).
-// 숫자는 실제로 깎인 체력이다(광폭화 등으로 더 받는 데미지가 그대로 담긴다). 바인더가 체력 변화로 계산해 넘긴다.
-// 비교용 강조: _highlightBoosted를 켜면 광폭화 중에 들어간 데미지가 섞인 누적은 _highlightColor로 보인다(끄면 늘 같은 색).
+// 체력바 아래 누적 데미지 숫자
 public class UI_DamageCounter : MonoBehaviour
 {
     [SerializeField]
@@ -41,7 +34,7 @@ public class UI_DamageCounter : MonoBehaviour
     private float _remaining;
     private bool _hasBoosted;
 
-    // 지금 글자 투명도(0~1)와 향하는 값. 누적 중이면 1, 사라지는 중이면 0
+    // 지금 글자 투명도(0~1)와 향하는 값
     private float _alpha;
     private float _targetAlpha;
 
@@ -66,13 +59,13 @@ public class UI_DamageCounter : MonoBehaviour
         UpdateAlpha(deltaTime);
     }
 
-    // 깎인 체력만큼 더한다. isBoosted: 광폭화처럼 더 받는 상태에서 들어간 데미지인지
+    // 깎인 체력만큼 더한다
     public void Add(float amount, bool isBoosted)
     {
         if (amount <= 0f || _text == null)
             return;
 
-        // 새 누적의 첫 타격이면 강조 여부도 새로 센다 (사라지는 동안에는 보이던 색을 유지한다)
+        // 새 누적의 첫 타격이면 강조 여부도 새로 센다
         if (_total <= 0f)
             _hasBoosted = false;
 
@@ -86,7 +79,7 @@ public class UI_DamageCounter : MonoBehaviour
         ApplyColor();
     }
 
-    // 숫자를 바로 지우고 누적을 0으로 되돌린다 (바가 새로 나타날 때 등)
+    // 숫자를 바로 지우고 누적을 0으로 되돌린다
     public void Clear()
     {
         ResetTotal();

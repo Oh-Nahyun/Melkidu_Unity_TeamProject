@@ -66,7 +66,6 @@ public class PlayerStateMachine
     {
         PlayerState previousState = _currentState;
         _currentState = nextState;
-        Debug.Log($"[PlayerStateMachine.cs] - 상태 변경: {previousState} -> {nextState}");
 
         _states[(int)previousState]?.Exit();
         _states[(int)nextState]?.Enter();

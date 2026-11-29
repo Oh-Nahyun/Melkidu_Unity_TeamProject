@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 화면 가장자리 연출(피격, 붉은 공격 피격, 저체력, 쌍검 중). 모두 애니메이션 클립이고, 여기서는 트리거와 상태만 넘긴다.
+// 화면 가장자리 연출
 public class UI_ScreenBorder : MonoBehaviour
 {
     private static readonly int HitHash = Animator.StringToHash("Hit");

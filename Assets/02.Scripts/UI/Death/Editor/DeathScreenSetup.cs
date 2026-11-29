@@ -6,12 +6,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 사망 화면 프리팹(HUD_DeathScreen)을 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 사망 화면 생성
-// - 머티리얼: 09.Materials/UI/Death의 Death_Overlay(배경)·Death_Element(글자·선·마름모). 둘 다 HUD/Death Screen 셰이더
-// - 프리팹: 반투명 붉은 덮개 + 붉은 문구 "THE NIGHT CLAIMS YOU" + 붉은 선·마름모 + "PRESS ANY KEY TO RESTART".
-//   선·마름모 그림은 타이틀 화면 것(04.Images/UI/Title)을 쓰므로 타이틀 화면 생성을 먼저 한 번 해야 한다. 다시 실행하면 덮어쓴다(GUID 유지)
-// - 지금 열린 씬에 StageRespawn이 있고 사망 화면이 없으면 프리팹을 하나 놓는다(씬 저장은 직접 한다)
-// 게임 빌드에는 포함되지 않는다.
 public static class DeathScreenSetup
 {
     private const string LineSpritePath = "Assets/04.Images/UI/Title/Title_Line.png";
@@ -32,7 +26,7 @@ public static class DeathScreenSetup
     // 다른 HUD(정렬 순서 10까지)보다 위에 그린다
     private const int SortingOrder = 100;
 
-    // 배치 (1080p 기준, 화면 가운데 기준)
+    // 배치
     private const float ReferenceWidth = 1920f;
     private const float ReferenceHeight = 1080f;
     private const float MatchWidthOrHeight = 0.5f;
@@ -79,8 +73,6 @@ public static class DeathScreenSetup
         Debug.Log("[DeathScreenSetup] 사망 화면 프리팹을 만들었습니다.");
     }
 
-    // ---------------- 머티리얼 ----------------
-
     private static Material CreateMaterial(string path, bool isOverlay)
     {
         var shader = Shader.Find(ShaderName);
@@ -119,8 +111,6 @@ public static class DeathScreenSetup
         EnsureFolder(parent);
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
-
-    // ---------------- 프리팹 ----------------
 
     private static GameObject BuildPrefab(Material overlayMaterial, Material elementMaterial, Sprite lineSprite, Sprite diamondSprite)
     {
@@ -252,9 +242,7 @@ public static class DeathScreenSetup
         rect.anchoredPosition = new Vector2(x, y);
     }
 
-    // ---------------- 씬 ----------------
-
-    // 열린 씬에 StageRespawn이 있는데 사망 화면이 없으면 하나 놓는다. StageRespawn은 실행할 때 씬에서 사망 화면을 찾는다
+    // 열린 씬에 StageRespawn이 있는데 사망 화면이 없으면 하나 놓는다
     private static void PlaceInOpenScene(GameObject prefab)
     {
         if (Object.FindAnyObjectByType<StageRespawn>() == null)

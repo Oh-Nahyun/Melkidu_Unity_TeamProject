@@ -11812,6 +11812,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1030979784, guid: abc00000000010319694650996509129, type: 3}
   m_PrefabInstance: {fileID: 1031023940}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &257127368
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4204673738577768406, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_Name
+      value: BossDeathCinematic_Stage
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.69418
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.5618
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -992.34564
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
 --- !u!1 &257670995
 GameObject:
   m_ObjectHideFlags: 0
@@ -770525,7 +770582,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 18.85, y: 0, z: 3.53}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 3.6726}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 527437425}
@@ -773119,6 +773176,88 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1031053645, guid: abc00000000008952929255723381739, type: 3}
   m_PrefabInstance: {fileID: 1031117128}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1407842839
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -99.91071
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 63.3137
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1167.2903
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2670919997325498502, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7376380902859010621, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: _showGuide
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9036329305701023042, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      propertyPath: m_Name
+      value: BossPatternTester_Stage
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9036329305701023042, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1407842841}
+  m_SourcePrefab: {fileID: 100100000, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+--- !u!1 &1407842840 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9036329305701023042, guid: 91150c778e511224bb2474f968dcf16d, type: 3}
+  m_PrefabInstance: {fileID: 1407842839}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1407842841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407842840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72fbbab9d4c454f4db714720c6398533, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossPatternTesterLink
+  _tester: {fileID: 0}
 --- !u!4 &1407857357 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1030994172, guid: abc00000000002062105782673676745, type: 3}
@@ -778180,7 +778319,6 @@ MonoBehaviour:
   _bossGroggy: {fileID: 11400000, guid: e73dbb90e6f76204c9a93d1265f8b1c6, type: 2}
   _hit: {fileID: 0}
   _redHit: {fileID: 11400000, guid: 60375a18c4fcc0240b56eae23fcb8d20, type: 2}
-  _logEvents: 1
 --- !u!114 &1513824798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -801603,134 +801741,6 @@ MonoBehaviour:
   _startDelay: 3
   _nextStepDelay: 1.2
   _doneMessageTime: 5
-  _steps:
-  - Title: "\uC774\uB3D9"
-    Task: "<color=#E9C97E>W A S D</color>\uB85C \uCC9C\uCC9C\uD788 \uAC78\uC5B4 \uBCF4\uC138\uC694."
-    Keys:
-    - W
-    - A
-    - S
-    - D
-    Goal: 8
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
-  - Title: "\uB2EC\uB9AC\uAE30"
-    Task: "\uC774\uB3D9\uD558\uBA74\uC11C <color=#E9C97E>Shift</color>\uB97C \uB204\uB974\uACE0
-      \uC788\uC73C\uBA74 \uB2EC\uB9BD\uB2C8\uB2E4."
-    Keys:
-    - W A S D
-    - +
-    - Shift
-    Goal: 2
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
-  - Title: "\uB300\uC26C"
-    Task: "\uC774\uB3D9\uD558\uBA74\uC11C <color=#E9C97E>Space</color>\uB85C \uB300\uC26C\uD558\uC138\uC694.\n\uB300\uC26C\uD558\uB294
-      \uC21C\uAC04\uC5D0\uB294 \uACF5\uACA9\uC744 \uD53C\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-    Keys:
-    - W A S D
-    - +
-    - Space
-    Goal: 2
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
-  - Title: "\uACF5\uACA9"
-    Task: "<color=#E9C97E>\uC88C\uD074\uB9AD</color>\uC73C\uB85C \uB354\uBBF8\uB97C
-      \uBCA0\uC5B4 \uBCF4\uC138\uC694.\n\uAE38\uAC8C \uB204\uB974\uBA74 <color=#E9C97E>\uAC15\uACF5\uACA9</color>\uC774
-      \uB098\uAC11\uB2C8\uB2E4."
-    Keys:
-    - "\uC88C\uD074\uB9AD"
-    Goal: 3
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
-  - Title: "\uC2A4\uD0AC"
-    Task: "<color=#E9C97E>R</color>\uB85C \uC2A4\uD0AC\uC744 \uC368\uC11C \uB354\uBBF8\uB97C
-      \uB9DE\uD788\uC138\uC694."
-    Keys:
-    - R
-    Goal: 1
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
-  - Title: "\uAC00\uB4DC"
-    Task: "<color=#E9C97E>\uC6B0\uD074\uB9AD</color>\uC744 \uB204\uB974\uACE0 \uC788\uC73C\uBA74
-      \uAC00\uB4DC\uD569\uB2C8\uB2E4.\n\uB354\uBBF8\uC758 \uACF5\uACA9\uC744 \uB9C9\uC544
-      \uBCF4\uC138\uC694."
-    Keys:
-    - "\uC6B0\uD074\uB9AD \uC720\uC9C0"
-    Goal: 2
-    ShowPopup: 1
-    PopupTitle: "\uAC00\uB4DC\uC640 \uD68C\uC0C9 \uCCB4\uB825"
-    PopupBody: "<color=#E9C97E>\uC6B0\uD074\uB9AD</color>\uC744 \uB204\uB974\uACE0
-      \uC788\uC73C\uBA74 \uAC00\uB4DC\uD569\uB2C8\uB2E4.\n\n\uAC00\uB4DC\uB85C \uB9C9\uC544\uB3C4
-      \uCCB4\uB825\uC774 \uC870\uAE08 \uAE4E\uC774\uACE0, \uAE4E\uC778 \uB9CC\uD07C\uC740
-      <color=#E9C97E>\uD68C\uC0C9</color>\uC73C\uB85C \uB0A8\uC2B5\uB2C8\uB2E4.\n\uD68C\uC0C9
-      \uCCB4\uB825\uC740 \uD328\uB9C1\uC5D0 \uC131\uACF5\uD558\uBA74 \uB418\uCC3E\uC744
-      \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\n\uAC00\uB4DC\uD560 \uB54C\uB9C8\uB2E4 \uC2A4\uD14C\uBBF8\uB098\uAC00
-      \uC904\uACE0, \uB2E4 \uB5A8\uC5B4\uC9C0\uBA74 \uAC00\uB4DC\uAC00 \uAE68\uC9D1\uB2C8\uB2E4."
-    PopupPicture: {fileID: 0}
-  - Title: "\uD328\uB9C1"
-    Task: "\uACF5\uACA9\uC774 \uB2FF\uB294 \uC21C\uAC04 <color=#E9C97E>\uC6B0\uD074\uB9AD</color>\uC744
-      \uC9E7\uAC8C \uB20C\uB7EC \uBC1B\uC544\uCE58\uC138\uC694."
-    Keys:
-    - "\uC6B0\uD074\uB9AD"
-    Goal: 2
-    ShowPopup: 1
-    PopupTitle: "\uD328\uB9C1"
-    PopupBody: "\uC801\uC758 \uACF5\uACA9\uC774 \uB2FF\uB294 \uC21C\uAC04\uC5D0 \uB9DE\uCDB0
-      <color=#E9C97E>\uC6B0\uD074\uB9AD</color>\uC744 \uC9E7\uAC8C \uB204\uB974\uBA74
-      \uD328\uB9C1\uD569\uB2C8\uB2E4.\n\n\uD328\uB9C1\uC5D0 \uC131\uACF5\uD558\uBA74
-      \uD68C\uC0C9 \uCCB4\uB825\uC744 \uB418\uCC3E\uACE0, <color=#E9C97E>\uC30D\uAC80
-      \uAC8C\uC774\uC9C0</color>\uAC00 \uD06C\uAC8C \uC624\uB985\uB2C8\uB2E4.\n\n\uC704\uD5D8\uC744
-      \uAC10\uC218\uD558\uACE0 \uBC1B\uC544\uCE60\uC218\uB85D \uAC15\uD574\uC9D1\uB2C8\uB2E4."
-    PopupPicture: {fileID: 0}
-  - Title: "\uBE68\uAC04 \uACF5\uACA9"
-    Task: "<color=#E9C97E>\uBD89\uAC8C \uBE5B\uB098\uB294 \uACF5\uACA9</color>\uC744
-      \uD328\uB9C1\uD558\uC138\uC694."
-    Keys:
-    - "\uC6B0\uD074\uB9AD"
-    Goal: 2
-    ShowPopup: 1
-    PopupTitle: "\uBE68\uAC04 \uACF5\uACA9"
-    PopupBody: "<color=#E0503C>\uBD89\uC740 \uAE30\uC6B4</color>\uC774 \uC77C\uB801\uC774\uB294
-      \uACF5\uACA9\uC740 \uAC15\uD55C \uACF5\uACA9\uC785\uB2C8\uB2E4.\n\n\uAC00\uB4DC\uB85C
-      \uB9C9\uC73C\uBA74 \uC2A4\uD14C\uBBF8\uB098\uAC00 \uD06C\uAC8C \uC904\uC5B4
-      \uAC00\uB4DC\uAC00 \uC27D\uAC8C \uAE68\uC9D1\uB2C8\uB2E4.\n\uBD89\uC740 \uC608\uACE0\uB97C
-      \uBCF4\uBA74 <color=#E9C97E>\uD328\uB9C1</color>\uC73C\uB85C \uBC1B\uC544\uCE58\uC138\uC694."
-    PopupPicture: {fileID: 0}
-  - Title: "\uC30D\uAC80 \uC804\uD658"
-    Task: "\uC30D\uAC80 \uAC8C\uC774\uC9C0\uB97C \uCC44\uC6CC \uB450\uC5C8\uC2B5\uB2C8\uB2E4.\n<color=#E9C97E>Tab</color>\uC73C\uB85C
-      \uC30D\uAC80\uC744 \uAEBC\uB0B4 \uBCF4\uC138\uC694."
-    Keys:
-    - Tab
-    Goal: 1
-    ShowPopup: 1
-    PopupTitle: "\uC30D\uAC80"
-    PopupBody: "\uACF5\uACA9\uC744 \uB9DE\uD788\uACE0 \uD328\uB9C1\uD560\uC218\uB85D
-      <color=#E9C97E>\uC30D\uAC80 \uAC8C\uC774\uC9C0</color>\uAC00 \uCC39\uB2C8\uB2E4.\n\n\uAC8C\uC774\uC9C0\uAC00
-      \uCC28\uBA74 <color=#E9C97E>Tab</color>\uC73C\uB85C \uC30D\uAC80\uC744 \uAEBC\uB0BC
-      \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uC30D\uAC80\uC740 \uC815\uD574\uC9C4 \uC2DC\uAC04
-      \uB3D9\uC548 \uB354 \uBE60\uB974\uACE0 \uB0A0\uCE74\uB86D\uAC8C \uACF5\uACA9\uD569\uB2C8\uB2E4.\n\n\uC774\uBC88\uC5D0\uB294
-      \uAC8C\uC774\uC9C0\uB97C \uAC00\uB4DD \uCC44\uC6CC \uB450\uC5C8\uC2B5\uB2C8\uB2E4."
-    PopupPicture: {fileID: 0}
-  - Title: "\uD6C8\uB828 \uC644\uB8CC"
-    Task: "\uD6C8\uB828\uC7A5\uC744 \uB098\uAC00\uBA74 \uBE5B\uBB34\uB9AC\uAC00 \uAE38\uC744
-      \uC548\uB0B4\uD569\uB2C8\uB2E4."
-    Keys: []
-    Goal: 1
-    ShowPopup: 0
-    PopupTitle: 
-    PopupBody: 
-    PopupPicture: {fileID: 0}
 --- !u!4 &1973230463
 Transform:
   m_ObjectHideFlags: 0
@@ -811477,3 +811487,5 @@ SceneRoots:
   - {fileID: 781788343}
   - {fileID: 304075001}
   - {fileID: 578168656}
+  - {fileID: 1407842839}
+  - {fileID: 257127368}
