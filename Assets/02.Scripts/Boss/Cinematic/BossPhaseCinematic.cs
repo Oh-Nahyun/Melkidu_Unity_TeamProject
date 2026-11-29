@@ -13,6 +13,9 @@ using UnityEngine.InputSystem;
 // 암전 → 4컷 : 보스 시점으로 가슴 앞에 든 두 손을 내려다본다. 원본 검의 기운이 왼손바닥으로 빨려 들어 모였다 터지며 검이 타오르듯 생겨나고, 주먹 모양대로 정수로 쥔다
 //              (5컷에서 손을 내리며 원래 역수 자세로 돌아간다)
 // 암전 → 5컷 : 전투 준비 자세를 낮은 정면에서 전신으로 잡았다가, 카메라가 물러나며 플레이어 숄더뷰로 돌아간다
+// 암전부터는 연출 매니저(CinematicManager)에 재생을 맡긴다(Request). 첫 암전 동안 보스와 플레이어를 1페이즈 전투를 시작한 자리 (등장 연출이 끝난 자리,
+// BossController 가 기록)로 옮기고, 2-1컷부터는 보스를 그 자리에 세워 2페이즈 전투도 그 자리에서 시작한다.
+// 전투를 시작한 자리는 등장 연출이 착지한 자리다 (BossIntroCinematic._fixedLandingPosition). 따로 정하려면 _bossStagePosition 을 켠다.
 // 암전부터는 연출 전용 카메라(BossCinematicCamera)로 찍고, 플레이어 조작을 막고 HUD 를 숨긴 채 위아래 레터박스를 띄운다.
 // 전환할 때마다 처음부터 끝까지 재생하고 건너뛸 수 없다
 [DefaultExecutionOrder(ExecutionOrder)]
@@ -23,6 +26,15 @@ public class BossPhaseCinematic : MonoBehaviour
 
     [Header("1컷 : 쓰러져 있는 시간 (초). 플레이어는 이긴 줄 알고 움직인다")]
     [SerializeField, Min(0f)] private float _fakeDeathDuration = 8f;
+
+    [Header("연출 자리 고정 : 첫 암전 동안 보스(쓰러진 몸 · 떨어뜨린 검)와 플레이어를 1페이즈 전투를 시작한 순간의 자리 · 방향으로 옮긴다")]
+    [SerializeField] private bool _startAtBattleStart = true;
+
+    [Tooltip("켜면 보스는 전투를 시작한 자리 (등장 연출 착지 자리, BossIntroCinematic._fixedLandingPosition) 대신 " +
+        "_bossStagePosition (월드 좌표, 높이는 땅에 맞춘다)에 둔다. 2페이즈 전투도 이 자리에서 시작한다. 보통은 꺼 두고 착지 자리를 쓴다")]
+    [SerializeField] private bool _useBossStagePosition;
+
+    [SerializeField] private Vector3 _bossStagePosition = new Vector3(-101.961f, 75.89f, -996.423f);
 
     [Header("암전 : 모든 컷 사이마다 어두워짐 → 머묾 → 밝아짐 (초, 합 2.5초)")]
     [SerializeField, Min(0.01f)] private float _blackoutFadeOut = 0.75f;
@@ -352,6 +364,15 @@ public class BossPhaseCinematic : MonoBehaviour
     private const float GroundProbeDistance = 3f;
 
     /// <summary>
+    /// 정해 둔 보스 자리(_bossStagePosition)의 땅을 찾는 레이 : 그 자리 위 높이와 길이 (m), 땅으로 볼 레이어.
+    /// 적어 둔 높이가 실제 땅과 1m 넘게 달라도 찾도록 넉넉히 쏜다
+    /// </summary>
+    private const float StageGroundProbeHeight = 2f;
+
+    private const float StageGroundProbeDistance = 6f;
+    private const int StageGroundMask = (1 << Layers.Ground) | (1 << Layers.Environment);
+
+    /// <summary>
     /// 땅에 눕힌 검이 땅에 닿는 자리 : x = 검 축 위치 (검 기준 앞, m), y = 그 자리 검 축에서 땅까지 (두께 절반, m).
     /// 손잡이 끝 공 · 코등이 · 검날 · 칼끝 순서 (메시 크기에서 잰 값)
     /// </summary>
@@ -435,11 +456,32 @@ public class BossPhaseCinematic : MonoBehaviour
     private const float SwordGripCenter = -0.03f;
 
     /// <summary>
+    /// 4컷 왼손바닥 가운데 : 손 뼈(손목) → 가운뎃손가락 첫 마디 사이에서 손목 쪽부터 잰 비율과, 손바닥 면에서 손바닥 쪽으로 띄우는 거리 (m).
+    /// 모이는 힘·빛·기운 줄기·터짐 VFX 를 손목이 아니라 이 자리에 둔다
+    /// </summary>
+    private const float PalmCenterRatio = 0.7f;
+
+    private const float PalmSurfaceOffset = 0.03f;
+
+    /// <summary>
+    /// 손바닥 가운데에서 생겨날 검의 손잡이 축 쪽으로 VFX 자리를 당기는 비율 (0 = 손바닥 가운데, 1 = 검 축 위)
+    /// </summary>
+    private const float PalmToSwordBlend = 0.7f;
+
+    /// <summary>
     /// 2-1컷에서 땅 위에 둘 발목 뼈 높이와 발끝 뼈 높이 (m). 선 자세의 발목·발끝 높이쯤
     /// </summary>
     private const float FootGroundHeight = 0.06f;
 
     private const float ToeGroundHeight = 0.01f;
+
+    /// <summary>
+    /// 2-1컷에서 발목이 땅 위 높이(FootGroundHeight)보다 이만큼 더 높아지면 들린 발로 보는 높이 (m)와,
+    /// 디딘 발의 들린 앞꿈치를 땅까지 내릴 때 최대로 기울이는 각도 (도)
+    /// </summary>
+    private const float FootPlantTolerance = 0.05f;
+
+    private const float MaxToeDropAngle = 30f;
 
     /// <summary>
     /// 2-1컷을 시작할 때 발 높이를 미리 맞추는 횟수. 한 번에 박힌 깊이의 GroundLiftFollow 만큼씩 따라잡는다
@@ -466,6 +508,11 @@ public class BossPhaseCinematic : MonoBehaviour
     /// </summary>
     private static readonly float[] CameraSearchAngles = { 0f, 40f, -40f, 80f, -80f, 120f, -120f, 160f, -160f };
 
+    /// <summary>
+    /// 2-1컷 카메라를 돌려 볼 수 있는 최대 각도 (도). 보스 왼쪽 반 바퀴 안에서만 찾아 오른쪽 다리 쪽으로 넘어가지 않게 한다
+    /// </summary>
+    private const float GetUpCameraMaxSearchAngle = 80f;
+
     private const int CameraBlockMask = (1 << Layers.Ground) | (1 << Layers.Environment) | (1 << Layers.Destructible) | (1 << Layers.Barrier);
 
     /// <summary>
@@ -483,11 +530,6 @@ public class BossPhaseCinematic : MonoBehaviour
 
     private const float PlayerSwordGlintLead = 0.15f;
     private const float PlayerSwordGlintOffset = 0.12f;
-
-    /// <summary>
-    /// 플레이어 몸 가운데 높이 (m)
-    /// </summary>
-    private const float PlayerBodyHeight = 1f;
 
     /// <summary>
     /// 몸을 일으키며 고개를 들 때 몸·머리·눈이 따라 도는 비율과 고개를 돌릴 수 있는 한계
@@ -561,6 +603,7 @@ public class BossPhaseCinematic : MonoBehaviour
     private static readonly int PhaseHeadTiltHash = Animator.StringToHash("PhaseHeadTilt");
     private static readonly int PhaseHandLookHash = Animator.StringToHash("PhaseHandLook");
     private static readonly int PhaseHandScrapeHash = Animator.StringToHash("PhaseHandScrape");
+    private static readonly int PhaseSwordGripHash = Animator.StringToHash("PhaseSwordGrip");
     private static readonly int PhaseStandingUpHash = Animator.StringToHash("PhaseStandingUp");
 
     // 1컷 (가짜 사망)에서 재생되는 사망 동작 상태 (BossController 의 Die 트리거로 들어간다)
@@ -657,7 +700,11 @@ public class BossPhaseCinematic : MonoBehaviour
     private bool _isSlowMotion;
     private float _timeScaleBeforeSlow = 1f;
 
-    // 1컷(쓰러져 있는 시간). BossController 가 이만큼 기다린 뒤 Play 를 부른다
+    // 연출 매니저에 맡긴 재생 요청과, 연출이 끝나면 부를 BossController 콜백
+    private BossCinematicRequest _request;
+    private System.Action _onFinished;
+
+    // 1컷(쓰러져 있는 시간). BossController 가 이만큼 기다린 뒤 Request 를 부른다
     public float FakeDeathDuration => _fakeDeathDuration;
 
     public bool IsPlaying { get; private set; }
@@ -828,6 +875,9 @@ public class BossPhaseCinematic : MonoBehaviour
             float footDeficit = FindGroundHeight(foot.position) + FootGroundHeight - foot.position.y;
             _footLift[i] = Mathf.Max(0f, _footLift[i] + footDeficit * GroundLiftFollow);
 
+            // 발목이 땅 가까이 있으면 디딘 발로 본다 (1 = 디딤, 0 = 들림). 디딘 발은 들린 앞꿈치를 땅까지 내린다
+            float planted = 1f - Mathf.Clamp01(-footDeficit / FootPlantTolerance);
+
             if (toe == null) continue;
 
             Vector3 toeVector = toe.position - foot.position;
@@ -835,11 +885,12 @@ public class BossPhaseCinematic : MonoBehaviour
 
             if (length <= Mathf.Epsilon) continue;
 
-            // 발끝이 땅 위에 오려면 발목 → 발끝이 올라가야 하는 각도와 지금 각도의 차이만큼 발끝을 더 든다
-            float minToeRise = FindGroundHeight(toe.position) + ToeGroundHeight - foot.position.y;
+            // 발끝이 땅에 닿으려면 발목 → 발끝이 기울어야 하는 각도와 지금 각도의 차이만큼 발끝을 들거나 내린다.
+            // 박힌 발끝은 언제나 들고, 뜬 발끝은 디딘 발일 때만 (최대 MaxToeDropAngle 까지) 내린다. 들린 발은 원래 각도로 돌아온다
+            float toeHeight = FindGroundHeight(toe.position) + ToeGroundHeight - foot.position.y;
             float current = Mathf.Asin(Mathf.Clamp(toeVector.y / length, -1f, 1f));
-            float needed = Mathf.Asin(Mathf.Clamp(minToeRise / length, -1f, 1f));
-            _footPitch[i] = Mathf.Max(0f, _footPitch[i] + (needed - current) * Mathf.Rad2Deg * GroundLiftFollow);
+            float needed = Mathf.Asin(Mathf.Clamp(toeHeight / length, -1f, 1f));
+            _footPitch[i] = Mathf.Max(-MaxToeDropAngle * planted, _footPitch[i] + (needed - current) * Mathf.Rad2Deg * GroundLiftFollow);
 
             var axis = Vector3.Cross(toeVector, Vector3.up);
 
@@ -1039,8 +1090,18 @@ public class BossPhaseCinematic : MonoBehaviour
         _animator.SetLookAtPosition(lookTarget);
     }
 
-    // 1컷이 끝난 뒤(암전부터) 연출을 시작한다. 끝나면 IsPlaying 이 false 가 된다
-    public void Play()
+    // 1컷이 끝난 뒤(암전부터) 연출을 연출 매니저에 맡긴다. 끝나거나 끊기면 onFinished 를 부른다
+    public void Request(System.Action onFinished)
+    {
+        if (_request != null) return;
+
+        _onFinished = onFinished;
+        _request = new BossCinematicRequest(nameof(BossPhaseCinematic), Play);
+        _request.Submit();
+    }
+
+    // 연출 매니저가 차례를 주면 연출을 시작한다. 끝나면 IsPlaying 이 false 가 된다
+    private void Play()
     {
         if (IsPlaying) return;
 
@@ -1064,9 +1125,26 @@ public class BossPhaseCinematic : MonoBehaviour
         }
 
         if (IsPlaying)
+        {
             Finish();
-        else
-            RestoreRightSword();
+            return;
+        }
+
+        // 차례를 기다리던 중이면 요청만 거둔다
+        RestoreRightSword();
+        CompleteRequest();
+    }
+
+    // 연출 매니저에 끝났다고 알리고 BossController 에 돌려준다
+    private void CompleteRequest()
+    {
+        BossCinematicRequest request = _request;
+        _request = null;
+        request?.Complete();
+
+        System.Action onFinished = _onFinished;
+        _onFinished = null;
+        onFinished?.Invoke();
     }
 
     // 1컷 (가짜 사망) : BossController 가 쓰러지는 동작을 시작할 때 부른다.
@@ -1187,11 +1265,95 @@ public class BossPhaseCinematic : MonoBehaviour
 
     private void BeginCinematicView()
     {
+        MoveToBattleStart();
         LockPlayer();
         _screen.HideHud();
         _screen.SetLetterbox(_letterboxHeight);
         _camera = new BossCinematicCamera(_handheldAmplitude, _handheldFrequency);
         PrepareScrape();
+    }
+
+    // 첫 암전 동안 : 쓰러진 보스와 떨어뜨린 검을 함께 1페이즈 전투를 시작한 자리 (등장 연출이 끝난 자리) · 방향으로 옮기고,
+    // 플레이어도 그때 자리에 세운다. 어디서 쓰러졌든 같은 자리에서 연출을 찍는다
+    private void MoveToBattleStart()
+    {
+        if (!_startAtBattleStart || !_boss.TryGetBattleStart(out BossBattleStart battleStart)) return;
+
+        // 몸에 대한 검의 자리 · 방향을 그대로 둔 채 함께 옮긴다. 아직 떨어지는 중이면 놓일 자리에 바로 눕힌다.
+        // 옮긴 자리는 땅 높이·기울기가 달라 그대로 두면 검이 뜨거나 묻히므로, 옮긴 자리의 땅에 다시 눕힌다
+        Vector3 bossPosition = GetStageBossPosition(battleStart);
+        Quaternion turn = battleStart.BossRotation * Quaternion.Inverse(transform.rotation);
+        bool movesSword = _isRightSwordDropped && _rightSword != null;
+        Vector3 movedSwordPosition = movesSword ? bossPosition + turn * (_droppedSwordPosition - transform.position) : Vector3.zero;
+        Vector3 movedBlade = movesSword ? Flatten(turn * _droppedSwordRotation * Vector3.forward) : Vector3.zero;
+
+        transform.SetPositionAndRotation(bossPosition, battleStart.BossRotation);
+
+        // 땅을 못 찾으면 보스 발 높이를 쓰므로, 보스를 먼저 옮긴 뒤 검을 눕힌다
+        if (movesSword)
+        {
+            _isRightSwordFalling = false;
+
+            if (movedBlade.sqrMagnitude <= Mathf.Epsilon)
+                movedBlade = Flatten(battleStart.BossRotation * Vector3.forward);
+
+            FitDroppedSwordToGround(movedSwordPosition, movedBlade, out _droppedSwordPosition, out _droppedSwordRotation);
+            _rightSword.SetPositionAndRotation(_droppedSwordPosition, _droppedSwordRotation);
+        }
+
+        MovePlayerToBattleStart(battleStart);
+    }
+
+    // 플레이어를 1페이즈 전투를 시작한 자리 · 방향에 세운다 (이동 속도 · 떨어지는 속도도 비운다)
+    private void MovePlayerToBattleStart(in BossBattleStart battleStart)
+    {
+        if (!battleStart.HasPlayer) return;
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+
+        if (player == null) return;
+
+        if (player.TryGetComponent(out PlayerMovement movement))
+        {
+            movement.Teleport(battleStart.PlayerPosition, battleStart.PlayerRotation);
+        }
+        else
+        {
+            // CharacterController 가 켜져 있으면 순간 이동이 무시되므로 잠깐 끈다
+            CharacterController controller = player.GetComponent<CharacterController>();
+            bool wasControllerEnabled = controller != null && controller.enabled;
+
+            if (wasControllerEnabled)
+                controller.enabled = false;
+
+            player.transform.SetPositionAndRotation(battleStart.PlayerPosition, battleStart.PlayerRotation);
+
+            if (wasControllerEnabled)
+                controller.enabled = true;
+        }
+    }
+
+    // 2-1컷 시작 (암전 뒤) : 쓰러진 몸 자리에서 일어나던 보스를 1페이즈 전투를 시작한 자리에 세운다.
+    // 이후 3 · 4 · 5컷과 2페이즈 전투가 모두 이 자리에서 이어진다 (플레이어는 첫 암전 때 이미 그때 자리에 서 있다)
+    private void StandAtBattleStart()
+    {
+        if (!_startAtBattleStart || !_boss.TryGetBattleStart(out BossBattleStart battleStart)) return;
+
+        transform.position = GetStageBossPosition(battleStart);
+    }
+
+    // 연출 · 2페이즈 시작 때 보스를 둘 자리. 정해 둔 자리가 있으면 그 자리 (높이는 땅에 맞춘다), 없으면 전투를 시작한 자리
+    private Vector3 GetStageBossPosition(in BossBattleStart battleStart)
+    {
+        if (!_useBossStagePosition) return battleStart.BossPosition;
+
+        Vector3 position = _bossStagePosition;
+        var ray = new Ray(position + Vector3.up * StageGroundProbeHeight, Vector3.down);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, StageGroundProbeDistance, StageGroundMask, QueryTriggerInteraction.Ignore))
+            position.y = hit.point.y;
+
+        return position;
     }
 
     // 2컷 준비 (암전 동안) : 오른손에 쥐었던 검을 옆 땅에 눕히고, 손을 펼쳐 손바닥이 땅에 닿게 축 늘어뜨려 둔다
@@ -1266,8 +1428,12 @@ public class BossPhaseCinematic : MonoBehaviour
         if (blade.sqrMagnitude <= Mathf.Epsilon)
             blade = (_scrapeOutward.sqrMagnitude > Mathf.Epsilon) ? _scrapeOutward : Flatten(transform.forward);
 
-        Vector3 pivot = hand.position + blade * _droppedSwordPush;
+        FitDroppedSwordToGround(hand.position + blade * _droppedSwordPush, blade, out position, out rotation);
+    }
 
+    // pivot 자리에 blade 방향(수평)으로 눕힌 검을, 손잡이 끝 → 칼끝 땅 기울기를 따라 땅에 붙인 자리와 방향
+    private void FitDroppedSwordToGround(Vector3 pivot, Vector3 blade, out Vector3 position, out Quaternion rotation)
+    {
         // 손잡이 끝과 칼끝이 땅에 닿는 선을 검 축으로 삼는다
         Vector2 first = DroppedSwordSupports[0];
         Vector2 last = DroppedSwordSupports[DroppedSwordSupports.Length - 1];
@@ -1443,12 +1609,17 @@ public class BossPhaseCinematic : MonoBehaviour
         _riseWeight = 0f;
         RestoreRightSword();
 
+        // 일어나기 동작은 손을 펴고 있어, 손에 돌려준 검을 쥔 손가락 자세(4컷 손 클립과 같은 자세)를 덮어쓴다. 연출이 끝나면 끈다 (Finish)
         if (_fingerLayer >= 0)
-            _animator.SetLayerWeight(_fingerLayer, 0f);
+        {
+            _animator.Play(PhaseSwordGripHash, _fingerLayer, 0f);
+            _animator.SetLayerWeight(_fingerLayer, 1f);
+        }
 
         // 쓰러진 자리에서 플레이어 쪽을 보고 한 발을 디딘 자세부터 일어난다 (컷이 바뀌는 순간이라 자세가 바뀌어도 보이지 않는다).
         // 바로 자세를 입혀, 카메라가 쓰러진 자세 기준으로 자리를 잡았다가 튀지 않게 한다
         _boss.StandAtFallenBody();
+        StandAtBattleStart();
         FaceBossToPlayer();
         _animator.speed = _getUpSpeed;
         _animator.Play(PhaseStandingUpHash, 0, _standUpStartProgress);
@@ -1464,13 +1635,10 @@ public class BossPhaseCinematic : MonoBehaviour
 
         Vector3 legs = GetKneeCenter();
 
-        // 다리 옆 (플레이어 반대쪽 옆). 벤치·벽 같은 것에 가리면 몸 둘레로 돌려 가리지 않는 자리를 찾는다
-        var side = Vector3.Cross(Vector3.up, Flatten(transform.forward));
-
-        if (_player != null && Vector3.Dot(_player.position - transform.position, side) > 0f)
-            side = -side;
-
-        Vector3 cameraStart = FindClearCameraPosition(legs, side);
+        // 늘 보스 왼쪽 다리 쪽 옆에서 찍는다. 벤치·벽 같은 것에 가리면 왼쪽 반 바퀴 안에서만 돌려 가리지 않는 자리를 찾는다
+        // (예전에는 플레이어 반대쪽 옆을 골라, 플레이어가 선 쪽에 따라 오른쪽 · 왼쪽 다리가 번갈아 찍혔다)
+        Vector3 side = -Vector3.Cross(Vector3.up, Flatten(transform.forward));
+        Vector3 cameraStart = FindClearCameraPosition(legs, side, GetUpCameraMaxSearchAngle);
         Vector3 lookAt = legs;
         Vector3 lookVelocity = Vector3.zero;
         float standUntil = -1f;
@@ -1512,13 +1680,16 @@ public class BossPhaseCinematic : MonoBehaviour
 
     // target 을 preferred 방향 옆에서 보는 자리부터 시작해 몸 둘레로 돌려 가며, 사이에 막는 것이 없는 첫 자리 (모두 막히면 처음 자리).
     // 콜라이더가 없는 소품(벤치 등)도 있어 메시 범위까지 본다 (컷이 시작할 때 한 번만 찾는다)
-    private Vector3 FindClearCameraPosition(Vector3 target, Vector3 preferred)
+    // preferred 쪽에서 시작해 maxAngle (도) 안에서만 돌려 본다
+    private Vector3 FindClearCameraPosition(Vector3 target, Vector3 preferred, float maxAngle)
     {
         MeshRenderer[] sceneRenderers = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
         Vector3 first = Vector3.zero;
 
         for (int i = 0; i < CameraSearchAngles.Length; i++)
         {
+            if (Mathf.Abs(CameraSearchAngles[i]) > maxAngle) continue;
+
             Vector3 direction = Quaternion.AngleAxis(CameraSearchAngles[i], Vector3.up) * preferred;
             Vector3 position = transform.position + direction * _getUpCameraDistance + Vector3.up * _getUpCameraHeight;
 
@@ -1576,6 +1747,19 @@ public class BossPhaseCinematic : MonoBehaviour
         Light glint = CreateGlow("PlayerSwordGlint", swordTransform, _playerSwordGlintRange);
         glint.color = _playerSwordGlintColor;
 
+        // 컷을 시작할 때의 검 자리 · 검날 방향을 기억해 두고 그 검날을 따라 훑는다.
+        // 플레이어 애니메이션으로 검이 흔들려도 카메라가 따라 흔들리지 않게 한다 (검날은 메시 Y 축)
+        Vector3 center = sword.bounds.center;
+        Vector3 blade = swordTransform.up;
+        float length = sword.localBounds.size.y * swordTransform.lossyScale.y;
+
+        // 늘 플레이어 뒤쪽 (보스 반대쪽)에서 검을 보고, 그 너머로 보스 쪽을 바라본다.
+        // 검의 납작한 면 · 몸 쪽 방향으로 정하면, 연출을 시작할 때 플레이어 자세(카메라 · 고정 대상 · 들고 있던 동작)에 따라 카메라가 엉뚱한 쪽으로 간다
+        Vector3 face = Flatten(center - GetHeadPosition());
+
+        if (face.sqrMagnitude <= Mathf.Epsilon)
+            face = Flatten(-_player.forward);
+
         float elapsed = 0f;
 
         while (elapsed < _playerSwordShotDuration && sword != null)
@@ -1583,23 +1767,11 @@ public class BossPhaseCinematic : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = SmoothStep01(elapsed / _playerSwordShotDuration);
 
-            // 검날은 메시 Y 축, 납작한 면은 Z 축. 보스가 있는 쪽 면에서 본다
-            Bounds bounds = sword.bounds;
-            Vector3 blade = swordTransform.up;
-            float length = sword.localBounds.size.y * swordTransform.lossyScale.y;
-            Vector3 face = swordTransform.forward;
-
-            // 플레이어 몸이 사이에 끼지 않게, 몸에서 검 쪽으로 바깥 면에서 본다
-            Vector3 bodyCenter = _player.position + Vector3.up * PlayerBodyHeight;
-
-            if (Vector3.Dot(bounds.center - bodyCenter, face) < 0f)
-                face = -face;
-
-            Vector3 lookAt = bounds.center + blade * (length * Mathf.Lerp(_playerSwordSweep.x, _playerSwordSweep.y, t));
+            Vector3 lookAt = center + blade * (length * Mathf.Lerp(_playerSwordSweep.x, _playerSwordSweep.y, t));
             _camera.Set(lookAt + face * _playerSwordCameraDistance + Vector3.up * PlayerSwordCameraLift, lookAt, _playerSwordFov);
 
             // 반짝임 : 시선보다 조금 앞서 검날을 따라 지나가며 밝아졌다 사라진다
-            glint.transform.position = bounds.center + blade * (length * Mathf.Lerp(_playerSwordSweep.x, _playerSwordSweep.y + PlayerSwordGlintLead, t)) + face * PlayerSwordGlintOffset;
+            glint.transform.position = center + blade * (length * Mathf.Lerp(_playerSwordSweep.x, _playerSwordSweep.y + PlayerSwordGlintLead, t)) + face * PlayerSwordGlintOffset;
             glint.intensity = _playerSwordGlintIntensity * Mathf.Sin(t * Mathf.PI);
 
             yield return null;
@@ -1634,6 +1806,7 @@ public class BossPhaseCinematic : MonoBehaviour
         _isGroundingFeet = false;
         _animator.speed = 1f;
         _boss.StandAtFallenBody();
+        StandAtBattleStart();
         FaceBossToPlayer();
         _animator.CrossFadeInFixedTime(IdleHash, 0f);
         _swordHoldWeight = 1f;
@@ -1841,11 +2014,12 @@ public class BossPhaseCinematic : MonoBehaviour
 
         Transform sword = leftSword.transform;
         Transform socket = (sword.parent != null) ? sword.parent : sword;
+        Transform palm = CreatePalmAnchor(socket, sword);
         BeginLeftSwordGrip(sword);
 
-        GameObject charge = SpawnEffect(_chargeEffectPrefab, socket.position, socket.rotation, socket, 1f);
+        GameObject charge = SpawnEffect(_chargeEffectPrefab, palm.position, socket.rotation, palm, 1f);
         GameObject sourceAura = SpawnBladeEffect(_bladeAuraPrefab, _rightSword);
-        Light palmGlow = CreateGlow("BossPalmGlow", socket, _chargeGlowRange);
+        Light palmGlow = CreateGlow("BossPalmGlow", palm, _chargeGlowRange);
         float nextTransfer = 0f;
         float elapsed = 0f;
 
@@ -1876,7 +2050,7 @@ public class BossPhaseCinematic : MonoBehaviour
             if (elapsed >= nextTransfer && elapsed < _chargeDuration - _transferDuration)
             {
                 nextTransfer = elapsed + _transferInterval;
-                StartCoroutine(FlyTransferWisp(socket));
+                StartCoroutine(FlyTransferWisp(palm));
             }
 
             yield return null;
@@ -1890,8 +2064,8 @@ public class BossPhaseCinematic : MonoBehaviour
         RestoreLeftSword();
         StopEffect(charge);
         StopEffect(sourceAura);
-        SpawnEffect(_releaseEffectPrefab, socket.position, Quaternion.identity, null, 1f);
-        SpawnEffect(_releaseBurstPrefab, socket.position, GetBodyBasis(), null, _releaseBurstScale);
+        SpawnEffect(_releaseEffectPrefab, palm.position, Quaternion.identity, null, 1f);
+        SpawnEffect(_releaseBurstPrefab, palm.position, GetBodyBasis(), null, _releaseBurstScale);
         SpawnEffect(_releaseEffectPrefab, sword.position + sword.forward * BladeAuraCenter, Quaternion.identity, null, _forgeCompleteFlashScale);
         StartCoroutine(SlowMotion());
         _camera.Shake(_releaseShakeAmplitude, _releaseShakeDuration);
@@ -1905,6 +2079,42 @@ public class BossPhaseCinematic : MonoBehaviour
             yield return new WaitForSeconds(_bladeAuraDuration);
 
         StopEffect(aura);
+    }
+
+    // 왼손바닥 가운데에서 생겨날 검(정수로 쥔 손잡이 축) 쪽으로 당긴 자리에, 손을 따라 움직이는 빈 오브젝트를 붙인다.
+    // 검을 아직 고쳐 쥐기 전(역수로 쥔 처음 자세)에 부른다. 손 뼈를 찾지 못하면 fallback 을 쓴다
+    private Transform CreatePalmAnchor(Transform fallback, Transform sword)
+    {
+        if (!_animator.isHuman) return fallback;
+
+        Transform hand = _animator.GetBoneTransform(HumanBodyBones.LeftHand);
+        Transform middle = _animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+        Transform index = _animator.GetBoneTransform(HumanBodyBones.LeftIndexProximal);
+        Transform little = _animator.GetBoneTransform(HumanBodyBones.LeftLittleProximal);
+
+        if (hand == null || middle == null || index == null || little == null) return fallback;
+
+        Vector3 finger = middle.position - hand.position;
+        Vector3 center = hand.position + finger * PalmCenterRatio;
+
+        // 왼손은 손가락 × 엄지 쪽이 손등 쪽이다 (오른손은 반대, GetPalmDownRotation). 손바닥 쪽으로 조금 띄운다
+        var back = Vector3.Cross(finger, index.position - little.position);
+
+        if (back.sqrMagnitude > Mathf.Epsilon)
+            center -= back.normalized * PalmSurfaceOffset;
+
+        // 주먹 안 손잡이 가운데를 지나는, 정수로 쥔 검 축 위에서 가장 가까운 점 쪽으로 당긴다 (PoseLeftSwordGrip 과 같은 축)
+        Vector3 fist = sword.position + sword.rotation * (Vector3.forward * (SwordGripCenter * sword.lossyScale.z));
+        Vector3 axis = TryGetLeftForwardGrip(out Quaternion forwardGrip) ? forwardGrip * Vector3.forward : sword.forward;
+        Vector3 onSword = fist + axis * Vector3.Dot(center - fist, axis);
+        center = Vector3.Lerp(center, onSword, PalmToSwordBlend);
+
+        var anchor = new GameObject("BossPalmAnchor");
+        anchor.transform.SetParent(hand, false);
+        anchor.transform.position = center;
+        _spawnedEffects.Add(anchor);
+
+        return anchor.transform;
     }
 
     // 왼손 검을 켜고 (안 보이는 상태에서) 디졸브로 생겨나기 시작한다
@@ -2203,6 +2413,8 @@ public class BossPhaseCinematic : MonoBehaviour
             _screen.Destroy();
             _screen = null;
         }
+
+        CompleteRequest();
     }
 
     // 플레이어 조작을 막고, 보스를 바라보게 세워 둔다
@@ -2225,6 +2437,11 @@ public class BossPhaseCinematic : MonoBehaviour
         {
             _playerFacing = Quaternion.LookRotation(toBoss);
             _isHoldingPlayerFacing = true;
+
+            // 플레이어는 서 있을 때 몸과 플레이어 카메라 방향이 크게 벌어지면 제자리 돌기 동작을 한다 (PlayerTurn).
+            // 몸만 보스 쪽으로 붙잡아 두면 카메라가 다른 쪽을 볼 때 연출 내내 제자리에서 발을 구르므로, 카메라도 보스 쪽으로 돌린다
+            if (player.TryGetComponent(out PlayerCamera playerCamera))
+                playerCamera.LookTowards(toBoss);
         }
     }
 

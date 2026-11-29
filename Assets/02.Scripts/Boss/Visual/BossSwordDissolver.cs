@@ -59,13 +59,27 @@ public class BossSwordDissolver
         }
     }
 
-    // 원래 머티리얼을 되돌리고 만든 복사본을 지운다
+    // 바꾼 렌더러를 켜거나 끈다. 디졸브 셰이더는 보이는 정도가 정확히 0 이면 알파 클리핑이 꺼져 다시 다 보이므로,
+    // 다 사라진 뒤에도 남겨 둘 때는 렌더러를 끈다 (보스 사망 연출)
+    public void SetRenderersEnabled(bool isEnabled)
+    {
+        foreach (Renderer target in _renderers)
+        {
+            if (target != null)
+                target.enabled = isEnabled;
+        }
+    }
+
+    // 원래 머티리얼을 되돌리고 만든 복사본을 지운다 (꺼 둔 렌더러도 다시 켠다)
     public void Restore()
     {
         for (int i = 0; i < _renderers.Count; i++)
         {
             if (_renderers[i] != null)
+            {
                 _renderers[i].sharedMaterials = _originalMaterials[i];
+                _renderers[i].enabled = true;
+            }
         }
 
         foreach (Material material in _createdMaterials)

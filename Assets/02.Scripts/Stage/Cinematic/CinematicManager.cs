@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 연출을 총괄한다. 씬에 하나 둔다.
-// - Request: 한 번에 하나만 재생한다. 다른 연출이 재생 중이면 줄을 세웠다가 끝나면 차례로 재생한다 (엘리트 등장 · 보스 처치 · 엔딩 등)
+// - Request: 한 번에 하나만 재생한다. 다른 연출이 재생 중이면 줄을 세웠다가 끝나면 차례로 재생한다
+//   (엘리트 등장 · 보스 첫 등장 · 보스 페이즈 전환 · 보스 사망: BossCinematicRequest, 엔딩 크레딧: EndingCreditsCinematic)
 // - PlayImmediately: 줄을 서지 않고 바로 재생한다. 전투 중 그 순간에 나와야 하는 짧은 연출용이다 (엘리트 격노: EliteRageCinematic).
 //   이것이 재생 중인 동안에는 줄 선 연출을 시작하지 않는다
 // - 공통 처리: 연출마다 정한 대로 플레이어 조작을 막고(ICinematic.LocksPlayerInput) HUD 캔버스를 숨긴다(HidesHud).
@@ -21,8 +22,7 @@ using UnityEngine.InputSystem;
 // - 화면 전환(FadeScreen · HoldActors): 연출 앞뒤를 검은 화면으로 잇는 데 쓴다 (엘리트 단독 웨이브: EliteIntroCinematicTrigger).
 //   HoldActors는 건너뛰기 페이드 인과 같은 방식으로 모두를 제자리에 세운다(플레이어 조작 막기 · 엘리트 AI 끄기). 부른 횟수만큼 ReleaseActors를 부르면 풀린다
 // - 다른 기능(구역 밖 적 되돌리기 · 배경 음악 · 일시정지 메뉴 등)은 IsAnyPlaying 하나만 보고 연출 중인지 안다
-// - 아직 이 관리자를 거치지 않는 연출은 재생 여부만 읽어 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
-//   · 보스 첫 등장 연출(BossIntroCinematic): 보스 담당이 맞출 예정
+// - 아직 이 관리자를 거치지 않는 연출은 RegisterExternal로 재생 여부만 알려 연출 중으로 친다. 담당자가 Request · PlayImmediately로 옮기면 뺀다
 public class CinematicManager : MonoBehaviour
 {
     // 연출 중 숨기는 HUD 층의 캔버스 정렬 순서 범위
@@ -88,7 +88,8 @@ public class CinematicManager : MonoBehaviour
 
     public static CinematicManager Instance { get; private set; }
 
-    // 이 관리자의 연출이든 아직 관리자를 거치지 않는 연출이든, 지금 연출 중인지
+    // 이 관리자의 연출이든 아직 관리자를 거치지 않는 연출이든, 지금 연출 중인지.
+    // 씬에 관리자가 없으면 보스 연출이 직접 재생되므로(BossCinematicRequest) 보스 첫 등장 연출만 따로 본다
     public static bool IsAnyPlaying => Instance != null ? Instance.IsBusy() : IsBossIntroPlaying();
 
     // 화면 전환의 검은 막이 화면을 다 덮었는지
@@ -552,9 +553,6 @@ public class CinematicManager : MonoBehaviour
 
     private bool IsExternalPlaying()
     {
-        if (IsBossIntroPlaying())
-            return true;
-
         foreach (Func<bool> isPlaying in _externalChecks)
         {
             if (isPlaying())
@@ -564,7 +562,7 @@ public class CinematicManager : MonoBehaviour
         return false;
     }
 
-    // 보스 첫 등장 연출은 보스 코드가 직접 시작한다. 보스 담당이 이 관리자로 옮기기 전까지 재생 여부만 읽는다
+    // 관리자가 없는 씬에서 보스 첫 등장 연출이 재생 중인지
     private static bool IsBossIntroPlaying()
     {
         return BossIntroCinematic.Instance != null && BossIntroCinematic.Instance.IsPlaying;

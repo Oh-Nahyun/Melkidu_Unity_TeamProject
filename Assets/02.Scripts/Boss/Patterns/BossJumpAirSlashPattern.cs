@@ -99,6 +99,11 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
     private Transform _hips;
 
+    /// <summary>
+    /// 패턴을 시작할 때 보스 몸에 두르는 붉은 기운 (보스 루트에 BossRageAura 가 없으면 없음)
+    /// </summary>
+    private BossRageAura _rageAura;
+
     // 떨어지는 중이나 패턴 도중 끊겼을 때 땅으로 되돌릴 원래 높이
     private float _groundY;
 
@@ -107,7 +112,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
         base.Awake();
 
         if (BossMove != null)
+        {
             _swordTrail = BossSwordTrail.FindRightHand(BossMove.transform);
+            BossMove.TryGetComponent(out _rageAura);
+        }
 
         if (Animator != null && Animator.isHuman)
             _hips = Animator.GetBoneTransform(HumanBodyBones.Hips);
@@ -131,6 +139,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
 
         // 점프·낙하 높이는 이 패턴이 직접 맞추므로, 그동안 BossMove 의 바닥 따라가기를 멈춘다
         BossMove.SetGroundFollowSuspended(true);
+
+        // X자 검기 패턴을 알리는 붉은 기운 : 몸 전체가 웅웅 맥동하며 불씨가 피어오른다 (정해진 시간 뒤 스스로 꺼진다)
+        if (_rageAura != null)
+            _rageAura.Play();
 
         // 1타는 빨강 예고 : 몸을 돌리는 동안 칼날에 검붉은 섬광을 흘리고, 그어 올리기 직전에 패링 창을 연다
         BeginParryableStrike(_isHeavyAttack);
@@ -183,6 +195,10 @@ public class BossJumpAirSlashPattern : BossPatternBase
         Animator.speed = 1f;
         BossMove.Stop();
         BossMove.SetGroundFollowSuspended(false);
+
+        // 패턴이 끊기면 남은 기운도 바로 걷는다
+        if (_rageAura != null)
+            _rageAura.Stop();
     }
 
     private IEnumerator TurnToPlayer()

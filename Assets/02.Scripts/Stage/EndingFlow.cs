@@ -3,7 +3,8 @@ using UnityEngine;
 
 // 게임 클리어 흐름. 마지막 보스 구역의 보스를 처치하면, 클리어 연출(StageClearSequence)을 보여 줄 시간만큼 기다렸다가 엔딩 화면을 띄운다.
 // 보스를 처치한 순간 플레이 기록(PlayRecord)을 멈추고, 엔딩 화면에 그 기록을 넘긴다.
-// 엔딩 화면에서 아무 키를 누르면 로딩 씬을 거쳐(SceneLoader) 타이틀 씬을 불러온다.
+// 엔딩 화면에서 아무 키를 누르면 엔딩 크레딧을 연출 매니저(CinematicManager)에 맡기고(EndingCreditsCinematic),
+// 크레딧이 끝나면 크레딧이 로딩 씬을 거쳐 타이틀 씬을 불러온다. 크레딧이 비어 있으면 바로 타이틀 씬을 불러온다(SceneLoader).
 // 보스 처치는 BattleZone.OnBossDefeated를 구독만 해서 받는다(BattleZone 코드는 수정하지 않는다).
 // 씬에 하나만 둔다.
 public class EndingFlow : MonoBehaviour
@@ -24,10 +25,17 @@ public class EndingFlow : MonoBehaviour
     // 지금은 테스트용으로 Test_Title을 넣어 두었다. 정식 타이틀 씬이 정해지면 그 씬 이름으로 바꾼다(HUD_EndingScreen 프리팹의 인스펙터 값도 함께)
     [SerializeField] private string _titleSceneName = "Test_Title";
 
+    // 엔딩 화면 다음에 띄울 엔딩 크레딧 프리팹(HUD_EndingCredits). 비어 있으면 엔딩 화면에서 바로 타이틀로 돌아간다
+    [SerializeField] private GameObject _creditsPrefab;
+
+    // 엔딩 크레딧 캔버스의 정렬 순서. 엔딩 화면(110)보다 위에 그린다
+    [SerializeField] private int _creditsSortingOrder = 120;
+
     private BattleZone[] _watchedZones;
     private Coroutine _showRoutine;
     private PlayResult _result;
     private bool _isCleared;
+    private bool _hasRequestedCredits;
 
     private void Awake()
     {
@@ -48,7 +56,7 @@ public class EndingFlow : MonoBehaviour
             zone.OnBossDefeated += HandleBossDefeated;
 
         if (_endingScreen != null)
-            _endingScreen.ReturnRequested += ReturnToTitle;
+            _endingScreen.ReturnRequested += HandleReturnRequested;
     }
 
     private void OnDisable()
@@ -60,7 +68,7 @@ public class EndingFlow : MonoBehaviour
         }
 
         if (_endingScreen != null)
-            _endingScreen.ReturnRequested -= ReturnToTitle;
+            _endingScreen.ReturnRequested -= HandleReturnRequested;
 
         if (_showRoutine != null)
         {
@@ -92,6 +100,27 @@ public class EndingFlow : MonoBehaviour
 
         _showRoutine = null;
         _endingScreen.Show(_result);
+    }
+
+    // 엔딩 화면이 다 타면 엔딩 크레딧을 연출 매니저에 맡긴다. 매니저가 없으면 바로 띄운다
+    private void HandleReturnRequested()
+    {
+        if (_creditsPrefab == null)
+        {
+            ReturnToTitle();
+            return;
+        }
+
+        if (_hasRequestedCredits)
+            return;
+
+        _hasRequestedCredits = true;
+        var credits = new EndingCreditsCinematic(_creditsPrefab, _creditsSortingOrder);
+
+        if (CinematicManager.Instance != null)
+            CinematicManager.Instance.Request(credits);
+        else
+            credits.Play(null);
     }
 
     private void ReturnToTitle()

@@ -112,6 +112,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossIntroCinematic
   _perchPoint: {fileID: 4711700021684778044}
   _camera: {fileID: 2562993207109244405}
+  _useFixedLanding: 1
+  _fixedLandingPosition: {x: -101.961, y: 75.89, z: -996.423}
+  _useFixedPlayerStart: 1
+  _playerStartPosition: {x: -120.96, y: 75.89, z: -999.57}
   _standInWalkClip: {fileID: 7400000, guid: 76dfbd88babc5a94889e346126e4be5b, type: 2}
   _standInIdleClip: {fileID: 7400000, guid: ef12d79546266c84697303de675f1e62, type: 2}
   _standInWalkSpeed: 1.36
