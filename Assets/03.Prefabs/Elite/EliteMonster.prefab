@@ -4246,6 +4246,8 @@ GameObject:
   - component: {fileID: 4666584754398312799}
   - component: {fileID: 6336419640682698398}
   - component: {fileID: 9144471599034399899}
+  - component: {fileID: 7341958201846203517}
+  - component: {fileID: 1528604937261948733}
   m_Layer: 9
   m_Name: EliteMonster
   m_TagString: Untagged
@@ -7449,3 +7451,28 @@ Transform:
   - {fileID: 4255570189127550706}
   m_Father: {fileID: 5671930492421079898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7341958201846203517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
+  _tier: 1
+--- !u!114 &1528604937261948733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster

@@ -19,6 +19,7 @@ public class PlayerStateContext
     public PlayerAnimation PlayerAnimation { get; }
     public PlayerGameFeel PlayerGameFeel { get; }
     public PlayerSkill PlayerSkill { get; }
+    public PlayerOneHandSkill PlayerOneHandSkill { get; }
     public PlayerDualBladeSkill PlayerDualBladeSkill { get; }
     public PlayerSound PlayerSound { get; }
 
@@ -46,6 +47,7 @@ public class PlayerStateContext
         PlayerAnimation = player.GetComponent<PlayerAnimation>();
         PlayerGameFeel = player.GetComponent<PlayerGameFeel>();
         PlayerSkill = player.GetComponent<PlayerSkill>();
+        PlayerOneHandSkill = player.GetComponent<PlayerOneHandSkill>();
         PlayerDualBladeSkill = player.GetComponent<PlayerDualBladeSkill>();
         PlayerSound = player.GetComponent<PlayerSound>();
     }

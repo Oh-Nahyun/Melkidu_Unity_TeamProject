@@ -17,6 +17,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerBattleTracker))]
 [RequireComponent(typeof(PlayerGameFeel))]
 [RequireComponent(typeof(PlayerSkill))]
+[RequireComponent(typeof(PlayerOneHandSkill))]
 [RequireComponent(typeof(PlayerDualBladeSkill))]
 [RequireComponent(typeof(PlayerSound))]
 public class PlayerController : MonoBehaviour
@@ -36,6 +37,7 @@ public class PlayerController : MonoBehaviour
     private PlayerAnimation _playerAnimation;
     private PlayerGameFeel _playerGameFeel;
     private PlayerSkill _playerSkill;
+    private PlayerOneHandSkill _playerOneHandSkill;
     private PlayerDualBladeSkill _playerDualBladeSkill;
     private PlayerSound _playerSound;
     private PlayerAnimationEventReceiver _playerAnimationEventReceiver;
@@ -65,6 +67,7 @@ public class PlayerController : MonoBehaviour
         _playerAnimation = GetComponent<PlayerAnimation>();
         _playerGameFeel = GetComponent<PlayerGameFeel>();
         _playerSkill = GetComponent<PlayerSkill>();
+        _playerOneHandSkill = GetComponent<PlayerOneHandSkill>();
         _playerDualBladeSkill = GetComponent<PlayerDualBladeSkill>();
         _playerSound = GetComponent<PlayerSound>();
         _playerAnimationEventReceiver = GetComponentInChildren<PlayerAnimationEventReceiver>();
@@ -244,29 +247,21 @@ public class PlayerController : MonoBehaviour
         _playerStateMachine.TryChangeState(PlayerState.Dash);
     }
 
-    // 한손검 스킬. 쌍검 상태의 스킬은 따로 만든다
+    // 지금 무기의 스킬을 쓸 수 있는지(봉인·쿨타임·충전)는 PlayerSkill이 판단한다
     private void OnSkillDown()
     {
-        if (_playerDualBlade.IsDualBladeMode)
-        {
-            // 쌍검 스킬은 쌍검 모드에 들어갈 때마다 한 번만 쓸 수 있다
-            if (_playerDualBladeSkill.CanUse) _playerStateMachine.TryChangeState(PlayerState.DualBladeSkill);
-            return;
-        }
+        if (!_playerSkill.CanUseCurrentSkill) return;
 
-        if (!_playerSkill.IsReady) return;
-
-        _playerStateMachine.TryChangeState(PlayerState.Skill);
+        PlayerState skillState = _playerSkill.CurrentSlot == PlayerSkillSlot.DualBlade
+            ? PlayerState.DualBladeSkill
+            : PlayerState.Skill;
+        _playerStateMachine.TryChangeState(skillState);
     }
 
     private void OnWeaponSwitchDown()
     {
         // 1. 게이지 확인
-        if (!_playerDualBlade.IsDualBladeMode && !_playerDualBlade.IsGaugeFull)
-        {
-            Debug.Log($"[PlayerController.cs] - 쌍검 전환 게이지가 부족합니다.");
-            return;
-        }
+        if (!_playerDualBlade.IsDualBladeMode && !_playerDualBlade.IsGaugeFull) return;
 
         _playerStateMachine.TryChangeState(PlayerState.WeaponSwitch);
     }
@@ -372,7 +367,7 @@ public class PlayerController : MonoBehaviour
     {
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
-        int hitEnemyCount = _playerSkill.PerformSpinHit(hitIndex);
+        int hitEnemyCount = _playerOneHandSkill.PerformSpinHit(hitIndex);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
     }
 
@@ -380,7 +375,7 @@ public class PlayerController : MonoBehaviour
     {
         if (_playerStateMachine.CurrentState != PlayerState.Skill) return;
 
-        int hitEnemyCount = _playerSkill.PerformSlamHit(out Vector3 impactPoint);
+        int hitEnemyCount = _playerOneHandSkill.PerformSlamHit(out Vector3 impactPoint);
         _playerDualBlade.ApplyAttackHitReward(hitEnemyCount);
         _playerGameFeel.PlaySkillImpact(impactPoint);
         _playerSound.PlaySkillFinal();

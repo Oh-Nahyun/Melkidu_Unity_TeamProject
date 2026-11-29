@@ -146,7 +146,6 @@ public class PlayerParry : MonoBehaviour
             successCount++;
             EnemyTier tier = GetTier(_parryTargets[i]);
             if (tier > SucceededTier) SucceededTier = tier;
-            Debug.Log($"[PlayerParry] - 패링 성공");
         }
 
         return successCount;

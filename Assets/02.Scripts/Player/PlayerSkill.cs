@@ -1,93 +1,178 @@
+using System;
+using System.Collections;
 using UnityEngine;
 
-// 한손검 스킬: 360도 회전 베기에서 도약 내려찍기로 이어진다. 쿨타임, 애니메이션 재생, 타격 판정을 맡는다
-[RequireComponent(typeof(PlayerAnimation))]
-[RequireComponent(typeof(PlayerCombat))]
-public class PlayerSkill : MonoBehaviour
+// 스킬 키 입력의 허브: 지금 무기에 맞는 스킬을 고르고, 쓸 수 있는지 판단하고, 보스 패턴 9의 스킬 봉인(잠금)을 관리한다
+// 발동한 뒤의 동작은 한손검은 PlayerOneHandSkill, 쌍검은 PlayerDualBladeSkill이 맡는다
+[RequireComponent(typeof(PlayerDualBlade))]
+[RequireComponent(typeof(PlayerOneHandSkill))]
+[RequireComponent(typeof(PlayerDualBladeSkill))]
+public class PlayerSkill : MonoBehaviour, ISkillLockable
 {
-    [Header("쿨타임")]
-    [SerializeField] private float _cooldown = 15f;
-    [SerializeField] private float _parryCooldownReduction = 2f;
-
-    [Header("칼끝 (내려찍기 판정 중심)")]
-    [SerializeField] private Transform _bladeTip;
-
-    // 회전 베기 클립의 OnSkillHit(번호) 이벤트 번호 순서
-    [Header("회전 베기 판정")]
-    [SerializeField]
-    private AttackHitData[] _spinHits =
-    {
-        new AttackHitData(20f, 3f, 360f, 0f, KnockbackType.Spin)
-    };
-
-    // ForwardOffset은 쓰지 않고, 칼끝이 바닥에 찍힌 지점을 판정 중심으로 쓴다
-    [Header("내려찍기 판정")]
-    [SerializeField] private AttackHitData _slamHit = new AttackHitData(35f, 3f, 360f, 0f, KnockbackType.Charge);
+    [Header("스킬 봉인 (보스 패턴 9)")]
+    [SerializeField] private float _lockDuration = 10f;
 
     // 컴포넌트
-    private PlayerAnimation _playerAnimation;
-    private PlayerCombat _playerCombat;
+    private PlayerDualBlade _playerDualBlade;
+    private PlayerOneHandSkill _playerOneHandSkill;
+    private PlayerDualBladeSkill _playerDualBladeSkill;
+
+    // 보스 찾기
+    private BattleZone[] _battleZones;
+    private BossSkillCopyPattern _bossSkillCopy;
 
     // 상수
-    private static readonly int SkillTagHash = Animator.StringToHash("Skill");
+    private static readonly int SlotCount = Enum.GetValues(typeof(PlayerSkillSlot)).Length;
 
-    // 필드 값
-    private float _readyTime;
-    private bool _hasEnteredSkill;
+    // 필드 값 (PlayerSkillSlot 번호 순서)
+    private readonly bool[] _isLocked = new bool[SlotCount];
+    private readonly Coroutine[] _unlockRoutines = new Coroutine[SlotCount];
 
-    public bool IsReady => Time.time >= _readyTime;
-    public float MaxCooldown => _cooldown;
-    public float RemainingCooldown => Mathf.Max(0f, _readyTime - Time.time);
+    public PlayerSkillSlot CurrentSlot => _playerDualBlade.IsDualBladeMode ? PlayerSkillSlot.DualBlade : PlayerSkillSlot.OneHand;
+
+    // 지금 무기의 스킬이 봉인되지 않았고, 준비(한손검은 쿨타임, 쌍검은 1회 충전)도 끝났는지
+    public bool CanUseCurrentSkill
+    {
+        get
+        {
+            PlayerSkillSlot slot = CurrentSlot;
+            if (IsSkillLocked(slot)) return false;
+
+            return slot == PlayerSkillSlot.DualBlade ? _playerDualBladeSkill.CanUse : _playerOneHandSkill.IsReady;
+        }
+    }
+
+    // 스킬 슬롯 UI가 읽는 한손검 쿨타임 값을 그대로 전달한다
+    public bool IsReady => _playerOneHandSkill.IsReady;
+    public float MaxCooldown => _playerOneHandSkill.MaxCooldown;
+    public float RemainingCooldown => _playerOneHandSkill.RemainingCooldown;
+
+    // 봉인되거나 풀릴 때 (슬롯, 봉인 여부)
+    public event Action<PlayerSkillSlot, bool> SkillLockChanged;
 
     private void Awake()
     {
-        _playerAnimation = GetComponent<PlayerAnimation>();
-        _playerCombat = GetComponent<PlayerCombat>();
+        _playerDualBlade = GetComponent<PlayerDualBlade>();
+        _playerOneHandSkill = GetComponent<PlayerOneHandSkill>();
+        _playerDualBladeSkill = GetComponent<PlayerDualBladeSkill>();
+        _battleZones = FindObjectsByType<BattleZone>(FindObjectsSortMode.None);
     }
 
-    public void StartSkill()
+    private void OnEnable()
     {
-        _readyTime = Time.time + _cooldown;
-        _hasEnteredSkill = false;
-        _playerAnimation.PlaySkillAnimation();
+        foreach (BattleZone battleZone in _battleZones)
+        {
+            battleZone.OnBossAppeared += OnBossAppeared;
+            battleZone.OnBossDefeated += OnBossDefeated;
+            battleZone.OnZoneReset += OnZoneReset;
+        }
+
+        // BattleZone 없이 미리 배치해 둔 보스(보스 테스트 씬 등)도 구독한다
+        BindBoss(FindAnyObjectByType<BossSkillCopyPattern>());
     }
 
+    private void OnDisable()
+    {
+        foreach (BattleZone battleZone in _battleZones)
+        {
+            if (battleZone == null) continue;
+
+            battleZone.OnBossAppeared -= OnBossAppeared;
+            battleZone.OnBossDefeated -= OnBossDefeated;
+            battleZone.OnZoneReset -= OnZoneReset;
+        }
+
+        // 꺼지면 코루틴이 멈추므로, 풀리지 않은 채 남지 않도록 봉인도 함께 푼다
+        UnbindBoss();
+    }
+
+    // 패링에 성공하면 한손검 쿨타임이 줄어든다
     public void ReduceCooldown()
     {
-        _readyTime -= _parryCooldownReduction;
+        _playerOneHandSkill.ReduceCooldown();
     }
 
-    // 스킬 클립(회전 베기 → 내려찍기)에 들어갔다가 빠져나오면 끝난 것으로 본다
-    public bool CheckSkillFinished()
+    public bool IsSkillLocked(PlayerSkillSlot slot)
     {
-        if (_playerAnimation.IsPlayingTag(SkillTagHash))
+        return _isLocked[(int)slot];
+    }
+
+    // 보스 패턴 9가 모방한 스킬을 봉인한다. 봉인 중에 다시 잠기면 시간을 처음부터 다시 센다
+    public void LockSkill(PlayerSkillSlot slot)
+    {
+        int index = (int)slot;
+        if (_unlockRoutines[index] != null) StopCoroutine(_unlockRoutines[index]);
+
+        _unlockRoutines[index] = StartCoroutine(UnlockAfterDelay(slot));
+        SetLocked(slot, true);
+    }
+
+    public void UnlockSkill(PlayerSkillSlot slot)
+    {
+        int index = (int)slot;
+        if (_unlockRoutines[index] != null)
         {
-            _hasEnteredSkill = true;
-            return false;
+            StopCoroutine(_unlockRoutines[index]);
+            _unlockRoutines[index] = null;
         }
 
-        return _hasEnteredSkill;
+        SetLocked(slot, false);
     }
 
-    // 회전 베기 판정. 맞은 적 수를 돌려준다
-    public int PerformSpinHit(int hitIndex)
+    // 봉인 시간은 게임 시간(timeScale)을 따른다. 일시정지 중에는 줄지 않는다
+    private IEnumerator UnlockAfterDelay(PlayerSkillSlot slot)
     {
-        if (_spinHits == null || hitIndex < 0 || hitIndex >= _spinHits.Length)
-        {
-            Debug.LogWarning($"[PlayerSkill] - {hitIndex}번 회전 베기 판정 데이터가 없습니다.");
-            return 0;
-        }
+        yield return new WaitForSeconds(_lockDuration);
 
-        AttackHitData hit = _spinHits[hitIndex];
-        return _playerCombat.PerformHitAt(transform.position + transform.forward * hit.ForwardOffset, hit, false);
+        // 자기 자신을 StopCoroutine하지 않도록 핸들을 먼저 비운다
+        _unlockRoutines[(int)slot] = null;
+        UnlockSkill(slot);
     }
 
-    // 내려찍기 판정. 칼끝을 바닥 높이로 내린 지점을 중심으로 원형 판정하고, 맞은 적 수를 돌려준다
-    public int PerformSlamHit(out Vector3 impactPoint)
+    private void UnlockAllSkills()
     {
-        Vector3 tipPosition = _bladeTip != null ? _bladeTip.position : transform.position;
-        impactPoint = new Vector3(tipPosition.x, transform.position.y, tipPosition.z);
+        for (int i = 0; i < SlotCount; i++) UnlockSkill((PlayerSkillSlot)i);
+    }
 
-        return _playerCombat.PerformHitAt(impactPoint, _slamHit, false);
+    private void SetLocked(PlayerSkillSlot slot, bool isLocked)
+    {
+        int index = (int)slot;
+        if (_isLocked[index] == isLocked) return;
+
+        _isLocked[index] = isLocked;
+        SkillLockChanged?.Invoke(slot, isLocked);
+    }
+
+    private void OnBossAppeared(GameObject boss)
+    {
+        BindBoss(boss.GetComponentInChildren<BossSkillCopyPattern>());
+    }
+
+    private void OnBossDefeated(GameObject boss)
+    {
+        UnbindBoss();
+    }
+
+    private void OnZoneReset()
+    {
+        UnbindBoss();
+    }
+
+    private void BindBoss(BossSkillCopyPattern bossSkillCopy)
+    {
+        if (bossSkillCopy == null || bossSkillCopy == _bossSkillCopy) return;
+
+        UnbindBoss();
+        _bossSkillCopy = bossSkillCopy;
+        _bossSkillCopy.SkillCopyUsed += LockSkill;
+    }
+
+    // 보스가 사라지면 남은 봉인도 함께 푼다
+    private void UnbindBoss()
+    {
+        if (_bossSkillCopy != null) _bossSkillCopy.SkillCopyUsed -= LockSkill;
+
+        _bossSkillCopy = null;
+        UnlockAllSkills();
     }
 }

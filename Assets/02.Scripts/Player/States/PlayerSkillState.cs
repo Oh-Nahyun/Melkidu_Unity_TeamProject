@@ -9,7 +9,7 @@ public class PlayerSkillState : PlayerStateBase
     {
         _context.PlayerCombat.EndAttackPress();
         _context.PlayerMovement.BeginAttackRotation();
-        _context.PlayerSkill.StartSkill();
+        _context.PlayerOneHandSkill.StartSkill();
         _context.PlayerGameFeel.StartSkill();
         _context.PlayerHealth.BeginSkillInvincible();
         _context.PlayerSound.StartSkillSound();
@@ -26,6 +26,6 @@ public class PlayerSkillState : PlayerStateBase
     {
         _context.PlayerMovement.HoldPosition();
 
-        if (_context.PlayerSkill.CheckSkillFinished()) _context.StateMachine.TryChangeState(PlayerState.Locomotion);
+        if (_context.PlayerOneHandSkill.CheckSkillFinished()) _context.StateMachine.TryChangeState(PlayerState.Locomotion);
     }
 }
