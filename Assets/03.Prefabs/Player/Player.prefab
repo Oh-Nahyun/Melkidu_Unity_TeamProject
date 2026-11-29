@@ -38,6 +38,7 @@ GameObject:
   - component: {fileID: 7469406125980391558}
   - component: {fileID: 6018269988149250080}
   - component: {fileID: 2593079860558345985}
+  - component: {fileID: 4992136075747202626}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -778,21 +779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429ce5782a8309149abf22b9d8d1cbf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  _cooldown: 15
-  _parryCooldownReduction: 2
-  _bladeTip: {fileID: 2654297791433300904}
-  _spinHits:
-  - _damage: 20
-    _radius: 3
-    _angle: 360
-    _forwardOffset: 0
-    _knockback: 2
-  _slamHit:
-    _damage: 35
-    _radius: 3
-    _angle: 360
-    _forwardOffset: 0
-    _knockback: 1
+  _lockDuration: 10
 --- !u!114 &1181448417680797896
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1064,6 +1051,33 @@ MonoBehaviour:
   _skillBlendDuckTime: 0.08
   _skillBlendTime: 0.3
   _skillStopFadeTime: 0.1
+--- !u!114 &4992136075747202626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3df29f066773c3343926439b7566f302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerOneHandSkill
+  _cooldown: 15
+  _parryCooldownReduction: 2
+  _bladeTip: {fileID: 2654297791433300904}
+  _spinHits:
+  - _damage: 20
+    _radius: 3
+    _angle: 360
+    _forwardOffset: 0
+    _knockback: 2
+  _slamHit:
+    _damage: 35
+    _radius: 3
+    _angle: 360
+    _forwardOffset: 0
+    _knockback: 1
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
