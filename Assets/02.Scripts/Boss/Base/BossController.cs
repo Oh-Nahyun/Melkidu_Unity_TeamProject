@@ -928,6 +928,11 @@ public class BossController : MonoBehaviour
             _currentPattern = pattern;
             yield return pattern.Execute();
             _currentPattern = null;
+
+            // 돌진 애니메이션은 대기로 돌아가는 전이가 없어, 남아 있으면 다음 패턴까지 돌진 자세로 플레이어에 붙어 버린다.
+            // 정상적으로 끝난 패턴이 남겼다면 원인을 찾을 수 있게 패턴 이름을 남기고 대기로 되돌린다
+            if (_bossMove.LeaveDashState())
+                Debug.LogWarning($"[BossController] '{patternData.name}' 패턴이 끝났는데 돌진 애니메이션이 남아 있어 대기로 되돌립니다", this);
         }
 
         yield return PatternIntervalCoroutine();
@@ -1013,6 +1018,9 @@ public class BossController : MonoBehaviour
             _currentPattern.Cancel();
             _currentPattern = null;
         }
+
+        // 돌진 도중에 끊긴 패턴이 남긴 돌진 애니메이션을 대기로 되돌린다 (그로기 · 페이즈 전환 · 사망은 이어서 자기 동작을 튼다)
+        _bossMove.LeaveDashState();
 
         CloseParryWindow();
         _bossMove.Stop();
