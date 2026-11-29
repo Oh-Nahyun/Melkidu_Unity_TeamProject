@@ -96,6 +96,9 @@ public class PlayerDualBlade : MonoBehaviour
 
     public void ApplyHitPenalty()
     {
+        // 한손검으로 게이지를 가득 채운 상태는 피격으로 잃지 않는다
+        if (!_isDualBladeMode && IsGaugeFull) return;
+
         ChangeGauge(-_hitGaugePenalty);
     }
 
