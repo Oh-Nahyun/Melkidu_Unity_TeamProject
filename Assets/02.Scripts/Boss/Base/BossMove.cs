@@ -228,6 +228,16 @@ public class BossMove : MonoBehaviour
     private static readonly int DodgingStateHash = Animator.StringToHash("Dodging");
     private static readonly int DodgeEndStateHash = Animator.StringToHash("DodgeEnd");
 
+    // 돌진 애니메이션 상태 (연속 공격 접근 돌진, 돌진 콤보). 두 상태 모두 다음 패턴 트리거로만 빠져나가고 대기로 돌아가는 전이가 없다
+    private static readonly int DashStateHash = Animator.StringToHash("Dash");
+    private static readonly int DashBeforeAirAttackStateHash = Animator.StringToHash("DashBeforeAirAttack");
+    private static readonly int IdleStateHash = Animator.StringToHash("Idle");
+
+    /// <summary>
+    /// 패턴이 끝났는데 돌진 애니메이션이 남아 있을 때 대기로 넘어가는 시간 (초)
+    /// </summary>
+    private const float DashToIdleCrossFade = 0.15f;
+
     private void Awake()
     {
         _player = GameObject.FindWithTag("Player").transform;
@@ -330,9 +340,12 @@ public class BossMove : MonoBehaviour
         return TryGetGroundHeight(position, out float groundY) ? groundY : fallbackY;
     }
 
+    // 돌진 이동을 멈춘 뒤 루트 모션을 되돌린다. 돌진 애니메이션이 남아 있는 동안은 켜지 않는다
+    // (켜면 돌진 클립의 앞으로 가는 움직임이 보스를 플레이어 쪽으로 계속 밀어 플레이어에 붙어 버린다)
     private void RestoreRootMotionAfterDash()
     {
         if (!_isDashing || Time.frameCount == _lastDashFrame) return;
+        if (IsInDashState()) return;
 
         _isDashing = false;
 
@@ -360,8 +373,10 @@ public class BossMove : MonoBehaviour
         _isDodging = false;
         _isDodgeLanding = false;
         _isWalking = false;
-        _isDashing = false;
-        _animator.applyRootMotion = _defaultApplyRootMotion;
+
+        // 돌진 애니메이션이 남아 있으면 루트 모션은 그 상태를 벗어난 뒤에 되돌린다 (RestoreRootMotionAfterDash)
+        _isDashing = IsInDashState();
+        _animator.applyRootMotion = _defaultApplyRootMotion && !_isDashing;
         _animator.ResetTrigger(UseDodgeHash);
         _animator.SetBool(CanChaseHash, false);
         _animator.SetBool(IsDodgingHash, false);
@@ -418,6 +433,32 @@ public class BossMove : MonoBehaviour
         var targetRotation = Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+    }
+
+    // 애니메이터가 돌진 상태에 머물러 있는지 (다른 상태로 넘어가는 중이면 아니다)
+    public bool IsInDashState()
+    {
+        if (!_animator.isActiveAndEnabled) return false;
+
+        if (_animator.IsInTransition(0))
+        {
+            int nextState = _animator.GetNextAnimatorStateInfo(0).shortNameHash;
+
+            return nextState == DashStateHash || nextState == DashBeforeAirAttackStateHash;
+        }
+
+        int currentState = _animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+
+        return currentState == DashStateHash || currentState == DashBeforeAirAttackStateHash;
+    }
+
+    // 패턴이 끝났는데 돌진 애니메이션이 남아 있으면 대기로 되돌린다. 되돌렸으면 true
+    public bool LeaveDashState()
+    {
+        if (!IsInDashState()) return false;
+
+        _animator.CrossFadeInFixedTime(IdleStateHash, DashToIdleCrossFade);
+        return true;
     }
 
     public bool Dash(float stopDistance)
