@@ -1840,7 +1840,7 @@ public class BossDeathCinematic : MonoBehaviour
         Finish(true);
     }
 
-    // 보스의 영혼(얼굴 VFX)을 끄고, 타들어 사라진 상태로 바로 맞춘다
+    // 끝까지 재생했을 때처럼 다 탄 보스를 그리지 않는다 (몸 · 검 렌더러를 끄고, 영혼 · 기운 등 보스에 붙은 VFX 를 멈춘다)
     private void BurnAwayBossNow()
     {
         if (_boss == null) return;
@@ -1848,18 +1848,11 @@ public class BossDeathCinematic : MonoBehaviour
         if (_boss.FaceEffect != null)
             _boss.FaceEffect.SetActive(false);
 
-        if (_bossDissolveMaterial == null)
-        {
-            foreach (Renderer bossRenderer in _boss.GetComponentsInChildren<Renderer>())
-                bossRenderer.enabled = false;
+        foreach (Renderer bossRenderer in _boss.GetComponentsInChildren<Renderer>())
+            bossRenderer.enabled = false;
 
-            return;
-        }
-
-        if (_bossDissolver == null)
-            _bossDissolver = new BossSwordDissolver(_boss.gameObject, _bossDissolveMaterial);
-
-        _bossDissolver.SetVisibility(BurnedVisibility);
+        foreach (ParticleSystem bossEffect in _boss.GetComponentsInChildren<ParticleSystem>())
+            bossEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
     // 연출을 끝낸다 : 남아 있는 것을 모두 되돌린다. isCompleted 면 끝까지 재생한 것이라 Finished 를 알린다
