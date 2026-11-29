@@ -40,6 +40,14 @@ public class BossSound : MonoBehaviour
     [Header("최종 사망")]
     [SerializeField] private SoundCue _deathCue;
 
+    [Header("2페이즈 보스 효과음 피치 : 올릴 반음 수 (0이면 그대로). 공격음이 아닌 소리(이 컴포넌트의 큐)는 큐의 '카테고리 피치 배율 무시'로 뺀다")]
+    [SerializeField, Range(0f, 4f)] private float _phase2PitchSemitones = 1f;
+
+    // 반음을 피치 배율로 바꿀 때 쓰는 값 (한 옥타브 = 12반음 = 피치 2배)
+    private const float SemitonesPerOctave = 12f;
+    private const float OctavePitchRatio = 2f;
+    private const float NormalPitch = 1f;
+
     private BossHealth _bossHealth;
     private BossMove _bossMove;
     private ParryStack _parryStack;
@@ -57,6 +65,7 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged += HandleDamaged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
+        _bossHealth.Phase2Started += HandlePhase2Started;
         _bossHealth.Defeated += HandleDied;
 
         if (_parryStack != null)
@@ -77,7 +86,9 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged -= HandleDamaged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
+        _bossHealth.Phase2Started -= HandlePhase2Started;
         _bossHealth.Defeated -= HandleDied;
+        SetBossPitch(NormalPitch);
 
         if (_parryStack != null)
             _parryStack.GroggyChanged -= HandleGroggyChanged;
@@ -114,6 +125,19 @@ public class BossSound : MonoBehaviour
     public void PlayDualSwordSummon(Vector3 position)
     {
         Play(_dualSwordSummonCue, position);
+    }
+
+    // 2페이즈가 시작되면 보스 공격음 피치를 올린다 (재생 중인 소리에도 바로 적용된다)
+    private void HandlePhase2Started()
+    {
+        SetBossPitch(Mathf.Pow(OctavePitchRatio, _phase2PitchSemitones / SemitonesPerOctave));
+    }
+
+    private static void SetBossPitch(float multiplier)
+    {
+        if (SoundManager.Instance == null) return;
+
+        SoundManager.Instance.SetPitchMultiplier(SoundCategory.Boss, multiplier);
     }
 
     // 큐가 비어 있거나 SoundManager 가 없으면 조용히 건너뛴다
