@@ -15321,12 +15321,32 @@ MonoBehaviour:
   _targetBodyRadius: 0.4
   _clonePadding: 2.5
   _dashHomingMaxOffset: 3
+  _dashPassDistance: 1
   _parryPointSegments:
   - 1
+  - 3
   - 4
-  _dashSlowScale: 0.2
+  _dashBaseSlowScale: 0.25
+  _speedBlendTime: 0.12
+  _dashSlowScale: 0.05
+  _finishRecoverSpeed: 0.5
+  _hitStopDuration: 0.05
+  _parryHitStopDuration: 0.08
+  _finishHitStopDuration: 0.15
+  _dashShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+  _finishShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+  _hitShakeStrength: 0.6
+  _parryShakeStrength: 1
+  _finishShakeStrength: 1.5
+  _hitZoomPunch: 0.3
+  _parryZoomPunch: 0.5
+  _finishZoomPunch: 0.8
+  _parrySlowLeadTime: 0.025
   _focusCameraOnDash: 1
-  _dashFacingSmoothTime: 0.1
+  _cameraFocusHeight: 1.6
+  _dashCameraWideOffset: -1.5
+  _dashCameraWideOutTime: 0.3
+  _dashCameraWideInTime: 1
   _summonHoldTime: 0.35
   _dashWindows:
   - {x: 0, y: 0.045}
