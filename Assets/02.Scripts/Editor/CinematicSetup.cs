@@ -20,8 +20,8 @@ public static class CinematicSetup
     private const string KoreanFontPath = "Assets/08.Fonts/NanumMyeongjo/NanumMyeongjo-Regular.ttf";
     private const string LatinFontPath = "Assets/08.Fonts/LiberationSerif/LiberationSerif-Regular.ttf";
 
-    // 엘리트 등장 레터박스(500)보다 위, 보스 연출 화면(1000)보다 아래
-    private const int SkipPromptSortingOrder = 600;
+    // 엘리트 등장 레터박스(500) · 보스 연출 화면(1000)보다 위 (보스 연출의 레터박스에 가리지 않게)
+    private const int SkipPromptSortingOrder = 1100;
     private const float ReferenceWidth = 1920f;
     private const float ReferenceHeight = 1080f;
     private const float SkipPromptRight = 64f;
