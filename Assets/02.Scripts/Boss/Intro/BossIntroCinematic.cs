@@ -10,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 // 3컷 : 교회 정면 쪽(플레이어 뒤)에서, 보스가 일어나 뛰어내려 교회 앞에 착지한다
 // 4컷 : 전투 준비 자세를 취하는 보스를 비추던 카메라가 물러나며 플레이어 전투 카메라 구도로 돌아간다
 // 연출 동안 진짜 플레이어는 숨기고 조작을 막은 채 걸음이 끝날 자리로 옮겨 두고, 대역이 대신 걷는다. 4컷으로 넘어가는 순간 진짜 플레이어로 바꾼다.
-// HUD 캔버스는 잠시 끄고 위아래 레터박스를 띄운다. 처음 한 번만 재생하고 건너뛸 수 없다.
+// HUD 캔버스는 잠시 끄고 위아래 레터박스를 띄운다. 처음 한 번만 재생하고, ESC 두 번으로 건너뛸 수 있다 (건너뛰면 보스는 착지 자리에서 대기 자세로 선다).
 // 씬의 교회 앞에 이 리그를 두면, 보스가 생성될 때 BossController 가 TryRequest 로 연출 매니저(CinematicManager)에 재생을 맡긴다.
 // 보스 자리는 고정이다 : 지붕은 _perchPoint, 착지는 보스가 생성된 자리(구역의 보스 생성 지점)
 [DefaultExecutionOrder(ExecutionOrder)]
@@ -209,6 +209,7 @@ public class BossIntroCinematic : MonoBehaviour
     private static readonly int IntroAirHash = Animator.StringToHash("IntroAir");
     private static readonly int IntroLandHash = Animator.StringToHash("IntroLand");
     private static readonly int RoarHash = Animator.StringToHash("Roar");
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
 
     // 연출 동안 길 안내 빛무리를 둘 자리 (대역 기준, x = 오른쪽, z = 앞, m. 높이는 빛무리가 정한다)
     private static readonly Vector3 GuideStandInOffset = new Vector3(1.2f, 0f, 0.6f);
@@ -304,7 +305,7 @@ public class BossIntroCinematic : MonoBehaviour
     {
         _hasPlayed = true;
         _onFinished = onFinished;
-        _request = new BossCinematicRequest(nameof(BossIntroCinematic), () => Play(boss));
+        _request = new BossCinematicRequest(nameof(BossIntroCinematic), () => Play(boss), Skip);
         _request.Submit();
     }
 
@@ -784,6 +785,28 @@ public class BossIntroCinematic : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // 연출 매니저가 건너뛰면 남은 컷을 멈추고, 보스를 플레이어를 바라보는 대기 자세로 세운 뒤 끝낸다
+    private void Skip()
+    {
+        if (!_isPlaying) return;
+
+        StopAllCoroutines();
+        _routine = null;
+
+        if (_bossAnimator != null)
+            _bossAnimator.CrossFadeInFixedTime(IdleHash, 0f);
+
+        if (_bossTransform != null && _player != null)
+        {
+            Vector3 toPlayer = Flatten(_player.position - _landingPosition);
+
+            if (toPlayer.sqrMagnitude > Mathf.Epsilon)
+                _bossTransform.rotation = Quaternion.LookRotation(toPlayer);
+        }
+
+        Finish();
     }
 
     // 대역을 없애고 같은 자리에 미리 옮겨 둔 진짜 플레이어를 보인다 (컷이 바뀌는 순간이라 바뀌는 모습은 보이지 않는다)

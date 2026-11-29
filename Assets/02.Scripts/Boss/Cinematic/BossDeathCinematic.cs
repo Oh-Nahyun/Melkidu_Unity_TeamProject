@@ -515,7 +515,7 @@ public class BossDeathCinematic : MonoBehaviour
     private void Request(BossController boss)
     {
         _boss = boss;
-        _request = new BossCinematicRequest(nameof(BossDeathCinematic), () => Play(boss));
+        _request = new BossCinematicRequest(nameof(BossDeathCinematic), () => Play(boss), Skip);
         _request.Submit();
     }
 
@@ -1824,6 +1824,42 @@ public class BossDeathCinematic : MonoBehaviour
             _screen.SetLetterbox(0f);
             _screen.RestoreHud();
         }
+    }
+
+    // 연출 매니저가 건너뛰면 남은 컷을 멈추고, 플레이어를 돌려준 뒤 보스를 다 타서 사라진 모습으로 맞추고 끝낸다
+    private void Skip()
+    {
+        if (!_isPlaying) return;
+
+        StopAllCoroutines();
+        _routine = null;
+        _bossDissolveRoutine = null;
+
+        RestoreGameplay();
+        BurnAwayBossNow();
+        Finish(true);
+    }
+
+    // 보스의 영혼(얼굴 VFX)을 끄고, 타들어 사라진 상태로 바로 맞춘다
+    private void BurnAwayBossNow()
+    {
+        if (_boss == null) return;
+
+        if (_boss.FaceEffect != null)
+            _boss.FaceEffect.SetActive(false);
+
+        if (_bossDissolveMaterial == null)
+        {
+            foreach (Renderer bossRenderer in _boss.GetComponentsInChildren<Renderer>())
+                bossRenderer.enabled = false;
+
+            return;
+        }
+
+        if (_bossDissolver == null)
+            _bossDissolver = new BossSwordDissolver(_boss.gameObject, _bossDissolveMaterial);
+
+        _bossDissolver.SetVisibility(BurnedVisibility);
     }
 
     // 연출을 끝낸다 : 남아 있는 것을 모두 되돌린다. isCompleted 면 끝까지 재생한 것이라 Finished 를 알린다
