@@ -14908,10 +14908,13 @@ MonoBehaviour:
   _hitHeight: 1
   _hitRadius: 1.3
   _isFinalStrikeHeavy: 1
-  _swingLightCue: {fileID: 11400000, guid: a3124a2fb3ea07f48bfde22b0551ac7d, type: 2}
-  _swingHeavyCue: {fileID: 11400000, guid: 4f1259f283573e44ca77fce87fdeef6a, type: 2}
-  _comboFinisherBlastCue: {fileID: 11400000, guid: 3ef42a2dff28f624a90fa869c353888f, type: 2}
-  _swingSoundLeadTime: 0.1
+  _attackCues:
+  - {fileID: 11400000, guid: e7d5d5df774240f48d1472dfb1e5bfd2, type: 2}
+  - {fileID: 11400000, guid: 4e0a913e8c9f4d62bdc4e812c6db9e0a, type: 2}
+  - {fileID: 11400000, guid: 6ce5538efcaa4f31809848834ddd2081, type: 2}
+  - {fileID: 11400000, guid: 7d7918b711384b5fa462504d76433cba, type: 2}
+  - {fileID: 11400000, guid: c3b2f90ad07f48c383b25e5ce21fc0d8, type: 2}
+  _comboFinisherBlastCue: {fileID: 0}
 --- !u!114 &2611025075938154757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14955,10 +14958,19 @@ MonoBehaviour:
   _swordWaveFadeOutDuration: 0.35
   _deflectedSwordWaveLifetime: 0.25
   _swordWaveIgnoresDashInvincibility: 0
-  _dashRushCue: {fileID: 11400000, guid: d65fb71ef7700184997d0038b86e3c29, type: 2}
-  _swordWaveLaunchCue: {fileID: 11400000, guid: e47822c461f5044448b7577b690d1357, type: 2}
-  _swordWaveFlyCue: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
-  _groundCrackCue: {fileID: 11400000, guid: 95860195a70166d42ae2a279af764d4d, type: 2}
+  _dashRushCue: {fileID: 0}
+  _swordWaveLaunchCues:
+  - {fileID: 11400000, guid: df86890c4cda4031a3123d7877083d37, type: 2}
+  - {fileID: 11400000, guid: 4aee9362253b402bac0032ed581f8d03, type: 2}
+  - {fileID: 11400000, guid: e5bb22d48de44c33b1a75d6ac2bb7c13, type: 2}
+  - {fileID: 11400000, guid: 2dd584011f384316a74224ac42df8731, type: 2}
+  _swordWaveFlyCue: {fileID: 0}
+  _groundCrackCue: {fileID: 0}
+  _risingCue: {fileID: 11400000, guid: 3f9dc1246fcd45628a112acbdd3c6d6d, type: 2}
+  _risingSoundTiming: 0.08
+  _airChargeCue: {fileID: 11400000, guid: ab2c206df7344059a995b1510f067747, type: 2}
+  _airChargeSoundTiming: 0.71
+  _landingCue: {fileID: 11400000, guid: 30b26694ce3944ed8fb49cb1dd81f022, type: 2}
 --- !u!114 &4946122119745659724
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15009,8 +15021,10 @@ MonoBehaviour:
   _hitForwardDistance: 1
   _hitHeight: 0.5
   _hitRadius: 1.5
-  _stealthSlamDiveCue: {fileID: 11400000, guid: 2627fa5a19ea38c4e98c01e8fa9ceb06, type: 2}
-  _heavyLandingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
+  _stealthSlamDiveCue: {fileID: 0}
+  _heavyLandingCue: {fileID: 0}
+  _slamSwingCue: {fileID: 11400000, guid: 4969c9efc9ac49f7a01dd85f0089b321, type: 2}
+  _slamSwingLeadTime: 0.18
 --- !u!114 &9186112443084276924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15067,8 +15081,12 @@ MonoBehaviour:
   _swordVanishEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
   _swordAppearEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
   _swordEffectLifetime: 2
-  _swordThrowCue: {fileID: 11400000, guid: 200c6a29bc884d14c88a9720f8a7d7ca, type: 2}
-  _thrownSwordSpinCue: {fileID: 11400000, guid: 710fcbb81b79c7247a5ce1e416b99799, type: 2}
+  _swordThrowCues:
+  - {fileID: 11400000, guid: 01be66d55a4c4317b93dd10ff6b28762, type: 2}
+  - {fileID: 11400000, guid: 7f1752bf87b0499d9cfaa8ab2b56cbdb, type: 2}
+  _thrownSwordSpinCues:
+  - {fileID: 11400000, guid: f2e4ed31f3a74c55b454d1fe19721280, type: 2}
+  - {fileID: 11400000, guid: 1b69910ec0c84482ae5b675c107fac84, type: 2}
 --- !u!114 &8602343757701234122
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15164,10 +15182,11 @@ MonoBehaviour:
   _deflectedSwordWaveLifetime: 0.15
   _aimHeight: 1
   _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
-  _jumpTakeoffCue: {fileID: 11400000, guid: 7b519a4ec42e7174fa5dfd8589cf97e5, type: 2}
-  _xSlashCue: {fileID: 11400000, guid: 1723b5cfc4fffe14fa8eb21ee96d6175, type: 2}
-  _swordWaveFlyCue: {fileID: 11400000, guid: 1ae1d4332e94f2545a386ce9ab921635, type: 2}
-  _heavyLandingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
+  _jumpTakeoffCue: {fileID: 11400000, guid: b8d11fcee2c94d399ac31016c6b59684, type: 2}
+  _jumpCue: {fileID: 11400000, guid: 3f9dc1246fcd45628a112acbdd3c6d6d, type: 2}
+  _xSlashCue: {fileID: 11400000, guid: 2d8180fcc62246a6844398095727505b, type: 2}
+  _swordWaveFlyCue: {fileID: 0}
+  _heavyLandingCue: {fileID: 11400000, guid: 30b26694ce3944ed8fb49cb1dd81f022, type: 2}
   _deflectSlowMotion:
     _parryFreezeDuration: 0.07
     _slowScale: 0.2
@@ -15364,6 +15383,15 @@ MonoBehaviour:
   _dashHitRadius: 1.3
   _finishDamage: 30
   _maxStepWaitTime: 5
+  _oneHandSlashCue: {fileID: 11400000, guid: 15c56f60febd4350a86f146aadf59f89, type: 2}
+  _oneHandUpperCue: {fileID: 11400000, guid: fed1c4e8c14246c89227a5df027143a0, type: 2}
+  _oneHandFinalCue: {fileID: 11400000, guid: 4b2d688bb09643efb2cdda83311a8e71, type: 2}
+  _oneHandSoundFadeTime: 0.3
+  _dualSummonCue: {fileID: 11400000, guid: 2f227ff6525d4a3ca47cf8340cc228b7, type: 2}
+  _dualDashCue: {fileID: 11400000, guid: 1ea2e7bce6d545faa36769f961a49d55, type: 2}
+  _dualLastDashCue: {fileID: 11400000, guid: e23a4ed9d1dc4f5d9e2a12627e187d24, type: 2}
+  _dualReturnCue: {fileID: 11400000, guid: 66fef156d8624c09b9d278b3cf2f2ecb, type: 2}
+  _dualFinishCue: {fileID: 11400000, guid: d2437ad08f354f07bf104a23c0ece47c, type: 2}
 --- !u!114 &4016972750949046748
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -25,6 +25,11 @@ public class BossComboAttackPattern : BossPatternBase
 
     private const float ComboAttack3SecondHitTiming = 0.4f;
 
+    /// <summary>
+    /// 연속 공격 동작 수 (ComboAttack1~5)
+    /// </summary>
+    private const int ComboAttackCount = 5;
+
     [Header("공격 전 돌진을 멈추는 플레이어와의 거리")]
     [SerializeField, Min(0f)] private float _approachStopDistance = 1.5f;
 
@@ -73,14 +78,11 @@ public class BossComboAttackPattern : BossPatternBase
     [Header("2타 이상 콤보의 마지막 공격을 강 공격(대시 무적 무시)으로 쓸지 여부")]
     [SerializeField] private bool _isFinalStrikeHeavy = true;
 
-    [Header("효과음 : 일반 베기, 콤보 마지막 베기, ComboAttack5 바닥 폭발")]
-    [SerializeField] private SoundCue _swingLightCue;
+    [Header("효과음 : 공격마다(ComboAttack1~5) 그 공격이 시작될 때 내는 소리. 공격 동작 전체에 맞춰 만든 소리라 시작 순간에 한 번 낸다")]
+    [SerializeField] private SoundCue[] _attackCues = new SoundCue[ComboAttackCount];
 
-    [SerializeField] private SoundCue _swingHeavyCue;
+    [Header("효과음 : ComboAttack5 바닥 폭발 (공격 소리에 폭발음이 들어 있으면 비워 둔다)")]
     [SerializeField] private SoundCue _comboFinisherBlastCue;
-
-    [Header("휘두르는 소리를 칼이 닿기 몇 초 전에 낼지")]
-    [SerializeField, Min(0f)] private float _swingSoundLeadTime = 0.1f;
 
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
@@ -151,6 +153,7 @@ public class BossComboAttackPattern : BossPatternBase
         Animator.SetBool(IsComboAttackingHash, true);
         Animator.SetInteger(ComboAttackCountHash, 0);
         Animator.SetTrigger(UseComboAttackHash);
+        PlayAttackSound(0);
 
         for (int i = 0; i < comboCount; i++)
         {
@@ -158,13 +161,12 @@ public class BossComboAttackPattern : BossPatternBase
             float endTiming = isLastAttack ? _lastAttackEndTiming : _nextAttackTiming;
             bool isFinalSlam = i == ComboStateHashes.Length - 1;
 
-            SoundCue swingCue = isLastAttack ? _swingHeavyCue : _swingLightCue;
-
-            yield return WaitForAttackProgress(i, endTiming, isFinalSlam, IsHeavyAttack(i, comboCount), swingCue);
+            yield return WaitForAttackProgress(i, endTiming, isFinalSlam, IsHeavyAttack(i, comboCount));
 
             if (!isLastAttack)
             {
                 Animator.SetInteger(ComboAttackCountHash, i + 1);
+                PlayAttackSound(i + 1);
                 BeginParryableStrike(IsFirstStrikeHeavy(i + 1, comboCount));
             }
         }
@@ -236,7 +238,15 @@ public class BossComboAttackPattern : BossPatternBase
         return Random.Range(minCount, maxCount + 1);
     }
 
-    // 한 공격 안의 베기마다(ComboAttack3 처럼 두 번 베는 공격도 있다) 칼이 닿기 조금 전에 휘두르는 소리를 내고,
+    // attackIndex 번째 공격(0 부터)이 시작될 때 그 공격 소리를 낸다
+    private void PlayAttackSound(int attackIndex)
+    {
+        if (_attackCues == null || attackIndex >= _attackCues.Length) return;
+
+        PlaySound(_attackCues[attackIndex], BossMove.transform.position);
+    }
+
+    // 한 공격 안의 베기마다(ComboAttack3 처럼 두 번 베는 공격도 있다)
     // 칼이 닿기 직전에 패링 창을 열었다가, 닿는 순간 닫고 피해를 준다 (패링당했으면 플레이어는 맞지 않는다).
     // 다음 베기가 남아 있으면 바로 다음 베기의 빨강 예고를 띄운다. 강 공격이면 그 공격의 마지막 베기만 강 공격이다.
     // playsFinalImpact 가 true 면 검 손잡이가 바닥에 꽂히는 시점에 폭발을 한 번 터뜨린다
@@ -244,8 +254,7 @@ public class BossComboAttackPattern : BossPatternBase
         int attackIndex,
         float endTiming,
         bool playsFinalImpact,
-        bool isHeavy,
-        SoundCue swingCue
+        bool isHeavy
     )
     {
         int stateHash = ComboStateHashes[attackIndex];
@@ -253,7 +262,6 @@ public class BossComboAttackPattern : BossPatternBase
 
         float timeoutTime = Time.time + _maxAttackWaitTime;
         bool hasPlayedImpact = false;
-        bool hasPlayedSwing = false;
         int strikeIndex = 0;
 
         while (Time.time < timeoutTime)
@@ -268,12 +276,6 @@ public class BossComboAttackPattern : BossPatternBase
             if (isStrikePending
                 && TryGetSecondsToTiming(stateHash, _strikeTimings[strikeIndex], out float secondsToHit))
             {
-                if (!hasPlayedSwing && secondsToHit <= _swingSoundLeadTime)
-                {
-                    PlaySound(swingCue, BossMove.transform.position);
-                    hasPlayedSwing = true;
-                }
-
                 TickParryableStrike(secondsToHit);
 
                 if (secondsToHit <= 0f)
@@ -283,7 +285,6 @@ public class BossComboAttackPattern : BossPatternBase
                     DealMeleeDamage(GetHitCenter(), _hitRadius, isHeavy && isLastStrike, wasParried);
 
                     strikeIndex++;
-                    hasPlayedSwing = false;
 
                     if (strikeIndex < _strikeTimings.Count)
                         BeginParryableStrike(isHeavy && strikeIndex == _strikeTimings.Count - 1);
