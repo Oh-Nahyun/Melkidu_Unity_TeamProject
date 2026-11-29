@@ -15309,7 +15309,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossSkillCopyPattern
   _patternData: {fileID: 11400000, guid: dc206477e0131734aac39c8e9b63607a, type: 2}
   _parryWindowLeadTime: 0.3
-  _lockDuration: 15
   _turnDuration: 0.25
   _spinDamage: 20
   _spinRadius: 3
@@ -15318,13 +15317,16 @@ MonoBehaviour:
   _isSlamParryable: 1
   _isSlamHeavy: 0
   _slamImpactTiming: 0.4
-  _cloneAngles:
-  - 0
-  - 165
-  - -15
-  - 150
+  _cloneRadius: 4.5
   _targetBodyRadius: 0.4
   _clonePadding: 2.5
+  _dashHomingMaxOffset: 3
+  _parryPointSegments:
+  - 1
+  - 4
+  _dashSlowScale: 0.2
+  _focusCameraOnDash: 1
+  _dashFacingSmoothTime: 0.1
   _summonHoldTime: 0.35
   _dashWindows:
   - {x: 0, y: 0.045}
@@ -15456,6 +15458,9 @@ MonoBehaviour:
   _maxClones: 5
   _appearEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _vanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+  _burnEffectPrefab: {fileID: 6865469634392114127, guid: 5527903a3248d1049a63faed66dd0687, type: 3}
+  _bodySmokePrefab: {fileID: 31125539109989401, guid: ee7cdaeaf51f42e4cba584f3a94a631e, type: 3}
+  _bodySmokeCount: 450
 --- !u!114 &6412758390124587731
 MonoBehaviour:
   m_ObjectHideFlags: 0

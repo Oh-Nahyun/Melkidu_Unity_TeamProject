@@ -3,7 +3,8 @@ using UnityEngine;
 
 // 보스 분신 연출 (패턴 9 쌍검 스킬 모방). 보스 루트에 붙인다.
 // 분신을 세우는 순간 보스 메시를 스냅샷(BakeMesh)으로 떠서, 보스와 같은 재질 그대로 분신 자리마다 세운다.
-// 나타날 때와, 보스가 닿아 사라질 때는 은신처럼 검은 연기가 터진다
+// 나타날 때는 은신처럼 검은 연기가 터진다. 보스가 닿은 분신은 플레이어 쌍검 스킬처럼 몸 모양대로 검붉은 연기가 맺혔다 풀어지며
+// 불씨가 흩날린다 (BurnClone). 스킬이 끊겨 남은 분신은 연기와 함께 지운다 (VanishAll)
 public class BossCloneVfx : MonoBehaviour
 {
     [Header("한 번에 세울 수 있는 분신 수")]
@@ -13,6 +14,12 @@ public class BossCloneVfx : MonoBehaviour
     [SerializeField] private GameObject _appearEffectPrefab;
 
     [SerializeField] private GameObject _vanishEffectPrefab;
+
+    [Header("보스가 닿은 분신이 타 없어질 때 : 흩날리는 불씨, 몸 모양대로 맺히는 연기와 그 입자 수 (플레이어 쌍검 스킬과 같은 프리팹, 비워두면 없음)")]
+    [SerializeField] private ParticleSystem _burnEffectPrefab;
+
+    [SerializeField] private ParticleSystem _bodySmokePrefab;
+    [SerializeField, Min(0)] private int _bodySmokeCount = 450;
 
     // 분신 하나 : 보스 메시 조각과 스냅샷 메시
     private sealed class Clone
@@ -27,6 +34,10 @@ public class BossCloneVfx : MonoBehaviour
     private MeshRenderer[] _swordSources;
 
     private readonly List<Clone> _clones = new List<Clone>();
+
+    // 몸 모양 연기를 뿜는 파티클 (처음 쓸 때 하나 만들어 재사용)과 정점 읽기 버퍼
+    private ParticleSystem _bodySmoke;
+    private readonly List<Vector3> _smokeVertices = new List<Vector3>();
 
     private void Awake()
     {
@@ -55,6 +66,9 @@ public class BossCloneVfx : MonoBehaviour
 
             if (clone.Root != null) Destroy(clone.Root);
         }
+
+        if (_bodySmoke != null)
+            Destroy(_bodySmoke.gameObject);
     }
 
     // 분신 자리마다 지금 자세의 보스 스냅샷을 세운다
@@ -79,7 +93,77 @@ public class BossCloneVfx : MonoBehaviour
         }
     }
 
-    // 보스가 닿은 분신을 검은 연기와 함께 지운다
+    // 보스가 닿은 분신을 태워 없앤다 : 분신 실루엣대로 검붉은 연기를 맺히게 하고 불씨를 흩날린 뒤 분신을 지운다 (플레이어 쌍검 스킬과 같은 연출)
+    public void BurnClone(int index)
+    {
+        if (index < 0 || index >= _clones.Count || !_clones[index].Root.activeSelf) return;
+
+        Clone clone = _clones[index];
+        EmitBodySmoke(clone);
+
+        if (_burnEffectPrefab != null)
+            Instantiate(_burnEffectPrefab, clone.Root.transform.position, clone.Root.transform.rotation);
+
+        clone.Root.SetActive(false);
+    }
+
+    // 분신 조각들의 정점 위치에서 연기 입자를 뿜어 처음엔 분신과 같은 실루엣으로 보이게 한다.
+    // 조각마다 크기(경계 상자 크기)에 비례해 입자를 나눈다. 정점을 읽을 수 없는 조각(읽기 꺼진 검 메시 등)은 뺀다
+    private void EmitBodySmoke(Clone clone)
+    {
+        if (_bodySmokePrefab == null || _bodySmokeCount <= 0) return;
+
+        if (_bodySmoke == null)
+            _bodySmoke = Instantiate(_bodySmokePrefab);
+
+        float totalWeight = 0f;
+
+        foreach (MeshRenderer part in clone.Renderers)
+        {
+            totalWeight += GetSmokeWeight(part);
+        }
+
+        if (totalWeight <= 0f) return;
+
+        var emitParams = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+
+        foreach (MeshRenderer part in clone.Renderers)
+        {
+            float weight = GetSmokeWeight(part);
+
+            if (weight <= 0f) continue;
+
+            int count = Mathf.RoundToInt(_bodySmokeCount * weight / totalWeight);
+
+            if (count <= 0) continue;
+
+            part.GetComponent<MeshFilter>().sharedMesh.GetVertices(_smokeVertices);
+
+            if (_smokeVertices.Count == 0) continue;
+
+            Matrix4x4 toWorld = part.transform.localToWorldMatrix;
+
+            for (int i = 0; i < count; i++)
+            {
+                emitParams.position = toWorld.MultiplyPoint3x4(_smokeVertices[Random.Range(0, _smokeVertices.Count)]);
+                _bodySmoke.Emit(emitParams, 1);
+            }
+        }
+    }
+
+    // 보이는 조각이고 정점을 읽을 수 있으면, 경계 상자 크기의 제곱(대략 겉넓이)을 연기 비중으로 쓴다
+    private static float GetSmokeWeight(MeshRenderer part)
+    {
+        if (!part.gameObject.activeInHierarchy) return 0f;
+
+        Mesh mesh = part.GetComponent<MeshFilter>().sharedMesh;
+
+        if (mesh == null || !mesh.isReadable) return 0f;
+
+        return part.bounds.size.sqrMagnitude;
+    }
+
+    // 분신을 검은 연기와 함께 지운다 (스킬이 끊겨 남은 분신)
     public void VanishClone(int index)
     {
         if (index < 0 || index >= _clones.Count || !_clones[index].Root.activeSelf) return;

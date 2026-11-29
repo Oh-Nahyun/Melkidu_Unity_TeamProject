@@ -137,6 +137,13 @@ public class BossTelegraph : MonoBehaviour
         sword.PlaySmoke(_smokeDuration);
     }
 
+    // 칼에서 빨간 연기만 뿜는다 (칼날 섬광 없음). 패링할 수 없는 큰 기술의 시작을 붉은 기운과 함께 알릴 때 쓴다 (예: 패턴 9)
+    public void PlayRedSmoke(bool isLeftHand = false)
+    {
+        SwordTelegraph sword = isLeftHand ? _leftSword : _rightSword;
+        sword?.PlayParryableSmoke(_smokeDuration);
+    }
+
     // 보이는 무기 예고를 모두 멈춘다 (패턴이 끝나거나 끊겼을 때). 이미 뿜은 연기는 마저 흩어진다
     public void StopAll()
     {
