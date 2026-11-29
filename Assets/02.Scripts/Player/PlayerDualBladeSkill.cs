@@ -777,7 +777,6 @@ public class PlayerDualBladeSkill : MonoBehaviour
             _finishPoints.Add(hitPoint);
         }
 
-        Debug.Log($"[PlayerDualBladeSkill] - 일괄 절단 {_markedTargets.Count}명, 피해 {_finishDamage}");
         FinishedEvent?.Invoke(_finishPoints);
     }
 

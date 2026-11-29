@@ -59,7 +59,7 @@ public class PlayerDualBlade : MonoBehaviour
     {
         if (!IsDualBladeMode) return;
 
-        SetGauge(_gauge - _gaugePerSecond * Time.deltaTime, false);
+        SetGauge(_gauge - _gaugePerSecond * Time.deltaTime);
     }
 
     public void ApplyParryReward(EnemyTier tier)
@@ -107,7 +107,7 @@ public class PlayerDualBlade : MonoBehaviour
         SetGauge(_gauge + amount);
     }
 
-    private void SetGauge(float value, bool debug = true)
+    private void SetGauge(float value)
     {
         float previous = _gauge;
         _gauge = Mathf.Clamp(value, 0f, _maxGauge);
@@ -115,7 +115,6 @@ public class PlayerDualBlade : MonoBehaviour
         if (Mathf.Approximately(previous, _gauge)) return;
 
         GaugeChangedEvent?.Invoke(_gauge, _maxGauge);
-        if (debug) Debug.Log($"[PlayerDualBlade] 게이지 {_gauge - previous:+0;-0} → {_gauge:0}/{_maxGauge:0}");
     }
 
     public void StartWeaponSwitch()

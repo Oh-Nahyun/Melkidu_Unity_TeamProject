@@ -70,8 +70,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         ReduceHealth(damageInfo.Damage);
         SetInvincible(_hitInvincibleDuration);
-        Debug.Log(
-            $"[PlayerHealth] 피격 -{damageInfo.Damage:0} → HP {_currentHealth:0}/{_maxHealth:0} (회색 {_grayHealth:0})");
     }
 
     public void ApplyGuardedDamage(in DamageInfo damageInfo)
@@ -81,7 +79,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         float damage = Mathf.Min(damageInfo.Damage * _guardDamageRatio, _currentHealth);
         _grayHealth = Mathf.Min(_grayHealth + damage, _maxHealth);
         ReduceHealth(damage);
-        Debug.Log($"[PlayerHealth] 가드 -{damage:0.#} → HP {_currentHealth:0.#}/{_maxHealth:0} (회색 {_grayHealth:0.#})");
     }
 
     public void ApplyParryReward()
@@ -106,8 +103,6 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         _grayHealth -= recovered;
         _currentHealth = Mathf.Min(_maxHealth, _currentHealth + recovered);
         HealthChangedEvent?.Invoke(_currentHealth, _grayHealth, _maxHealth);
-        Debug.Log(
-            $"[PlayerHealth] 패링 회복 +{recovered:0.#} → HP {_currentHealth:0.#}/{_maxHealth:0} (회색 {_grayHealth:0.#})");
     }
 
     // 무기 전환 시작: 전환 애니메이션이 끝날 때까지 어떤 공격도 받지 않는다

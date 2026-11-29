@@ -141,7 +141,6 @@ public class PlayerSkill : MonoBehaviour, ISkillLockable
 
         _isLocked[index] = isLocked;
         SkillLockChanged?.Invoke(slot, isLocked);
-        Debug.Log($"[PlayerSkill] - {slot} 스킬 {(isLocked ? "봉인" : "봉인 해제")}");
     }
 
     private void OnBossAppeared(GameObject boss)

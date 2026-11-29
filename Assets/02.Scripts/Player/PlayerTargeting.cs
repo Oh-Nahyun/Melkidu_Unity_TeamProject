@@ -130,7 +130,6 @@ public class PlayerTargeting : MonoBehaviour
         _lockOnBossMove = isBoss ? target.GetComponent<BossMove>() : null;
 
         LockOnTargetChanged?.Invoke(target);
-        Debug.Log($"[PlayerTargeting] 타깃 고정: {(target != null ? target.name : "해제")}");
     }
 
     // 고정 대상이 은신하면 잠시 풀어 두고, 죽거나 사라지거나 너무 멀어지면 고정을 푼다
