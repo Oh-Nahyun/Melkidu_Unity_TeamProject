@@ -40,6 +40,10 @@ public class BossRageAura : MonoBehaviour
     private float _elapsed;
     private int _burstPulseCount;
 
+    // 맥동 · 불씨가 흐르는 빠르기 배율 (1 이면 원래 빠르기)과 불씨 파티클의 원래 재생 속도
+    private float _playbackSpeed = 1f;
+    private float _emberBaseSpeed = 1f;
+
     private void Awake()
     {
         _renderers = FindBodyRenderers();
@@ -56,7 +60,22 @@ public class BossRageAura : MonoBehaviour
             _embers.transform.localPosition = Vector3.zero;
             _embers.transform.localRotation = Quaternion.identity;
             _embers.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _emberBaseSpeed = _embers.main.simulationSpeed;
         }
+    }
+
+    // 맥동 · 불씨를 speed 배 빠르기로 흐르게 한다. 게임 속도는 그대로 두고 보스만 느리게 하는 패턴(예: 패턴 9 쌍검 스킬)이 보스 속도에 맞춘다.
+    // Play 하면 원래 빠르기(1)로 돌아온다
+    public void SetPlaybackSpeed(float speed)
+    {
+        if (Mathf.Approximately(_playbackSpeed, speed)) return;
+
+        _playbackSpeed = speed;
+
+        if (_embers == null) return;
+
+        ParticleSystem.MainModule main = _embers.main;
+        main.simulationSpeed = _emberBaseSpeed * speed;
     }
 
     private void OnDisable()
@@ -73,7 +92,7 @@ public class BossRageAura : MonoBehaviour
     {
         if (!_isPlaying) return;
 
-        _elapsed += Time.deltaTime;
+        _elapsed += Time.deltaTime * _playbackSpeed;
 
         if (_elapsed >= _duration)
         {
@@ -105,6 +124,7 @@ public class BossRageAura : MonoBehaviour
         _isPlaying = true;
         _elapsed = 0f;
         _burstPulseCount = 0;
+        SetPlaybackSpeed(1f);
 
         if (_embers != null)
             _embers.Play(true);
