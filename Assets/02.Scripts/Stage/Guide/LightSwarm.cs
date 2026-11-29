@@ -187,6 +187,36 @@ public class LightSwarm : MonoBehaviour
         Dispersed?.Invoke();
     }
 
+    // 연출이 빛무리를 다른 곳에 데려다 둘 때 부른다 (보스 등장 연출에서 걸어가는 대역 옆 등). groundPosition 위로 뜨는 높이만큼 띄운다.
+    // 매 프레임 불러 따라가게 할 수 있고, 그만 부르면 그 자리에서 원래 움직임(앞서 날기 · 흩어짐)을 이어 간다
+    public void MoveTo(Vector3 groundPosition)
+    {
+        if (_mode == Mode.Hidden)
+            return;
+
+        _basePosition = groundPosition + Vector3.up * _height;
+        transform.position = _basePosition + GetHoverOffset();
+    }
+
+    // MoveTo 와 같지만, 원래 자리에 남아 있던 빛 알갱이(흩어지는 알갱이 포함)를 모두 지우고 새 자리에서 다시 뿜는다.
+    // 연출이 화면을 가린 동안 멀리 옮길 때 쓴다 (원래 자리에서 사라지는 모습이 보이지 않게)
+    public void Teleport(Vector3 groundPosition)
+    {
+        if (_mode == Mode.Hidden)
+            return;
+
+        MoveTo(groundPosition);
+
+        foreach (ParticleSystem particle in _particles)
+        {
+            if (particle != null)
+                particle.Clear(true);
+        }
+
+        if (_disperseBurst != null)
+            _disperseBurst.Clear(true);
+    }
+
     // 연출 없이 바로 없앤다 (플레이어 사망 등)
     public void Hide()
     {

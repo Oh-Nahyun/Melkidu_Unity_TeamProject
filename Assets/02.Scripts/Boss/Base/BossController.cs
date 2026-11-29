@@ -134,6 +134,13 @@ public class BossController : MonoBehaviour
     public BossPhase CurrentPhase => _currentPhase;
 
     /// <summary>
+    /// 1페이즈 전투를 시작한 순간 (등장 연출이 끝난 순간)의 보스 · 플레이어 자리. 페이즈 전환 · 사망 연출을 이 자리에서 찍는다
+    /// </summary>
+    private bool _hasBattleStart;
+
+    private BossBattleStart _battleStart;
+
+    /// <summary>
     /// 페이즈 전환 연출(가짜 사망 → 일어나기 → 양손 검 각성)이 모두 끝나고 2페이즈 전투에 들어갈 때 발생할 액션.
     /// 2페이즈 체력·패링 누적이 새로 채워진 뒤에 발생하므로, 보스 UI 를 다시 띄울 때 쓴다
     /// </summary>
@@ -391,6 +398,12 @@ public class BossController : MonoBehaviour
         if (previous == BossState.Spawn)
         {
             StopSpawn();
+
+            // 1페이즈 전투를 시작한 자리 (등장 연출이 끝난 자리). 페이즈 전환 · 사망 연출을 이 자리에서 찍고, 2페이즈도 이 자리에서 시작한다
+            if (next == BossState.Combat)
+            {
+                RecordBattleStart();
+            }
         }
 
         if (previous == BossState.Combat)
@@ -443,8 +456,9 @@ public class BossController : MonoBehaviour
 
         gameObject.layer = Layers.Corpse;
 
-        // 사망 연출이 끝날 때까지 다른 시스템(클리어 연출·엔딩 화면 등)에 사망을 알리지 않는다. 연출이 ReleaseDeathNotice 로 알린다
-        if (BossDeathCinematic.TryPlay(this))
+        // 사망 연출은 연출 매니저가 재생한다. 연출이 끝날 때까지 다른 시스템(클리어 연출·엔딩 화면 등)에 사망을 알리지 않는다.
+        // 연출이 ReleaseDeathNotice 로 알린다
+        if (BossDeathCinematic.TryRequest(this))
         {
             _bossHealth.HoldDeathNotice();
             return;
@@ -587,8 +601,8 @@ public class BossController : MonoBehaviour
         _bossHealth.SetInvulnerable(true);
         StopSpawn();
 
-        // 씬에 등장 연출이 있으면 처음 한 번은 연출을 보여 주고, 연출이 끝나면 바로 전투를 시작한다
-        if (BossIntroCinematic.TryPlay(this, HandleIntroFinished)) return;
+        // 씬에 등장 연출이 있으면 처음 한 번은 연출 매니저에 재생을 맡기고, 연출이 끝나면 바로 전투를 시작한다
+        if (BossIntroCinematic.TryRequest(this, HandleIntroFinished)) return;
 
         if (_bossSound != null)
         {
@@ -642,9 +656,11 @@ public class BossController : MonoBehaviour
             _phaseCinematic.BeginFakeDeath();
             yield return new WaitForSeconds(_phaseCinematic.FakeDeathDuration);
 
-            _phaseCinematic.Play();
+            // 암전부터의 연출은 연출 매니저가 재생한다. 끝나거나 끊길 때까지 기다린다
+            bool isCinematicFinished = false;
+            _phaseCinematic.Request(() => isCinematicFinished = true);
 
-            while (_phaseCinematic.IsPlaying)
+            while (!isCinematicFinished)
             {
                 yield return null;
             }
@@ -683,6 +699,33 @@ public class BossController : MonoBehaviour
 
     // 2페이즈 왼손 검 (페이즈 전환 연출이 검을 복제해 생겨나게 할 때 쓴다)
     public GameObject LeftHandSword => _leftHandSword;
+
+    // 1페이즈 전투를 시작한 순간의 보스 · 플레이어 자리. 아직 전투에 들어가지 않았으면 false
+    public bool TryGetBattleStart(out BossBattleStart battleStart)
+    {
+        battleStart = _battleStart;
+        return _hasBattleStart;
+    }
+
+    // 전투에 들어가는 순간 한 번 부른다. 등장 연출이 끝난 자리를 기억해 두었으면 그 자리를 쓴다
+    // (재시작으로 연출 없이 다시 싸워도 같은 자리). 등장 연출을 본 적이 없으면 지금 보스 · 플레이어 자리를 쓴다
+    private void RecordBattleStart()
+    {
+        _hasBattleStart = true;
+
+        if (BossIntroCinematic.TryGetEndPose(out _battleStart)) return;
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        bool hasPlayer = player != null;
+
+        _battleStart = new BossBattleStart(
+            transform.position,
+            transform.rotation,
+            hasPlayer,
+            hasPlayer ? player.transform.position : Vector3.zero,
+            hasPlayer ? player.transform.rotation : Quaternion.identity
+        );
+    }
 
     // 2페이즈 얼굴 VFX (페이즈 전환 연출이 깜빡이며 켜지게 할 때 쓴다)
     public GameObject FaceEffect => _faceEffect;

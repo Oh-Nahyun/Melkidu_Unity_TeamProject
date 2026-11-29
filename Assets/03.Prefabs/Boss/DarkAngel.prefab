@@ -15122,7 +15122,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHitVfx
   _hitEffectPrefab: {fileID: 5895152561690558927, guid: e2f9b694059bb4940a233a3bde6e484d, type: 3}
   _dualBladeHitEffectPrefab: {fileID: 6104011575977131078, guid: 47c881d7f4c6d0a4aaa2863a62a7550c, type: 3}
-  _surfaceOffset: 0.05
+  _surfaceOffset: 0.12
   _hitHeightRange: {x: 0.6, y: 1.7}
   _maxRollAngle: 25
   _minSwingSpeed: 1.5
@@ -15484,6 +15484,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossPhaseCinematic
   _fakeDeathDuration: 8
+  _startAtBattleStart: 1
+  _useBossStagePosition: 0
+  _bossStagePosition: {x: -101.961, y: 75.89, z: -996.423}
   _blackoutFadeOut: 0.75
   _blackoutHold: 1.25
   _blackoutFadeIn: 0.5
