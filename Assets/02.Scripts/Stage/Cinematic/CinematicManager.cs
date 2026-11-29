@@ -71,7 +71,7 @@ public class CinematicManager : MonoBehaviour
 
     // 이 관리자의 연출이든 아직 관리자를 거치지 않는 연출이든, 지금 연출 중인지.
     // 씬에 관리자가 없으면 보스 연출이 직접 재생되므로(BossCinematicRequest) 보스 첫 등장 연출만 따로 본다
-    public static bool IsAnyPlaying => Instance != null ? Instance.IsBusy() : IsBossIntroPlaying();
+    public static bool IsAnyPlaying => Instance != null ? Instance.IsBusy() || Instance.IsTransitioning() : IsBossIntroPlaying();
 
     // 화면 전환의 검은 막이 화면을 다 덮었는지
     public bool IsScreenBlack => !_isScreenFading && _screenFade >= 1f;
@@ -165,6 +165,12 @@ public class CinematicManager : MonoBehaviour
         return _current != null || _immediatePlaying.Count > 0 || _skipPhase != SkipPhase.None || IsExternalPlaying();
     }
 
+    // 연출 앞뒤의 화면 전환(검은 막 · 제자리 대기) 중인지. 줄 선 연출의 시작은 막지 않는다
+    private bool IsTransitioning()
+    {
+        return _holdCount > 0 || _isScreenFading || _screenFade > 0f;
+    }
+
     private void PlayNext()
     {
         ICinematic cinematic = _queue.Dequeue();
@@ -196,7 +202,7 @@ public class CinematicManager : MonoBehaviour
         };
     }
 
-    // 첫 ESC는 안내를 띄우고, 안내가 떠 있는 동안 두 번째 ESC는 연출을 건너뛴다.
+    // 아무 키(ESC 포함)나 처음 누르면 안내를 띄우고, 안내가 떠 있는 동안 ESC를 누르면 연출을 건너뛴다
     private void UpdateSkip()
     {
         if (_skipPhase != SkipPhase.None)
@@ -213,11 +219,14 @@ public class CinematicManager : MonoBehaviour
         if (_isWaitingForSkipKeyRelease && !keyboard.escapeKey.isPressed)
             _isWaitingForSkipKeyRelease = false;
 
-        if (skippable == null || !MenuInput.BackPressed(keyboard))
+        if (skippable == null)
             return;
 
         if (_skipTarget == null)
         {
+            if (!MenuInput.AnyPressed())
+                return;
+
             _skipTarget = skippable;
             _skipPromptEndTime = Time.unscaledTime + _skipPromptDuration;
             _isWaitingForSkipKeyRelease = true;
@@ -228,7 +237,7 @@ public class CinematicManager : MonoBehaviour
             return;
         }
 
-        if (_isWaitingForSkipKeyRelease)
+        if (_isWaitingForSkipKeyRelease || !MenuInput.BackPressed(keyboard))
             return;
 
         CancelSkipPrompt();
