@@ -272,10 +272,8 @@ public class LightSwarmGuide : MonoBehaviour
         yield return UnpausedTime.Wait(_delayAfterReward);
         _startRoutine = null;
 
-        // 그 사이 정화한 구역을 이미 나갔으면 출구 앞에서 기다리지 않고 플레이어 앞에서 시작한다
-        StageZone sourceZone = route.SourceZone;
-        bool hasLeftZone = sourceZone != null && !sourceZone.IsPlayerInside;
-        BeginRoute(route, hasLeftZone);
+        // 어느 스테이지든 길의 시작점이 아니라 플레이어 앞에서 피어오른다
+        BeginRoute(route, true);
     }
 
     // 플레이어가 죽었으면 띄우지 않는다.
