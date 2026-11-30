@@ -48,7 +48,6 @@ public class EliteMonsterAI : MonoBehaviour
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
     private float _telegraphDuration = 0f;
-    private float _telegraphCancelRange = 6f;
     private float _rageTelegraphMultiplier = 1f;
     private float _parryRecoveryTime = 0f;
     private float _strafeSpeed = 1.5f;
@@ -126,7 +125,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
-            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
+            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration,
             _rageTelegraphMultiplier);
         _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
         _leap = new EliteLeap(_rig, _leapTakeoffNormalizedTime, _leapLandNormalizedTime, _leapExitNormalizedTime);
@@ -301,14 +300,6 @@ public class EliteMonsterAI : MonoBehaviour
         {
             _rig.CancelEffects();
             _state = State.Idle;
-            return;
-        }
-
-        if (AttackDistanceToTarget() > _attackSelector.TelegraphCancelRange)
-        {
-            _rig.CancelEffects();
-            _state = State.Chase;
-            _attackSelector.SetCooldown((IsRaging ? _rageAttackCooldown : _normalAttackCooldown) * 0.5f);
             return;
         }
 
