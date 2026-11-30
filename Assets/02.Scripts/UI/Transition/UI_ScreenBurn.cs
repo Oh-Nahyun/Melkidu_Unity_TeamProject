@@ -17,6 +17,10 @@ public class UI_ScreenBurn : MonoBehaviour
     [SerializeField]
     private float _holdDuration = 0.6f;
 
+    // 불길이 번지기 시작할 때 내는 소리
+    [SerializeField]
+    private SoundCue _burnSound;
+
     private Graphic _graphic;
     private Material _material;
     private Coroutine _burnRoutine;
@@ -70,6 +74,7 @@ public class UI_ScreenBurn : MonoBehaviour
     {
         SetBurn(0f);
         _graphic.enabled = true;
+        UiSound.Play(_burnSound);
 
         float elapsed = 0f;
         while (elapsed < _burnDuration)

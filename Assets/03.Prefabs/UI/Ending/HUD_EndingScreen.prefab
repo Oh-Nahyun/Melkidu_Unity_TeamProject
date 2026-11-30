@@ -169,6 +169,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 5
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &2765272033063745224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,6 +280,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 5
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &5004844386065909086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -537,6 +541,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 5
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &7368542913130520824
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -684,6 +690,7 @@ MonoBehaviour:
   _burnOverlay: {fileID: 8281922282779584907}
   _burnDuration: 2.5
   _burnHoldDuration: 0.6
+  _burnSound: {fileID: 11400000, guid: 6fd181b5200b63445b129f9b03bfe915, type: 2}
 --- !u!114 &1720332096211331587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -717,6 +724,8 @@ MonoBehaviour:
   _titleSceneName: Test_Title
   _creditsPrefab: {fileID: 6631862969705733952, guid: 401dcc744d765554faeb1dffdf118979, type: 3}
   _creditsSortingOrder: 120
+  _creditsMusic: {fileID: 11400000, guid: e05d3524da4d0c343b5ec1420ea378cd, type: 2}
+  _creditsMusicFadeTime: 1.5
 --- !u!1 &3709087747693645416
 GameObject:
   m_ObjectHideFlags: 0
@@ -927,6 +936,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 3
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &8657357503838491923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1036,6 +1047,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 1
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &6534393054341917088
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1145,6 +1158,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 30
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &1766200206471277917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1254,6 +1269,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 3
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &5463119684688895220
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1363,6 +1380,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 3
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &8831097402799551693
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1769,6 +1788,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 8
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &1482855040014877559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2000,6 +2021,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 3
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &1166292098574580686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2109,6 +2132,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 5
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &7375363281421441942
 MonoBehaviour:
   m_ObjectHideFlags: 0

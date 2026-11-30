@@ -25,6 +25,12 @@ public class EndingFlow : MonoBehaviour
     // 엔딩 크레딧 캔버스의 정렬 순서. 엔딩 화면(110)보다 위에 그린다
     [SerializeField] private int _creditsSortingOrder = 120;
 
+    // 엔딩 크레딧이 나올 때 트는 음악
+    [SerializeField] private SoundCue _creditsMusic;
+
+    // 엔딩 크레딧 음악으로 바뀌는 시간 (초)
+    [SerializeField] private float _creditsMusicFadeTime = 1.5f;
+
     private BattleZone[] _watchedZones;
     private Coroutine _showRoutine;
     private PlayResult _result;
@@ -109,6 +115,7 @@ public class EndingFlow : MonoBehaviour
             return;
 
         _hasRequestedCredits = true;
+        UiSound.PlayMusic(_creditsMusic, _creditsMusicFadeTime);
         var credits = new EndingCreditsCinematic(_creditsPrefab, _creditsSortingOrder);
 
         if (CinematicManager.Instance != null)

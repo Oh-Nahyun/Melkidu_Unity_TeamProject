@@ -35,6 +35,10 @@ public class UI_TitleBackground : MonoBehaviour
     [SerializeField]
     private float _coolDuration = 3.5f;
 
+    // 불길이 화면을 태우기 시작할 때 내는 소리
+    [SerializeField]
+    private SoundCue _burnSound;
+
     private RawImage _image;
     private Material _material;
     private Coroutine _cycleRoutine;
@@ -89,6 +93,7 @@ public class UI_TitleBackground : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(_nightDuration);
+            UiSound.Play(_burnSound);
             yield return Animate(BurnId, _burnDuration);
             yield return new WaitForSeconds(_fireDuration);
             yield return Animate(CoolId, _coolDuration);

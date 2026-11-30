@@ -115,6 +115,8 @@ public static class SkillSlotSetup
         serialized.FindProperty("_emberLine").objectReferenceValue = ember.rectTransform;
         serialized.FindProperty("_secondsText").objectReferenceValue = seconds;
         serialized.FindProperty("_sealGroup").objectReferenceValue = seal.gameObject;
+        serialized.FindProperty("_sealTint").objectReferenceValue = sealTint;
+        serialized.FindProperty("_sealFillSprite").objectReferenceValue = LoadSprite("HUD_SkillSealFill.png");
         serialized.FindProperty("_key").objectReferenceValue = keyGroup;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 

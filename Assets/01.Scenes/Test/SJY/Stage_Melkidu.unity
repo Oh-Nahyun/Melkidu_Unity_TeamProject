@@ -762942,47 +762942,47 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4204673738577768406, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 4204673738577768406, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_Name
       value: BossDeathCinematic_Stage
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.69418
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalPosition.y
       value: 9.5618
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalPosition.z
       value: -992.34564
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6245078776899795721, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+    - target: {fileID: 6245078776899795721, guid: 92c06432a3012984f8676a6141671772, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
@@ -762990,7 +762990,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 75e87907aa86d094da7398a086bd534a, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 92c06432a3012984f8676a6141671772, type: 3}
 --- !u!1 &1224608712
 GameObject:
   m_ObjectHideFlags: 0
@@ -779177,10 +779177,14 @@ MonoBehaviour:
   _resumeFadeTime: 4
   _resumeDelayAfterClear: 2
   _fadeOutTime: 1.5
+  _combatMusic: {fileID: 11400000, guid: a0bed177e3097fb438faf1fd881a18e2, type: 2}
+  _combatFadeInTime: 1.5
   _bossMusic: {fileID: 11400000, guid: 5c6b02c4c480b2442b2466eacce685e4, type: 2}
   _bossFadeInTime: 1.5
   _bossFadeOutTime: 3
   _bossPauseFadeTime: 1
+  _bossClearMusic: {fileID: 11400000, guid: bf8c37e700b02b141b66b0aecd9b70d0, type: 2}
+  _bossClearFadeInTime: 1
   _eliteStartVolume: 0.05
   _eliteEndVolume: 0.15
   _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}

@@ -2986,6 +2986,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_ScreenBurn
   _burnDuration: 2.5
   _holdDuration: 0.6
+  _burnSound: {fileID: 11400000, guid: 6fd181b5200b63445b129f9b03bfe915, type: 2}
 --- !u!1 &1810737644825321875
 GameObject:
   m_ObjectHideFlags: 0
@@ -6493,6 +6494,9 @@ MonoBehaviour:
   _screenBurn: {fileID: 6436961862346061010}
   _settings: {fileID: 6278345941247867038}
   _continuePrompt: {fileID: 2781483555249684993}
+  _titleMusic: {fileID: 11400000, guid: eaa26df236080504a8ab987876d71f2b, type: 2}
+  _musicFadeInTime: 2
+  _musicFadeOutTime: 2.5
 --- !u!114 &9071625426897736550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8165,6 +8169,7 @@ MonoBehaviour:
   _burnDuration: 3
   _fireDuration: 18
   _coolDuration: 3.5
+  _burnSound: {fileID: 11400000, guid: 6fd181b5200b63445b129f9b03bfe915, type: 2}
 --- !u!1 &5333263609263273794
 GameObject:
   m_ObjectHideFlags: 0
