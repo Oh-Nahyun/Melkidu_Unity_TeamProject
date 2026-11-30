@@ -110,8 +110,6 @@ public static class MenuScreenSetup
     private static readonly Color HighlightColor = new Color(0.788f, 0.639f, 0.369f, 0.22f);
     private static readonly Color RowHighlightColor = new Color(0.788f, 0.639f, 0.369f, 0.16f);
     private static readonly Color SeparatorColor = new Color(0.788f, 0.639f, 0.369f, 0.14f);
-    private static readonly Color FrameNormalColor = new Color(0.788f, 0.639f, 0.369f, 0.35f);
-    private static readonly Color DangerFrameNormalColor = new Color(0.851f, 0.341f, 0.298f, 0.45f);
     private static readonly Color KeyCapColor = new Color(0.788f, 0.639f, 0.369f, 0.8f);
     private static readonly Color KeyTextColor = new Color(0.933f, 0.875f, 0.745f, 1f);
     private static readonly Color RingBackColor = new Color(0.788f, 0.639f, 0.369f, 0.18f);
@@ -649,36 +647,37 @@ public static class MenuScreenSetup
         return AddMenuItem(itemRect, label, marker, normal, selected);
     }
 
-    // 확인 창 버튼: 늘 보이는 흐린 테두리 + 선택 표시
+    // 확인 창 버튼: 일시정지 메뉴 칸과 같은 모양(테두리 없이 글자 + 고르면 빛 띠 · 양옆 마름모)
     private static UI_MenuItem BuildConfirmButton(Transform parent, MenuAssets assets, string text, float x, float width, bool isDanger)
     {
         const float spacing = 6f;
         const float diamondSize = 24f;
         const float diamondGap = 22f;
+        const float glowAlpha = 0.2f;
 
         RectTransform buttonRect = CreateRect($"Button_{text}", parent);
         Place(buttonRect, x, ConfirmButtonY, width, ConfirmButtonHeight);
-        Image frame = AddImage(buttonRect, assets.Frame, isDanger ? DangerFrameNormalColor : FrameNormalColor);
-        frame.type = Image.Type.Sliced;
-        frame.raycastTarget = true;
+        Image hitArea = AddImage(buttonRect, null, Clear);
+        hitArea.raycastTarget = true;
 
         Color accent = isDanger ? DangerSelectedColor : BrightGold;
         RectTransform marker = CreateRect("Marker", buttonRect);
         Stretch(marker);
         RectTransform glow = CreateRect("Glow", marker);
         Stretch(glow);
-        AddImage(glow, assets.Highlight, new Color(accent.r, accent.g, accent.b, 0.2f));
-        RectTransform brightFrame = CreateRect("Frame", marker);
-        Stretch(brightFrame);
-        Image bright = AddImage(brightFrame, assets.Frame, accent);
-        bright.type = Image.Type.Sliced;
+        AddImage(glow, assets.Highlight, new Color(accent.r, accent.g, accent.b, glowAlpha));
 
         Text label = CreateText(buttonRect, "Label", text, assets.KoreanBold, 28, Color.white, TextAnchor.MiddleCenter, spacing, true);
         Stretch(label.rectTransform);
+        AddShadow(label.gameObject);
 
-        RectTransform diamond = CreateRect("Diamond", marker);
-        Place(diamond, -(TextWidth(label, text, spacing) / 2f + diamondGap), 0f, diamondSize, diamondSize);
-        AddImage(diamond, assets.DiamondGlow, accent);
+        float halfWidth = TextWidth(label, text, spacing) / 2f;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            RectTransform diamond = CreateRect(side < 0 ? "DiamondLeft" : "DiamondRight", marker);
+            Place(diamond, side * (halfWidth + diamondGap), 0f, diamondSize, diamondSize);
+            AddImage(diamond, assets.DiamondGlow, accent);
+        }
 
         Color normal = isDanger ? DangerNormalColor : NormalColor;
         Color selected = isDanger ? DangerSelectedColor : SelectedColor;
