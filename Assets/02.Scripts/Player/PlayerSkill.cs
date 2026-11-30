@@ -27,6 +27,7 @@ public class PlayerSkill : MonoBehaviour, ISkillLockable
     // 필드 값 (PlayerSkillSlot 번호 순서)
     private readonly bool[] _isLocked = new bool[SlotCount];
     private readonly Coroutine[] _unlockRoutines = new Coroutine[SlotCount];
+    private float _unlockTime;
 
     public PlayerSkillSlot CurrentSlot => _playerDualBlade.IsDualBladeMode ? PlayerSkillSlot.DualBlade : PlayerSkillSlot.OneHand;
 
@@ -46,6 +47,12 @@ public class PlayerSkill : MonoBehaviour, ISkillLockable
     public bool IsReady => _playerOneHandSkill.IsReady;
     public float MaxCooldown => _playerOneHandSkill.MaxCooldown;
     public float RemainingCooldown => _playerOneHandSkill.RemainingCooldown;
+
+    // 봉인 전체 시간. UI가 남은 비율을 계산할 때 쓴다
+    public float LockDuration => _lockDuration;
+
+    // 봉인이 풀릴 때까지 남은 초. 봉인되지 않았으면 0
+    public float LockRemainingTime => Mathf.Max(0f, _unlockTime - Time.time);
 
     // 봉인되거나 풀릴 때 (슬롯, 봉인 여부)
     public event Action<PlayerSkillSlot, bool> SkillLockChanged;
@@ -104,6 +111,7 @@ public class PlayerSkill : MonoBehaviour, ISkillLockable
         if (_unlockRoutines[index] != null) StopCoroutine(_unlockRoutines[index]);
 
         _unlockRoutines[index] = StartCoroutine(UnlockAfterDelay(slot));
+        _unlockTime = Time.time + _lockDuration;
         SetLocked(slot, true);
     }
 
@@ -116,6 +124,7 @@ public class PlayerSkill : MonoBehaviour, ISkillLockable
             _unlockRoutines[index] = null;
         }
 
+        _unlockTime = 0f;
         SetLocked(slot, false);
     }
 
