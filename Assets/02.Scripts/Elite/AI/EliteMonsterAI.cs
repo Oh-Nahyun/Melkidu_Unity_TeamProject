@@ -365,7 +365,7 @@ public class EliteMonsterAI : MonoBehaviour
         _state = State.Rage;
     }
 
-    // 공격 대기 중(다음 공격까지 남은 시간이 충분할 때) 타격을 받으면 확률적으로 뒤로 점프해 피한다. 피했으면 true 이고 그 타격은 들어가지 않는다. 점프한 뒤의 타격은 공중에서도 들어간다.
+    // 공격 대기 중(다음 공격까지 남은 시간이 충분할 때) 타격을 받고 나면 확률적으로 뒤로 점프해 거리를 벌린다. 점프했으면 true. 점프한 뒤의 타격도 공중에서 들어간다.
     public bool TryDodge()
     {
         if (_state != State.Approach && _state != State.Chase) return false;
