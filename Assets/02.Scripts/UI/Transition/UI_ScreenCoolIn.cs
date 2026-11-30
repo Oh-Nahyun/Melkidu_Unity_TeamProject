@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 그림은 HUD/Screen Cool 셰이더가 그리고, 여기서는 진행 값(_Cool)만 움직인다.
 // 실행 중 머티리얼을 복제해 쓰므로 원본 머티리얼 에셋은 바뀌지 않는다. 시간이 느려져 있어도 같은 빠르기로 흐르도록 실제 시간을 쓴다.
 // 씬을 불러온 직후에는 한 프레임이 몇 초씩 걸리기도 해서, 한 프레임에 흐르는 시간을 MaxFrameStep으로 묶어 연출이 건너뛰어지지 않게 한다.
+// 화면이 다 드러나기 전까지(그을린 화면을 보여 주는 동안 + 식는 동안) IsPlaying이 true다. 일시정지 메뉴가 이 동안 열리지 않게 본다.
 // 게임 씬에 하나만 둔다.
 [RequireComponent(typeof(Canvas))]
 public class UI_ScreenCoolIn : MonoBehaviour
@@ -30,6 +31,9 @@ public class UI_ScreenCoolIn : MonoBehaviour
 
     private Canvas _canvas;
     private Material _material;
+
+    // 화면이 아직 다 드러나지 않았는지 (씬이 열린 직후부터 캔버스를 끌 때까지)
+    public bool IsPlaying { get; private set; } = true;
 
     private void Awake()
     {
@@ -65,6 +69,13 @@ public class UI_ScreenCoolIn : MonoBehaviour
 
         SetCool(1f);
         _canvas.enabled = false;
+        IsPlaying = false;
+    }
+
+    // 연출 도중 꺼지면(오브젝트를 끄는 등) 다시 켜지기 전까지는 재생 중으로 보지 않는다
+    private void OnDisable()
+    {
+        IsPlaying = false;
     }
 
     private void OnDestroy()

@@ -2,7 +2,8 @@ using UnityEngine;
 
 // 웨이브 표시는 시작할 때 숨겨 두고, BattleZone(잡몹 담당)의 웨이브가 시작될 때마다 그 웨이브로 넘긴다.
 // BattleZone은 웨이브 번호를 1부터 세고, UI_WaveIndicator는 0부터 받으므로 1을 빼서 넘긴다.
-// 구역을 클리어하면 웨이브 점은 클리어 연출(StageClearSequence)이 불태워 없앤다.
+// 웨이브의 적을 모두 잡으면 지금 점이 타들어간다(UI_WaveIndicator.BurnDownCurrent).
+// 구역을 클리어하면 웨이브 점은 클리어 연출(StageClearSequence)이 불태워 없앤다(점이 다 타들어간 뒤).
 // 구역을 처음부터 다시 하면(플레이어 사망 후 재시작) 다시 숨긴다.
 public class UI_WaveHudBinder : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class UI_WaveHudBinder : MonoBehaviour
         foreach (BattleZone zone in _battleZones)
         {
             zone.OnWaveStarted += HandleWaveStarted;
+            zone.OnWaveCleared += HandleWaveCleared;
             zone.OnZoneReset += HandleZoneReset;
         }
     }
@@ -26,6 +28,7 @@ public class UI_WaveHudBinder : MonoBehaviour
         foreach (BattleZone zone in _battleZones)
         {
             zone.OnWaveStarted -= HandleWaveStarted;
+            zone.OnWaveCleared -= HandleWaveCleared;
             zone.OnZoneReset -= HandleZoneReset;
         }
     }
@@ -41,6 +44,12 @@ public class UI_WaveHudBinder : MonoBehaviour
     {
         if (_waveIndicator != null)
             _waveIndicator.SetWave(waveNumber - 1, waveCount);
+    }
+
+    private void HandleWaveCleared(int clearedNumber)
+    {
+        if (_waveIndicator != null)
+            _waveIndicator.BurnDownCurrent();
     }
 
     private void HandleZoneReset()
