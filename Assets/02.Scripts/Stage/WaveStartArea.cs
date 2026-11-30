@@ -69,7 +69,10 @@ public class WaveStartArea : MonoBehaviour
             _battleZone.enabled = false;
 
         if (_zone != null)
+        {
+            _zone.MarkCleared();
             _zone.OpenGates();
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -87,7 +90,10 @@ public class WaveStartArea : MonoBehaviour
     private void HandleZoneCleared()
     {
         if (_zone != null)
+        {
+            _zone.MarkCleared();
             _zone.OpenGates();
+        }
 
         ZoneCleared?.Invoke(this);
     }

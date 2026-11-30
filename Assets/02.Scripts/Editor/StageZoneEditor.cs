@@ -34,6 +34,7 @@ public class StageZoneEditor : Editor
     private static readonly Color BossColor = new Color(0.95f, 0.2f, 0.25f);
     private static readonly Color PathColor = new Color(0.75f, 0.6f, 1f);
     private static readonly Color GateColor = new Color(0.3f, 0.8f, 1f);
+    private static readonly Color ExitColor = new Color(1f, 0.35f, 0.85f);
     private static readonly Color OpenEdgeColor = new Color(1f, 1f, 1f, 0.25f);
     private static readonly Color SpawnColor = new Color(0.4f, 0.7f, 1f);
 
@@ -131,7 +132,7 @@ public class StageZoneEditor : Editor
         EditorGUILayout.LabelField("경계 꼭짓점과 변", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "씬 뷰에서 흰 점을 끌어 옮기고, Ctrl+클릭으로 지웁니다. 변 가운데 작은 점을 누르면 꼭짓점이 추가됩니다.\n" +
-            "변 i는 점 i → 다음 점 사이입니다. 벽: 항상 막힘 / 출입구: 코드로 닫고 엶 / 뚫림: 벽 없음",
+            "변 i는 점 i → 다음 점 사이입니다. 벽: 항상 막힘 / 출입구: 코드로 닫고 엶 / 뚫림: 벽 없음 / 출구: 정화 전까지 막힘",
             MessageType.None);
 
         if (_isDrawing)
@@ -411,7 +412,7 @@ public class StageZoneEditor : Editor
             centroid += from;
 
             ZoneEdgeMode mode = zone.GetEdgeMode(i);
-            Gizmos.color = mode == ZoneEdgeMode.Gate ? GateColor : mode == ZoneEdgeMode.Open ? OpenEdgeColor : zoneColor;
+            Gizmos.color = GetEdgeColor(mode, zoneColor);
             Gizmos.DrawLine(from, to);
             if (mode == ZoneEdgeMode.Open)
                 continue;
@@ -431,6 +432,21 @@ public class StageZoneEditor : Editor
         Gizmos.color = SpawnColor;
         Gizmos.DrawWireSphere(spawn.position, SpawnRadius);
         Gizmos.DrawLine(spawn.position, spawn.position + spawn.forward * SpawnArrowLength);
+    }
+
+    private static Color GetEdgeColor(ZoneEdgeMode mode, Color zoneColor)
+    {
+        switch (mode)
+        {
+            case ZoneEdgeMode.Gate:
+                return GateColor;
+            case ZoneEdgeMode.Exit:
+                return ExitColor;
+            case ZoneEdgeMode.Open:
+                return OpenEdgeColor;
+            default:
+                return zoneColor;
+        }
     }
 
     private static Color GetZoneColor(StageZoneId id)

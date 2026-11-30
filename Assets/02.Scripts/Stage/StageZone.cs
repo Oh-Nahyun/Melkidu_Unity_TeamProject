@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 스테이지 구역 하나
+// 출구(ZoneEdgeMode.Exit): 구역을 정화하기 전까지 늘 막혀 있다 (MarkCleared로 연다).
+// 웨이브 시작 지점을 피해 돌아가 정화하지 않고 다음 구역으로 나가는 것을 막는다. 정화한 뒤에는 출입구와 똑같이 닫고 연다
 [RequireComponent(typeof(Rigidbody))]
 public class StageZone : MonoBehaviour
 {
@@ -36,14 +38,17 @@ public class StageZone : MonoBehaviour
     [SerializeField] private List<ZoneEdgeMode> _edgeModes = new List<ZoneEdgeMode>();
 
     private readonly List<Collider> _gateColliders = new List<Collider>();
+    private readonly List<Collider> _exitColliders = new List<Collider>();
     private int _playerOverlapCount;
     private bool _areGatesClosed;
+    private bool _isCleared;
 
     public StageZoneId ZoneId => _zoneId;
     public Transform SpawnPoint => _spawnPoint != null ? _spawnPoint : transform;
     public bool IsPath => _zoneId == StageZoneId.Path;
     public bool IsPlayerInside => _playerOverlapCount > 0;
     public bool AreGatesClosed => _areGatesClosed;
+    public bool IsCleared => _isCleared;
     public int PointCount => _points.Count;
     public float WallHeight => _wallHeight;
 
@@ -85,6 +90,16 @@ public class StageZone : MonoBehaviour
     public void OpenGates()
     {
         SetGatesClosed(false);
+    }
+
+    // 구역을 정화했다 (WaveStartArea가 부른다). 이때부터 출구가 열린다
+    public void MarkCleared()
+    {
+        if (_isCleared)
+            return;
+
+        _isCleared = true;
+        ApplyGateColliders();
     }
 
     public Vector3 GetWorldPoint(int index)
@@ -143,10 +158,19 @@ public class StageZone : MonoBehaviour
     private void SetGatesClosed(bool closed)
     {
         _areGatesClosed = closed;
-        foreach (Collider gate in _gateColliders)
-            gate.enabled = closed;
-
+        ApplyGateColliders();
         GatesChanged?.Invoke(this, closed);
+    }
+
+    // 출입구는 닫혔을 때, 출구는 닫혔거나 아직 정화하지 않았을 때 벽을 켠다
+    private void ApplyGateColliders()
+    {
+        foreach (Collider gate in _gateColliders)
+            gate.enabled = _areGatesClosed;
+
+        bool isExitBlocked = _areGatesClosed || !_isCleared;
+        foreach (Collider exit in _exitColliders)
+            exit.enabled = isExitBlocked;
     }
 
     // 트리거 이벤트를 받으려면 리지드바디가 필요하다
@@ -176,6 +200,8 @@ public class StageZone : MonoBehaviour
             BoxCollider wall = CreateWall(walls, _points[i], _points[(i + 1) % count], i);
             if (mode == ZoneEdgeMode.Gate)
                 _gateColliders.Add(wall);
+            else if (mode == ZoneEdgeMode.Exit)
+                _exitColliders.Add(wall);
         }
 
         List<int> triangles = Triangulate(_points);

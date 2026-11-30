@@ -31,8 +31,12 @@ public class EndingFlow : MonoBehaviour
     // 엔딩 크레딧 음악으로 바뀌는 시간 (초)
     [SerializeField] private float _creditsMusicFadeTime = 1.5f;
 
+    // 엔딩 크레딧 음악 타이밍 (초). +면 크레딧 시작보다 그만큼 늦게 틀고, -면 곡 앞부분을 그만큼 건너뛰고 튼다
+    [SerializeField] private float _creditsMusicOffset;
+
     private BattleZone[] _watchedZones;
     private Coroutine _showRoutine;
+    private Coroutine _creditsMusicRoutine;
     private PlayResult _result;
     private bool _isCleared;
     private bool _hasRequestedCredits;
@@ -75,6 +79,12 @@ public class EndingFlow : MonoBehaviour
             StopCoroutine(_showRoutine);
             _showRoutine = null;
         }
+
+        if (_creditsMusicRoutine != null)
+        {
+            StopCoroutine(_creditsMusicRoutine);
+            _creditsMusicRoutine = null;
+        }
     }
 
     [ContextMenu("테스트: 보스 처치로 클리어")]
@@ -115,13 +125,33 @@ public class EndingFlow : MonoBehaviour
             return;
 
         _hasRequestedCredits = true;
-        UiSound.PlayMusic(_creditsMusic, _creditsMusicFadeTime);
+        PlayCreditsMusic();
         var credits = new EndingCreditsCinematic(_creditsPrefab, _creditsSortingOrder);
 
         if (CinematicManager.Instance != null)
             CinematicManager.Instance.Request(credits);
         else
             credits.Play(null);
+    }
+
+    // 타이밍이 +면 그만큼 기다렸다 틀고, -면 곡 앞부분을 건너뛰고 바로 튼다
+    private void PlayCreditsMusic()
+    {
+        if (_creditsMusicOffset > 0f)
+        {
+            _creditsMusicRoutine = StartCoroutine(PlayCreditsMusicAfterDelay());
+            return;
+        }
+
+        UiSound.PlayMusicFrom(_creditsMusic, _creditsMusicFadeTime, -_creditsMusicOffset);
+    }
+
+    private IEnumerator PlayCreditsMusicAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(_creditsMusicOffset);
+
+        _creditsMusicRoutine = null;
+        UiSound.PlayMusic(_creditsMusic, _creditsMusicFadeTime);
     }
 
     private void ReturnToTitle()
