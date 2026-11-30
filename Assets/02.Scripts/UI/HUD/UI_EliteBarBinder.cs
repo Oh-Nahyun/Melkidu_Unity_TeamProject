@@ -15,7 +15,7 @@ public class UI_EliteBarBinder : MonoBehaviour
     private EliteRig _startTarget;
 
     [SerializeField]
-    private string _displayName = "타락한 검귀";
+    private string _displayName = "죄악의 수확자";
 
     [Tooltip("엘리트 등장 연출 연결. 비워 두면 씬에서 찾고, 없으면 엘리트가 나오자마자 바를 띄운다")]
     [SerializeField]

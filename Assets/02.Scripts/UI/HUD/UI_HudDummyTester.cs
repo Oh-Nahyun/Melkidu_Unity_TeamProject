@@ -77,7 +77,7 @@ public class UI_HudDummyTester : MonoBehaviour
 
     [Header("엘리트 (더미 값)")]
     [SerializeField]
-    private string _eliteDisplayName = "타락한 검귀";
+    private string _eliteDisplayName = "죄악의 수확자";
 
     [SerializeField]
     private int _groggyThreshold = 3;
