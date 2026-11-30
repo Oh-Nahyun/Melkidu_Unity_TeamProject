@@ -16,6 +16,12 @@ public class SoundManager : MonoBehaviour
     // BGM 크로스페이드에 쓰는 전용 AudioSource 수.
     private const int BgmSourceCount = 2;
 
+    // 앞 곡을 예약 재생할 때 지금부터 이만큼 뒤에 시작한다 (초). 시작 시각을 정확히 알아야 뒤 곡을 틈 없이 이을 수 있다.
+    private const double BgmScheduleDelay = 0.1;
+
+    // 앞 곡의 실제 재생 위치가 예약한 시각보다 이만큼 넘게 늦으면 (클립을 불러오느라) 실제 위치로 끝나는 시각을 다시 잡는다 (초).
+    private const double BgmLateStartTolerance = 0.05;
+
     // 볼륨 0을 dB로 바꿀 때 쓰는 값. AudioMixer의 최저값이다.
     private const float MutedDecibel = -80f;
 
@@ -70,6 +76,10 @@ public class SoundManager : MonoBehaviour
     private AudioSource[] _bgmSources;
     private int _activeBgmIndex;
     private Coroutine _bgmFadeRoutine;
+
+    // 앞 곡이 끝나면 이어 틀 뒤 곡. 예약해 둔 소스는 아직 시작 전에 다른 BGM이 오면 지운다.
+    private Coroutine _bgmQueueRoutine;
+    private AudioSource _queuedBgmSource;
 
     public static SoundManager Instance { get; private set; }
 
@@ -132,6 +142,8 @@ public class SoundManager : MonoBehaviour
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        StopBgmQueue();
 
         if (_bgmFadeRoutine == null)
             return;
@@ -250,6 +262,8 @@ public class SoundManager : MonoBehaviour
         if (current.isPlaying && current.clip == clip)
             return;
 
+        StopBgmQueue();
+
         _activeBgmIndex = (_activeBgmIndex + 1) % BgmSourceCount;
         AudioSource next = _bgmSources[_activeBgmIndex];
         next.clip = clip;
@@ -261,9 +275,54 @@ public class SoundManager : MonoBehaviour
         StartBgmFade(next, cue.Volume, current, fadeTime);
     }
 
+    // 앞 곡(intro)으로 BGM을 바꾸고, 앞 곡이 끝나는 순간 뒤 곡(loop)을 틈 없이 이어 튼다.
+    // 등장곡 → 반복곡처럼 이어지는 곡이 두 파일로 나뉘어 있을 때 쓴다. 앞 곡은 큐의 Loop 설정과 관계없이 한 번만 튼다.
+    public void PlayBGM(SoundCue intro, SoundCue loop, float fadeTime)
+    {
+        AudioClip clip = intro != null ? intro.PickClip() : null;
+        if (clip == null)
+        {
+            WarnEmptyCue(intro);
+            if (loop != null)
+                PlayBGM(loop, fadeTime);
+            return;
+        }
+
+        AudioSource current = _bgmSources[_activeBgmIndex];
+        if (current.isPlaying && current.clip == clip)
+            return;
+
+        StopBgmQueue();
+
+        AudioClip loopClip = loop != null ? loop.PickClip() : null;
+        if (loopClip != null)
+            loopClip.LoadAudioData();
+
+        clip.LoadAudioData();
+
+        _activeBgmIndex = (_activeBgmIndex + 1) % BgmSourceCount;
+        AudioSource next = _bgmSources[_activeBgmIndex];
+        next.clip = clip;
+        next.loop = false;
+        next.outputAudioMixerGroup = GetGroup(SoundCategory.BGM);
+        next.volume = 0f;
+
+        double startTime = AudioSettings.dspTime + BgmScheduleDelay;
+        next.PlayScheduled(startTime);
+
+        StartBgmFade(next, intro.Volume, current, fadeTime);
+
+        if (loopClip != null)
+            _bgmQueueRoutine = StartCoroutine(QueueBgm(next, startTime, loop, loopClip));
+        else if (loop != null)
+            WarnEmptyCue(loop);
+    }
+
     // 재생 중인 BGM을 fadeTime초 동안 줄인 뒤 멈춘다.
     public void StopBGM(float fadeTime = 1f)
     {
+        StopBgmQueue();
+
         AudioSource current = _bgmSources[_activeBgmIndex];
         StartBgmFade(null, 0f, current, fadeTime);
 
@@ -621,6 +680,59 @@ public class SoundManager : MonoBehaviour
         source.Stop();
         source.clip = null;
         source.volume = 0f;
+    }
+
+    // 크로스페이드가 끝나 비어 있는 소스에 뒤 곡을 앞 곡이 끝나는 DSP 시각으로 예약하고, 시작되면 그 소스를 현재 BGM으로 삼는다.
+    private IEnumerator QueueBgm(AudioSource intro, double introStartTime, SoundCue cue, AudioClip clip)
+    {
+        while (_bgmFadeRoutine != null || intro.clip.loadState == AudioDataLoadState.Loading)
+            yield return null;
+
+        double duration = GetClipDuration(intro.clip);
+        double startTime = introStartTime + duration;
+
+        double playedByClock = AudioSettings.dspTime - introStartTime;
+        double played = (double)intro.timeSamples / intro.clip.frequency;
+        if (!intro.isPlaying)
+            startTime = AudioSettings.dspTime;
+        else if (playedByClock - played > BgmLateStartTolerance)
+            startTime = AudioSettings.dspTime + duration - played;
+
+        int queuedIndex = (_activeBgmIndex + 1) % BgmSourceCount;
+        AudioSource queued = _bgmSources[queuedIndex];
+        queued.clip = clip;
+        queued.loop = cue.Loop;
+        queued.outputAudioMixerGroup = GetGroup(SoundCategory.BGM);
+        queued.volume = cue.Volume;
+        queued.PlayScheduled(Math.Max(startTime, AudioSettings.dspTime));
+        _queuedBgmSource = queued;
+
+        while (AudioSettings.dspTime < startTime)
+            yield return null;
+
+        _activeBgmIndex = queuedIndex;
+        _queuedBgmSource = null;
+        _bgmQueueRoutine = null;
+    }
+
+    private void StopBgmQueue()
+    {
+        if (_bgmQueueRoutine != null)
+        {
+            StopCoroutine(_bgmQueueRoutine);
+            _bgmQueueRoutine = null;
+        }
+
+        if (_queuedBgmSource == null)
+            return;
+
+        StopBgmSource(_queuedBgmSource);
+        _queuedBgmSource = null;
+    }
+
+    private static double GetClipDuration(AudioClip clip)
+    {
+        return (double)clip.samples / clip.frequency;
     }
 
     private void ApplyVolume(string parameter, float linear01)

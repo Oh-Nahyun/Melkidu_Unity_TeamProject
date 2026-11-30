@@ -17,7 +17,8 @@ public class NightAmbience : MonoBehaviour
         None,
         Forest,
         Combat,
-        Boss,
+        BossPhase1,
+        BossPhase2,
         BossClear,
     }
 
@@ -48,8 +49,17 @@ public class NightAmbience : MonoBehaviour
     [SerializeField, Min(0f)] private float _combatFadeInTime = 1.5f;
 
     [Header("보스 음악")]
-    [Tooltip("보스전에 반복되는 음악 (Loop가 켜진 큐). 비워 두면 보스전에는 음악 없이 둔다")]
+    [Tooltip("보스 등장 연출 음악. 끝나면 1페이즈 음악으로 이어진다. 등장 연출 없이 다시 싸울 때는 1페이즈 음악부터 튼다")]
+    [SerializeField] private SoundCue _bossIntroMusic;
+
+    [Tooltip("1페이즈 전투에 반복되는 음악 (Loop가 켜진 큐). 비워 두면 보스전에는 음악 없이 둔다")]
     [SerializeField] private SoundCue _bossMusic;
+
+    [Tooltip("페이즈 전환 연출 음악. 끝나면 2페이즈 음악으로 이어진다")]
+    [SerializeField] private SoundCue _bossPhaseTransitionMusic;
+
+    [Tooltip("2페이즈 전투에 반복되는 음악 (Loop가 켜진 큐). 비워 두면 1페이즈 음악을 이어 쓴다")]
+    [SerializeField] private SoundCue _bossPhase2Music;
 
     [Tooltip("보스 음악이 커지는 시간 (초)")]
     [SerializeField, Min(0f)] private float _bossFadeInTime = 1.5f;
@@ -96,6 +106,7 @@ public class NightAmbience : MonoBehaviour
     private BossHealth _bossHealth;
     private BossController _bossController;
     private bool _isBossMusicPaused;
+    private bool _isBossPhase2;
     private bool _isBossCleared;
     private float _bossAppearTime;
     private Track _currentTrack;
@@ -171,19 +182,20 @@ public class NightAmbience : MonoBehaviour
     private void Update()
     {
         CheckEliteMusic();
+        CheckPhaseCinematic();
         UpdateMusic(_resumeFadeTime);
         UpdateOwl();
     }
 
-    // 지금 나와야 할 곡: 보스 처치 > 보스전(등장 연출 뒤) > 웨이브 전투 > 고요한 밤하늘의 숲소리 > 없음
+    // 지금 나와야 할 곡: 보스 처치 > 보스전 > 웨이브 전투 > 고요한 밤하늘의 숲소리 > 없음
     private Track GetWantedTrack()
     {
         if (_isBossCleared && _bossClearMusic != null)
             return Track.BossClear;
 
         bool isBossReady = _boss != null && Time.unscaledTime >= _bossAppearTime + BossMusicDelay;
-        if (isBossReady && _bossMusic != null && !_isBossMusicPaused && !CinematicManager.IsAnyPlaying)
-            return Track.Boss;
+        if (isBossReady && _bossMusic != null && !_isBossMusicPaused)
+            return _isBossPhase2 ? Track.BossPhase2 : Track.BossPhase1;
 
         // 보스가 나온 뒤에는 등장 연출이나 1페이즈 쓰러짐 동안에도 전투 음악으로 돌아가지 않는다
         if (_isInBattle && !_isEliteMusicPlaying && _boss == null && _combatMusic != null)
@@ -224,13 +236,14 @@ public class NightAmbience : MonoBehaviour
                 ScheduleNextOwl();
                 break;
 
-            case Track.Boss:
+            case Track.BossPhase1:
+            case Track.BossPhase2:
                 // 꺼진 상태에서 같은 곡을 다시 틀 때만 다 꺼지기를 기다린다
                 if (_currentTrack == Track.None && Time.unscaledTime < _canPlayTime)
                     return;
 
-                SoundManager.Instance.PlayBGM(_bossMusic, _bossFadeInTime);
-                _currentTrack = Track.Boss;
+                PlayBossMusic(wanted);
+                _currentTrack = wanted;
                 break;
 
             case Track.Combat:
@@ -245,13 +258,26 @@ public class NightAmbience : MonoBehaviour
         }
     }
 
+    // 연출 중에 들어서면 연출 음악부터 틀고 끝나면 전투 음악으로 잇는다. 연출 없이 들어서면 전투 음악부터 튼다
+    private void PlayBossMusic(Track track)
+    {
+        bool isPhase2 = track == Track.BossPhase2;
+        SoundCue cinematicMusic = isPhase2 ? _bossPhaseTransitionMusic : _bossIntroMusic;
+        SoundCue combatMusic = isPhase2 && _bossPhase2Music != null ? _bossPhase2Music : _bossMusic;
+
+        if (cinematicMusic != null && CinematicManager.IsAnyPlaying)
+            SoundManager.Instance.PlayBGM(cinematicMusic, combatMusic, _bossFadeInTime);
+        else
+            SoundManager.Instance.PlayBGM(combatMusic, _bossFadeInTime);
+    }
+
     private void StopCurrent()
     {
         if (_currentTrack == Track.None)
             return;
 
         float fadeTime = _stopFadeTime;
-        if (_currentTrack == Track.Boss || _currentTrack == Track.BossClear)
+        if (_currentTrack == Track.BossPhase1 || _currentTrack == Track.BossPhase2 || _currentTrack == Track.BossClear)
             fadeTime = _isBossMusicPaused ? _bossPauseFadeTime : _bossFadeOutTime;
 
         SoundManager.Instance.StopBGM(fadeTime);
@@ -313,10 +339,23 @@ public class NightAmbience : MonoBehaviour
         _isBossMusicPaused = true;
     }
 
-    // 일어나 2페이즈 전투를 시작하면 다시 튼다 (처음부터)
+    // 쓰러진 뒤 페이즈 전환 연출이 시작되면 전환 음악을 튼다
+    private void CheckPhaseCinematic()
+    {
+        if (_isBossMusicPaused && CinematicManager.IsAnyPlaying)
+            ResumeBossMusicAsPhase2();
+    }
+
+    // 전환 연출 없이 2페이즈 전투를 시작하면 2페이즈 음악을 튼다
     private void HandleBossPhase2CombatStarted()
     {
+        ResumeBossMusicAsPhase2();
+    }
+
+    private void ResumeBossMusicAsPhase2()
+    {
         _isBossMusicPaused = false;
+        _isBossPhase2 = true;
     }
 
     private void ReleaseBoss()
@@ -334,6 +373,7 @@ public class NightAmbience : MonoBehaviour
         _bossHealth = null;
         _bossController = null;
         _isBossMusicPaused = false;
+        _isBossPhase2 = false;
     }
 
     private void CheckEliteMusic()
