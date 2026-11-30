@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 
 // 스테이지 클리어 연출(Timeline TL_StageClear)을 재생한다.
+// 게임 시작과 구역 실패 뒤 부활은 고요한 밤(푸른 하늘)에서 시작하고, 웨이브가 시작되면 핏빛 밤으로 물든다.
 public class StageClearSequence : MonoBehaviour
 {
     [SerializeField]
@@ -64,6 +65,13 @@ public class StageClearSequence : MonoBehaviour
             zone.OnZoneReset += HandleZoneReset;
             zone.OnZoneCleared += PlayClear;
         }
+    }
+
+    // 게임 시작은 고요한 밤(푸른 하늘). 이어하기로 정화한 구역에서 시작해도 같다
+    private void Start()
+    {
+        if (!IsCleared)
+            SetCalmImmediate();
     }
 
     private void Update()
@@ -247,13 +255,13 @@ public class StageClearSequence : MonoBehaviour
         ReleaseBoss();
     }
 
-    // 보스전 중에 죽어 구역이 되돌려지면, 사망 화면이 덮고 있는 동안(부활 직전) 고요한 밤으로 되돌린다.
+    // 구역에서 죽어 되돌려지면(웨이브 · 보스전), 사망 화면이 덮고 있는 동안(부활 직전) 고요한 밤으로 되돌린다.
+    // 다시 웨이브 시작 영역에 들어가면 핏빛 밤으로 물든다 (HandleWaveStarted)
     private void HandleZoneReset()
     {
-        bool wasBossFight = _boss != null;
         ReleaseBoss();
 
-        if (wasBossFight && !IsCleared)
+        if (!IsCleared)
             SetCalmImmediate();
     }
 
