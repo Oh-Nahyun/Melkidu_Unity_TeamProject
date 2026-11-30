@@ -6,6 +6,7 @@ using UnityEngine;
 public static class GameSoundSetup
 {
     private const string BgmCueFolder = "Assets/06.Sounds/BGM/Cues";
+    private const string BossBgmFolder = "Assets/06.Sounds/Boss/BGM";
     private const string UiCueFolder = "Assets/06.Sounds/UI/Cues";
     private const string ScreenBurnCuePath = UiCueFolder + "/Cue_UI_ScreenBurn.asset";
 
@@ -21,11 +22,26 @@ public static class GameSoundSetup
     private const float UiCooldown = 0.5f;
     private const float ClipQuality = 0.7f;
 
+    // 씬의 배경 음악에 넣을 큐 묶음
+    private struct SceneMusic
+    {
+        public SoundCue Combat;
+        public SoundCue BossIntro;
+        public SoundCue BossPhase1;
+        public SoundCue BossTransition;
+        public SoundCue BossPhase2;
+        public SoundCue BossClear;
+    }
+
     [MenuItem("Tools/HUD/게임 사운드 연결")]
     private static void Run()
     {
         SoundCue title = CreateCue("Assets/06.Sounds/BGM/BGM_Main_Title_Melkidu.wav", BgmCueFolder + "/Cue_BGM_Title.asset", SoundCategory.BGM, MusicVolume, true);
         SoundCue combat = CreateCue("Assets/06.Sounds/BGM/BGM_Normal_Monster_Combat.wav", BgmCueFolder + "/Cue_BGM_Combat.asset", SoundCategory.BGM, MusicVolume, true);
+        SoundCue bossIntro = CreateCue(BossBgmFolder + "/BGM_Boss_Intro_And_Phase_1.wav", BgmCueFolder + "/Cue_BGM_BossIntro.asset", SoundCategory.BGM, MusicVolume, true, false);
+        SoundCue bossPhase1 = CreateCue(BossBgmFolder + "/BGM_Boss_Phase_1.wav", BgmCueFolder + "/Cue_BGM_BossPhase1.asset", SoundCategory.BGM, MusicVolume, true, true);
+        SoundCue bossTransition = CreateCue(BossBgmFolder + "/BGM_Boss_Phase_Transition_And_Phase_2.wav", BgmCueFolder + "/Cue_BGM_BossTransition.asset", SoundCategory.BGM, MusicVolume, true, false);
+        SoundCue bossPhase2 = CreateCue(BossBgmFolder + "/BGM_Boss_Phase_2.wav", BgmCueFolder + "/Cue_BGM_BossPhase2.asset", SoundCategory.BGM, MusicVolume, true, true);
         SoundCue bossClear = CreateCue("Assets/06.Sounds/Boss/BGM/BGM_Boss_Clear.mp3", BgmCueFolder + "/Cue_BGM_BossClear.asset", SoundCategory.BGM, ClearMusicVolume, true);
         SoundCue credits = CreateCue("Assets/06.Sounds/BGM/BGM_End_Credits.wav", BgmCueFolder + "/Cue_BGM_Credits.asset", SoundCategory.BGM, ClearMusicVolume, true);
         SoundCue death = CreateCue("Assets/06.Sounds/UI/SFX/SFX_UI_Death.wav", UiCueFolder + "/Cue_UI_Death.asset", SoundCategory.UI, UiVolume, false);
@@ -50,12 +66,27 @@ public static class GameSoundSetup
             Assign<UI_DeathScreen>(root, "_burnSound", screenBurn);
         });
 
-        int sceneCount = AssignToOpenScenes(combat, bossClear);
+        var sceneMusic = new SceneMusic
+        {
+            Combat = combat,
+            BossIntro = bossIntro,
+            BossPhase1 = bossPhase1,
+            BossTransition = bossTransition,
+            BossPhase2 = bossPhase2,
+            BossClear = bossClear,
+        };
+        int sceneCount = AssignToOpenScenes(sceneMusic);
         AssetDatabase.SaveAssets();
         Debug.Log($"[GameSoundSetup] 사운드를 연결했습니다. 열린 씬의 배경 음악 {sceneCount}곳 (씬은 직접 저장하세요).");
     }
 
     private static SoundCue CreateCue(string clipPath, string cuePath, SoundCategory category, float volume, bool isMusic)
+    {
+        return CreateCue(clipPath, cuePath, category, volume, isMusic, isMusic);
+    }
+
+    // isLoop: 새로 만드는 큐의 반복 여부 (이미 있는 큐는 손으로 바꾼 값을 그대로 둔다)
+    private static SoundCue CreateCue(string clipPath, string cuePath, SoundCategory category, float volume, bool isMusic, bool isLoop)
     {
         AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
         if (clip == null)
@@ -90,7 +121,7 @@ public static class GameSoundSetup
             serialized.FindProperty("_priority").intValue = isMusic ? MusicPriority : UiPriority;
             serialized.FindProperty("_maxInstances").intValue = 1;
             serialized.FindProperty("_cooldown").floatValue = isMusic ? 0f : UiCooldown;
-            serialized.FindProperty("_loop").boolValue = isMusic;
+            serialized.FindProperty("_loop").boolValue = isLoop;
         }
 
         serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -121,14 +152,18 @@ public static class GameSoundSetup
             SetReference(target, field, value);
     }
 
-    // 열린 씬의 배경 음악(NightAmbience)에 전투 · 보스 처치 음악을 넣는다
-    private static int AssignToOpenScenes(SoundCue combat, SoundCue bossClear)
+    // 열린 씬의 배경 음악(NightAmbience)에 전투 · 보스 음악을 넣는다
+    private static int AssignToOpenScenes(SceneMusic music)
     {
         int count = 0;
         foreach (NightAmbience ambience in Object.FindObjectsByType<NightAmbience>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            SetReference(ambience, "_combatMusic", combat);
-            SetReference(ambience, "_bossClearMusic", bossClear);
+            SetReference(ambience, "_combatMusic", music.Combat);
+            SetReference(ambience, "_bossIntroMusic", music.BossIntro);
+            SetReference(ambience, "_bossMusic", music.BossPhase1);
+            SetReference(ambience, "_bossTransitionMusic", music.BossTransition);
+            SetReference(ambience, "_bossPhase2Music", music.BossPhase2);
+            SetReference(ambience, "_bossClearMusic", music.BossClear);
             EditorSceneManager.MarkSceneDirty(ambience.gameObject.scene);
             count++;
         }
