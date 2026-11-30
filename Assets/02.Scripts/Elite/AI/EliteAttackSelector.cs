@@ -11,7 +11,6 @@ public class EliteAttackSelector
     private readonly float _rageAttackCooldown;
     private readonly float _attackEntryTimeout;
     private readonly float _telegraphDuration;
-    private readonly float _telegraphCancelRange;
     private readonly float _rageTelegraphMultiplier;
 
     private readonly List<int> _candidates = new List<int>();
@@ -30,20 +29,14 @@ public class EliteAttackSelector
     // 다음 공격까지 남은 대기 시간(초). 공격 사이에 배회할지 정할 때 읽는다.
     public float RemainingCooldown => Mathf.Max(0f, _nextAttackTime - Time.time);
 
-    // 원거리 공격은 그 공격의 최대 사용 거리까지 허용한다.
-    public float TelegraphCancelRange => _telegraphAttack != null
-        ? Mathf.Max(_telegraphCancelRange, _telegraphAttack.MaxUseDistance)
-        : _telegraphCancelRange;
-
     public EliteAttackSelector(EliteRig rig, float normalAttackCooldown, float rageAttackCooldown, float attackEntryTimeout,
-        float telegraphDuration, float telegraphCancelRange, float rageTelegraphMultiplier)
+        float telegraphDuration, float rageTelegraphMultiplier)
     {
         _rig = rig;
         _normalAttackCooldown = normalAttackCooldown;
         _rageAttackCooldown = rageAttackCooldown;
         _attackEntryTimeout = attackEntryTimeout;
         _telegraphDuration = telegraphDuration;
-        _telegraphCancelRange = telegraphCancelRange;
         _rageTelegraphMultiplier = rageTelegraphMultiplier;
     }
 

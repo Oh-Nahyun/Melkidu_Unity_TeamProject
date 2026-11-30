@@ -46,12 +46,6 @@ public class EliteDamageable : MonoBehaviour, IDamageable
             return;
         }
 
-        // 공격 대기 중이면 AI 가 뒤로 점프해 피할 수 있다. 피하면 이 타격은 들어가지 않는다.
-        if (_ai != null && _ai.TryDodge())
-        {
-            return;
-        }
-
         // 배율을 적용한 값으로 Damaged 에도 넘긴다.
         bool isRaging = _ai != null && _ai.IsRaging;
         damageInfo.Damage *= isRaging ? _rageDamageTakenMultiplier : _normalDamageTakenMultiplier;
@@ -62,6 +56,13 @@ public class EliteDamageable : MonoBehaviour, IDamageable
         if (_health <= 0f)
         {
             Die();
+            return;
+        }
+
+        // 맞고 살아 있으면 공격 대기 중일 때 AI 가 뒤로 점프해 거리를 벌릴 수 있다.
+        if (_ai != null)
+        {
+            _ai.TryDodge();
         }
     }
 

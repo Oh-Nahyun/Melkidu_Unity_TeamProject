@@ -133,5 +133,6 @@ public class EliteKillCinematic : MonoBehaviour
         // 파동은 Awake 에서 지름을 정하므로 생성 뒤에 배율을 곱한다.
         EliteRoarShockwave wave = Instantiate(_settings.ShockwavePrefab, _hitPoint, Quaternion.identity);
         wave.transform.localScale *= _settings.ShockwaveScale * _sizeScale;
+        wave.ApplyTheme(true);
     }
 }

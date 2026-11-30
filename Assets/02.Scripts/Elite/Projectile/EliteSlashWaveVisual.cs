@@ -203,7 +203,7 @@ public class EliteSlashWaveVisual : MonoBehaviour
         _seed = Random.Range(0f, SeedRange);
 
         _particleBlock = new MaterialPropertyBlock();
-        SetupParticles(_sparks, _sparkColor);
+        SetupParticles(_sparks, EliteTheme.Tint(_sparkColor));
         SetupParticles(_debris, _debrisColor);
         SetupParticles(_dust, _dustColor);
 
@@ -370,12 +370,12 @@ public class EliteSlashWaveVisual : MonoBehaviour
 
     private void ApplyColors(MaterialPropertyBlock block)
     {
-        block.SetColor(BodyColorId, _bodyBackColor);
-        block.SetColor(BodyFrontColorId, _bodyFrontColor);
-        block.SetColor(RimColorId, _rimColor);
-        block.SetColor(CoreColorId, _coreColor);
-        block.SetColor(EmberColorId, _emberColor);
-        block.SetColor(DissolveEdgeColorId, _dissolveEdgeColor);
+        block.SetColor(BodyColorId, EliteTheme.Tint(_bodyBackColor));
+        block.SetColor(BodyFrontColorId, EliteTheme.Tint(_bodyFrontColor));
+        block.SetColor(RimColorId, EliteTheme.Tint(_rimColor));
+        block.SetColor(CoreColorId, EliteTheme.Tint(_coreColor));
+        block.SetColor(EmberColorId, EliteTheme.Tint(_emberColor));
+        block.SetColor(DissolveEdgeColorId, EliteTheme.Tint(_dissolveEdgeColor));
     }
 
     private void SetLayersVisible(bool visible)

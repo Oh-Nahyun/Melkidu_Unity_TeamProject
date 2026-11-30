@@ -48,7 +48,6 @@ public class EliteMonsterAI : MonoBehaviour
     [Tooltip("트리거를 넣은 뒤 실제로 공격 상태로 넘어가지 않으면 이 시간 뒤에 포기한다.")]
     [SerializeField] private float _attackEntryTimeout = 2f;
     private float _telegraphDuration = 0f;
-    private float _telegraphCancelRange = 6f;
     private float _rageTelegraphMultiplier = 1f;
     private float _parryRecoveryTime = 0f;
     private float _strafeSpeed = 1.5f;
@@ -126,7 +125,7 @@ public class EliteMonsterAI : MonoBehaviour
 
         _targetFinder = new EliteTargetFinder(transform, _targetSearchInterval);
         _attackSelector = new EliteAttackSelector(
-            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration, _telegraphCancelRange,
+            _rig, _normalAttackCooldown, _rageAttackCooldown, _attackEntryTimeout, _telegraphDuration,
             _rageTelegraphMultiplier);
         _rageController = new EliteRageController(_rig, _rageSpeedMultiplier, _rageDuration, _canRageAgain);
         _leap = new EliteLeap(_rig, _leapTakeoffNormalizedTime, _leapLandNormalizedTime, _leapExitNormalizedTime);
@@ -304,14 +303,6 @@ public class EliteMonsterAI : MonoBehaviour
             return;
         }
 
-        if (AttackDistanceToTarget() > _attackSelector.TelegraphCancelRange)
-        {
-            _rig.CancelEffects();
-            _state = State.Chase;
-            _attackSelector.SetCooldown((IsRaging ? _rageAttackCooldown : _normalAttackCooldown) * 0.5f);
-            return;
-        }
-
         if (_attackSelector.IsTelegraphCompleted())
         {
             _attackSelector.StartAttack(_targetFinder.Target, IsRaging);
@@ -374,7 +365,7 @@ public class EliteMonsterAI : MonoBehaviour
         _state = State.Rage;
     }
 
-    // 공격 대기 중(다음 공격까지 남은 시간이 충분할 때) 타격을 받으면 확률적으로 뒤로 점프해 피한다. 피했으면 true 이고 그 타격은 들어가지 않는다.
+    // 공격 대기 중(다음 공격까지 남은 시간이 충분할 때) 타격을 받고 나면 확률적으로 뒤로 점프해 거리를 벌린다. 점프했으면 true. 점프한 뒤의 타격도 공중에서 들어간다.
     public bool TryDodge()
     {
         if (_state != State.Approach && _state != State.Chase) return false;
@@ -395,18 +386,15 @@ public class EliteMonsterAI : MonoBehaviour
 
         _nextDodgeTime = Time.time + _dodgeCooldown;
         _nextJumpTime = Time.time + _jumpCooldown;
-        _rig.SetInvulnerable(true);
         _leap.Begin(DodgeHash, landing, _dodgeArcHeight * sizeScale, _targetFinder.Target, true);
         _state = State.Dodge;
         return true;
     }
 
-    // 회피 중에는 무적이고, 착지하면 다시 맞는다. 모션이 끝나면 공격 대기로 돌아간다.
+    // 회피 중에도 공중에서 타격을 받는다. 모션이 끝나면 공격 대기로 돌아간다.
     private void TickDodge()
     {
-        bool isFinished = _leap.Tick();
-        if (_leap.HasLanded || isFinished) _rig.SetInvulnerable(false);
-        if (isFinished) _state = State.Approach;
+        if (_leap.Tick()) _state = State.Approach;
     }
 
     // 멀리 있는 플레이어 앞으로 도약한다. 공격할 수 있고 근접 공격이 있을 때만, 정해진 주기마다 확률로 정한다.
@@ -472,7 +460,6 @@ public class EliteMonsterAI : MonoBehaviour
 
     private void CancelLeap()
     {
-        if (_state == State.Dodge) _rig.SetInvulnerable(false);
         _leap?.Cancel();
     }
 

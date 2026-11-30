@@ -4311,7 +4311,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 5
-  m_Acceleration: 0
+  m_Acceleration: 24
   avoidancePriority: 50
   m_AngularSpeed: 360
   m_StoppingDistance: 2
@@ -4431,7 +4431,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EliteDamageable
   _maxHealth: 600
-  _normalDamageTakenMultiplier: 0.8
+  _normalDamageTakenMultiplier: 1
   _rageDamageTakenMultiplier: 1.2
 --- !u!114 &7970878621073773715
 MonoBehaviour:
@@ -4816,6 +4816,31 @@ MonoBehaviour:
   _dodgeLandDustScale: 0.6
   _dodgeLandShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
   _dodgeLandShakeStrength: 1
+--- !u!114 &7341958201846203517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
+  _tier: 1
+--- !u!114 &1528604937261948733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6337125014899320754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
 --- !u!1 &6448842813248647888
 GameObject:
   m_ObjectHideFlags: 0
@@ -7451,28 +7476,3 @@ Transform:
   - {fileID: 4255570189127550706}
   m_Father: {fileID: 5671930492421079898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7341958201846203517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
-  _tier: 1
---- !u!114 &1528604937261948733
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6337125014899320754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
