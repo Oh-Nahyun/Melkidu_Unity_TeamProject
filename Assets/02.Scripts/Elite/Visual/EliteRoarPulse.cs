@@ -103,7 +103,17 @@ public class EliteRoarPulse : MonoBehaviour
 
         _gather = Instantiate(_gatherPrefab, transform.position, Quaternion.identity);
         _gather.transform.localScale = Vector3.one * (_gatherScale * _rig.SizeScale);
+        ApplyGatherTheme(_gather);
         _gather.Play(true);
+    }
+
+    // 응축 머티리얼은 주황·빨강 기본색이라 테마 색조로 옮긴다. 시작 색은 이미 녹색이라 건드리지 않는다.
+    private static void ApplyGatherTheme(ParticleSystem gather)
+    {
+        foreach (ParticleSystem particle in gather.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            EliteTheme.TintParticle(particle, true, false);
+        }
     }
 
     // 모이기를 멈추고 남은 파티클이 다 사라지면 지운다.

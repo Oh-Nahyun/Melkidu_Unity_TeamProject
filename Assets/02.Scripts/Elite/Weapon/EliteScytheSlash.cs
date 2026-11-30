@@ -41,7 +41,7 @@ public class EliteScytheSlash : MonoBehaviour
     [Tooltip("방출 위치가 띠 바깥 끝에서 안쪽으로 퍼지는 비율 (0 = 바깥 끝만)")]
     [SerializeField, Range(0f, 1f)] private float _emitSpread = 0.35f;
 
-    // 일반 공격은 머티리얼·파티클에 저장된 색(녹색)에 EliteTheme 밝기를 곱해 쓰고, 강 공격만 아래 색으로 덮어쓴다.
+    // 일반 공격은 머티리얼·파티클에 저장된 색(녹색)에 EliteTheme 색 설정을 적용해 쓰고, 강 공격만 아래 색으로 덮어쓴다.
     [Header("강 공격 색")]
     [Tooltip("궤적 가운데 가장 밝은 심 색 (머티리얼 _CoreColor)")]
     [SerializeField, ColorUsage(false, true)] private Color _heavyCoreColor = new Color(6f, 2.1f, 0.6f, 1f);
@@ -65,6 +65,7 @@ public class EliteScytheSlash : MonoBehaviour
     private static readonly int MainColorId = Shader.PropertyToID("_MainColor");
     private static readonly int DarkColorId = Shader.PropertyToID("_DarkColor");
     private static readonly int GlowColorId = Shader.PropertyToID("_GlowColor");
+    private static readonly int[] SlashColorIds = { CoreColorId, MainColorId, DarkColorId };
 
     private readonly struct Key
     {
@@ -129,14 +130,14 @@ public class EliteScytheSlash : MonoBehaviour
         }
     }
 
-    // 일반 공격의 녹색 궤적·불티·불씨를 테마 밝기만큼 어둡게 한다. 이 인스턴스에만 적용된다.
+    // 일반 공격의 녹색 궤적·불티·불씨를 테마 색 설정에 맞춘다. 이 인스턴스에만 적용된다.
     private void ApplyThemeColors()
     {
-        EliteTheme.DarkenRenderer(GetComponent<MeshRenderer>(), CoreColorId, MainColorId, DarkColorId);
+        EliteTheme.TintRenderer(GetComponent<MeshRenderer>(), SlashColorIds);
 
         foreach (ParticleSystem particle in new[] { _sparks, _embers, _smoke })
         {
-            EliteTheme.DarkenParticle(particle);
+            EliteTheme.TintParticle(particle);
         }
     }
 

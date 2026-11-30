@@ -50,7 +50,7 @@ public class EliteSwordWaveVisual
         // 메시는 폭 2 / 높이 1 / 길이(곡률) 1 기준이라 반지름과 높이만 곱한다.
         owner.transform.localScale = new Vector3(radius, Mathf.Max(MinHeight, attack.Height) * sizeScale, radius);
 
-        Color color = attack.UsesDangerWarning ? DangerColor : EliteTheme.Darken(NormalColor);
+        Color color = attack.UsesDangerWarning ? DangerColor : EliteTheme.Tint(NormalColor);
         return new EliteSwordWaveVisual(mesh, material, color);
     }
 

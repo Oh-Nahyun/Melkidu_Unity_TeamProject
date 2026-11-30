@@ -41,14 +41,15 @@ public class EliteRoarShockwave : MonoBehaviour
         Apply(0f);
     }
 
-    // 고리 색을 엘리트 테마 밝기만큼 어둡게 한다. 포효 파동만 부르고, 처치 연출은 부르지 않아 원래 색을 쓴다.
-    public void ApplyTheme()
+    // 고리 색을 엘리트 테마 색 설정에 맞춘다. replaceHue: 머티리얼이 녹색이 아닐 때(처치 충격파) 테마 색조로 옮긴다.
+    public void ApplyTheme(bool replaceHue = false)
     {
         Material material = _renderer.sharedMaterial;
         if (material == null || !material.HasColor(RimColorId))
             return;
 
-        _themeRim = EliteTheme.Darken(material.GetColor(RimColorId));
+        Color source = material.GetColor(RimColorId);
+        _themeRim = replaceHue ? EliteTheme.Retheme(source) : EliteTheme.Tint(source);
         _useThemeRim = true;
         Apply(0f);
     }

@@ -79,19 +79,19 @@ public class EliteRageAuraVisual : MonoBehaviour
     {
         if (_shellMaterial != null)
         {
-            _shellCoreColor = EliteTheme.Darken(_shellMaterial.GetColor(CoreColorId));
-            _shellMidColor = EliteTheme.Darken(_shellMaterial.GetColor(MidColorId));
-            _shellEdgeColor = EliteTheme.Darken(_shellMaterial.GetColor(EdgeColorId));
+            _shellCoreColor = EliteTheme.Tint(_shellMaterial.GetColor(CoreColorId));
+            _shellMidColor = EliteTheme.Tint(_shellMaterial.GetColor(MidColorId));
+            _shellEdgeColor = EliteTheme.Tint(_shellMaterial.GetColor(EdgeColorId));
         }
 
         foreach (ParticleSystem particle in GetComponentsInChildren<ParticleSystem>(true))
         {
-            EliteTheme.DarkenParticle(particle);
+            EliteTheme.TintParticle(particle);
         }
 
         if (_light != null)
         {
-            _light.color = EliteTheme.Darken(_light.color);
+            _light.color = EliteTheme.Tint(_light.color);
         }
     }
 
