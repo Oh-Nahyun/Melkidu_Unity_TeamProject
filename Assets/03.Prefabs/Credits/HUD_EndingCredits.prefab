@@ -2637,6 +2637,7 @@ GameObject:
   - component: {fileID: 6943356666240420813}
   - component: {fileID: 3280010298109144654}
   - component: {fileID: 6385668384753687789}
+  - component: {fileID: 8398854419755573018}
   m_Layer: 5
   m_Name: HUD_EndingCredits
   m_TagString: Untagged
@@ -2753,6 +2754,33 @@ MonoBehaviour:
   _hintPulsePeriod: 1.6
   _hintMinAlpha: 0.35
   _titleSceneName: Test_Title
+--- !u!114 &8398854419755573018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6631862969705733952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abf35439133f8124b9c4d26cde276c5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_CreditsBurnSound
+  _targets:
+  - Graphic: {fileID: 933728956209144809}
+    Sound: {fileID: 11400000, guid: 6fd181b5200b63445b129f9b03bfe915, type: 2}
+  - Graphic: {fileID: 8941782848445140453}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
+  - Graphic: {fileID: 1452953483594880073}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
+  - Graphic: {fileID: 936002859798103230}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
+  - Graphic: {fileID: 1320097889387398614}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
+  - Graphic: {fileID: 5541680002643518086}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
+  - Graphic: {fileID: 128040864390890403}
+    Sound: {fileID: 11400000, guid: 8eac9fb3daed7b043aa7fa9e3ad504b4, type: 2}
 --- !u!1 &6723545527051409242
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,6 +6,9 @@ using UnityEngine.Playables;
 // 게임 시작과 구역 실패 뒤 부활은 고요한 밤(푸른 하늘)에서 시작하고, 웨이브가 시작되면 핏빛 밤으로 물든다.
 public class StageClearSequence : MonoBehaviour
 {
+    // 매 프레임 넣는 게임 속도 요청의 수명 (초, 실제 시간). 넣기를 멈추면 이 시간 안에 저절로 풀린다
+    private const float TimeScaleRequestLifetime = 0.05f;
+
     [SerializeField]
     private PlayableDirector _director;
 
@@ -85,7 +88,29 @@ public class StageClearSequence : MonoBehaviour
         UpdateBossCinematicHold();
 
         if (_isDrivingTimeScale)
+            DriveTimeScale();
+    }
+
+    // Timeline이 움직이는 게임 속도를 넣는다. GameTimeController가 있으면 짧은 요청으로 넣어 그로기 슬로우 등 다른 연출과 겹치면 더 느린 쪽이 이기게 한다.
+    // Timeline이 끝까지 재생되면 더 이상 게임 속도를 붙잡지 않는다
+    private void DriveTimeScale()
+    {
+        bool isFinished = !_isHeldForCinematic && _director.time >= _director.duration;
+        if (isFinished)
+        {
+            StopDrivingTimeScale();
+            return;
+        }
+
+        GameTimeController timeController = GameTimeController.Instance;
+        if (timeController == null)
+        {
             Time.timeScale = _timeScale;
+            return;
+        }
+
+        if (_timeScale < 1f)
+            timeController.SlowMotion(_timeScale, TimeScaleRequestLifetime);
     }
 
     // 일시정지 동안 Timeline을 멈춰 두고, 풀리면 이어서 재생한다
@@ -208,6 +233,9 @@ public class StageClearSequence : MonoBehaviour
     {
         if (!IsCleared)
             SetCalmImmediate();
+
+        // 앞 구역 클리어 연출이 게임 속도를 붙잡고 있었다면 보스전 전에 놓는다
+        StopDrivingTimeScale();
 
         ReleaseBoss();
         _boss = boss.GetComponentInChildren<BossController>();
@@ -337,6 +365,9 @@ public class StageClearSequence : MonoBehaviour
             return;
 
         _isDrivingTimeScale = false;
-        Time.timeScale = 1f;
+
+        // GameTimeController에 넣은 요청은 수명이 짧아 저절로 풀리고, 다른 연출이 걸어 둔 슬로우는 건드리지 않는다
+        if (GameTimeController.Instance == null)
+            Time.timeScale = 1f;
     }
 }
