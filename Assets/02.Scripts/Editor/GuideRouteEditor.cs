@@ -344,14 +344,15 @@ public class GuideRouteEditor : Editor
         return points;
     }
 
-    // 출입구 변의 가운데 점들
+    // 출입구 · 출구 변의 가운데 점들
     private static List<Vector3> GetGateCenters(StageZone zone)
     {
         var centers = new List<Vector3>();
         int count = zone.PointCount;
         for (int i = 0; i < count; i++)
         {
-            if (zone.GetEdgeMode(i) == ZoneEdgeMode.Gate)
+            ZoneEdgeMode mode = zone.GetEdgeMode(i);
+            if (mode == ZoneEdgeMode.Gate || mode == ZoneEdgeMode.Exit)
                 centers.Add((zone.GetWorldPoint(i) + zone.GetWorldPoint((i + 1) % count)) * 0.5f);
         }
 

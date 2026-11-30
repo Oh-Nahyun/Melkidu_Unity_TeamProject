@@ -13,5 +13,10 @@ public enum ZoneEdgeMode
 
     // 벽 없음
     [InspectorName("뚫림")]
-    Open
+    Open,
+
+    // 다음 구역으로 나가는 곳. 구역을 정화하기 전까지 늘 막혀 있고, 정화한 뒤에는 출입구처럼 닫고 연다
+    // (씬에 정수로 저장되므로 새 값은 맨 뒤에 추가한다)
+    [InspectorName("출구")]
+    Exit
 }
