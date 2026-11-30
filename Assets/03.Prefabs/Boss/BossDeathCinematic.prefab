@@ -132,6 +132,40 @@ MonoBehaviour:
   _guideOrbitRatio: 0.55
   _guideDepartDistance: 25
   _guideFadeOutRatio: 0.25
+  _executionSounds:
+  - Cue: {fileID: 11400000, guid: cef75ba67c1241fab01917c51970af54, type: 2}
+    Delay: 0.05
+  - Cue: {fileID: 11400000, guid: f4a423ba4de648ccad0dae224d3c39bf, type: 2}
+    Delay: 0.07
+  - Cue: {fileID: 11400000, guid: dfdcb6f7d07449bfb7706e2e33b2c8d7, type: 2}
+    Delay: 0.11
+  - Cue: {fileID: 11400000, guid: b994c02e549f446a97f26b8bc931f735, type: 2}
+    Delay: 0.31
+  - Cue: {fileID: 11400000, guid: 52dd76fd16f8443f9bb9594d1db39843, type: 2}
+    Delay: 0.57
+  - Cue: {fileID: 11400000, guid: 87d26b0b0a0b44a8aa07a007d68df771, type: 2}
+    Delay: 0.9
+  - Cue: {fileID: 11400000, guid: a413f304fad04404b68ba3818ccce3d2, type: 2}
+    Delay: 0.91
+  - Cue: {fileID: 11400000, guid: 8cec7c2fbc6a4b86be97de65e0676d14, type: 2}
+    Delay: 1.35
+  - Cue: {fileID: 11400000, guid: 0805fe3e876f4b61b32b0212aab66b8e, type: 2}
+    Delay: 1.85
+  - Cue: {fileID: 11400000, guid: f8a733c2eddb48d1b3d4676f51e39f15, type: 2}
+    Delay: 3.05
+  _soulShotSounds:
+  - Cue: {fileID: 11400000, guid: dc2f4f75952f474bbf88506f9d6f85e9, type: 2}
+    Delay: 0.57
+  - Cue: {fileID: 11400000, guid: 56050660a7f74eebba9ed330cd19a6e4, type: 2}
+    Delay: 1
+  _moonShotSounds:
+  - Cue: {fileID: 11400000, guid: cf3c17c69e734255b61d64a50a91f783, type: 2}
+    Delay: 0
+  - Cue: {fileID: 11400000, guid: 5fa04a4879184438b74ad20e77eee1d3, type: 2}
+    Delay: 0.05
+  - Cue: {fileID: 11400000, guid: 4847aa1059da4397a52b09cfd3dfd7e9, type: 2}
+    Delay: 1.45
+  _skipSoundFadeTime: 0.3
   _endFadeOutDuration: 0.75
   _endBlackHoldDuration: 0.5
   _endFadeInDuration: 0.6

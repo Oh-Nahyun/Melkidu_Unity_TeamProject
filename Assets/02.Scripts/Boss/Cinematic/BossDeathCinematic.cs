@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -229,6 +230,34 @@ public class BossDeathCinematic : MonoBehaviour
 
     [SerializeField, Range(0f, 1f)] private float _guideFadeOutRatio = 0.25f;
 
+    // 정해 둔 시점(기준 순간부터 Delay 초)에 내는 연출 효과음 하나
+    [Serializable]
+    private struct TimedSound
+    {
+        public SoundCue Cue;
+        public float Delay;
+
+        public TimedSound(SoundCue cue, float delay)
+        {
+            Cue = cue;
+            Delay = delay;
+        }
+    }
+
+    [Header("연출 효과음 (2D 소리, 비워두면 없음) : 처형 동작이 시작된 뒤 몇 초에 낼지 (2컷)")]
+    [SerializeField] private TimedSound[] _executionSounds;
+
+    [Header("연출 효과음 : 3컷(영혼 · 길잡이), 4컷(달) 이 시작된 뒤 몇 초에 낼지")]
+    [SerializeField] private TimedSound[] _soulShotSounds;
+
+    [SerializeField] private TimedSound[] _moonShotSounds;
+
+    [Header("건너뛸 때 남은 연출 효과음을 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _skipSoundFadeTime = 0.3f;
+
+    // 지금 연출에서 낸 효과음. 건너뛰면 줄여 끈다
+    private readonly List<SoundHandle> _cinematicSounds = new List<SoundHandle>();
+
     [Header("끝 : 암전 뒤 플레이어 화면으로 돌아간다 (어두워짐 → 머묾 → 밝아짐, 초)")]
     [SerializeField, Min(0.01f)] private float _endFadeOutDuration = 0.75f;
 
@@ -425,6 +454,13 @@ public class BossDeathCinematic : MonoBehaviour
     private Transform _player;
     private PlayerMovement _playerMovement;
     private Animator _playerModel;
+
+    // 대역이 쌍검으로 바꾸고 달릴 때 인게임과 같은 소리를 내는 진짜 플레이어의 효과음 (없으면 소리 없음)
+    private PlayerSound _playerSound;
+
+    // 숨긴 진짜 플레이어 모델의 애니메이션 이벤트를 꺼 두었다가 되돌린다 (숨긴 채 소리를 내지 않게)
+    private bool _playerModelFiredEvents;
+    private bool _isPlayerModelMuted;
     private InputActionMap _playerActions;
     private Renderer[] _playerRenderers;
     private bool[] _playerRendererStates;
@@ -603,10 +639,13 @@ public class BossDeathCinematic : MonoBehaviour
 
         yield return new WaitForSeconds(_blackHoldDuration);
         StartCoroutine(Fade(1f, 0f, _fadeInDuration));
+        _cinematicSounds.Clear();
 
         yield return RunShot();
         yield return ExecutionShot();
+        StartTimedSounds(_soulShotSounds);
         yield return SoulShot();
+        StartTimedSounds(_moonShotSounds);
         yield return MoonShot();
 
         // 암전 동안 진짜 플레이어를 대역 자리로 옮겨 돌려준다
@@ -719,6 +758,10 @@ public class BossDeathCinematic : MonoBehaviour
 
         _standInClips.Play(SwitchClip, 0f, false);
         PlaySwitchCharge();
+
+        // 인게임 쌍검 전환을 시작할 때와 같은 기운 소리 (검을 뽑는 소리는 전환 클립의 이벤트로 낸다)
+        if (_playerSound != null)
+            _playerSound.PlayWeaponSwitchEnergy();
 
         float switchLength = _standInClips.HasClip(SwitchClip) ? _standInClips.GetLength(SwitchClip) : 0f;
         float switchEndTime = Mathf.Max(0f, switchLength - _runBlendDuration);
@@ -874,6 +917,7 @@ public class BossDeathCinematic : MonoBehaviour
         }
 
         StartExecution(executionPoint);
+        StartTimedSounds(_executionSounds);
 
         float executionStart = _shotElapsed;
         bool hasImpacted = false;
@@ -895,6 +939,63 @@ public class BossDeathCinematic : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // 기준 순간(처형 시작, 컷 시작)에 부른다. 효과음을 정해 둔 시간마다 낸다
+    private void StartTimedSounds(TimedSound[] sounds)
+    {
+        if (sounds == null || sounds.Length == 0) return;
+
+        StartCoroutine(PlayTimedSounds(sounds));
+    }
+
+    private IEnumerator PlayTimedSounds(TimedSound[] sounds)
+    {
+        float lastDelay = 0f;
+
+        foreach (TimedSound sound in sounds)
+        {
+            lastDelay = Mathf.Max(lastDelay, sound.Delay);
+        }
+
+        float previous = float.NegativeInfinity;
+        float elapsed = 0f;
+
+        while (true)
+        {
+            // 지난 프레임 뒤부터 지금까지 시간이 된 소리를 낸다 (순서와 상관없이 한 번씩)
+            foreach (TimedSound sound in sounds)
+            {
+                if (sound.Delay > previous && sound.Delay <= elapsed)
+                    PlayCinematicSound(sound.Cue);
+            }
+
+            if (elapsed >= lastDelay) yield break;
+
+            previous = elapsed;
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+    }
+
+    // 연출 효과음은 연출 카메라가 보는 장면에 맞춘 2D 소리라 자리와 상관없이 같은 크기로 들린다 (큐의 Spatial Blend 0)
+    private void PlayCinematicSound(SoundCue cue)
+    {
+        SoundHandle handle = BossSound.Play(cue, transform.position);
+
+        if (handle.IsPlaying)
+            _cinematicSounds.Add(handle);
+    }
+
+    // 건너뛰면 남은 연출 효과음을 줄여 끈다
+    private void FadeOutCinematicSounds()
+    {
+        foreach (SoundHandle handle in _cinematicSounds)
+        {
+            handle.Stop(_skipSoundFadeTime);
+        }
+
+        _cinematicSounds.Clear();
     }
 
     // 칼을 뽑는 순간 엎드린 보스의 심장 (등 쪽 왼쪽 가슴)에서 피가 위로 뿜어져 나온다
@@ -1433,6 +1534,9 @@ public class BossDeathCinematic : MonoBehaviour
         _standInAnimator.applyRootMotion = _executionPlayerRootMotion;
         _standInClips.Play(ExecutionClip, _executionBlendDuration, false);
 
+        // 달리기에서 처형으로 섞이는 동안 달리기 클립의 발소리가 처형 소리 사이에 끼지 않게 이벤트를 끈다
+        _standInAnimator.fireEvents = false;
+
         if (_bossAnimator == null || _bossTargetClip == null) return;
 
         // 처형당하기 클립의 첫 자세는 몸이 루트보다 오른쪽을 보므로, 루트를 돌려도 등을 보이고 선 몸 방향은 그대로다
@@ -1644,6 +1748,7 @@ public class BossDeathCinematic : MonoBehaviour
 
         _player = player.transform;
         _playerMovement = player.GetComponent<PlayerMovement>();
+        _playerSound = player.GetComponent<PlayerSound>();
         _playerModel = player.GetComponentInChildren<Animator>();
 
         if (_playerModel == null) return false;
@@ -1666,6 +1771,14 @@ public class BossDeathCinematic : MonoBehaviour
         {
             _playerRendererStates[i] = _playerRenderers[i].enabled;
             _playerRenderers[i].enabled = false;
+        }
+
+        // 숨긴 플레이어는 발소리 · 무기 소리를 내지 않는다 (소리는 대역이 낸다)
+        if (_playerModel != null && !_isPlayerModelMuted)
+        {
+            _playerModelFiredEvents = _playerModel.fireEvents;
+            _playerModel.fireEvents = false;
+            _isPlayerModelMuted = true;
         }
     }
 
@@ -1720,8 +1833,16 @@ public class BossDeathCinematic : MonoBehaviour
         _standInAnimator.runtimeAnimatorController = null;
         _standInAnimator.applyRootMotion = false;
 
-        // 플레이어 클립의 발소리·무기 이벤트를 받을 스크립트를 떼어 냈으므로 이벤트를 끈다
-        _standInAnimator.fireEvents = false;
+        // 플레이어 클립의 발소리 · 검 뽑기 이벤트는 대역용 받는 스크립트로 받아, 진짜 플레이어의 PlayerSound 로 인게임과 같은 소리를 낸다.
+        // 달리기 클립의 발소리는 달리기 발소리로 낸다. 플레이어 효과음이 없으면 이벤트를 끈다
+        if (_playerSound != null)
+        {
+            BossCinematicStandInEvents events = copy.AddComponent<BossCinematicStandInEvents>();
+            events.Stepped += clipWeight => _playerSound.PlayFootstep(true, clipWeight);
+            events.WeaponDrawn += _playerSound.PlayWeaponDraw;
+        }
+
+        _standInAnimator.fireEvents = _playerSound != null;
 
         _standInClips = new BossCinematicClipPlayer(
             _standInAnimator,
@@ -1834,6 +1955,7 @@ public class BossDeathCinematic : MonoBehaviour
         StopAllCoroutines();
         _routine = null;
         _bossDissolveRoutine = null;
+        FadeOutCinematicSounds();
 
         RestoreGameplay();
         BurnAwayBossNow();
@@ -1976,6 +2098,11 @@ public class BossDeathCinematic : MonoBehaviour
 
     private void UnlockPlayer()
     {
+        if (_isPlayerModelMuted && _playerModel != null)
+            _playerModel.fireEvents = _playerModelFiredEvents;
+
+        _isPlayerModelMuted = false;
+
         if (_playerRenderers != null)
         {
             for (int i = 0; i < _playerRenderers.Length; i++)

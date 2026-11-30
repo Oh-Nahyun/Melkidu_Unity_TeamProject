@@ -39,7 +39,7 @@ public class BossIntroStandIn
     public Vector3 Position => _root.transform.position;
     public Quaternion Rotation => _root.transform.rotation;
 
-    private BossIntroStandIn(GameObject root, AnimationClip walkClip, AnimationClip idleClip)
+    private BossIntroStandIn(GameObject root, AnimationClip walkClip, AnimationClip idleClip, System.Action<float> onFootstep)
     {
         _root = root;
 
@@ -47,8 +47,13 @@ public class BossIntroStandIn
         animator.runtimeAnimatorController = null;
         animator.applyRootMotion = false;
 
-        // 플레이어 걷기 클립의 발소리 이벤트를 받을 스크립트를 떼어 냈으므로 이벤트를 끈다
-        animator.fireEvents = false;
+        // 플레이어 걷기 클립의 발소리 이벤트는 대역용 받는 스크립트로 받는다. 받을 곳이 없으면 이벤트를 끈다
+        if (onFootstep != null)
+        {
+            root.AddComponent<BossCinematicStandInEvents>().Stepped += onFootstep;
+        }
+
+        animator.fireEvents = onFootstep != null;
 
         _graph = PlayableGraph.Create(ObjectName);
         _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -64,9 +69,10 @@ public class BossIntroStandIn
         _graph.Play();
     }
 
-    // 플레이어 모델을 복제한다. 비활성 부모 아래에서 복제해 스크립트의 Awake 가 돌기 전에 떼어 낸다
+    // 플레이어 모델을 복제한다. 비활성 부모 아래에서 복제해 스크립트의 Awake 가 돌기 전에 떼어 낸다.
+    // onFootstep 이 있으면 걷기 클립의 발이 땅에 닿을 때마다 부른다 (걷기 클립이 섞인 비율 0~1)
     public static BossIntroStandIn Create(Animator source, AnimationClip walkClip, AnimationClip idleClip,
-        Vector3 position, Quaternion rotation)
+        Vector3 position, Quaternion rotation, System.Action<float> onFootstep = null)
     {
         if (source == null || walkClip == null || idleClip == null) return null;
 
@@ -88,7 +94,7 @@ public class BossIntroStandIn
 
         copy.SetActive(true);
 
-        return new BossIntroStandIn(copy, walkClip, idleClip);
+        return new BossIntroStandIn(copy, walkClip, idleClip, onFootstep);
     }
 
     // target 까지 바닥을 따라 걷는다. 도착하면 제자리에 서서 대기 자세로 바뀐다
@@ -108,6 +114,13 @@ public class BossIntroStandIn
 
         _walkWeight = Mathf.MoveTowards(_walkWeight, isWalking ? 1f : 0f, BlendSpeed * deltaTime);
         ApplyWeights();
+    }
+
+    // 발소리 이벤트를 끈다 (걸어가는 장면이 끝난 뒤 화면 밖에서 제자리걸음 소리가 나지 않게)
+    public void StopFootsteps()
+    {
+        if (_root != null)
+            _root.GetComponent<Animator>().fireEvents = false;
     }
 
     public void Destroy()

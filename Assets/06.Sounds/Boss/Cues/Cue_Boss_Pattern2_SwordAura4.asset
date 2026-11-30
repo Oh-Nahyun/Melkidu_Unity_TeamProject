@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Boss_Pattern2_SwordAura4
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: 5b2290fdcdec410fbe26825be49642b0, type: 3}
+  _category: 4
+  _volume: 0.9
+  _pitchRange: {x: 1, y: 1}
+  _spatialBlend: 1
+  _minDistance: 10
+  _maxDistance: 40
+  _priority: 112
+  _maxInstances: 1
+  _cooldown: 0
+  _loop: 0

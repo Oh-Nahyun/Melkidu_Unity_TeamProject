@@ -66,8 +66,11 @@ public class BossJumpAirSlashPattern : BossPatternBase
     [Header("착지할 때 터지는 먼지 VFX")]
     [SerializeField] private GameObject _landingEffectPrefab;
 
-    [Header("효과음 : 도약하며 그어 올리기, X자 검기, 날아가는 검기(반복), 착지")]
+    [Header("효과음 : 도약하며 그어 올리기, X자 검기, 날아가는 검기(반복), 착지 (비워두면 없음)")]
     [SerializeField] private SoundCue _jumpTakeoffCue;
+
+    [Header("효과음 : 뛰어오르는 소리 (그어 올리기와 같은 순간, 비워두면 없음)")]
+    [SerializeField] private SoundCue _jumpCue;
 
     [SerializeField] private SoundCue _xSlashCue;
     [SerializeField] private SoundCue _swordWaveFlyCue;
@@ -154,6 +157,7 @@ public class BossJumpAirSlashPattern : BossPatternBase
         yield return WaitForProgress(_upSlashTiming, true);
 
         PlaySound(_jumpTakeoffCue, BossMove.transform.position);
+        PlaySound(_jumpCue, BossMove.transform.position);
         bool wasParried = EndParryableStrike();
         DealMeleeDamage(GetUpSlashCenter(BossMove.transform), _upSlashRadius, _isHeavyAttack, wasParried);
 

@@ -15,6 +15,11 @@ public class BossStealthDodgePattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
+    [Header("효과음 : 뛰어오를 때와 착지할 때 (공통 회피음 대신 낸다. 비워두면 없음)")]
+    [SerializeField] private SoundCue _jumpCue;
+
+    [SerializeField] private SoundCue _landingCue;
+
     /// <summary>
     /// 몰림 판단과 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
@@ -129,12 +134,22 @@ public class BossStealthDodgePattern : BossPatternBase
         );
     }
 
+    // 공통 회피음 대신 이 패턴의 점프음을 내며 뛰어오르고, 땅에 닿는 순간 착지음을 낸다
     private IEnumerator DodgeAway()
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
+        bool hasLanded = false;
 
-        while (!BossMove.Dodge(ObstacleLayerMask) && Time.time < timeoutTime)
+        PlaySoundFollow(_jumpCue, BossMove.transform);
+
+        while (!BossMove.Dodge(ObstacleLayerMask, notifiesDodged: false) && Time.time < timeoutTime)
         {
+            if (!hasLanded && !BossMove.IsDodgeAirborne)
+            {
+                hasLanded = true;
+                PlaySound(_landingCue, BossMove.transform.position);
+            }
+
             yield return null;
         }
     }
