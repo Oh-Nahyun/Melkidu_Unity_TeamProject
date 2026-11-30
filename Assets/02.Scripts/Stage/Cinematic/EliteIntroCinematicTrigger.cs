@@ -7,6 +7,8 @@ using UnityEngine.Playables;
 // 엘리트 등장 연출을 게임 흐름에 연결한다
 public class EliteIntroCinematicTrigger : MonoBehaviour
 {
+    // 건너뛴 뒤 남은 검은 막을 걷는 시간 (초). 화면은 건너뛰기 페이드 인이 밝히므로 바로 걷는다
+    private const float SkipClearFadeDuration = 0.01f;
     [Tooltip("비워 두면 씬에서 찾는다")]
     [SerializeField] private EliteIntroDirector _director;
 
@@ -227,8 +229,12 @@ public class EliteIntroCinematicTrigger : MonoBehaviour
     {
         _isLeadingIn = false;
         CinematicManager manager = CinematicManager.Instance;
-        if (manager != null)
-            manager.ReleaseActors();
+        if (manager == null)
+            return;
+
+        // 끝 무렵 검게 덮기(Tick)가 시작된 뒤에 건너뛰면 검은 막이 그대로 남아 화면이 돌아오지 않으므로 걷는다
+        manager.FadeScreen(0f, SkipClearFadeDuration);
+        manager.ReleaseActors();
     }
 
     // 구역 재시작 · 비활성: 붙잡은 것을 풀고 화면을 밝힌다

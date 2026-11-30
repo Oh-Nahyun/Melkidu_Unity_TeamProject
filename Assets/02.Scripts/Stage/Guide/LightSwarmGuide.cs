@@ -53,6 +53,15 @@ public class LightSwarmGuide : MonoBehaviour
     // 나는 동안 아주 작은 반짝임 소리
     [SerializeField] private SoundCue _loopCue;
 
+    // 나와 있는 동안 가끔 들리는 아이 웃음소리 (클립 여러 개면 무작위, 같은 클립은 연달아 나오지 않는다)
+    [SerializeField] private SoundCue _laughCue;
+
+    // 나타나기 시작한 뒤 첫 웃음소리까지 (초, 실제 시간)
+    [SerializeField, Min(0f)] private float _firstLaughDelay = 0.5f;
+
+    // 웃음소리 사이 간격 범위 (초, 실제 시간). 이 안에서 무작위로 고른다
+    [SerializeField] private Vector2 _laughInterval = new Vector2(3f, 5f);
+
     private GuideRoute _activeRoute;
 
     // 부활했을 때 웨이브 시작 공간까지 안내하는 길
@@ -61,6 +70,9 @@ public class LightSwarmGuide : MonoBehaviour
     private Coroutine _startRoutine;
     private int _rewardHiddenCount;
     private SoundHandle _loopHandle;
+
+    // 다음 웃음소리까지 남은 시간 (초, 실제 시간)
+    private float _laughTimer;
 
     // 전투가 시작되면 빛무리를 흩뜨리기 위해 지켜보는 웨이브 시작 영역 (보스 시작 영역 포함)
     private WaveStartArea[] _waveStartAreas;
@@ -287,10 +299,31 @@ public class LightSwarmGuide : MonoBehaviour
             return;
 
         _activeRoute = route;
+        _laughTimer = _firstLaughDelay;
         PlaySounds();
 
         if (canFocusCamera && route.FocusCamera && _playerCamera != null)
             _playerCamera.FocusOn(_swarm.transform, _cameraFocusTime);
+    }
+
+    private void Update()
+    {
+        UpdateLaugh();
+    }
+
+    // 빛무리가 안내하는 동안(흩어지기 전) 정해 둔 간격마다 웃음소리를 하나씩 낸다. 일시정지 중에는 시간이 흐르지 않는다
+    private void UpdateLaugh()
+    {
+        if (_laughCue == null || _activeRoute == null || _swarm == null || !_swarm.IsVisible || _swarm.IsDispersing)
+            return;
+
+        _laughTimer -= UnpausedTime.DeltaTime;
+        if (_laughTimer > 0f)
+            return;
+
+        _laughTimer = Random.Range(_laughInterval.x, _laughInterval.y);
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.Play(_laughCue, _swarm.transform);
     }
 
     // 전투 중에는 빛무리를 쓰지 않는다
