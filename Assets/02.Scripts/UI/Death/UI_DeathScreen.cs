@@ -20,7 +20,7 @@ public class UI_DeathScreen : MonoBehaviour
 
     // 불길이 화면을 다 태우는 시간 (초)
     [SerializeField]
-    private float _burnDuration = 3f;
+    private float _burnDuration = 2.5f;
 
     // 다 탄 화면을 보여 주는 시간 (초)
     [SerializeField]
