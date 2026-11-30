@@ -169,6 +169,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 22
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &6026574564708612036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -425,6 +427,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_LetterSpacing
   _spacing: 8
+  _centerHorizontally: 0
+  _centerVertically: 0
 --- !u!114 &2698869335369835358
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -557,13 +561,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_DeathScreen
   _showDuration: 1.2
   _inputDelay: 1
-  _burnDuration: 3
+  _burnDuration: 2.5
   _holdDuration: 2
   _revealDuration: 2
+  _standUpProgress: 0.5
   _hint: {fileID: 3984946270193804737}
   _hintFadeDuration: 0.6
   _hintPulsePeriod: 2.4
   _hintMinAlpha: 0.35
+  _appearSound: {fileID: 11400000, guid: 669b7df0c5fe4734996e443f38bd035e, type: 2}
+  _burnSound: {fileID: 11400000, guid: 6fd181b5200b63445b129f9b03bfe915, type: 2}
 --- !u!1 &7918938112777145538
 GameObject:
   m_ObjectHideFlags: 0

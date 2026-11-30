@@ -76,10 +76,13 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("사라짐 · 생겨남 VFX 를 지우기까지의 시간 (초)")]
     [SerializeField, Min(0.1f)] private float _swordEffectLifetime = 2f;
 
-    [Header("효과음 : 검 던지기, 회전하며 날아가는 검(반복). 회피음은 BossSound 가 낸다")]
-    [SerializeField] private SoundCue _swordThrowCue;
+    [Header("효과음 : 검 던지기, 날아가는 검(검을 따라간다). 던지는 순서대로(오른손, 왼손) 쓰고 모자라면 마지막 소리를 쓴다. 회피음은 BossSound 가 낸다")]
+    [SerializeField] private SoundCue[] _swordThrowCues;
 
-    [SerializeField] private SoundCue _thrownSwordSpinCue;
+    [SerializeField] private SoundCue[] _thrownSwordSpinCues;
+
+    [Header("검이 사라질 때 날아가는 소리를 줄이며 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _thrownSwordSpinFadeTime = 0.1f;
 
     /// <summary>
     /// 회피 방향 검사에 쓰는 장애물 레이어
@@ -159,13 +162,13 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         Animator.SetBool(IsDualSwordThrowHash, isDualThrow);
         Animator.SetTrigger(UseSwordThrowHash);
 
-        yield return ThrowAt(SwordThrowRightStateHash, _rightReleaseTiming, _rightHandSword, HumanBodyBones.RightHand);
+        yield return ThrowAt(SwordThrowRightStateHash, _rightReleaseTiming, _rightHandSword, HumanBodyBones.RightHand, 0);
 
         if (isDualThrow)
         {
             GameObject leftSword = (_leftHandSword != null) ? _leftHandSword : _rightHandSword;
 
-            yield return ThrowAt(SwordThrowLeftStateHash, _leftReleaseTiming, leftSword, HumanBodyBones.LeftHand);
+            yield return ThrowAt(SwordThrowLeftStateHash, _leftReleaseTiming, leftSword, HumanBodyBones.LeftHand, 1);
         }
 
         yield return WaitWhileState(isDualThrow ? SwordThrowLeftStateHash : SwordThrowRightStateHash);
@@ -323,7 +326,8 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     }
 
     // 던지기 동작을 시작하며 던질 검에 빨강 예고를 띄운다. 던진 검은 닿는 순간 패링하면 보스 쪽으로 튕겨 나간다
-    private IEnumerator ThrowAt(int stateHash, float releaseTiming, GameObject heldSword, HumanBodyBones hand)
+    // throwIndex : 이번 패턴에서 몇 번째로 던지는 검인지 (0 오른손, 1 왼손). 던지기 · 날아가는 소리를 고를 때 쓴다
+    private IEnumerator ThrowAt(int stateHash, float releaseTiming, GameObject heldSword, HumanBodyBones hand, int throwIndex)
     {
         FlashWeapon(BossTelegraphType.Parryable, hand == HumanBodyBones.LeftHand);
 
@@ -337,7 +341,15 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
 
         if (!HasReachedProgress(stateHash, releaseTiming)) yield break;
 
-        ThrowSword(heldSword, hand);
+        ThrowSword(heldSword, hand, throwIndex);
+    }
+
+    // throwIndex 번째로 던지는 검의 소리. 목록보다 많이 던지면 마지막 소리를 쓴다
+    private static SoundCue PickCue(SoundCue[] cues, int throwIndex)
+    {
+        if (cues == null || cues.Length == 0) return null;
+
+        return cues[Mathf.Min(throwIndex, cues.Length - 1)];
     }
 
     private bool HasReachedProgress(int stateHash, float timing)
@@ -354,7 +366,7 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         return stateInfo.shortNameHash == stateHash && stateInfo.normalizedTime >= timing;
     }
 
-    private void ThrowSword(GameObject heldSword, HumanBodyBones hand)
+    private void ThrowSword(GameObject heldSword, HumanBodyBones hand, int throwIndex)
     {
         Vector3 origin = GetThrowOrigin(heldSword, hand);
         Vector3 direction = BossMove.transform.forward;
@@ -394,8 +406,11 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
 
         var thrownSword = BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
 
-        PlaySound(_swordThrowCue, origin);
-        PlaySoundFollow(_thrownSwordSpinCue, thrownSword.transform);
+        PlaySound(PickCue(_swordThrowCues, throwIndex), origin);
+        SoundHandle spinSound = PlaySoundFollow(PickCue(_thrownSwordSpinCues, throwIndex), thrownSword.transform);
+
+        // 날아가는 소리는 1회 소리라 검이 없어져도 끝까지 나므로, 검이 사라지기 시작하면 짧게 줄이며 끈다
+        thrownSword.Vanished += position => spinSound.Stop(_thrownSwordSpinFadeTime);
 
         SetHeldSwordVisible(heldSword, false);
 

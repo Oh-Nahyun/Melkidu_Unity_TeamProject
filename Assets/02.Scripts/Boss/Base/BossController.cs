@@ -755,13 +755,14 @@ public class BossController : MonoBehaviour
         _animator.Update(0f);
     }
 
-    // 각성 동작(2페이즈 전투 준비)을 시작하며 주위에 힘을 터뜨린다
-    public void BeginPhase2PowerUp()
+    // 각성 동작(2페이즈 전투 준비)을 시작하며 주위에 힘을 터뜨린다.
+    // playsAwakenSound 가 false 면 각성 소리를 내지 않는다 (페이즈 전환 연출이 자기 효과음을 낼 때)
+    public void BeginPhase2PowerUp(bool playsAwakenSound = true)
     {
         _animator.CrossFade(Phase2PowerUpStateHash, GetUpToPowerUpBlend, 0, 0f);
         PlayEffect(_powerUpEffectPrefab, transform.position);
 
-        if (_bossSound != null)
+        if (playsAwakenSound && _bossSound != null)
         {
             _bossSound.PlayPhase2Awaken();
         }

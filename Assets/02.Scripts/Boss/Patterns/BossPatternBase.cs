@@ -119,10 +119,10 @@ public abstract class BossPatternBase : MonoBehaviour
     }
 
     // 무기 예고와 예고음으로 곧 공격이 나간다고 알린다 (빨강 = 칼날 섬광, 보라 = 검보라 연기). 패링 창은 열지 않는다.
-    // withSmoke 면 빨강 예고에도 빨간 연기를 함께 뿜는다
-    protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false, bool withSmoke = false)
+    // withSmoke 면 빨강 예고에도 빨간 연기를 함께 뿜는다. withWarningSound 가 false 면 예고음 없이 무기 예고만 띄운다
+    protected void FlashWeapon(BossTelegraphType type, bool isLeftHand = false, bool withSmoke = false, bool withWarningSound = true)
     {
-        if (_bossSound != null)
+        if (withWarningSound && _bossSound != null)
             _bossSound.PlayAttackWarning(type);
 
         if (Telegraph == null) return;
@@ -148,21 +148,24 @@ public abstract class BossPatternBase : MonoBehaviour
         BossSound.Play(cue, position);
     }
 
-    // target 을 따라다니며 효과음을 낸다. target 이 사라지면 반복 소리도 멈춘다
-    protected static void PlaySoundFollow(SoundCue cue, Transform target)
+    // target 을 따라다니며 효과음을 낸다. target 이 사라지면 반복 소리도 멈춘다 (1회 소리는 끝까지 나므로 필요하면 돌려준 핸들로 멈춘다)
+    protected static SoundHandle PlaySoundFollow(SoundCue cue, Transform target)
     {
-        BossSound.Follow(cue, target);
+        return BossSound.Follow(cue, target);
     }
 
     // 패링할 수 있는 근접 공격을 시작한다. 칼날에 빨강 예고(검붉은 섬광)를 흘리고, 타격 직전에 패링 창을 열 준비를 한다.
-    // isHeavy 면 대시 무적으로 피할 수 없는 강 공격이다
-    protected void BeginParryableStrike(bool isHeavy = false)
+    // isHeavy 면 대시 무적으로 피할 수 없는 강 공격이다.
+    // flashesWeapon 이 false 면 빨강 예고를 띄우지 않는다 (패턴이 패링 창을 여는 순간 따로 띄울 때)
+    protected void BeginParryableStrike(bool isHeavy = false, bool flashesWeapon = true)
     {
         CloseParryWindow();
 
         _isParryableStrikeActive = true;
         _isCurrentStrikeHeavy = isHeavy;
-        FlashWeapon(BossTelegraphType.Parryable);
+
+        if (flashesWeapon)
+            FlashWeapon(BossTelegraphType.Parryable);
     }
 
     // 빨강 예고 공격의 타격까지 남은 시간을 알린다. 남은 시간이 패링 창 길이 안으로 들어오면 패링 창을 연다

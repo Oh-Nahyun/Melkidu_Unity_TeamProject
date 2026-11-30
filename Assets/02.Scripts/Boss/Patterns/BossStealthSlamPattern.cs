@@ -6,6 +6,9 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("은신 동작 시작 후 모습이 사라지기까지의 시간")]
     [SerializeField, Min(0f)] private float _vanishDelay = 1f;
 
+    [Header("사라지는 효과음을 모습이 사라지기 몇 초 전에 낼지. 천천히 커지는 소리라 가장 큰 부분(0.6~0.8초)이 사라지는 순간에 오게 한다")]
+    [SerializeField, Min(0f)] private float _vanishSoundLeadTime = 0.6f;
+
     [Header("모습이 사라진 뒤 다시 나타나기까지의 시간")]
     [SerializeField, Min(0f)] private float _hiddenDuration = 1f;
 
@@ -39,10 +42,18 @@ public class BossStealthSlamPattern : BossPatternBase
     [SerializeField, Min(0f)] private float _hitHeight = 0.5f;
     [SerializeField, Min(0f)] private float _hitRadius = 1.5f;
 
-    [Header("효과음 : 플레이어에게 날아드는 소리, 내려찍으며 착지 (사라지기·나타나기는 BossSound 가 낸다)")]
+    [Header("효과음 : 플레이어에게 날아드는 소리, 내려찍으며 착지 (비워두면 없음. 사라지기·나타나기는 BossSound 가 낸다)")]
     [SerializeField] private SoundCue _stealthSlamDiveCue;
 
     [SerializeField] private SoundCue _heavyLandingCue;
+
+    [Header("효과음 : 검을 휘둘러 내려찍는 소리와, 도착 몇 초 전에 낼지 (소리의 가장 큰 부분이 도착 순간에 맞도록)")]
+    [SerializeField] private SoundCue _slamSwingCue;
+
+    [SerializeField, Min(0f)] private float _slamSwingLeadTime = 0.18f;
+
+    // 이번 내려찍기에서 휘두르는 소리를 냈는지
+    private bool _hasPlayedSlamSwing;
 
     /// <summary>
     /// 보스에 붙여 둔 돌진 연출
@@ -64,10 +75,14 @@ public class BossStealthSlamPattern : BossPatternBase
     /// </summary>
     private BossHealth _bossHealth;
 
+    // 사라지는 효과음을 내는 보스 공통 효과음 (없으면 소리 없이 사라진다)
+    private BossSound _stealthSound;
+
     protected override void Awake()
     {
         base.Awake();
         _bossHealth = GetComponentInParent<BossHealth>();
+        _stealthSound = GetComponentInParent<BossSound>();
 
         if (_rushEffectPrefab != null && BossMove != null)
         {
@@ -88,9 +103,16 @@ public class BossStealthSlamPattern : BossPatternBase
     {
         BossMove.Stop();
 
-        // 1. 은신 : 은신 동작을 보여 준 뒤 사라져서, 플레이어와 떨어진 곳으로 이동
+        // 1. 은신 : 은신 동작을 보여 준 뒤 사라져서, 플레이어와 떨어진 곳으로 이동.
+        // 사라지는 소리는 사라지기 조금 전에 미리 낸다
         Animator.SetTrigger(UseStealthHash);
-        yield return new WaitForSeconds(_vanishDelay);
+        float soundDelay = Mathf.Max(0f, _vanishDelay - _vanishSoundLeadTime);
+        yield return new WaitForSeconds(soundDelay);
+
+        if (_stealthSound != null)
+            _stealthSound.PlayStealthVanish(BossMove.transform.position);
+
+        yield return new WaitForSeconds(_vanishDelay - soundDelay);
         BossMove.EnterStealth(_appearDistance, _appearArcAngle);
         SetInvulnerable(true);
         yield return new WaitForSeconds(_hiddenDuration);
@@ -109,8 +131,10 @@ public class BossStealthSlamPattern : BossPatternBase
         Animator.SetBool(IsSlammingHash, true);
         PlayRushEffect(true);
         PlaySoundFollow(_stealthSlamDiveCue, BossMove.transform);
+        _hasPlayedSlamSwing = false;
         yield return SlamToPlayer();
         PlayRushEffect(false);
+        PlaySlamSwing();
         PlaySound(_heavyLandingCue, BossMove.transform.position);
 
         // 패링당해도 내려찍기는 그대로 땅에 닿는다. 패링한 플레이어만 피해를 받지 않는다
@@ -155,16 +179,31 @@ public class BossStealthSlamPattern : BossPatternBase
         _bossHealth.SetInvulnerable(isInvulnerable);
     }
 
-    // 플레이어 앞까지 돌진한다. 도착까지 남은 시간이 패링 창 길이 안으로 들어오면 패링 창을 연다
+    // 플레이어 앞까지 돌진한다. 도착까지 남은 시간이 패링 창 길이 안으로 들어오면 패링 창을 열고,
+    // 휘두르는 소리 앞당김 시간 안으로 들어오면 휘두르는 소리를 낸다
     private IEnumerator SlamToPlayer()
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
 
         while (!BossMove.Dash(_slamStopDistance) && Time.time < timeoutTime)
         {
-            TickParryableStrike(GetSecondsToArrive());
+            float secondsToArrive = GetSecondsToArrive();
+            TickParryableStrike(secondsToArrive);
+
+            if (secondsToArrive <= _slamSwingLeadTime)
+                PlaySlamSwing();
+
             yield return null;
         }
+    }
+
+    // 이번 내려찍기에서 휘두르는 소리를 한 번만 낸다 (돌진이 짧아 앞당겨 내지 못했으면 도착할 때 낸다)
+    private void PlaySlamSwing()
+    {
+        if (_hasPlayedSlamSwing) return;
+
+        _hasPlayedSlamSwing = true;
+        PlaySound(_slamSwingCue, BossMove.transform.position);
     }
 
     private float GetSecondsToArrive()

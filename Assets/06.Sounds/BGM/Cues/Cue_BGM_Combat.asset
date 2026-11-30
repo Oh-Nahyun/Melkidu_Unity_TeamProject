@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_BGM_Combat
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: e3e8f0cd64aef1e4fb50cdb0fc4dbe8c, type: 3}
+  _category: 0
+  _volume: 0.7
+  _pitchRange: {x: 1, y: 1}
+  _ignoreCategoryPitch: 0
+  _spatialBlend: 0
+  _minDistance: 1
+  _maxDistance: 30
+  _priority: 0
+  _maxInstances: 1
+  _cooldown: 0
+  _loop: 1

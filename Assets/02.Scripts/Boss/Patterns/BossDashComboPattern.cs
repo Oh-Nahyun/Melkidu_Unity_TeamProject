@@ -66,12 +66,29 @@ public class BossDashComboPattern : BossPatternBase
     [Header("검기가 대시 무적을 무시하는지 여부")]
     [SerializeField] private bool _swordWaveIgnoresDashInvincibility;
 
-    [Header("효과음 : 돌진, 검기 발사, 날아가는 검기(반복), 땅을 긋는 검기")]
+    [Header("효과음 : 돌진 (패턴을 시작할 때 보스를 따라다니며 낸다, 비워두면 없음)")]
     [SerializeField] private SoundCue _dashRushCue;
 
-    [SerializeField] private SoundCue _swordWaveLaunchCue;
+    [Header("효과음 : 검기 발사. 시점 순서대로 검기마다 다른 소리를 쓰고, 모자라면 마지막 소리를 쓴다")]
+    [SerializeField] private SoundCue[] _swordWaveLaunchCues;
+
+    [Header("효과음 : 날아가는 검기(반복), 땅을 긋는 검기 (비워두면 없음)")]
     [SerializeField] private SoundCue _swordWaveFlyCue;
+
     [SerializeField] private SoundCue _groundCrackCue;
+
+    [Header("효과음 : 공중으로 뛰어오를 때와 그 시점 (AirAttackCombo 정규화 시간)")]
+    [SerializeField] private SoundCue _risingCue;
+
+    [SerializeField, Range(0f, 1f)] private float _risingSoundTiming = 0.08f;
+
+    [Header("효과음 : 검기를 다 날린 뒤 공중에서 내리꽂듯 돌진할 때와 그 시점 (AirAttackCombo 정규화 시간)")]
+    [SerializeField] private SoundCue _airChargeCue;
+
+    [SerializeField, Range(0f, 1f)] private float _airChargeSoundTiming = 0.71f;
+
+    [Header("효과음 : 착지 (착지 동작 JumpOut 으로 넘어갈 때)")]
+    [SerializeField] private SoundCue _landingCue;
 
     /// <summary>
     /// 보스 애니메이터 파라미터 해쉬값
@@ -124,6 +141,8 @@ public class BossDashComboPattern : BossPatternBase
 
         yield return WaitAirComboWithSwordWaves();
 
+        PlaySound(_landingCue, BossMove.transform.position);
+
         yield return WaitUntilCurrentState(JumpOutStateHash);
         yield return WaitWhileState(JumpOutStateHash);
     }
@@ -145,11 +164,13 @@ public class BossDashComboPattern : BossPatternBase
         }
     }
 
-    // 공중 연속 공격이 끝나 착지(JumpOut)로 넘어갈 때까지 기다리며, 정해진 시점마다 플레이어 쪽으로 검기를 날린다
+    // 공중 연속 공격이 끝나 착지(JumpOut)로 넘어갈 때까지 기다리며, 뛰어오를 때와 공중 돌진할 때 소리를 내고 정해진 시점마다 플레이어 쪽으로 검기를 날린다
     private IEnumerator WaitAirComboWithSwordWaves()
     {
         float timeoutTime = Time.time + _maxStepWaitTime;
         int nextWaveIndex = 0;
+        bool hasPlayedRising = false;
+        bool hasPlayedAirCharge = false;
 
         while (!IsInState(JumpOutStateHash) && Time.time < timeoutTime)
         {
@@ -162,6 +183,18 @@ public class BossDashComboPattern : BossPatternBase
 
             if (stateInfo.shortNameHash == AirAttackComboStateHash)
             {
+                if (!hasPlayedRising && stateInfo.normalizedTime >= _risingSoundTiming)
+                {
+                    PlaySound(_risingCue, BossMove.transform.position);
+                    hasPlayedRising = true;
+                }
+
+                if (!hasPlayedAirCharge && stateInfo.normalizedTime >= _airChargeSoundTiming)
+                {
+                    PlaySoundFollow(_airChargeCue, BossMove.transform);
+                    hasPlayedAirCharge = true;
+                }
+
                 while (nextWaveIndex < _swordWaveTimings.Length && stateInfo.normalizedTime >= _swordWaveTimings[nextWaveIndex])
                 {
                     LaunchSwordWave(nextWaveIndex);
@@ -217,11 +250,19 @@ public class BossDashComboPattern : BossPatternBase
             settings
         );
 
-        PlaySound(_swordWaveLaunchCue, position);
+        PlaySound(GetSwordWaveLaunchCue(waveIndex), position);
         PlaySoundFollow(_swordWaveFlyCue, wave.transform);
 
         if (_swordWaveGroundSlash)
             PlaySoundFollow(_groundCrackCue, wave.transform);
+    }
+
+    // waveIndex 번째 검기의 발사 소리. 목록보다 검기가 많으면 마지막 소리를 쓴다
+    private SoundCue GetSwordWaveLaunchCue(int waveIndex)
+    {
+        if (_swordWaveLaunchCues == null || _swordWaveLaunchCues.Length == 0) return null;
+
+        return _swordWaveLaunchCues[Mathf.Min(waveIndex, _swordWaveLaunchCues.Length - 1)];
     }
 
     // 공중에서 휘둘러도 검기가 땅을 긋도록, 보스 아래 바닥 높이를 찾는다. 바닥을 못 찾으면 보스 발밑 높이를 쓴다

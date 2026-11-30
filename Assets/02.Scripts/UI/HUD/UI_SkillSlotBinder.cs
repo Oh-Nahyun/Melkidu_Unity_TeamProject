@@ -21,42 +21,31 @@ public class UI_SkillSlotBinder : MonoBehaviour
     [SerializeField]
     private PlayerDualBlade _playerDualBlade;
 
-    [Tooltip("보스를 만드는 구역들. 비워 두면 씬의 모든 구역을 쓴다")]
+    [Tooltip("비워 두면 PlayerSkill과 같은 오브젝트에서 찾는다")]
     [SerializeField]
-    private BattleZone[] _battleZones;
+    private PlayerInputReader _inputReader;
 
     private readonly bool[] _isLocked = new bool[SkillSlotCount];
+    // 테스트 메뉴로 직접 건 봉인이 풀릴 시각. PlayerSkill이 건 봉인은 PlayerSkill의 남은 시간을 쓴다
+    private readonly float[] _testLockEndTimes = new float[SkillSlotCount];
 
-    private BossSkillCopyPattern _skillCopy;
     private bool _isDual;
+    private bool _isBound;
 
     private void Awake()
     {
         if (_slot == null)
             _slot = GetComponent<UI_SkillSlot>();
-
-        if (_battleZones == null || _battleZones.Length == 0)
-            _battleZones = FindObjectsByType<BattleZone>(FindObjectsInactive.Include, FindObjectsSortMode.None);
     }
 
     private void OnEnable()
     {
-        foreach (BattleZone zone in _battleZones)
-        {
-            zone.OnBossAppeared += HandleBossAppeared;
-            zone.OnZoneReset += HandleZoneReset;
-        }
+        Bind();
     }
 
     private void OnDisable()
     {
-        foreach (BattleZone zone in _battleZones)
-        {
-            zone.OnBossAppeared -= HandleBossAppeared;
-            zone.OnZoneReset -= HandleZoneReset;
-        }
-
-        ReleaseBoss();
+        Unbind();
     }
 
     private void Start()
@@ -71,11 +60,12 @@ public class UI_SkillSlotBinder : MonoBehaviour
 
             if (_playerDualBlade == null)
                 _playerDualBlade = _playerSkill.GetComponent<PlayerDualBlade>();
+
+            if (_inputReader == null)
+                _inputReader = _playerSkill.GetComponent<PlayerInputReader>();
         }
 
-        // 씬에 미리 놓인 보스가 있으면 바로 연결한다
-        if (_skillCopy == null)
-            BindBoss(FindAnyObjectByType<BossSkillCopyPattern>());
+        Bind();
 
         if (_slot == null)
             return;
@@ -103,73 +93,82 @@ public class UI_SkillSlotBinder : MonoBehaviour
             ShowDualBlade();
         else
             ShowOneHand();
+
+        ShowSealTime();
     }
 
     // 직접 봉인을 걸고 풀 때 (테스트 등)
     public void SetSealed(bool isSealed)
     {
         _isLocked[(int)CurrentSkill] = isSealed;
+        if (isSealed && _playerSkill != null)
+            _testLockEndTimes[(int)CurrentSkill] = Time.time + _playerSkill.LockDuration;
+
         RefreshSeal();
     }
 
     private PlayerSkillSlot CurrentSkill => _isDual ? PlayerSkillSlot.DualBlade : PlayerSkillSlot.OneHand;
 
-    private void HandleBossAppeared(GameObject boss)
+    // 봉인은 플레이어 스킬(PlayerSkill)이 관리하므로 그 알림을 받아 표시한다
+    private void Bind()
     {
-        BindBoss(boss.GetComponentInChildren<BossSkillCopyPattern>());
-    }
-
-    private void HandleZoneReset()
-    {
-        ReleaseBoss();
-    }
-
-    private void BindBoss(BossSkillCopyPattern skillCopy)
-    {
-        ReleaseBoss();
-        if (skillCopy == null)
+        if (_isBound || _playerSkill == null)
             return;
 
-        _skillCopy = skillCopy;
-        _skillCopy.SkillLocked += HandleSkillLocked;
-        _skillCopy.SkillUnlocked += HandleSkillUnlocked;
+        _isBound = true;
+        _playerSkill.SkillLockChanged += HandleSkillLockChanged;
+        if (_inputReader != null)
+            _inputReader.SkillDownEvent += HandleSkillDown;
 
         for (int i = 0; i < SkillSlotCount; i++)
-        {
-            _isLocked[i] = _skillCopy.IsSkillLocked((PlayerSkillSlot)i);
-        }
+            _isLocked[i] = _playerSkill.IsSkillLocked((PlayerSkillSlot)i);
 
         RefreshSeal();
     }
 
-    // 보스와의 연결을 끊고 잠금 표시를 모두 지운다
-    private void ReleaseBoss()
+    private void Unbind()
     {
-        if (_skillCopy != null)
-        {
-            _skillCopy.SkillLocked -= HandleSkillLocked;
-            _skillCopy.SkillUnlocked -= HandleSkillUnlocked;
-            _skillCopy = null;
-        }
+        if (!_isBound)
+            return;
 
-        for (int i = 0; i < SkillSlotCount; i++)
-        {
-            _isLocked[i] = false;
-        }
+        _isBound = false;
+        if (_playerSkill != null)
+            _playerSkill.SkillLockChanged -= HandleSkillLockChanged;
 
+        if (_inputReader != null)
+            _inputReader.SkillDownEvent -= HandleSkillDown;
+    }
+
+    private void HandleSkillLockChanged(PlayerSkillSlot skill, bool isLocked)
+    {
+        _isLocked[(int)skill] = isLocked;
         RefreshSeal();
     }
 
-    private void HandleSkillLocked(PlayerSkillSlot skill)
+    private void ShowSealTime()
     {
-        _isLocked[(int)skill] = true;
-        RefreshSeal();
+        int index = (int)CurrentSkill;
+        float duration = _playerSkill.LockDuration;
+        if (!_isLocked[index] || duration <= 0f)
+        {
+            _slot.ClearSealTime();
+            return;
+        }
+
+        float remaining = _playerSkill.IsSkillLocked(CurrentSkill)
+            ? _playerSkill.LockRemainingTime
+            : Mathf.Max(0f, _testLockEndTimes[index] - Time.time);
+        _slot.SetSealTime(Mathf.Clamp01(remaining / duration), remaining);
     }
 
-    private void HandleSkillUnlocked(PlayerSkillSlot skill)
+    // 봉인된 스킬을 쓰려고 하면 칸을 흔들고 거부음을 낸다
+    private void HandleSkillDown()
     {
-        _isLocked[(int)skill] = false;
-        RefreshSeal();
+        if (_slot == null || !_playerSkill.IsSkillLocked(_playerSkill.CurrentSlot))
+            return;
+
+        _slot.PlayDenied();
+        MenuSound.PlayCancel();
     }
 
     private void RefreshSeal()
