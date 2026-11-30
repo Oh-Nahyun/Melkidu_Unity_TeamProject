@@ -81,6 +81,9 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
 
     [SerializeField] private SoundCue[] _thrownSwordSpinCues;
 
+    [Header("검이 사라질 때 날아가는 소리를 줄이며 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _thrownSwordSpinFadeTime = 0.1f;
+
     /// <summary>
     /// 회피 방향 검사에 쓰는 장애물 레이어
     /// </summary>
@@ -404,7 +407,10 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         var thrownSword = BossThrownSword.Spawn(heldSword, origin, direction, settings, vfx);
 
         PlaySound(PickCue(_swordThrowCues, throwIndex), origin);
-        PlaySoundFollow(PickCue(_thrownSwordSpinCues, throwIndex), thrownSword.transform);
+        SoundHandle spinSound = PlaySoundFollow(PickCue(_thrownSwordSpinCues, throwIndex), thrownSword.transform);
+
+        // 날아가는 소리는 1회 소리라 검이 없어져도 끝까지 나므로, 검이 사라지기 시작하면 짧게 줄이며 끈다
+        thrownSword.Vanished += position => spinSound.Stop(_thrownSwordSpinFadeTime);
 
         SetHeldSwordVisible(heldSword, false);
 

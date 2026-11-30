@@ -21,7 +21,7 @@ public class BossSound : MonoBehaviour
 
     [SerializeField] private SoundCue _groggyRecoverCue;
 
-    [Header("이동 : 발소리(BossFootDust 가 걸음을 알려 준다), 회피, 은신으로 사라지기·나타나기")]
+    [Header("이동 : 발소리(BossFootDust 가 걸음을 알려 준다), 회피, 은신으로 사라지기(은신 패턴이 사라지기 전에 부른다)·나타나기")]
     [SerializeField] private SoundCue _footstepCue;
 
     [SerializeField] private SoundCue _dodgeCue;
@@ -74,7 +74,6 @@ public class BossSound : MonoBehaviour
         if (_bossMove != null)
         {
             _bossMove.Dodged += HandleDodged;
-            _bossMove.StealthEntered += HandleStealthEntered;
             _bossMove.StealthExited += HandleStealthExited;
         }
 
@@ -96,7 +95,6 @@ public class BossSound : MonoBehaviour
         if (_bossMove != null)
         {
             _bossMove.Dodged -= HandleDodged;
-            _bossMove.StealthEntered -= HandleStealthEntered;
             _bossMove.StealthExited -= HandleStealthExited;
         }
 
@@ -185,7 +183,9 @@ public class BossSound : MonoBehaviour
         Follow(_dodgeCue, transform);
     }
 
-    private void HandleStealthEntered(Vector3 position)
+    // 은신으로 사라지는 소리. 천천히 커지는 소리라 사라지는 순간에 내면 늦게 들려서,
+    // 은신 패턴이 사라지기 조금 전에 불러 가장 큰 부분이 사라지는 순간에 오게 한다
+    public void PlayStealthVanish(Vector3 position)
     {
         Play(_stealthVanishCue, position);
     }

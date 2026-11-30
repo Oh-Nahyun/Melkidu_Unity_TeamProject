@@ -422,10 +422,10 @@ public class BossSkillCopyPattern : BossPatternBase
     }
 
     // 패링할 수 없는 스킬의 시작 : 칼에서 빨간 연기를 뿜는다 (칼날 섬광은 패링 포인트에만 쓴다).
-    // isDualBlade 면 몸에 붉은 기운도 맥동시키고 양손 칼 모두에서 뿜는다 (예고음은 한 번만). 한손검 스킬은 연기만 쓴다
+    // isDualBlade 면 몸에 붉은 기운도 맥동시키고 양손 칼 모두에서 뿜는다 (예고음 없이. 분신 소환음이 함께 난다). 한손검 스킬은 예고음과 연기를 쓴다
     private void PlaySkillStartWarning(bool isDualBlade)
     {
-        SmokeWeapon();
+        SmokeWeapon(withWarningSound: !isDualBlade);
 
         if (!isDualBlade) return;
 
@@ -849,14 +849,15 @@ public class BossSkillCopyPattern : BossPatternBase
                && Array.IndexOf(_parryPointSegments, segment) >= 0;
     }
 
-    // 패링 포인트 돌진에 빨강 예고를 한 번 띄운다. 패링 창은 그 돌진이 실제로 시작될 때 연다 (StartDashSegment)
+    // 패링 포인트 돌진을 패링할 수 있는 공격으로 준비한다. 빨강 칼날 섬광과 패링 창은 그 돌진이 실제로 시작될 때
+    // (패링 · 가드 타이밍) 함께 띄운다 (StartDashSegment)
     private void WarnParryPoint(int segment)
     {
         if (_strikeSegment == segment) return;
 
         CloseDashStrike();
         _strikeSegment = segment;
-        BeginParryableStrike();
+        BeginParryableStrike(flashesWeapon: false);
         _isDashStrikeOpen = true;
     }
 
@@ -979,11 +980,13 @@ public class BossSkillCopyPattern : BossPatternBase
             bossTransform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        // 패링 포인트 돌진이면 패링 창을 바로 연다. 돌진이 짧아 (0.1 초 안팎) 타격 직전에 여는 대신 돌진 내내 열어 둔다
+        // 패링 포인트 돌진이면 패링 창을 바로 연다. 돌진이 짧아 (0.1 초 안팎) 타격 직전에 여는 대신 돌진 내내 열어 둔다.
+        // 패링 · 가드 타이밍을 알리도록 이때 칼끝 빨강 섬광을 띄운다 (예고음은 내지 않는다)
         if (IsParryPoint(segment))
         {
             WarnParryPoint(segment);
             TickParryableStrike(0f);
+            FlashWeapon(BossTelegraphType.Parryable, withWarningSound: false);
         }
 
         PlayDashSound(segment);

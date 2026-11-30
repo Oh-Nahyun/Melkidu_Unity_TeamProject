@@ -6,6 +6,9 @@ public class BossStealthSlamPattern : BossPatternBase
     [Header("은신 동작 시작 후 모습이 사라지기까지의 시간")]
     [SerializeField, Min(0f)] private float _vanishDelay = 1f;
 
+    [Header("사라지는 효과음을 모습이 사라지기 몇 초 전에 낼지. 천천히 커지는 소리라 가장 큰 부분(0.6~0.8초)이 사라지는 순간에 오게 한다")]
+    [SerializeField, Min(0f)] private float _vanishSoundLeadTime = 0.6f;
+
     [Header("모습이 사라진 뒤 다시 나타나기까지의 시간")]
     [SerializeField, Min(0f)] private float _hiddenDuration = 1f;
 
@@ -72,10 +75,14 @@ public class BossStealthSlamPattern : BossPatternBase
     /// </summary>
     private BossHealth _bossHealth;
 
+    // 사라지는 효과음을 내는 보스 공통 효과음 (없으면 소리 없이 사라진다)
+    private BossSound _bossSound;
+
     protected override void Awake()
     {
         base.Awake();
         _bossHealth = GetComponentInParent<BossHealth>();
+        _bossSound = GetComponentInParent<BossSound>();
 
         if (_rushEffectPrefab != null && BossMove != null)
         {
@@ -96,9 +103,16 @@ public class BossStealthSlamPattern : BossPatternBase
     {
         BossMove.Stop();
 
-        // 1. 은신 : 은신 동작을 보여 준 뒤 사라져서, 플레이어와 떨어진 곳으로 이동
+        // 1. 은신 : 은신 동작을 보여 준 뒤 사라져서, 플레이어와 떨어진 곳으로 이동.
+        // 사라지는 소리는 사라지기 조금 전에 미리 낸다
         Animator.SetTrigger(UseStealthHash);
-        yield return new WaitForSeconds(_vanishDelay);
+        float soundDelay = Mathf.Max(0f, _vanishDelay - _vanishSoundLeadTime);
+        yield return new WaitForSeconds(soundDelay);
+
+        if (_bossSound != null)
+            _bossSound.PlayStealthVanish(BossMove.transform.position);
+
+        yield return new WaitForSeconds(_vanishDelay - soundDelay);
         BossMove.EnterStealth(_appearDistance, _appearArcAngle);
         SetInvulnerable(true);
         yield return new WaitForSeconds(_hiddenDuration);
