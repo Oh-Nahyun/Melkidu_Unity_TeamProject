@@ -162,11 +162,30 @@ public class BossIntroCinematic : MonoBehaviour
     [SerializeField, Min(0f)] private float _handheldAmplitude = 0.025f;
     [SerializeField, Min(0f)] private float _handheldFrequency = 0.5f;
 
-    [Header("착지 먼지·효과음 (비워두면 없음)")]
+    [Header("착지 먼지·효과음 (비워두면 없음) : 도약(일어나 뛰어오르기 시작할 때), 착지(땅에 닿는 순간)")]
     [SerializeField] private GameObject _landingEffectPrefab;
 
     [SerializeField] private SoundCue _leapCue;
     [SerializeField] private SoundCue _landingCue;
+
+    [Header("연출 효과음 (비워두면 없음) : 1컷 시작 횃불, 2컷 시작 바람, 4컷 시작 검 뽑기")]
+    [SerializeField] private SoundCue _torchCue;
+
+    [SerializeField] private SoundCue _windCue;
+    [SerializeField] private SoundCue _swordDrawCue;
+
+    [Header("연출 효과음 : 2컷 망토 펄럭임과, 2컷 시작부터 몇 초 뒤에 낼지")]
+    [SerializeField] private SoundCue _capeFlapCue;
+
+    [SerializeField, Min(0f)] private float _capeFlapDelay = 5.4f;
+
+    [Header("연출 효과음 : 뛰어내리며 떨어지는 소리와, 땅에 닿기 몇 초 전에 낼지 (소리의 가장 큰 부분이 착지 직전에 오도록)")]
+    [SerializeField] private SoundCue _descentCue;
+
+    [SerializeField, Min(0f)] private float _descentLeadTime = 1.27f;
+
+    [Header("건너뛸 때 길게 이어지는 연출 소리(횃불·바람·망토)를 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _skipSoundFadeTime = 0.3f;
 
     // Input System 프로젝트 액션 중 플레이어 조작 맵 이름. 연출 동안 통째로 끈다
     private const string PlayerActionMapName = "Player";
@@ -254,6 +273,10 @@ public class BossIntroCinematic : MonoBehaviour
     private bool _isTemporaryLockOn;
     private Renderer[] _playerRenderers;
     private bool[] _playerRendererStates;
+
+    // 숨긴 진짜 플레이어 모델의 애니메이션 이벤트를 꺼 둔다 (바라보는 방향을 붙잡는 동안 제자리 돌기 동작의 발소리가 나지 않게)
+    private Animator _playerAnimator;
+    private bool _playerAnimatorFiredEvents;
     private InputActionMap _playerActions;
     private BossIntroStandIn _standIn;
 
@@ -272,6 +295,11 @@ public class BossIntroCinematic : MonoBehaviour
     private float _shakeStartTime = float.NegativeInfinity;
 
     private BossIntroScreen _screen;
+
+    // 길게 이어지는 연출 소리. 건너뛰면 줄여 끈다
+    private SoundHandle _torchSound;
+    private SoundHandle _windSound;
+    private SoundHandle _capeFlapSound;
 
     // Domain Reload 를 꺼도 이전 플레이의 상태가 남지 않게 한다
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -388,6 +416,7 @@ public class BossIntroCinematic : MonoBehaviour
         yield return null;
 
         Begin();
+        _torchSound = PlayCinematicSound(_torchCue);
 
         yield return WalkShot();
         yield return FaceRiseShot();
@@ -463,8 +492,11 @@ public class BossIntroCinematic : MonoBehaviour
         // 길 안내 빛무리가 떠 있으면 대역 옆에 데려다 둔다 (KeepGuideBesideStandIn)
         _guide = FindAnyObjectByType<LightSwarm>();
 
+        // 대역이 걸을 때 인게임과 같은 플레이어 걷기 발소리를 낸다 (진짜 플레이어의 PlayerSound 로, 같은 큐 · 간격 규칙)
         Animator playerModel = player.GetComponentInChildren<Animator>();
-        _standIn = BossIntroStandIn.Create(playerModel, _standInWalkClip, _standInIdleClip, start, _playerFacing);
+        PlayerSound playerSound = player.GetComponent<PlayerSound>();
+        Action<float> onFootstep = (playerSound != null) ? clipWeight => playerSound.PlayFootstep(false, clipWeight) : null;
+        _standIn = BossIntroStandIn.Create(playerModel, _standInWalkClip, _standInIdleClip, start, _playerFacing, onFootstep);
 
         // 아직 화면이 검은 동안 대역 옆으로 바로 옮기고 원래 자리의 빛 알갱이를 지운다 (원래 자리에서 사라지는 모습이 보이지 않게)
         if (_guide != null && _guide.IsVisible)
@@ -477,6 +509,15 @@ public class BossIntroCinematic : MonoBehaviour
         {
             _playerRendererStates[i] = _playerRenderers[i].enabled;
             _playerRenderers[i].enabled = false;
+        }
+
+        // 숨긴 플레이어는 발소리를 내지 않는다 (발소리는 걷는 대역만 낸다)
+        _playerAnimator = playerModel;
+
+        if (_playerAnimator != null)
+        {
+            _playerAnimatorFiredEvents = _playerAnimator.fireEvents;
+            _playerAnimator.fireEvents = false;
         }
 
         TeleportPlayer(_standInEnd, _playerFacing);
@@ -544,9 +585,12 @@ public class BossIntroCinematic : MonoBehaviour
             yield return null;
         }
 
-        // 남은 걸음은 마저 걷고 선다 (화면 밖)
+        // 남은 걸음은 마저 걷고 선다 (화면 밖). 발소리는 걸어가는 1컷에서만 낸다
         if (_standIn != null)
+        {
             _standIn.WalkTo(_standInEnd, float.MaxValue, Time.deltaTime);
+            _standIn.StopFootsteps();
+        }
     }
 
     // 시작 페이드와 레터박스가 들어오는 모습
@@ -571,11 +615,18 @@ public class BossIntroCinematic : MonoBehaviour
         _faceGazeTarget = _bossTransform.position + forward * _faceGazeDistance;
         _faceGazeTarget.y = _landingPosition.y;
 
+        // 2컷이 시작되면 바람 소리를 깔고, 정해 둔 시간 뒤에 망토 펄럭임을 낸다
+        _windSound = PlayCinematicSound(_windCue);
+        float shotElapsed = 0f;
+        bool hasPlayedCapeFlap = false;
+
         float elapsed = 0f;
 
         while (elapsed < _faceRiseDuration)
         {
             elapsed += Time.deltaTime;
+            shotElapsed += Time.deltaTime;
+            TickCapeFlap(shotElapsed, ref hasPlayedCapeFlap);
             float t = SmoothStep01(elapsed / _faceRiseDuration);
 
             Vector3 head = GetBossHeadPosition();
@@ -600,6 +651,8 @@ public class BossIntroCinematic : MonoBehaviour
         while (elapsed < _faceHoldDuration)
         {
             elapsed += Time.deltaTime;
+            shotElapsed += Time.deltaTime;
+            TickCapeFlap(shotElapsed, ref hasPlayedCapeFlap);
             float t = SmoothStep01(elapsed / Mathf.Max(_faceHoldDuration, Mathf.Epsilon));
 
             Vector3 head = GetBossHeadPosition();
@@ -609,6 +662,21 @@ public class BossIntroCinematic : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    // 2컷 시작부터 _capeFlapDelay 가 지나면 망토 펄럭임을 한 번 낸다
+    private void TickCapeFlap(float shotElapsed, ref bool hasPlayed)
+    {
+        if (hasPlayed || shotElapsed < _capeFlapDelay) return;
+
+        hasPlayed = true;
+        _capeFlapSound = PlayCinematicSound(_capeFlapCue);
+    }
+
+    // 연출 소리는 연출 카메라가 보는 장면에 맞춘 2D 소리라 자리와 상관없이 같은 크기로 들린다 (큐의 Spatial Blend 0)
+    private SoundHandle PlayCinematicSound(SoundCue cue)
+    {
+        return BossSound.Play(cue, _landingPosition);
     }
 
     // 얼굴 앞 카메라 자리. 보스의 시선(교회 앞 먼 땅) 위에 두어, 숙인 얼굴을 정면에서 마주 보게 한다.
@@ -636,6 +704,7 @@ public class BossIntroCinematic : MonoBehaviour
         bool hasTakenOff = false;
         bool hasLanded = false;
         bool isLandingAnimation = false;
+        bool hasPlayedDescent = false;
 
         _bossAnimator.CrossFadeInFixedTime(IntroRiseHash, CrossFadeDuration);
 
@@ -662,6 +731,13 @@ public class BossIntroCinematic : MonoBehaviour
                 hasLeapt = true;
                 _bossAnimator.CrossFadeInFixedTime(IntroLeapHash, CrossFadeDuration);
                 BossSound.Play(_leapCue, perch);
+            }
+
+            // 떨어지는 소리는 가장 큰 부분이 착지 직전에 오도록 땅에 닿기 _descentLeadTime 전에 낸다
+            if (!hasPlayedDescent && elapsed >= landTime - _descentLeadTime)
+            {
+                hasPlayedDescent = true;
+                PlayCinematicSound(_descentCue);
             }
 
             if (!hasTakenOff && elapsed >= takeoffTime)
@@ -727,6 +803,7 @@ public class BossIntroCinematic : MonoBehaviour
         BeginCameraLockOn();
 
         _bossAnimator.CrossFadeInFixedTime(RoarHash, CrossFadeDuration);
+        PlayCinematicSound(_swordDrawCue);
 
         BossSound bossSound = _boss.GetComponent<BossSound>();
 
@@ -794,6 +871,11 @@ public class BossIntroCinematic : MonoBehaviour
 
         StopAllCoroutines();
         _routine = null;
+
+        // 건너뛰면 길게 이어지던 횃불 · 바람 · 망토 소리를 줄여 끈다
+        _torchSound.Stop(_skipSoundFadeTime);
+        _windSound.Stop(_skipSoundFadeTime);
+        _capeFlapSound.Stop(_skipSoundFadeTime);
 
         if (_bossAnimator != null)
             _bossAnimator.CrossFadeInFixedTime(IdleHash, 0f);
@@ -935,6 +1017,12 @@ public class BossIntroCinematic : MonoBehaviour
 
     private void ShowPlayer()
     {
+        if (_playerAnimator != null)
+        {
+            _playerAnimator.fireEvents = _playerAnimatorFiredEvents;
+            _playerAnimator = null;
+        }
+
         if (_playerRenderers == null) return;
 
         for (int i = 0; i < _playerRenderers.Length; i++)

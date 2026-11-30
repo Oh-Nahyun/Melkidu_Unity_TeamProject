@@ -17,8 +17,9 @@ MonoBehaviour:
   _category: 4
   _volume: 0.9
   _pitchRange: {x: 1, y: 1}
+  _ignoreCategoryPitch: 1
   _spatialBlend: 1
-  _minDistance: 2
+  _minDistance: 10
   _maxDistance: 40
   _priority: 96
   _maxInstances: 1

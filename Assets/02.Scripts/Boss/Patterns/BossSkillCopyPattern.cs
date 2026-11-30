@@ -132,6 +132,23 @@ public class BossSkillCopyPattern : BossPatternBase
     [Header("한 단계를 기다리는 최대 시간 (초)")]
     [SerializeField] private float _maxStepWaitTime = 5f;
 
+    [Header("효과음 : 한손검 스킬 (플레이어 스킬과 같은 구성). 시작할 때 베기와 도약 소리를 함께 내고, 도약하면 베기 소리를 줄이며, 아래로 벨 때 베기 소리를 한 번 더 낸다. 내려찍으면 착지 소리를 내고 앞 소리들을 줄인다")]
+    [SerializeField] private SoundCue _oneHandSlashCue;
+
+    [SerializeField] private SoundCue _oneHandUpperCue;
+    [SerializeField] private SoundCue _oneHandFinalCue;
+
+    [Header("효과음 : 한손검 스킬에서 앞 소리를 줄여 끄는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _oneHandSoundFadeTime = 0.3f;
+
+    [Header("효과음 : 쌍검 스킬 (플레이어 스킬과 같은 구성). 분신 소환, 돌진 1~4, 복귀 돌진(두 소리를 겹쳐 낸다), 일괄 절단")]
+    [SerializeField] private SoundCue _dualSummonCue;
+
+    [SerializeField] private SoundCue _dualDashCue;
+    [SerializeField] private SoundCue _dualLastDashCue;
+    [SerializeField] private SoundCue _dualReturnCue;
+    [SerializeField] private SoundCue _dualFinishCue;
+
     /// <summary>
     /// 패턴 9 를 쓰기 시작할 때 알리는 액션 (모방한 플레이어 스킬 종류). 플레이어 스킬 잠금 · 잠금 표시 UI 가 구독한다
     /// </summary>
@@ -259,6 +276,15 @@ public class BossSkillCopyPattern : BossPatternBase
     private bool _isOneHandSkillActive;
     private bool _hasSlammed;
 
+    // 한손검 스킬의 베기 · 도약 소리. 도약 · 착지할 때 줄여 끄려고 들고 있는다
+    private SoundHandle _oneHandSlashSound;
+    private SoundHandle _oneHandUpperSound;
+
+    /// <summary>
+    /// 한손검 스킬 클립에서 회전 베기 뒤 아래로 베는 OnSkillSlash 번호 (플레이어 PlayerController 와 같은 값)
+    /// </summary>
+    private const int OneHandDownSlashIndex = 1;
+
     // 쌍검 스킬 경로 : _nodes[0] 은 시작 위치, 1~4 는 분신 자리. 복귀는 시작 위치로 돌아온다
     private readonly List<Vector3> _nodes = new List<Vector3>();
     private readonly List<Pose> _clonePoses = new List<Pose>();
@@ -374,6 +400,7 @@ public class BossSkillCopyPattern : BossPatternBase
         _vfxSpeed.Clear();
 
         _isOneHandSkillActive = false;
+        FadeOutOneHandSounds();
         CloseDashStrike();
         SetPlayerCollisionIgnored(false);
         EndDashCamera();
@@ -395,10 +422,10 @@ public class BossSkillCopyPattern : BossPatternBase
     }
 
     // 패링할 수 없는 스킬의 시작 : 칼에서 빨간 연기를 뿜는다 (칼날 섬광은 패링 포인트에만 쓴다).
-    // isDualBlade 면 몸에 붉은 기운도 맥동시키고 양손 칼 모두에서 뿜는다 (예고음은 한 번만). 한손검 스킬은 연기만 쓴다
+    // isDualBlade 면 몸에 붉은 기운도 맥동시키고 양손 칼 모두에서 뿜는다 (예고음 없이. 분신 소환음이 함께 난다). 한손검 스킬은 예고음과 연기를 쓴다
     private void PlaySkillStartWarning(bool isDualBlade)
     {
-        SmokeWeapon();
+        SmokeWeapon(withWarningSound: !isDualBlade);
 
         if (!isDualBlade) return;
 
@@ -439,6 +466,9 @@ public class BossSkillCopyPattern : BossPatternBase
         _isOneHandSkillActive = true;
         _hasSlammed = false;
         Animator.SetTrigger(UseSkillCopyOneHandHash);
+
+        _oneHandSlashSound = BossSound.Follow(_oneHandSlashCue, BossMove.transform);
+        _oneHandUpperSound = BossSound.Follow(_oneHandUpperCue, BossMove.transform);
 
         yield return WaitUntilState(SkillCopySpinStateHash);
         yield return WaitForSlam();
@@ -506,9 +536,14 @@ public class BossSkillCopyPattern : BossPatternBase
     // 플레이어 스킬 클립의 애니메이션 이벤트. 보스 애니메이터가 같은 클립을 재생하면 여기로 들어온다
     public void OnSkillSlash(int slashIndex)
     {
-        if (!_isOneHandSkillActive || _oneHandVfx == null) return;
+        if (!_isOneHandSkillActive) return;
 
-        _oneHandVfx.PlaySlash(slashIndex);
+        // 아래로 베는 순간 베기 소리를 한 번 더 낸다 (도약 소리 위에 얹힌다)
+        if (slashIndex == OneHandDownSlashIndex && !_hasSlammed)
+            _oneHandSlashSound = BossSound.Follow(_oneHandSlashCue, BossMove.transform);
+
+        if (_oneHandVfx != null)
+            _oneHandVfx.PlaySlash(slashIndex);
     }
 
     // 회전 베기 판정 : 보스 둘레 360도
@@ -533,11 +568,27 @@ public class BossSkillCopyPattern : BossPatternBase
 
         if (_oneHandVfx != null)
             _oneHandVfx.PlayImpact(impactPoint);
+
+        // 착지 소리를 내고, 베기 · 도약 소리는 줄여 끈다 (착지 소리 꼬리는 끝까지 남긴다)
+        BossSound.Play(_oneHandFinalCue, impactPoint);
+        FadeOutOneHandSounds();
     }
 
-    // 플레이어 카메라 연출용 이벤트라 보스는 쓰지 않는다 (받는 곳이 없으면 콘솔 오류가 나므로 받아만 둔다)
+    // 플레이어 스킬이 카메라를 넓히는 도약 순간. 보스는 카메라는 쓰지 않고, 시작 베기 소리만 줄여 도약 소리로 넘긴다
     public void OnSkillCameraWide()
     {
+        if (!_isOneHandSkillActive || _hasSlammed) return;
+
+        _oneHandSlashSound.Stop(_oneHandSoundFadeTime);
+    }
+
+    // 한손검 스킬의 베기 · 도약 소리를 줄여 끈다 (착지할 때, 내려찍기 전에 패턴이 끊겼을 때)
+    private void FadeOutOneHandSounds()
+    {
+        _oneHandSlashSound.Stop(_oneHandSoundFadeTime);
+        _oneHandUpperSound.Stop(_oneHandSoundFadeTime);
+        _oneHandSlashSound = SoundHandle.None;
+        _oneHandUpperSound = SoundHandle.None;
     }
 
     private Vector3 GetSlamImpactPoint()
@@ -585,6 +636,8 @@ public class BossSkillCopyPattern : BossPatternBase
         // 패링 포인트는 그때 빨강 칼날 섬광으로 따로 알린다
         if (_cloneVfx != null)
             _cloneVfx.SummonClones(_clonePoses);
+
+        BossSound.Follow(_dualSummonCue, BossMove.transform);
 
         PlaySkillStartWarning(true);
 
@@ -796,14 +849,15 @@ public class BossSkillCopyPattern : BossPatternBase
                && Array.IndexOf(_parryPointSegments, segment) >= 0;
     }
 
-    // 패링 포인트 돌진에 빨강 예고를 한 번 띄운다. 패링 창은 그 돌진이 실제로 시작될 때 연다 (StartDashSegment)
+    // 패링 포인트 돌진을 패링할 수 있는 공격으로 준비한다. 빨강 칼날 섬광과 패링 창은 그 돌진이 실제로 시작될 때
+    // (패링 · 가드 타이밍) 함께 띄운다 (StartDashSegment)
     private void WarnParryPoint(int segment)
     {
         if (_strikeSegment == segment) return;
 
         CloseDashStrike();
         _strikeSegment = segment;
-        BeginParryableStrike();
+        BeginParryableStrike(flashesWeapon: false);
         _isDashStrikeOpen = true;
     }
 
@@ -926,12 +980,16 @@ public class BossSkillCopyPattern : BossPatternBase
             bossTransform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        // 패링 포인트 돌진이면 패링 창을 바로 연다. 돌진이 짧아 (0.1 초 안팎) 타격 직전에 여는 대신 돌진 내내 열어 둔다
+        // 패링 포인트 돌진이면 패링 창을 바로 연다. 돌진이 짧아 (0.1 초 안팎) 타격 직전에 여는 대신 돌진 내내 열어 둔다.
+        // 패링 · 가드 타이밍을 알리도록 이때 칼끝 빨강 섬광을 띄운다 (예고음은 내지 않는다)
         if (IsParryPoint(segment))
         {
             WarnParryPoint(segment);
             TickParryableStrike(0f);
+            FlashWeapon(BossTelegraphType.Parryable, withWarningSound: false);
         }
+
+        PlayDashSound(segment);
 
         if (_dualBladeVfx == null) return;
 
@@ -1137,6 +1195,21 @@ public class BossSkillCopyPattern : BossPatternBase
             Finish();
     }
 
+    // 돌진 소리 : 분신 자리로 가는 돌진은 돌진 소리, 복귀 돌진은 마지막 돌진 소리와 복귀 소리를 겹쳐 낸다 (플레이어 쌍검 스킬과 같다)
+    private void PlayDashSound(int segment)
+    {
+        Transform bossTransform = BossMove.transform;
+
+        if (!IsReturnSegment(segment))
+        {
+            BossSound.Follow(_dualDashCue, bossTransform);
+            return;
+        }
+
+        BossSound.Follow(_dualLastDashCue, bossTransform);
+        BossSound.Follow(_dualReturnCue, bossTransform);
+    }
+
     // 마지막 공격 : 돌진에 베인 대상 모두를 한꺼번에 절단한다. 복귀 돌진이 플레이어에 닿는 순간,
     // 닿지 않았으면 복귀가 끝날 때 한 번만 한다. 그 뒤 자세를 거두는 동작은 _finishRecoverSpeed 로 재생한다
     private void Finish()
@@ -1147,9 +1220,12 @@ public class BossSkillCopyPattern : BossPatternBase
         CloseDashStrike();
         ApplyFinish();
 
-        // 절단한 대상이 있으면 가장 길게 멈추고 크게 흔들어 끝났다는 느낌을 준다
+        // 절단한 대상이 있으면 절단 소리를 내고, 가장 길게 멈추고 크게 흔들어 끝났다는 느낌을 준다
         if (_finishPoints.Count > 0)
+        {
+            BossSound.Play(_dualFinishCue, _finishPoints[0]);
             PlayImpactFeel(_finishPoints[0], _finishHitStopDuration, _finishShake, _finishShakeStrength, _finishZoomPunch);
+        }
     }
 
     // 닿는 순간의 손맛 : 보스(와 보스 이펙트)만 잠깐 멈추고, 카메라를 흔들고, 순간 줌인한다. 플레이어는 멈추지 않는다

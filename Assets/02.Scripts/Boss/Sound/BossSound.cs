@@ -21,7 +21,7 @@ public class BossSound : MonoBehaviour
 
     [SerializeField] private SoundCue _groggyRecoverCue;
 
-    [Header("이동 : 발소리(BossFootDust 가 걸음을 알려 준다), 회피, 은신으로 사라지기·나타나기")]
+    [Header("이동 : 발소리(BossFootDust 가 걸음을 알려 준다), 회피, 은신으로 사라지기(은신 패턴이 사라지기 전에 부른다)·나타나기")]
     [SerializeField] private SoundCue _footstepCue;
 
     [SerializeField] private SoundCue _dodgeCue;
@@ -40,6 +40,14 @@ public class BossSound : MonoBehaviour
     [Header("최종 사망")]
     [SerializeField] private SoundCue _deathCue;
 
+    [Header("2페이즈 보스 효과음 피치 : 올릴 반음 수 (0이면 그대로). 공격음이 아닌 소리(이 컴포넌트의 큐)는 큐의 '카테고리 피치 배율 무시'로 뺀다")]
+    [SerializeField, Range(0f, 4f)] private float _phase2PitchSemitones = 1f;
+
+    // 반음을 피치 배율로 바꿀 때 쓰는 값 (한 옥타브 = 12반음 = 피치 2배)
+    private const float SemitonesPerOctave = 12f;
+    private const float OctavePitchRatio = 2f;
+    private const float NormalPitch = 1f;
+
     private BossHealth _bossHealth;
     private BossMove _bossMove;
     private ParryStack _parryStack;
@@ -57,6 +65,7 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged += HandleDamaged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
+        _bossHealth.Phase2Started += HandlePhase2Started;
         _bossHealth.Defeated += HandleDied;
 
         if (_parryStack != null)
@@ -65,7 +74,6 @@ public class BossSound : MonoBehaviour
         if (_bossMove != null)
         {
             _bossMove.Dodged += HandleDodged;
-            _bossMove.StealthEntered += HandleStealthEntered;
             _bossMove.StealthExited += HandleStealthExited;
         }
 
@@ -77,7 +85,9 @@ public class BossSound : MonoBehaviour
     {
         _bossHealth.Damaged -= HandleDamaged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
+        _bossHealth.Phase2Started -= HandlePhase2Started;
         _bossHealth.Defeated -= HandleDied;
+        SetBossPitch(NormalPitch);
 
         if (_parryStack != null)
             _parryStack.GroggyChanged -= HandleGroggyChanged;
@@ -85,7 +95,6 @@ public class BossSound : MonoBehaviour
         if (_bossMove != null)
         {
             _bossMove.Dodged -= HandleDodged;
-            _bossMove.StealthEntered -= HandleStealthEntered;
             _bossMove.StealthExited -= HandleStealthExited;
         }
 
@@ -114,6 +123,19 @@ public class BossSound : MonoBehaviour
     public void PlayDualSwordSummon(Vector3 position)
     {
         Play(_dualSwordSummonCue, position);
+    }
+
+    // 2페이즈가 시작되면 보스 공격음 피치를 올린다 (재생 중인 소리에도 바로 적용된다)
+    private void HandlePhase2Started()
+    {
+        SetBossPitch(Mathf.Pow(OctavePitchRatio, _phase2PitchSemitones / SemitonesPerOctave));
+    }
+
+    private static void SetBossPitch(float multiplier)
+    {
+        if (SoundManager.Instance == null) return;
+
+        SoundManager.Instance.SetPitchMultiplier(SoundCategory.Boss, multiplier);
     }
 
     // 큐가 비어 있거나 SoundManager 가 없으면 조용히 건너뛴다
@@ -161,7 +183,9 @@ public class BossSound : MonoBehaviour
         Follow(_dodgeCue, transform);
     }
 
-    private void HandleStealthEntered(Vector3 position)
+    // 은신으로 사라지는 소리. 천천히 커지는 소리라 사라지는 순간에 내면 늦게 들려서,
+    // 은신 패턴이 사라지기 조금 전에 불러 가장 큰 부분이 사라지는 순간에 오게 한다
+    public void PlayStealthVanish(Vector3 position)
     {
         Play(_stealthVanishCue, position);
     }

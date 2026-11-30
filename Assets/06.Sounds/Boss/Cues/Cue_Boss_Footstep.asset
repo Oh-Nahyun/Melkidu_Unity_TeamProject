@@ -13,10 +13,15 @@ MonoBehaviour:
   m_Name: Cue_Boss_Footstep
   m_EditorClassIdentifier: Assembly-CSharp::SoundCue
   _clips:
-  - {fileID: 8300000, guid: d7e210a066c106d4689a367d9b5a2185, type: 3}
+  - {fileID: 8300000, guid: dee33cea3eb74f57aa87c7eafad93376, type: 3}
+  - {fileID: 8300000, guid: 57b9f7c3cd61492fb6af1dde520a15f5, type: 3}
+  - {fileID: 8300000, guid: 9bca4400ecfc4741869ac9783d0f77cf, type: 3}
+  - {fileID: 8300000, guid: 44c9aa92432f4cc08ba5b2d5b46b9e58, type: 3}
+  - {fileID: 8300000, guid: 1f1c9688f0194032b2bed0516aa3b7f2, type: 3}
   _category: 4
   _volume: 0.6
   _pitchRange: {x: 0.9, y: 1.1}
+  _ignoreCategoryPitch: 1
   _spatialBlend: 1
   _minDistance: 2
   _maxDistance: 25

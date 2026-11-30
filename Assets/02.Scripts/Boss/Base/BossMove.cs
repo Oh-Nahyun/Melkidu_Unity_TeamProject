@@ -181,6 +181,9 @@ public class BossMove : MonoBehaviour
     /// </summary>
     public bool IsDodging => _isDodging || _isDodgeLanding;
 
+    // 회피로 공중에 떠 있는 중인지 (착지 동작은 빼고)
+    public bool IsDodgeAirborne => _isDodging;
+
     /// <summary>
     /// 은신할 때 숨기는 보스 렌더러
     /// </summary>
@@ -492,13 +495,14 @@ public class BossMove : MonoBehaviour
         return Dodge(0);
     }
 
-    public bool Dodge(int obstacleMask)
+    // notifiesDodged 가 false 면 뛰어오를 때 Dodged 를 알리지 않는다 (공통 회피음 대신 자기 소리를 내는 패턴용)
+    public bool Dodge(int obstacleMask, bool notifiesDodged = true)
     {
         if (_isDodgeLanding) return UpdateDodgeLanding();
 
         if (!_isDodging)
         {
-            StartDodge(obstacleMask);
+            StartDodge(obstacleMask, notifiesDodged);
         }
 
         _dodgeElapsedTime += Time.deltaTime;
@@ -558,7 +562,7 @@ public class BossMove : MonoBehaviour
                || stateHash == DodgeEndStateHash;
     }
 
-    private void StartDodge(int obstacleMask)
+    private void StartDodge(int obstacleMask, bool notifiesDodged)
     {
         Vector3 awayDirection = -transform.forward;
 
@@ -588,7 +592,8 @@ public class BossMove : MonoBehaviour
         _animator.SetTrigger(UseDodgeHash);
         _animator.SetBool(IsDodgingHash, true);
 
-        Dodged?.Invoke();
+        if (notifiesDodged)
+            Dodged?.Invoke();
     }
 
     private Vector3 FindOpenDodgeDirection(Vector3 awayDirection, int obstacleMask)

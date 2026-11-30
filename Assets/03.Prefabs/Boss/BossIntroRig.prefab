@@ -171,8 +171,16 @@ MonoBehaviour:
   _handheldAmplitude: 0.025
   _handheldFrequency: 0.5
   _landingEffectPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
-  _leapCue: {fileID: 11400000, guid: 7b519a4ec42e7174fa5dfd8589cf97e5, type: 2}
-  _landingCue: {fileID: 11400000, guid: dba47d0f6bb5e4e4ab25dcf502f0a1ea, type: 2}
+  _leapCue: {fileID: 11400000, guid: b484ff26cab243b3a0710d5e34787f4d, type: 2}
+  _landingCue: {fileID: 11400000, guid: 796a6c94ad8f4b91aae3e3bff317d7ea, type: 2}
+  _torchCue: {fileID: 11400000, guid: a8eac530fd92430dbbaee567881bfc11, type: 2}
+  _windCue: {fileID: 11400000, guid: 8d9568833d684d0fac41cc7edb486395, type: 2}
+  _swordDrawCue: {fileID: 11400000, guid: 361be3ed7f934366acd3a8f6607e9f79, type: 2}
+  _capeFlapCue: {fileID: 11400000, guid: ec26749878aa47db8e932667d37d306d, type: 2}
+  _capeFlapDelay: 5.4
+  _descentCue: {fileID: 11400000, guid: b2ec7b8a3b38461ab44ed4e1bc0eceb3, type: 2}
+  _descentLeadTime: 1.27
+  _skipSoundFadeTime: 0.3
 --- !u!1 &4377958332019516597
 GameObject:
   m_ObjectHideFlags: 0
