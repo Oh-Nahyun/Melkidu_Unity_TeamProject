@@ -7,6 +7,7 @@ public class EliteRoarShockwave : MonoBehaviour
 {
     private static readonly int RadiusId = Shader.PropertyToID("_Radius");
     private static readonly int FadeId = Shader.PropertyToID("_Fade");
+    private static readonly int RimColorId = Shader.PropertyToID("_RimColor");
 
     // 고리가 처음 나타나는 반지름(사각형 반지름 대비). 0이면 한 점에서 시작해 잘 보이지 않는다.
     private const float StartRadius = 0.15f;
@@ -28,6 +29,8 @@ public class EliteRoarShockwave : MonoBehaviour
     private MaterialPropertyBlock _propertyBlock;
     private Vector3 _center;
     private float _elapsed;
+    private bool _useThemeRim;
+    private Color _themeRim;
 
     private void Awake()
     {
@@ -35,6 +38,18 @@ public class EliteRoarShockwave : MonoBehaviour
         _propertyBlock = new MaterialPropertyBlock();
         _center = transform.position;
         transform.localScale = Vector3.one * _diameter;
+        Apply(0f);
+    }
+
+    // 고리 색을 엘리트 테마 밝기만큼 어둡게 한다. 포효 파동만 부르고, 처치 연출은 부르지 않아 원래 색을 쓴다.
+    public void ApplyTheme()
+    {
+        Material material = _renderer.sharedMaterial;
+        if (material == null || !material.HasColor(RimColorId))
+            return;
+
+        _themeRim = EliteTheme.Darken(material.GetColor(RimColorId));
+        _useThemeRim = true;
         Apply(0f);
     }
 
@@ -64,6 +79,11 @@ public class EliteRoarShockwave : MonoBehaviour
         float eased = 1f - (1f - progress) * (1f - progress);
         _propertyBlock.SetFloat(RadiusId, Mathf.Lerp(StartRadius, EndRadius, eased));
         _propertyBlock.SetFloat(FadeId, 1f - progress);
+        if (_useThemeRim)
+        {
+            _propertyBlock.SetColor(RimColorId, _themeRim);
+        }
+
         _renderer.SetPropertyBlock(_propertyBlock);
     }
 }

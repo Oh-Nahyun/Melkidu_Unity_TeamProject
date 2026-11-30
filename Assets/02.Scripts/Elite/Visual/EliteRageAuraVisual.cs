@@ -7,6 +7,9 @@ public class EliteRageAuraVisual : MonoBehaviour
 {
     private static readonly int AppearId = Shader.PropertyToID("_Appear");
     private static readonly int FadeId = Shader.PropertyToID("_Fade");
+    private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
+    private static readonly int MidColorId = Shader.PropertyToID("_MidColor");
+    private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
 
     [Header("표시")]
     [Tooltip("몸 윤곽을 태우는 불꽃 껍질을 보여줄지")]
@@ -52,16 +55,43 @@ public class EliteRageAuraVisual : MonoBehaviour
     private float _dim = 1f;
     private bool _isStopping;
 
+    // 테마 밝기를 곱한 껍질 색. 껍질 머티리얼이 없으면 쓰지 않는다.
+    private Color _shellCoreColor;
+    private Color _shellMidColor;
+    private Color _shellEdgeColor;
+
     private void Awake()
     {
         _block = new MaterialPropertyBlock();
         _flickerSeed = Random.value * 100f;
         HideDisabledParts();
+        ApplyTheme();
 
         _baseRates = new float[_particles.Length];
         for (int i = 0; i < _particles.Length; i++)
         {
             _baseRates[i] = _particles[i].emission.rateOverTimeMultiplier;
+        }
+    }
+
+    // 껍질·불꽃 파티클·빛의 테마색을 EliteTheme 밝기만큼 어둡게 한다.
+    private void ApplyTheme()
+    {
+        if (_shellMaterial != null)
+        {
+            _shellCoreColor = EliteTheme.Darken(_shellMaterial.GetColor(CoreColorId));
+            _shellMidColor = EliteTheme.Darken(_shellMaterial.GetColor(MidColorId));
+            _shellEdgeColor = EliteTheme.Darken(_shellMaterial.GetColor(EdgeColorId));
+        }
+
+        foreach (ParticleSystem particle in GetComponentsInChildren<ParticleSystem>(true))
+        {
+            EliteTheme.DarkenParticle(particle);
+        }
+
+        if (_light != null)
+        {
+            _light.color = EliteTheme.Darken(_light.color);
         }
     }
 
@@ -257,6 +287,9 @@ public class EliteRageAuraVisual : MonoBehaviour
         target.GetPropertyBlock(_block);
         _block.SetFloat(AppearId, _appear);
         _block.SetFloat(FadeId, _fade * _dim);
+        _block.SetColor(CoreColorId, _shellCoreColor);
+        _block.SetColor(MidColorId, _shellMidColor);
+        _block.SetColor(EdgeColorId, _shellEdgeColor);
         target.SetPropertyBlock(_block);
     }
 

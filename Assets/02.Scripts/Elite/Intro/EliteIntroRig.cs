@@ -585,7 +585,8 @@ public class EliteIntroRig : MonoBehaviour, INotificationReceiver
 
             if (_roarShockwavePrefab != null)
             {
-                Instantiate(_roarShockwavePrefab, focus, Quaternion.identity);
+                EliteRoarShockwave wave = Instantiate(_roarShockwavePrefab, focus, Quaternion.identity);
+                wave.ApplyTheme();
             }
 
             strength *= _roarPulseDecay;

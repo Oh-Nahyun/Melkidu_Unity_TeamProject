@@ -76,7 +76,7 @@ public class EliteWeaponGlow : MonoBehaviour
 
         _light = lightObject.AddComponent<Light>();
         _light.type = LightType.Point;
-        _light.color = _normalColor;
+        _light.color = EliteTheme.Darken(_normalColor);
         _light.range = _range;
         _light.intensity = 0f;
         _light.shadows = LightShadows.None;
@@ -98,7 +98,7 @@ public class EliteWeaponGlow : MonoBehaviour
             return;
         }
 
-        Color color = useDangerColor ? _dangerColor : _normalColor;
+        Color color = useDangerColor ? _dangerColor : EliteTheme.Darken(_normalColor);
 
         _anchor = anchor;
         _flashElapsed = 0f;
