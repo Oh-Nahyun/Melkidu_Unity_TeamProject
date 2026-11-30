@@ -273,6 +273,10 @@ public class BossIntroCinematic : MonoBehaviour
     private bool _isTemporaryLockOn;
     private Renderer[] _playerRenderers;
     private bool[] _playerRendererStates;
+
+    // 숨긴 진짜 플레이어 모델의 애니메이션 이벤트를 꺼 둔다 (바라보는 방향을 붙잡는 동안 제자리 돌기 동작의 발소리가 나지 않게)
+    private Animator _playerAnimator;
+    private bool _playerAnimatorFiredEvents;
     private InputActionMap _playerActions;
     private BossIntroStandIn _standIn;
 
@@ -488,8 +492,11 @@ public class BossIntroCinematic : MonoBehaviour
         // 길 안내 빛무리가 떠 있으면 대역 옆에 데려다 둔다 (KeepGuideBesideStandIn)
         _guide = FindAnyObjectByType<LightSwarm>();
 
+        // 대역이 걸을 때 인게임과 같은 플레이어 걷기 발소리를 낸다 (진짜 플레이어의 PlayerSound 로, 같은 큐 · 간격 규칙)
         Animator playerModel = player.GetComponentInChildren<Animator>();
-        _standIn = BossIntroStandIn.Create(playerModel, _standInWalkClip, _standInIdleClip, start, _playerFacing);
+        PlayerSound playerSound = player.GetComponent<PlayerSound>();
+        Action<float> onFootstep = (playerSound != null) ? clipWeight => playerSound.PlayFootstep(false, clipWeight) : null;
+        _standIn = BossIntroStandIn.Create(playerModel, _standInWalkClip, _standInIdleClip, start, _playerFacing, onFootstep);
 
         // 아직 화면이 검은 동안 대역 옆으로 바로 옮기고 원래 자리의 빛 알갱이를 지운다 (원래 자리에서 사라지는 모습이 보이지 않게)
         if (_guide != null && _guide.IsVisible)
@@ -502,6 +509,15 @@ public class BossIntroCinematic : MonoBehaviour
         {
             _playerRendererStates[i] = _playerRenderers[i].enabled;
             _playerRenderers[i].enabled = false;
+        }
+
+        // 숨긴 플레이어는 발소리를 내지 않는다 (발소리는 걷는 대역만 낸다)
+        _playerAnimator = playerModel;
+
+        if (_playerAnimator != null)
+        {
+            _playerAnimatorFiredEvents = _playerAnimator.fireEvents;
+            _playerAnimator.fireEvents = false;
         }
 
         TeleportPlayer(_standInEnd, _playerFacing);
@@ -569,9 +585,12 @@ public class BossIntroCinematic : MonoBehaviour
             yield return null;
         }
 
-        // 남은 걸음은 마저 걷고 선다 (화면 밖)
+        // 남은 걸음은 마저 걷고 선다 (화면 밖). 발소리는 걸어가는 1컷에서만 낸다
         if (_standIn != null)
+        {
             _standIn.WalkTo(_standInEnd, float.MaxValue, Time.deltaTime);
+            _standIn.StopFootsteps();
+        }
     }
 
     // 시작 페이드와 레터박스가 들어오는 모습
@@ -998,6 +1017,12 @@ public class BossIntroCinematic : MonoBehaviour
 
     private void ShowPlayer()
     {
+        if (_playerAnimator != null)
+        {
+            _playerAnimator.fireEvents = _playerAnimatorFiredEvents;
+            _playerAnimator = null;
+        }
+
         if (_playerRenderers == null) return;
 
         for (int i = 0; i < _playerRenderers.Length; i++)

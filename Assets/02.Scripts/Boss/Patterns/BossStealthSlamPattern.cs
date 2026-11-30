@@ -76,13 +76,13 @@ public class BossStealthSlamPattern : BossPatternBase
     private BossHealth _bossHealth;
 
     // 사라지는 효과음을 내는 보스 공통 효과음 (없으면 소리 없이 사라진다)
-    private BossSound _bossSound;
+    private BossSound _stealthSound;
 
     protected override void Awake()
     {
         base.Awake();
         _bossHealth = GetComponentInParent<BossHealth>();
-        _bossSound = GetComponentInParent<BossSound>();
+        _stealthSound = GetComponentInParent<BossSound>();
 
         if (_rushEffectPrefab != null && BossMove != null)
         {
@@ -109,8 +109,8 @@ public class BossStealthSlamPattern : BossPatternBase
         float soundDelay = Mathf.Max(0f, _vanishDelay - _vanishSoundLeadTime);
         yield return new WaitForSeconds(soundDelay);
 
-        if (_bossSound != null)
-            _bossSound.PlayStealthVanish(BossMove.transform.position);
+        if (_stealthSound != null)
+            _stealthSound.PlayStealthVanish(BossMove.transform.position);
 
         yield return new WaitForSeconds(_vanishDelay - soundDelay);
         BossMove.EnterStealth(_appearDistance, _appearArcAngle);

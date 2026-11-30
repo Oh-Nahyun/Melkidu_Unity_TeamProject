@@ -454,6 +454,13 @@ public class BossDeathCinematic : MonoBehaviour
     private Transform _player;
     private PlayerMovement _playerMovement;
     private Animator _playerModel;
+
+    // 대역이 쌍검으로 바꾸고 달릴 때 인게임과 같은 소리를 내는 진짜 플레이어의 효과음 (없으면 소리 없음)
+    private PlayerSound _playerSound;
+
+    // 숨긴 진짜 플레이어 모델의 애니메이션 이벤트를 꺼 두었다가 되돌린다 (숨긴 채 소리를 내지 않게)
+    private bool _playerModelFiredEvents;
+    private bool _isPlayerModelMuted;
     private InputActionMap _playerActions;
     private Renderer[] _playerRenderers;
     private bool[] _playerRendererStates;
@@ -751,6 +758,10 @@ public class BossDeathCinematic : MonoBehaviour
 
         _standInClips.Play(SwitchClip, 0f, false);
         PlaySwitchCharge();
+
+        // 인게임 쌍검 전환을 시작할 때와 같은 기운 소리 (검을 뽑는 소리는 전환 클립의 이벤트로 낸다)
+        if (_playerSound != null)
+            _playerSound.PlayWeaponSwitchEnergy();
 
         float switchLength = _standInClips.HasClip(SwitchClip) ? _standInClips.GetLength(SwitchClip) : 0f;
         float switchEndTime = Mathf.Max(0f, switchLength - _runBlendDuration);
@@ -1523,6 +1534,9 @@ public class BossDeathCinematic : MonoBehaviour
         _standInAnimator.applyRootMotion = _executionPlayerRootMotion;
         _standInClips.Play(ExecutionClip, _executionBlendDuration, false);
 
+        // 달리기에서 처형으로 섞이는 동안 달리기 클립의 발소리가 처형 소리 사이에 끼지 않게 이벤트를 끈다
+        _standInAnimator.fireEvents = false;
+
         if (_bossAnimator == null || _bossTargetClip == null) return;
 
         // 처형당하기 클립의 첫 자세는 몸이 루트보다 오른쪽을 보므로, 루트를 돌려도 등을 보이고 선 몸 방향은 그대로다
@@ -1734,6 +1748,7 @@ public class BossDeathCinematic : MonoBehaviour
 
         _player = player.transform;
         _playerMovement = player.GetComponent<PlayerMovement>();
+        _playerSound = player.GetComponent<PlayerSound>();
         _playerModel = player.GetComponentInChildren<Animator>();
 
         if (_playerModel == null) return false;
@@ -1756,6 +1771,14 @@ public class BossDeathCinematic : MonoBehaviour
         {
             _playerRendererStates[i] = _playerRenderers[i].enabled;
             _playerRenderers[i].enabled = false;
+        }
+
+        // 숨긴 플레이어는 발소리 · 무기 소리를 내지 않는다 (소리는 대역이 낸다)
+        if (_playerModel != null && !_isPlayerModelMuted)
+        {
+            _playerModelFiredEvents = _playerModel.fireEvents;
+            _playerModel.fireEvents = false;
+            _isPlayerModelMuted = true;
         }
     }
 
@@ -1810,8 +1833,16 @@ public class BossDeathCinematic : MonoBehaviour
         _standInAnimator.runtimeAnimatorController = null;
         _standInAnimator.applyRootMotion = false;
 
-        // 플레이어 클립의 발소리·무기 이벤트를 받을 스크립트를 떼어 냈으므로 이벤트를 끈다
-        _standInAnimator.fireEvents = false;
+        // 플레이어 클립의 발소리 · 검 뽑기 이벤트는 대역용 받는 스크립트로 받아, 진짜 플레이어의 PlayerSound 로 인게임과 같은 소리를 낸다.
+        // 달리기 클립의 발소리는 달리기 발소리로 낸다. 플레이어 효과음이 없으면 이벤트를 끈다
+        if (_playerSound != null)
+        {
+            BossCinematicStandInEvents events = copy.AddComponent<BossCinematicStandInEvents>();
+            events.Stepped += clipWeight => _playerSound.PlayFootstep(true, clipWeight);
+            events.WeaponDrawn += _playerSound.PlayWeaponDraw;
+        }
+
+        _standInAnimator.fireEvents = _playerSound != null;
 
         _standInClips = new BossCinematicClipPlayer(
             _standInAnimator,
@@ -2067,6 +2098,11 @@ public class BossDeathCinematic : MonoBehaviour
 
     private void UnlockPlayer()
     {
+        if (_isPlayerModelMuted && _playerModel != null)
+            _playerModel.fireEvents = _playerModelFiredEvents;
+
+        _isPlayerModelMuted = false;
+
         if (_playerRenderers != null)
         {
             for (int i = 0; i < _playerRenderers.Length; i++)
