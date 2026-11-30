@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7f8be1fb85104589363bea050f415, type: 3}
+  m_Name: Cue_Environment_GuideLaugh
+  m_EditorClassIdentifier: Assembly-CSharp::SoundCue
+  _clips:
+  - {fileID: 8300000, guid: d336debb0a568284983a946083fa4bc5, type: 3}
+  - {fileID: 8300000, guid: 0d854fc1b6f8087488385ebf9ffd4882, type: 3}
+  - {fileID: 8300000, guid: 65492cdc1f8eaeb428a11fe1855301f0, type: 3}
+  - {fileID: 8300000, guid: e62f5a3dac93bbf49af28621e6a3ef5c, type: 3}
+  _category: 5
+  _volume: 0.7
+  _pitchRange: {x: 0.97, y: 1.03}
+  _ignoreCategoryPitch: 0
+  _spatialBlend: 1
+  _minDistance: 6
+  _maxDistance: 45
+  _priority: 100
+  _maxInstances: 2
+  _cooldown: 2
+  _loop: 0
