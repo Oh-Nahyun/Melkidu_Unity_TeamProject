@@ -118,6 +118,9 @@ public class EliteMotor : MonoBehaviour
         {
             _agent.ResetPath();
         }
+
+        // 경로를 지워도 에이전트는 가속도만큼 천천히 감속하며 미끄러진다. 달리다 바로 공격할 때 밀리지 않게 즉시 멈춘다.
+        _agent.velocity = Vector3.zero;
     }
 
     // center 를 중심으로 원을 그리며 옆걸음질한다. direction 은 1(오른쪽) / -1(왼쪽)이고, 반지름은 preferredDistance 로 천천히 맞춘다.
