@@ -779177,10 +779177,14 @@ MonoBehaviour:
   _resumeFadeTime: 4
   _resumeDelayAfterClear: 2
   _fadeOutTime: 1.5
+  _combatMusic: {fileID: 11400000, guid: a0bed177e3097fb438faf1fd881a18e2, type: 2}
+  _combatFadeInTime: 1.5
   _bossMusic: {fileID: 11400000, guid: 5c6b02c4c480b2442b2466eacce685e4, type: 2}
   _bossFadeInTime: 1.5
   _bossFadeOutTime: 3
   _bossPauseFadeTime: 1
+  _bossClearMusic: {fileID: 11400000, guid: bf8c37e700b02b141b66b0aecd9b70d0, type: 2}
+  _bossClearFadeInTime: 1
   _eliteStartVolume: 0.05
   _eliteEndVolume: 0.15
   _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}

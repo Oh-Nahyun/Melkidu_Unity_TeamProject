@@ -22,6 +22,18 @@ public class TitleFlow : MonoBehaviour
     [SerializeField]
     private UI_ContinuePrompt _continuePrompt;
 
+    // 타이틀에서 반복되는 배경 음악
+    [SerializeField]
+    private SoundCue _titleMusic;
+
+    // 타이틀 음악이 커지는 시간 (초)
+    [SerializeField]
+    private float _musicFadeInTime = 2f;
+
+    // 게임을 시작할 때 타이틀 음악이 줄어드는 시간 (초). 화면이 불타는 시간에 맞춘다
+    [SerializeField]
+    private float _musicFadeOutTime = 2.5f;
+
     private void OnEnable()
     {
         if (_menu != null)
@@ -59,6 +71,7 @@ public class TitleFlow : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        UiSound.PlayMusic(_titleMusic, _musicFadeInTime);
     }
 
     private void HandleItemChosen(TitleMenuAction action)
@@ -115,6 +128,7 @@ public class TitleFlow : MonoBehaviour
         }
 
         SetMenuInput(false);
+        UiSound.StopMusic(_musicFadeOutTime);
         if (_screenBurn != null)
             _screenBurn.Play(LoadGameScene);
         else

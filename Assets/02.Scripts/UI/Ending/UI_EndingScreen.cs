@@ -84,6 +84,10 @@ public class UI_EndingScreen : MonoBehaviour
     [SerializeField]
     private float _burnHoldDuration = 0.6f;
 
+    // 불길이 번지기 시작할 때 내는 소리
+    [SerializeField]
+    private SoundCue _burnSound;
+
     private Material _burnMaterial;
     private Canvas _canvas;
     private CanvasGroup _group;
@@ -158,6 +162,7 @@ public class UI_EndingScreen : MonoBehaviour
         yield return WaitForAnyKey();
 
         SetHintAlpha(0f);
+        UiSound.Play(_burnSound);
         yield return Animate(_burnDuration, SetBurn);
         yield return WaitRealtime(_burnHoldDuration);
 

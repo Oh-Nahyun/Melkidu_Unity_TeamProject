@@ -50,6 +50,14 @@ public class UI_DeathScreen : MonoBehaviour
     [SerializeField]
     private float _hintMinAlpha = 0.35f;
 
+    // 사망 화면이 나타날 때 내는 소리
+    [SerializeField]
+    private SoundCue _appearSound;
+
+    // 다시 시작해 불길이 번지기 시작할 때 내는 소리
+    [SerializeField]
+    private SoundCue _burnSound;
+
     private readonly List<Material> _instances = new List<Material>();
     private Canvas _canvas;
     private CanvasGroup _group;
@@ -111,12 +119,14 @@ public class UI_DeathScreen : MonoBehaviour
         SetBurn(0f);
         SetHintAlpha(0f);
         _canvas.enabled = true;
+        UiSound.Play(_appearSound);
 
         yield return Fade(0f, 1f, _showDuration);
         yield return WaitRealtime(_inputDelay);
         yield return WaitForRestartKey();
 
         SetHintAlpha(0f);
+        UiSound.Play(_burnSound);
         yield return AnimateBurn();
         onCovered?.Invoke();
         _entrance.Begin(false);

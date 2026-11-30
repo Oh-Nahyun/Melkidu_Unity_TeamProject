@@ -16,7 +16,9 @@ public class NightAmbience : MonoBehaviour
     {
         None,
         Forest,
+        Combat,
         Boss,
+        BossClear,
     }
 
     [Header("숲소리")]
@@ -38,6 +40,13 @@ public class NightAmbience : MonoBehaviour
     [Tooltip("씬을 나갈 때 음악이 줄어드는 시간 (초)")]
     [SerializeField, Min(0f)] private float _fadeOutTime = 1.5f;
 
+    [Header("전투 음악")]
+    [Tooltip("웨이브 전투 중에 반복되는 음악 (Loop가 켜진 큐). 엘리트 · 보스 음악이 나오는 동안은 틀지 않는다")]
+    [SerializeField] private SoundCue _combatMusic;
+
+    [Tooltip("전투 음악이 커지는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _combatFadeInTime = 1.5f;
+
     [Header("보스 음악")]
     [Tooltip("보스전에 반복되는 음악 (Loop가 켜진 큐). 비워 두면 보스전에는 음악 없이 둔다")]
     [SerializeField] private SoundCue _bossMusic;
@@ -50,6 +59,13 @@ public class NightAmbience : MonoBehaviour
 
     [Tooltip("1페이즈가 끝나 보스 음악을 잠깐 멈출 때 줄어드는 시간 (초)")]
     [SerializeField, Min(0f)] private float _bossPauseFadeTime = 1f;
+
+    [Header("보스 처치 음악")]
+    [Tooltip("보스가 쓰러지는 순간부터 처치 연출 · 엔딩 화면까지 이어지는 음악")]
+    [SerializeField] private SoundCue _bossClearMusic;
+
+    [Tooltip("보스 처치 음악이 커지는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _bossClearFadeInTime = 1f;
 
     [Header("엘리트 음악")]
     [Tooltip("엘리트 음악 볼륨이 이보다 커지면 숲소리를 끈다")]
@@ -80,6 +96,7 @@ public class NightAmbience : MonoBehaviour
     private BossHealth _bossHealth;
     private BossController _bossController;
     private bool _isBossMusicPaused;
+    private bool _isBossCleared;
     private float _bossAppearTime;
     private Track _currentTrack;
     private bool _isInBattle;
@@ -158,12 +175,19 @@ public class NightAmbience : MonoBehaviour
         UpdateOwl();
     }
 
-    // 지금 나와야 할 곡: 보스전(등장 연출 뒤) > 고요한 밤하늘의 숲소리 > 없음
+    // 지금 나와야 할 곡: 보스 처치 > 보스전(등장 연출 뒤) > 웨이브 전투 > 고요한 밤하늘의 숲소리 > 없음
     private Track GetWantedTrack()
     {
+        if (_isBossCleared && _bossClearMusic != null)
+            return Track.BossClear;
+
         bool isBossReady = _boss != null && Time.unscaledTime >= _bossAppearTime + BossMusicDelay;
         if (isBossReady && _bossMusic != null && !_isBossMusicPaused && !CinematicManager.IsAnyPlaying)
             return Track.Boss;
+
+        // 보스가 나온 뒤에는 등장 연출이나 1페이즈 쓰러짐 동안에도 전투 음악으로 돌아가지 않는다
+        if (_isInBattle && !_isEliteMusicPlaying && _boss == null && _combatMusic != null)
+            return Track.Combat;
 
         if (!_isInBattle && !_isEliteMusicPlaying && _forestLoop != null)
             return Track.Forest;
@@ -208,6 +232,16 @@ public class NightAmbience : MonoBehaviour
                 SoundManager.Instance.PlayBGM(_bossMusic, _bossFadeInTime);
                 _currentTrack = Track.Boss;
                 break;
+
+            case Track.Combat:
+                SoundManager.Instance.PlayBGM(_combatMusic, _combatFadeInTime);
+                _currentTrack = Track.Combat;
+                break;
+
+            case Track.BossClear:
+                SoundManager.Instance.PlayBGM(_bossClearMusic, _bossClearFadeInTime);
+                _currentTrack = Track.BossClear;
+                break;
         }
     }
 
@@ -217,7 +251,7 @@ public class NightAmbience : MonoBehaviour
             return;
 
         float fadeTime = _stopFadeTime;
-        if (_currentTrack == Track.Boss)
+        if (_currentTrack == Track.Boss || _currentTrack == Track.BossClear)
             fadeTime = _isBossMusicPaused ? _bossPauseFadeTime : _bossFadeOutTime;
 
         SoundManager.Instance.StopBGM(fadeTime);
@@ -245,7 +279,10 @@ public class NightAmbience : MonoBehaviour
 
         _bossHealth = boss.GetComponentInChildren<BossHealth>();
         if (_bossHealth != null)
+        {
             _bossHealth.Phase1Defeated += HandleBossPhase1Defeated;
+            _bossHealth.Defeated += HandleBossDying;
+        }
 
         _bossController = boss.GetComponentInChildren<BossController>();
         if (_bossController != null)
@@ -261,6 +298,13 @@ public class NightAmbience : MonoBehaviour
     private void HandleZoneReset()
     {
         ReleaseBoss();
+        _isBossCleared = false;
+    }
+
+    // 보스가 쓰러지는 순간 처치 음악으로 바꾼다. 처치 알림(OnBossDefeated)은 처치 연출이 끝난 뒤에 온다
+    private void HandleBossDying()
+    {
+        _isBossCleared = true;
     }
 
     // 1페이즈가 끝나 쓰러진 동안은 음악을 멈춘다
@@ -278,7 +322,10 @@ public class NightAmbience : MonoBehaviour
     private void ReleaseBoss()
     {
         if (_bossHealth != null)
+        {
             _bossHealth.Phase1Defeated -= HandleBossPhase1Defeated;
+            _bossHealth.Defeated -= HandleBossDying;
+        }
 
         if (_bossController != null)
             _bossController.Phase2CombatStarted -= HandleBossPhase2CombatStarted;

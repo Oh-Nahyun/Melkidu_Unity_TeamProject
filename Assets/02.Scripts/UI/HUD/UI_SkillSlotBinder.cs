@@ -25,13 +25,9 @@ public class UI_SkillSlotBinder : MonoBehaviour
     [SerializeField]
     private PlayerInputReader _inputReader;
 
-    // 임시: PlayerSkill이 봉인 시간을 내보내지 않아 같은 값(10초)을 따로 둔다. PlayerSkill에서 읽을 수 있게 되면 그 값으로 바꾼다
-    [Tooltip("임시 값. PlayerSkill의 봉인 시간(_lockDuration)과 맞춘다")]
-    [SerializeField]
-    private float _tempLockDuration = 10f;
-
     private readonly bool[] _isLocked = new bool[SkillSlotCount];
-    private readonly float[] _lockEndTimes = new float[SkillSlotCount];
+    // 테스트 메뉴로 직접 건 봉인이 풀릴 시각. PlayerSkill이 건 봉인은 PlayerSkill의 남은 시간을 쓴다
+    private readonly float[] _testLockEndTimes = new float[SkillSlotCount];
 
     private bool _isDual;
     private bool _isBound;
@@ -105,8 +101,8 @@ public class UI_SkillSlotBinder : MonoBehaviour
     public void SetSealed(bool isSealed)
     {
         _isLocked[(int)CurrentSkill] = isSealed;
-        if (isSealed)
-            _lockEndTimes[(int)CurrentSkill] = Time.time + _tempLockDuration;
+        if (isSealed && _playerSkill != null)
+            _testLockEndTimes[(int)CurrentSkill] = Time.time + _playerSkill.LockDuration;
 
         RefreshSeal();
     }
@@ -125,11 +121,7 @@ public class UI_SkillSlotBinder : MonoBehaviour
             _inputReader.SkillDownEvent += HandleSkillDown;
 
         for (int i = 0; i < SkillSlotCount; i++)
-        {
             _isLocked[i] = _playerSkill.IsSkillLocked((PlayerSkillSlot)i);
-            if (_isLocked[i])
-                _lockEndTimes[i] = Time.time + _tempLockDuration;
-        }
 
         RefreshSeal();
     }
@@ -147,27 +139,26 @@ public class UI_SkillSlotBinder : MonoBehaviour
             _inputReader.SkillDownEvent -= HandleSkillDown;
     }
 
-    // 봉인될 때마다(다시 걸리면 처음부터) 풀릴 시각을 잡는다. PlayerSkill처럼 게임 시간을 따른다
     private void HandleSkillLockChanged(PlayerSkillSlot skill, bool isLocked)
     {
         _isLocked[(int)skill] = isLocked;
-        if (isLocked)
-            _lockEndTimes[(int)skill] = Time.time + _tempLockDuration;
-
         RefreshSeal();
     }
 
     private void ShowSealTime()
     {
         int index = (int)CurrentSkill;
-        if (!_isLocked[index] || _tempLockDuration <= 0f)
+        float duration = _playerSkill.LockDuration;
+        if (!_isLocked[index] || duration <= 0f)
         {
             _slot.ClearSealTime();
             return;
         }
 
-        float remaining = Mathf.Max(0f, _lockEndTimes[index] - Time.time);
-        _slot.SetSealTime(remaining / _tempLockDuration, remaining);
+        float remaining = _playerSkill.IsSkillLocked(CurrentSkill)
+            ? _playerSkill.LockRemainingTime
+            : Mathf.Max(0f, _testLockEndTimes[index] - Time.time);
+        _slot.SetSealTime(Mathf.Clamp01(remaining / duration), remaining);
     }
 
     // 봉인된 스킬을 쓰려고 하면 칸을 흔들고 거부음을 낸다
