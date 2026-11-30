@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_DualSkill_HitSlash
+  m_Shader: {fileID: 4800000, guid: 8ec56354c2eab7b41a45525ebfd1b71a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AcrossBlend: 0.4
+    - _AcrossEnd: 0.7
+    - _AcrossHighlight: 0.18
+    - _CoreWidth: 0.35
+    - _EndBlend: 0.35
+    - _EndIntensity: 1.4
+    - _EndOpacity: 0.75
+    - _GlowStrength: 0.35
+    - _GlowWidth: 0.12
+    - _HighlightBlend: 0.12
+    - _Intensity: 3
+    - _LayerSpread: 1.4
+    - _LayerStrength: 0.85
+    - _LengthFalloff: 1.8
+    - _OuterWidthScale: 1.5
+    - _SmokeAmount: 0.5
+    - _SmokeScale: 9
+    - _TaperPower: 1.2
+    - _ZoneBlend: 0.05
+    m_Colors:
+    - _BodyColor: {r: 0.6313726, g: 0.015686275, b: 0.07450981, a: 1}
+    - _CoreColor: {r: 1.55, g: 0.14, b: 0.12, a: 1}
+    - _EndColor: {r: 0.3019608, g: 0.03529412, b: 0.09019608, a: 1}
+    - _GlowColor: {r: 0.5, g: 0.025, b: 0.05, a: 1}
+    - _HighlightColor: {r: 1, g: 0.92, b: 0.9, a: 1}
+    - _OuterColor: {r: 0.2, g: 0.006, b: 0.012, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

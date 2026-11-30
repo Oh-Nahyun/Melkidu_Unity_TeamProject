@@ -2,13 +2,6 @@ using UnityEditor;
 using UnityEngine;
 
 // StageZone을 씬 뷰에서 편집하는 도구.
-// - GameObject > Stage > 구역 만들기: 씬 뷰 가운데에 사각형 구역과 스폰 지점을 만든다
-// - GameObject > Stage > 이동 길 만들기: 양 끝이 뚫린 긴 길 구역을 만든다 (구역 출입구에 끝을 맞춘다)
-// - Inspector "경계 새로 그리기": 씬 뷰에서 클릭한 곳마다 꼭짓점을 찍어 경계를 처음부터 그린다
-//   (Enter 끝내기 / Backspace 마지막 점 취소 / Esc 그리기 전으로 되돌리기)
-// - 꼭짓점(흰 공)을 끌면 마우스 아래 지형 위로 옮겨진다. Ctrl+클릭하면 지운다
-// - 변 가운데 작은 점을 누르면 그 자리에 꼭짓점이 추가된다
-// - Inspector에서 변마다 벽 / 출입구 / 뚫림을 고르고, 꼭짓점을 지운다
 [CustomEditor(typeof(StageZone))]
 public class StageZoneEditor : Editor
 {
@@ -32,7 +25,7 @@ public class StageZoneEditor : Editor
     private const float DeletePickPixels = 12f;
     private const float PreviewDotRatio = 0.06f;
 
-    // 지면 찾기에서 빼는 레이어 (투명 벽·감지 영역·캐릭터)
+    // 지면 찾기에서 빼는 레이어
     private const int GroundMask = ~((1 << Layers.Barrier) | (1 << Layers.Trigger) | (1 << Layers.Player) | (1 << Layers.Enemy));
 
     private static readonly Color TutorialColor = new Color(0.3f, 0.9f, 0.4f);
@@ -74,7 +67,7 @@ public class StageZoneEditor : Editor
         CreateZoneObject(command, "StageZone", StageZoneId.Stage1, corners, modes, true);
     }
 
-    // 긴 쪽 두 변은 벽, 짧은 양 끝은 뚫림. 스폰 지점은 만들지 않는다
+    // 긴 쪽 두 변은 벽, 짧은 양 끝은 뚫림
     [MenuItem("GameObject/Stage/이동 길 만들기", false, MenuPriority + 1)]
     private static void CreatePath(MenuCommand command)
     {
@@ -506,13 +499,13 @@ public class StageZoneEditor : Editor
         spawn.position = SnapDown(spawn.position);
     }
 
-    // 끌고 있는 마우스 아래 지면 위치. 지면에 안 닿으면 끌린 위치를 아래로 붙인다
+    // 끌고 있는 마우스 아래 지면 위치
     private static Vector3 ProjectMouseToGround(Vector3 fallback)
     {
         return TryGetMouseGround(Event.current.mousePosition, out Vector3 ground) ? ground : SnapDown(fallback);
     }
 
-    // 마우스 아래 지면 위치. 지형을 먼저 보고, 지형이 없으면 다른 충돌체에 쏜다
+    // 마우스 아래 지면 위치
     private static bool TryGetMouseGround(Vector2 mousePosition, out Vector3 ground)
     {
         Ray ray = HandleUtility.GUIPointToWorldRay(mousePosition);
@@ -536,7 +529,7 @@ public class StageZoneEditor : Editor
         return false;
     }
 
-    // 위치를 바로 아래 지면 높이로 옮긴다. 지형이 있으면 지형 높이를, 없으면 아래쪽 충돌체를 쓴다
+    // 위치를 바로 아래 지면 높이로 옮긴다
     private static Vector3 SnapDown(Vector3 position)
     {
         foreach (Terrain terrain in Terrain.activeTerrains)

@@ -1,16 +1,7 @@
 using System;
 using UnityEngine;
 
-// 훈련장 더미. 잡몹의 모습과 공격 동작(NormalMonsterAnimation)만 빌려 쓰고, 움직이지 않으며 죽지 않는다.
-// 튜토리얼(TrainingTutorial)이 단계마다 행동을 바꾼다.
-// - Passive : 맞기만 한다 (이동 ~ 스킬 단계)
-// - NormalAttack : 플레이어가 가까이 있으면 일정 간격으로 일반 공격(흰 예고)을 한다 (가드 · 패링 단계)
-// - RedAttack : 빨간 공격(붉은 예고, DamageInfo.IsParryable)을 한다 (빨간 공격 단계)
-// 공격 판정은 잡몹과 같다: Punch2 애니메이션 이벤트가 판정 구간을 열고(패링 가능), 구간이 끝날 때까지 패링되지 않으면 피해를 준다.
-// 피해는 약하게 주고, 플레이어 체력이 낮으면 피해를 0으로 해 죽지 않게 한다.
-// 잡몹과 같은 연출: 맞으면 피격음 · 피(NormalMonsterBloodEffect) · 몸 섬광(NormalMonsterBodyFlash),
-// 공격하면 예고음 · 휘두르는 소리 · 할퀴기 궤적(NormalMonsterClawTrail). 값과 컴포넌트는 "훈련장 더미 최신화" 메뉴가 잡몹 프리팹에서 가져온다.
-// TODO: 빨간 공격 연출은 지금 일반 예고 이펙트를 붉게 물들여 쓴다. 잡몹 쪽 빨간 공격이 정해지면 그에 맞춰 수정한다 (추후 수정 예정).
+// 훈련장 더미
 [RequireComponent(typeof(NormalMonsterAnimation))]
 public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 {
@@ -26,7 +17,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         RedAttack
     }
 
-    // 피격 모션을 이만큼 보여 준 뒤 대기 자세로 돌린다 (초). 잡몹 경직 시간과 비슷하게
+    // 피격 모션을 이만큼 보여 준 뒤 대기 자세로 돌린다 (초)
     private const float HitRecoveryTime = 0.35f;
 
     // 애니메이션 이벤트가 오지 않아(피격으로 끊김 등) 공격이 끝나지 않을 때 강제로 끝내는 시간 (초)
@@ -88,7 +79,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
     private NormalMonsterAnimation _animation;
     private PlayerHealth _playerHealth;
 
-    // 잡몹과 같은 연출 컴포넌트. 없으면 그 연출 없이 동작한다
+    // 잡몹과 같은 연출 컴포넌트
     private NormalMonsterBloodEffect _bloodEffect;
     private NormalMonsterBodyFlash _bodyFlash;
     private NormalMonsterClawTrail _clawTrail;
@@ -183,8 +174,6 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
             StartAttack();
     }
 
-    // ---------------- 공격 ----------------
-
     private void StartAttack()
     {
         if (_playerHealth != null && _playerHealth.IsDead)
@@ -200,7 +189,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _telegraphSoundHandle = PlaySound(_telegraphSoundCue, transform.position);
     }
 
-    // Punch2 이벤트: 휘두르는 소리 (TrainingDummyAnimationRelay)
+    // Punch2 이벤트: 휘두르는 소리
     public void PlaySwingSound()
     {
         if (!_isAttacking)
@@ -209,7 +198,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _swingSoundHandle = PlaySound(_swingSoundCue, transform.position);
     }
 
-    // Punch2 이벤트: 할퀴기 궤적 켜기 · 끄기 (TrainingDummyAnimationRelay)
+    // Punch2 이벤트: 할퀴기 궤적 켜기 · 끄기
     public void BeginClawTrail()
     {
         if (_isAttacking && _clawTrail != null)
@@ -222,7 +211,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
             _clawTrail.End();
     }
 
-    // Punch2 이벤트: 판정 구간 시작. 이때부터 패링할 수 있다 (TrainingDummyAnimationRelay)
+    // Punch2 이벤트: 판정 구간 시작
     public void BeginHitWindow()
     {
         if (!_isAttacking)
@@ -231,7 +220,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _isParryWindowOpen = true;
     }
 
-    // Punch2 이벤트: 판정 구간 끝. 여기까지 패링되지 않았으면 피해를 준다
+    // Punch2 이벤트: 판정 구간 끝
     public void EndHitWindow()
     {
         if (!_isParryWindowOpen)
@@ -251,7 +240,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _isParryWindowOpen = false;
         _animation.PlayParried();
 
-        // 잡몹처럼 패링당하면 휘두르는 소리와 궤적을 끊는다 (예고음은 이미 끝나 있다)
+        // 잡몹처럼 패링당하면 휘두르는 소리와 궤적을 끊는다
         StopSound(ref _swingSoundHandle);
         EndClawTrail();
         EndAttack();
@@ -287,12 +276,10 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _nextAttackTime = Time.time + _attackInterval;
     }
 
-    // ---------------- 피격 ----------------
-
-    // 죽지 않는다. 피격 모션만 보여 주고 알린다
+    // 죽지 않는다
     public void TakeDamage(DamageInfo damageInfo)
     {
-        // 예고 중에 맞으면 공격을 거둔다 (판정 구간이 열린 뒤에는 그대로 둬 패링 연습이 끊기지 않게 한다)
+        // 예고 중에 맞으면 공격을 거둔다
         if (_isAttacking && !_isParryWindowOpen)
         {
             HideTelegraph();
@@ -326,8 +313,6 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         _animation.StopHit();
     }
 
-    // ---------------- 소리 ----------------
-
     private static SoundHandle PlaySound(SoundCue cue, Vector3 position)
     {
         if (cue == null || SoundManager.Instance == null)
@@ -347,8 +332,6 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
         StopSound(ref _telegraphSoundHandle);
         StopSound(ref _swingSoundHandle);
     }
-
-    // ---------------- 예고 ----------------
 
     private GameObject CreateTelegraph(bool isRed)
     {
@@ -407,8 +390,6 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IParryable
 
         _shownTelegraph.transform.position = _telegraphAnchor.position;
     }
-
-    // ---------------- 위치 ----------------
 
     private void FacePlayer()
     {

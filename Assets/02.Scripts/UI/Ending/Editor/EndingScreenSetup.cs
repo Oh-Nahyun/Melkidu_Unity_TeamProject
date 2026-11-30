@@ -6,17 +6,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 엔딩 화면 프리팹(HUD_EndingScreen)을 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 엔딩 화면 생성
-// - 그림: 기록 사이 세로선(Ending_Divider)을 코드로 그린다. 제목·기록 뒤 그을린 띠(Ending_ScorchTitle · Ending_ScorchStats)는
-//   웨이브 표시의 그을림과 같은 질감으로 미리 그려 둔 그림을 쓰고, 여기서는 스프라이트 가져오기 설정만 맞춘다
-// - 머티리얼: 09.Materials/UI/Ending의 Ending_Text(글자·선)·Ending_Scorch(그을린 띠, 불씨 깜빡임). 둘 다 HUD/Ending Reveal 셰이더
-//   Ending_Burn(타이틀로 넘어갈 때 화면을 태우는 덮개). ScreenTransitionSetup.CreateBurnMaterial로 만든다
-// - 화면 분위기는 보스 처치 때 나오는 스테이지 클리어 연출을 그대로 쓰므로, 프리팹에는 문구만 넣는다
-// - 프리팹: 그을린 띠 2개 + 제목 "DAWN BREAKS" + 선·마름모 + 마무리 문장 + 플레이 기록 4칸 + "PRESS ANY KEY TO RETURN TO TITLE" + 불길 덮개 + PlayRecord + EndingFlow. 다시 실행하면 덮어쓴다(GUID 유지)
-//   선·마름모 그림은 타이틀 화면 것(04.Images/UI/Title)을 쓰므로 타이틀 화면 생성을 먼저 한 번 해야 한다
-// - 지금 열린 씬에 StageRespawn이 있고 엔딩 화면이 없으면 프리팹을 하나 놓는다. 보스 구역(보스 프리팹이 들어 있는 BattleZone)을 찾아
-//   EndingFlow의 마지막 구역으로 넣는다(씬 저장은 직접 한다)
-// 게임 빌드에는 포함되지 않는다.
 public static class EndingScreenSetup
 {
     private const string ImageFolder = "Assets/04.Images/UI/Ending";
@@ -32,7 +21,7 @@ public static class EndingScreenSetup
     private const string ScorchNamePrefix = "Scorch";
     private const string HeaderName = "Header";
 
-    // 그을린 띠는 넓고 어두워서 글자만큼 달아오르면 주황 덩어리로 보인다. 짧고 약하게 달아오르게 한다
+    // 그을린 띠는 넓고 어두워서 글자만큼 달아오르면 주황 덩어리로 보인다
     private const float ScorchHotStrength = 0.3f;
     private const float ScorchCoolWidth = 0.15f;
     private const string StatsName = "Stats";
@@ -48,7 +37,7 @@ public static class EndingScreenSetup
     private const string HintText = "PRESS ANY KEY TO RETURN TO TITLE";
     private const string EpilogueText = "The night claimed many. It did not claim you.";
 
-    // 기록 칸 이름(왼쪽부터). 숫자는 UI_EndingScreen이 같은 순서의 칸에 넣는다
+    // 기록 칸 이름(왼쪽부터)
     private static readonly string[] StatLabels = { "CLEAR TIME", "PARRIES", "GROGGY", "DEATHS" };
     private static readonly string[] StatFields = { "_clearTimeText", "_parryText", "_groggyText", "_deathText" };
     private static readonly string[] StatSamples = { "24:31", "187", "42", "3" };
@@ -61,7 +50,7 @@ public static class EndingScreenSetup
     private const int DividerTextureWidth = 4;
     private const int DividerTextureHeight = 128;
 
-    // 배치 (1080p 기준, 화면 가운데 기준)
+    // 배치
     private const float ReferenceWidth = 1920f;
     private const float ReferenceHeight = 1080f;
     private const float MatchWidthOrHeight = 0.5f;
@@ -148,9 +137,7 @@ public static class EndingScreenSetup
         Debug.Log("[EndingScreenSetup] 엔딩 화면 프리팹을 만들었습니다.");
     }
 
-    // ---------------- 그림 ----------------
-
-    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다. 색은 Image 색으로 입힌다
+    // 흰색에 투명도만 다른 그림을 만들어 스프라이트로 가져온다
     private static Sprite CreateSprite(string path, int width, int height, System.Func<float, float, float> alphaAt)
     {
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -181,7 +168,7 @@ public static class EndingScreenSetup
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    // 드러나는 머티리얼. 다시 만들 때마다 셰이더 기본값으로 되돌린다(GUID 유지)
+    // 드러나는 머티리얼
     private static Material CreateRevealMaterial(string path, bool emberFlicker)
     {
         var shader = Shader.Find(RevealShaderName);
@@ -216,7 +203,7 @@ public static class EndingScreenSetup
         return material;
     }
 
-    // 묶음 안의 Graphic에 드러나는 머티리얼을 넣는다. 이름이 Scorch로 시작하면 그을린 띠용을 쓴다
+    // 묶음 안의 Graphic에 드러나는 머티리얼을 넣는다
     private static void ApplyRevealMaterials(Transform group, Material textMaterial, Material scorchMaterial)
     {
         foreach (Graphic graphic in group.GetComponentsInChildren<Graphic>(true))
@@ -254,8 +241,6 @@ public static class EndingScreenSetup
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
 
-    // ---------------- 프리팹 ----------------
-
     private static GameObject BuildPrefab(Sprite lineSprite, Sprite diamondSprite, Sprite dividerSprite, Sprite scorchTitle,
         Sprite scorchStats, Material textMaterial, Material scorchMaterial, Material burnMaterial)
     {
@@ -269,11 +254,11 @@ public static class EndingScreenSetup
         scaler.matchWidthOrHeight = MatchWidthOrHeight;
         root.gameObject.AddComponent<CanvasGroup>();
 
-        // 제목 묶음. 그을린 띠 · 제목 · 선 · 마무리 문장이 함께 드러난다
+        // 제목 묶음
         RectTransform header = CreateRect(HeaderName, root);
         StretchFull(header);
 
-        // 제목 뒤 그을린 띠. 글자보다 먼저 만들어 뒤에 그린다
+        // 제목 뒤 그을린 띠
         RectTransform titleScorch = CreateRect("ScorchTitle", header);
         Place(titleScorch, 0f, ScorchTitleY, ScorchTitleWidth, ScorchTitleHeight);
         AddImage(titleScorch, scorchTitle, ScorchColor, false);
@@ -307,7 +292,7 @@ public static class EndingScreenSetup
         Text hint = AddLabel(root, "Hint", HintText, font, HintFontSize, HintSpacing, HintColor);
         Place((RectTransform)hint.transform, 0f, HintY, TextBoxWidth, HintHeight);
 
-        // 타이틀로 넘어갈 때 화면을 태우는 덮개. 모든 글자 위에 그리도록 맨 마지막에 만든다
+        // 타이틀로 넘어갈 때 화면을 태우는 덮개
         RectTransform burnRect = CreateRect("BurnOverlay", root);
         StretchFull(burnRect);
         RawImage burnOverlay = burnRect.gameObject.AddComponent<RawImage>();
@@ -338,14 +323,14 @@ public static class EndingScreenSetup
         return prefab;
     }
 
-    // 플레이 기록 4칸: 뒤에 그을린 띠, 큰 숫자 + 아래 작은 이름, 칸 사이에 세로선. 숫자 칸을 왼쪽부터 돌려준다
+    // 플레이 기록 4칸: 뒤에 그을린 띠, 큰 숫자 + 아래 작은 이름, 칸 사이에 세로선
     private static Text[] BuildStats(RectTransform parent, Font font, Sprite dividerSprite, Sprite scorchSprite,
         out RectTransform statsRect)
     {
         statsRect = CreateRect(StatsName, parent);
         StretchFull(statsRect);
 
-        // 기록 뒤 그을린 띠. 기록과 함께 나타난다
+        // 기록 뒤 그을린 띠
         RectTransform scorch = CreateRect("Scorch", statsRect);
         Place(scorch, 0f, ScorchStatsY, ScorchStatsWidth, ScorchStatsHeight);
         AddImage(scorch, scorchSprite, ScorchColor, false);
@@ -447,8 +432,6 @@ public static class EndingScreenSetup
         rect.sizeDelta = new Vector2(width, height);
         rect.anchoredPosition = new Vector2(x, y);
     }
-
-    // ---------------- 씬 ----------------
 
     // 열린 씬에 StageRespawn이 있는데 엔딩 화면이 없으면 하나 놓고, 보스 구역을 맞춘다
     private static void PlaceInOpenScene(GameObject prefab)

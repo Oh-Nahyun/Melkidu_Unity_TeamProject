@@ -16,9 +16,6 @@ public class MonsterPool : MonoBehaviour
     private readonly List<PoolEntry> _entries = new List<PoolEntry>();
     private readonly Stack<PoolEntry> _available = new Stack<PoolEntry>();
 
-    // 풀이 비었다는 경고가 매 호출마다 쌓이지 않게 한다. 몬스터가 하나라도 돌아오면 다시 경고할 수 있다.
-    private bool _hasWarnedEmpty;
-
     public static MonsterPool Instance { get; private set; }
 
     public int MaxCount => _maxCount;
@@ -30,9 +27,6 @@ public class MonsterPool : MonoBehaviour
     public int ActiveCount => _entries.Count - _available.Count;
 
     // 몬스터가 풀로 돌아온 직후에 호출된다. 이때 몬스터는 이미 비활성 상태다.
-    // TODO: NormalMonsterWaveSpawner에서 OnEnable/OnDisable로 구독·해제한다.
-    //       웨이브에 남은 몬스터 수를 줄이고, 0이 되면 다음 웨이브를 시작하는 데 쓴다.
-    //       이 풀은 웨이브 구분을 모르므로, 스포너가 자기가 꺼낸 몬스터인지 확인해서 센다.
     public event Action<NormalMonster> MonsterReturned;
 
     // Domain Reload를 꺼도 이전 플레이의 인스턴스 참조가 남지 않게 한다.
@@ -87,19 +81,11 @@ public class MonsterPool : MonoBehaviour
     // 풀에서 몬스터를 꺼내 지정한 위치·회전에서 활성화한다. 남은 몬스터가 없으면 null을 돌려준다.
     // 위치는 NavMesh 위여야 한다. 위치를 먼저 정한 뒤 켜므로 NavMeshAgent가 그 자리에서 시작한다.
     // 꺼낸 몬스터는 땅에서 올라오는 소환 모션을 먼저 재생하고, 그동안에는 움직이지 않는다.
-    // TODO: NormalMonsterWaveSpawner의 Start 이후에 호출한다. 풀의 Awake에서 몬스터를 만들기 때문이다.
+    // 풀의 Awake에서 몬스터를 만들므로 다른 컴포넌트의 Start 이후에 호출한다.
     public NormalMonster GetNormalMonster(Vector3 position, Quaternion rotation)
     {
         if (_available.Count == 0)
-        {
-            if (!_hasWarnedEmpty)
-            {
-                _hasWarnedEmpty = true;
-                Debug.LogWarning($"{nameof(MonsterPool)}: 꺼낼 몬스터가 없습니다. 최대 수({_maxCount})를 늘리거나 스폰 수를 줄이세요.", this);
-            }
-
             return null;
-        }
 
         PoolEntry entry = _available.Pop();
         entry.IsInPool = false;
@@ -143,10 +129,7 @@ public class MonsterPool : MonoBehaviour
     private void CreateMonsters()
     {
         if (_prefab == null)
-        {
-            Debug.LogError($"{nameof(MonsterPool)}: {nameof(_prefab)}가 비어 있어 몬스터를 만들지 않습니다.", this);
             return;
-        }
 
         // 원점에 NavMesh가 없으면 NavMeshAgent가 켜지는 순간 경고를 낸다.
         // 그래서 비활성 임시 부모 아래에서 만들고 비활성 상태로 옮겨, 한 번도 켜지지 않게 한다.
@@ -168,11 +151,6 @@ public class MonsterPool : MonoBehaviour
                 monster.GetComponentInChildren<EnemyDissolve>(true)
             );
             entry.OnDissolved = () => Return(entry);
-            if (entry.Dissolve == null)
-            {
-                Debug.LogError($"{nameof(MonsterPool)}: {monster.name}에 {nameof(EnemyDissolve)}가 없어 풀로 돌아오지 않습니다.",
-                    monster);
-            }
 
             _entries.Add(entry);
             _available.Push(entry);
@@ -191,7 +169,6 @@ public class MonsterPool : MonoBehaviour
         entry.Monster.gameObject.SetActive(false);
         entry.IsInPool = true;
         _available.Push(entry);
-        _hasWarnedEmpty = false;
 
         MonsterReturned?.Invoke(entry.Monster);
     }

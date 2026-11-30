@@ -2,11 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-// 이어하기 저장 파일을 읽고 쓴다. 슬롯은 하나다.
-// 파일: Application.persistentDataPath/melkidu_save.json (Windows는 %USERPROFILE%/AppData/LocalLow/회사 이름/제품 이름)
-// - 저장 시점 · 내용은 StageProgress가 정한다 (훈련장을 나갈 때, 구역을 정화할 때, 보스를 처치하면 지운다)
-// - 타이틀에서 "이어서 하기"를 고르면 ContinueRequested를 켜고 게임 씬을 불러온다. 게임 씬의 StageProgress가 읽고 끈다
-// 쓰다가 끊겨도 원래 파일이 깨지지 않게 임시 파일에 먼저 쓰고 바꿔 넣는다.
+// 이어하기 저장 파일을 읽고 쓴다
 public static class SaveSystem
 {
     private const int CurrentVersion = 1;
@@ -97,7 +93,7 @@ public static class SaveSystem
         }
     }
 
-    // 이어서 할 지점 이름 ("스테이지 2 정화", "스테이지 1 정화", "튜토리얼 완료")
+    // 이어서 할 지점 이름
     public static string GetCheckpointName(SaveData data)
     {
         if (data == null)
@@ -112,7 +108,7 @@ public static class SaveSystem
         return data.IsTutorialDone ? "튜토리얼 완료" : string.Empty;
     }
 
-    // 플레이 시간 (12:30, 한 시간이 넘으면 1:02:30)
+    // 플레이 시간
     public static string FormatPlayTime(float seconds)
     {
         int total = Mathf.Max(0, Mathf.FloorToInt(seconds));

@@ -1,5 +1,4 @@
-// 메뉴에 보여 줄 저장 안내 문구 (일시정지 · 타이틀로 확인 · 게임 종료 확인 · 이어서 하기 창).
-// 저장 지점 이름은 금빛으로 강조한다 (Text의 리치 텍스트).
+// 메뉴에 보여 줄 저장 안내 문구
 public static class SaveInfoText
 {
     private const string ValueColor = "#E8C77E";

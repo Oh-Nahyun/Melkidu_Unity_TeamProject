@@ -5,11 +5,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // 씬 오브젝트를 구역·건물 단위로 정리하는 창.
-// Tools > Map > 씬 오브젝트 정리
-// 1) 구역(StageZone) 안의 오브젝트는 그 구역 아래로 옮기고 부서짐 / 날아감 / 건물 / 고정 소품 / 절벽으로 나눈다
-// 2) 구역 밖의 건물 부품은 서로 맞닿은 것끼리 묶어 "집1", "성벽·탑1" 같은 묶음으로 만든다. 가까운 소품은 그 묶음의 "주변 소품"으로 넣는다
-// 3) 구역 밖의 나머지는 울타리 / 나무 / 소품 무리 / 절벽 무리로 묶는다
-// 위치는 바꾸지 않고 부모만 바꾼다. 여러 번 실행해도 되고, Ctrl+Z로 되돌릴 수 있다
 public class SceneOrganizer : EditorWindow
 {
     private const string MeshesRootName = "Meshes";
@@ -527,7 +522,7 @@ public class SceneOrganizer : EditorWindow
         }
     }
 
-    // 묶음마다 "이름 + 번호"를 붙이고 이동 계획에 넣는다. 북쪽(+Z)부터, 같은 줄이면 서쪽(-X)부터 번호를 매긴다
+    // 묶음마다 "이름 + 번호"를 붙이고 이동 계획에 넣는다
     private static void NameGroups(Plan plan)
     {
         foreach (Group group in plan.Groups)
@@ -578,7 +573,7 @@ public class SceneOrganizer : EditorWindow
 
     private static string Describe(Plan plan, int unitCount, List<StageZone> zones)
     {
-        // 부모별로 폴더 종류마다 오브젝트 수를 센다. 묶음 이름의 번호(집1, 집2…)는 떼고 종류별로 합친다
+        // 부모별로 폴더 종류마다 오브젝트 수를 센다
         var perFolder = new SortedDictionary<string, SortedDictionary<string, int>>();
         var groupCounts = new Dictionary<string, HashSet<string>>();
         foreach ((Unit _, Transform parent, string[] path) in plan.Moves)
@@ -709,7 +704,7 @@ public class SceneOrganizer : EditorWindow
         return current;
     }
 
-    // 만든 폴더들을 부모 안에서 이름순(종류 → 번호)으로 정렬한다. 집1, 집2 … 집10 순서가 되게 번호는 숫자로 비교한다
+    // 만든 폴더들을 부모 안에서 이름순(종류 → 번호)으로 정렬한다
     private static void SortFolders(IEnumerable<Transform> folders)
     {
         var parents = new HashSet<Transform>();
@@ -747,7 +742,7 @@ public class SceneOrganizer : EditorWindow
         return numberA.CompareTo(numberB);
     }
 
-    // 옮기고 나서 비어 버린 묶음(트랜스폼만 있는 오브젝트)을 지운다. 구역·루트·스폰 지점은 지우지 않는다
+    // 옮기고 나서 비어 버린 묶음(트랜스폼만 있는 오브젝트)을 지운다
     private static int RemoveEmptyFolders(HashSet<Transform> candidates)
     {
         var protectedTransforms = new HashSet<Transform>();

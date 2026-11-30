@@ -2,8 +2,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 스테이지 분위기 한 장면의 값 묶음(하늘·달빛·안개·후처리).
-// 전투(붉은 밤) 프리셋 1개와 클리어(고요한 밤) 프리셋 여러 개를 만들어 StageAtmosphere에 넣고, 그 사이를 섞는다.
-// 색은 인스펙터에서 보이는 색 그대로 넣는다(Linear 변환은 Unity가 한다).
 [CreateAssetMenu(fileName = "ATM_NewState", menuName = "Atmosphere/분위기 프리셋")]
 public class AtmosphereState : ScriptableObject
 {

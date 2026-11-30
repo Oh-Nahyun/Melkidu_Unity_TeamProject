@@ -259,19 +259,13 @@ public class BossPatternTester : MonoBehaviour
         return (slot == PlayerSkillSlot.OneHand) ? " (한손검 스킬)" : " (쌍검 스킬)";
     }
 
-    // 잠금·해제 검증용 : 스킬마다 잠겨 있으면 풀리기까지 남은 시간을 보여 준다
-    private string GetSkillLockText()
+    // 패턴 9 검증용 : 마지막으로 모방한 스킬을 보여 준다 (스킬 잠금은 이제 플레이어 쪽이 SkillCopyUsed 를 받아 처리한다)
+    private string GetSkillCopyText()
     {
-        if (_skillCopyPattern == null) return "스킬 잠금: 패턴 9 없음";
+        if (_skillCopyPattern == null) return "패턴 9: 없음";
 
-        return $"스킬 잠금: 한손검 {GetLockLabel(PlayerSkillSlot.OneHand)} / 쌍검 {GetLockLabel(PlayerSkillSlot.DualBlade)}";
-    }
-
-    private string GetLockLabel(PlayerSkillSlot slot)
-    {
-        if (!_skillCopyPattern.IsSkillLocked(slot)) return "풀림";
-
-        return $"잠김 {_skillCopyPattern.GetLockRemainingTime(slot):F1}초";
+        string slotName = (_skillCopyPattern.LastCopiedSlot == PlayerSkillSlot.OneHand) ? "한손검" : "쌍검";
+        return $"패턴 9 마지막 모방: {slotName} 스킬";
     }
 
     // 검 던지기는 누를 때마다 1페이즈(오른손만)와 2페이즈(오른손 → 왼손)를 번갈아 실행한다
@@ -499,13 +493,13 @@ public class BossPatternTester : MonoBehaviour
     {
         if (!_showGuide || _guideText == null) return;
 
-        // 안내 문구 아래에 스킬 잠금 상태 한 줄을 더 보여 준다
+        // 안내 문구 아래에 패턴 9 상태 한 줄을 더 보여 준다
         float height = GuiLineHeight * (_guideLineCount + 3);
 
         GUI.Box(new Rect(GuiMargin, GuiMargin, GuiWidth, height), $"보스 패턴 테스트 - {_statusText}");
         GUI.Label(
             new Rect(GuiMargin * 2f, GuiMargin + GuiLineHeight, GuiWidth - GuiMargin * 2f, height - GuiLineHeight),
-            _guideText + "\n" + GetSkillLockText()
+            _guideText + "\n" + GetSkillCopyText()
         );
     }
 }

@@ -2,13 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 스테이지 구역 하나 (연습장·스테이지 1·2·보스·이동 길).
-// 씬 뷰에서 꼭짓점을 찍어 다각형 경계를 만들고, 플레이가 시작되면 경계를 따라 투명 벽과 진입 감지 영역을 만든다.
-// - 변마다 벽 / 출입구 / 뚫림 중 하나를 고른다. 출입구는 CloseGates·OpenGates로 닫고 연다 (결계)
-// - 플레이어가 구역에 들어오거나 나가면 이벤트를 보낸다
-// - 구역마다 스폰 지점을 하나 둔다 (게임 시작·구역 재시작 위치)
-// - 이동 길은 양옆만 벽으로 막고 양 끝은 "뚫림"으로 두어 구역의 출입구와 잇는다. 들어와도 출입구를 닫지 않는다
-// 벽은 Barrier 레이어(플레이어·적과 충돌), 진입 감지 영역은 Trigger 레이어(플레이어와만 충돌)에 만든다.
+// 스테이지 구역 하나
 [RequireComponent(typeof(Rigidbody))]
 public class StageZone : MonoBehaviour
 {
@@ -16,14 +10,14 @@ public class StageZone : MonoBehaviour
 
     [SerializeField] private StageZoneId _zoneId = StageZoneId.Stage1;
 
-    // 게임 시작·구역 재시작 때 플레이어를 놓을 위치. 비어 있으면 구역 오브젝트 위치를 쓴다
+    // 게임 시작·구역 재시작 때 플레이어를 놓을 위치
     [SerializeField] private Transform _spawnPoint;
 
     [Header("투명 벽")]
     // 지면에서 위로 세우는 높이 (m)
     [SerializeField] private float _wallHeight = 8f;
 
-    // 지면 아래로 묻는 깊이 (m). 경사에서 벽 아래로 빠져나가지 못하게 한다
+    // 지면 아래로 묻는 깊이 (m)
     [SerializeField] private float _wallDepth = 3f;
 
     [SerializeField] private float _wallThickness = 1f;
@@ -32,13 +26,13 @@ public class StageZone : MonoBehaviour
     // 시작할 때 출입구를 닫아 둘지
     [SerializeField] private bool _gatesClosedOnStart;
 
-    // 플레이어가 구역에 들어오면 출입구를 바로 닫을지 (기획: 들어서면 결계가 닫힌다). 이동 길에서는 무시한다
+    // 플레이어가 구역에 들어오면 출입구를 바로 닫을지
     [SerializeField] private bool _closeGatesOnPlayerEnter = true;
 
-    // 경계 꼭짓점 (이 오브젝트 기준 로컬 좌표). 순서대로 이어지고 마지막 점은 첫 점과 이어진다
+    // 경계 꼭짓점
     [SerializeField] private List<Vector3> _points = new List<Vector3>();
 
-    // 변 i는 점 i에서 점 i+1로 가는 변이다. _points와 개수를 맞춘다
+    // 변 i는 점 i에서 점 i+1로 가는 변이다
     [SerializeField] private List<ZoneEdgeMode> _edgeModes = new List<ZoneEdgeMode>();
 
     private readonly List<Collider> _gateColliders = new List<Collider>();
@@ -59,7 +53,7 @@ public class StageZone : MonoBehaviour
     // 플레이어가 구역 밖으로 나갔다
     public event Action<StageZone> PlayerExited;
 
-    // 출입구가 닫힘(true) / 열림(false)으로 바뀌었다. 결계 연출에서 구독한다
+    // 출입구가 닫힘(true) / 열림(false)으로 바뀌었다
     public event Action<StageZone, bool> GatesChanged;
 
     private void Reset()
@@ -155,7 +149,7 @@ public class StageZone : MonoBehaviour
         GatesChanged?.Invoke(this, closed);
     }
 
-    // 트리거 이벤트를 받으려면 리지드바디가 필요하다. 움직이지 않도록 키네마틱으로 둔다
+    // 트리거 이벤트를 받으려면 리지드바디가 필요하다
     private void SetupRigidbody()
     {
         Rigidbody body = GetComponent<Rigidbody>();
@@ -275,7 +269,7 @@ public class StageZone : MonoBehaviour
         return mesh;
     }
 
-    // 위에서 본 다각형(X·Z)을 삼각형으로 나눈다 (귀 자르기). 꼬인 다각형이면 빈 목록을 돌려준다
+    // 위에서 본 다각형(X·Z)을 삼각형으로 나눈다 (귀 자르기)
     private static List<int> Triangulate(List<Vector3> points)
     {
         var result = new List<int>();

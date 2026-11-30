@@ -10,8 +10,9 @@ using UnityEngine.Rendering.Universal;
 // 3컷 : 교회 정면 쪽(플레이어 뒤)에서, 보스가 일어나 뛰어내려 교회 앞에 착지한다
 // 4컷 : 전투 준비 자세를 취하는 보스를 비추던 카메라가 물러나며 플레이어 전투 카메라 구도로 돌아간다
 // 연출 동안 진짜 플레이어는 숨기고 조작을 막은 채 걸음이 끝날 자리로 옮겨 두고, 대역이 대신 걷는다. 4컷으로 넘어가는 순간 진짜 플레이어로 바꾼다.
-// HUD 캔버스는 잠시 끄고 위아래 레터박스를 띄운다. 처음 한 번만 재생하고 건너뛸 수 없다.
-// 씬의 교회 앞에 이 리그를 두면, 보스가 생성될 때 BossController 가 TryPlay 를 부른다
+// HUD 캔버스는 잠시 끄고 위아래 레터박스를 띄운다. 처음 한 번만 재생하고, ESC 두 번으로 건너뛸 수 있다 (건너뛰면 보스는 착지 자리에서 대기 자세로 선다).
+// 씬의 교회 앞에 이 리그를 두면, 보스가 생성될 때 BossController 가 TryRequest 로 연출 매니저(CinematicManager)에 재생을 맡긴다.
+// 보스 자리는 고정이다 : 지붕은 _perchPoint, 착지는 보스가 생성된 자리(구역의 보스 생성 지점)
 [DefaultExecutionOrder(ExecutionOrder)]
 public class BossIntroCinematic : MonoBehaviour
 {
@@ -24,7 +25,19 @@ public class BossIntroCinematic : MonoBehaviour
     [Header("연출 전용 카메라 (꺼 둔 Camera. 시작할 때 메인 카메라 설정을 복사한다)")]
     [SerializeField] private Camera _camera;
 
+    [Header("착지 자리")]
+    [Tooltip("켜면 보스가 생성된 자리 대신 _fixedLandingPosition (월드 좌표, 높이는 땅에 맞춘다)에 뛰어내려 착지한다. " +
+        "1페이즈 전투와 페이즈 전환 연출도 이 자리에서 시작한다")]
+    [SerializeField] private bool _useFixedLanding = true;
+
+    [SerializeField] private Vector3 _fixedLandingPosition = new Vector3(-101.961f, 75.89f, -996.423f);
+
     [Header("1컷 : 대역 걷기")]
+    [Tooltip("켜면 어디서 보스 구역에 들어왔든 대역이 _playerStartPosition (월드 좌표, 높이는 땅에 맞춘다)에서 걷기 시작한다. 끄면 플레이어가 서 있던 자리에서 걷는다")]
+    [SerializeField] private bool _useFixedPlayerStart = true;
+
+    [SerializeField] private Vector3 _playerStartPosition = new Vector3(-120.96f, 75.89f, -999.57f);
+
     [SerializeField] private AnimationClip _standInWalkClip;
 
     [SerializeField] private AnimationClip _standInIdleClip;
@@ -196,9 +209,18 @@ public class BossIntroCinematic : MonoBehaviour
     private static readonly int IntroAirHash = Animator.StringToHash("IntroAir");
     private static readonly int IntroLandHash = Animator.StringToHash("IntroLand");
     private static readonly int RoarHash = Animator.StringToHash("Roar");
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
+
+    // 연출 동안 길 안내 빛무리를 둘 자리 (대역 기준, x = 오른쪽, z = 앞, m. 높이는 빛무리가 정한다)
+    private static readonly Vector3 GuideStandInOffset = new Vector3(1.2f, 0f, 0.6f);
 
     // 이번 플레이에서 이미 재생했는지 (처음 한 번만 재생한다)
     private static bool _hasPlayed;
+
+    // 연출이 끝난 순간의 보스 (착지 자리) · 플레이어 (걸음이 끝난 자리) 자리와 방향. 재시작으로 연출 없이 다시 싸워도
+    // 페이즈 전환 · 사망 연출과 2페이즈 시작 자리를 이 자리로 맞춘다 (BossController.RecordBattleStart)
+    private static bool _hasEndPose;
+    private static BossBattleStart _endPose;
 
     public static BossIntroCinematic Instance { get; private set; }
 
@@ -207,6 +229,9 @@ public class BossIntroCinematic : MonoBehaviour
     private bool _isPlaying;
     private Coroutine _routine;
     private Action _onFinished;
+
+    // 연출 매니저에 맡긴 재생 요청 (끝나면 매니저에 알린다)
+    private BossCinematicRequest _request;
 
     // 보스
     private BossController _boss;
@@ -231,6 +256,9 @@ public class BossIntroCinematic : MonoBehaviour
     private bool[] _playerRendererStates;
     private InputActionMap _playerActions;
     private BossIntroStandIn _standIn;
+
+    // 씬의 길 안내 빛무리 (떠 있을 때만 대역 옆으로 데려온다)
+    private LightSwarm _guide;
     private Vector3 _standInEnd;
     private Quaternion _playerFacing;
     private bool _isHoldingPlayerFacing;
@@ -251,18 +279,34 @@ public class BossIntroCinematic : MonoBehaviour
     {
         Instance = null;
         _hasPlayed = false;
+        _hasEndPose = false;
     }
 
-    // 보스가 생성될 때 부른다. 연출을 시작했거나 이미 재생 중이면 true (연출이 끝나면 onFinished 를 부른다).
+    // 등장 연출이 끝난 순간의 보스 · 플레이어 자리. 이번 플레이에서 아직 끝까지 재생한 적이 없으면 false
+    public static bool TryGetEndPose(out BossBattleStart pose)
+    {
+        pose = _endPose;
+        return _hasEndPose;
+    }
+
+    // 보스가 생성될 때 부른다. 연출 매니저에 재생을 맡겼거나 이미 맡겨 두었으면 true (연출이 끝나면 onFinished 를 부른다).
     // 씬에 연출이 없거나 이미 한 번 재생했으면 false 를 돌려주고, 보스는 원래대로 스폰 대기를 한다
-    public static bool TryPlay(BossController boss, Action onFinished)
+    public static bool TryRequest(BossController boss, Action onFinished)
     {
         if (Instance == null || boss == null) return false;
-        if (Instance._isPlaying) return true;
+        if (Instance._request != null) return true;
         if (_hasPlayed) return false;
 
-        Instance.Play(boss, onFinished);
+        Instance.Request(boss, onFinished);
         return true;
+    }
+
+    private void Request(BossController boss, Action onFinished)
+    {
+        _hasPlayed = true;
+        _onFinished = onFinished;
+        _request = new BossCinematicRequest(nameof(BossIntroCinematic), () => Play(boss), Skip);
+        _request.Submit();
     }
 
     private void Awake()
@@ -276,7 +320,7 @@ public class BossIntroCinematic : MonoBehaviour
         Instance = this;
     }
 
-    // 연출 도중 꺼지면 바꿔 둔 것을 모두 되돌리고 보스 전투를 시작하게 한다
+    // 연출 도중 꺼지면 바꿔 둔 것을 모두 되돌리고 보스 전투를 시작하게 한다. 차례를 기다리던 중이면 요청만 거둔다
     private void OnDisable()
     {
         if (_isPlaying)
@@ -285,6 +329,10 @@ public class BossIntroCinematic : MonoBehaviour
                 StopCoroutine(_routine);
 
             Finish();
+        }
+        else if (_request != null)
+        {
+            CompleteRequest();
         }
 
         if (Instance == this)
@@ -299,16 +347,25 @@ public class BossIntroCinematic : MonoBehaviour
         if (_isHoldingPlayerFacing && _player != null)
             _player.rotation = _playerFacing;
 
+        KeepGuideBesideStandIn();
         ApplyCamera();
+    }
+
+    // 길 안내 빛무리가 떠 있으면, 연출 동안 걸어가는 대역 옆 (대역 기준 오른쪽 앞)에 둔다.
+    // 빛무리가 움직인 뒤(Update)에 덮어쓰고, 연출이 끝나면 그 자리에서 빛무리가 원래대로 안내를 이어 간다
+    private void KeepGuideBesideStandIn()
+    {
+        if (_guide == null || !_guide.IsVisible || _standIn == null) return;
+
+        _guide.MoveTo(_standIn.Position + _standIn.Rotation * GuideStandInOffset);
     }
 
     // 보스가 막 생성된 프레임이라 보스의 다른 컴포넌트가 아직 준비되지 않았을 수 있다.
     // 화면을 바로 검게 가리고 보스만 지붕으로 옮겨 둔 뒤, 다음 프레임에 나머지를 준비한다
-    private void Play(BossController boss, Action onFinished)
+    // 연출 매니저가 차례를 주면 부른다
+    private void Play(BossController boss)
     {
-        _hasPlayed = true;
         _isPlaying = true;
-        _onFinished = onFinished;
 
         _screen = new BossIntroScreen();
         _screen.HideHud();
@@ -316,7 +373,9 @@ public class BossIntroCinematic : MonoBehaviour
 
         _boss = boss;
         _bossTransform = boss.transform;
-        _landingPosition = _bossTransform.position;
+
+        // 정해 둔 착지 자리가 있으면 그 자리 (페이즈 전환 연출 · 1페이즈 전투도 이 자리에서 시작한다), 없으면 보스가 생성된 자리
+        _landingPosition = _useFixedLanding ? BossIntroStandIn.SnapToGround(_fixedLandingPosition) : _bossTransform.position;
 
         if (_perchPoint != null)
             _bossTransform.SetPositionAndRotation(_perchPoint.position, _perchPoint.rotation);
@@ -347,7 +406,7 @@ public class BossIntroCinematic : MonoBehaviour
         SetupCamera();
     }
 
-    // 보스가 생성된 자리(교회 앞)에 착지한다
+    // 착지 자리(_fixedLandingPosition, 끄면 보스가 생성된 교회 앞 자리)에 착지한다
     private void SetupBoss()
     {
         _bossAnimator = _boss.GetComponentInChildren<Animator>();
@@ -389,7 +448,8 @@ public class BossIntroCinematic : MonoBehaviour
         if (_playerActions != null)
             _playerActions.Disable();
 
-        Vector3 start = _player.position;
+        // 어디서 들어왔든 정해 둔 자리에서 걷기 시작한다 (연출 카메라로 찍으므로 플레이어가 순간 이동하는 모습은 보이지 않는다)
+        Vector3 start = _useFixedPlayerStart ? BossIntroStandIn.SnapToGround(_playerStartPosition) : _player.position;
         Vector3 toLanding = _landingPosition - start;
         toLanding.y = 0f;
 
@@ -400,8 +460,15 @@ public class BossIntroCinematic : MonoBehaviour
         _standInEnd = BossIntroStandIn.SnapToGround(start + direction * walkDistance);
         _playerFacing = Quaternion.LookRotation(direction);
 
+        // 길 안내 빛무리가 떠 있으면 대역 옆에 데려다 둔다 (KeepGuideBesideStandIn)
+        _guide = FindAnyObjectByType<LightSwarm>();
+
         Animator playerModel = player.GetComponentInChildren<Animator>();
         _standIn = BossIntroStandIn.Create(playerModel, _standInWalkClip, _standInIdleClip, start, _playerFacing);
+
+        // 아직 화면이 검은 동안 대역 옆으로 바로 옮기고 원래 자리의 빛 알갱이를 지운다 (원래 자리에서 사라지는 모습이 보이지 않게)
+        if (_guide != null && _guide.IsVisible)
+            _guide.Teleport(_standIn.Position + _standIn.Rotation * GuideStandInOffset);
 
         _playerRenderers = player.GetComponentsInChildren<Renderer>();
         _playerRendererStates = new bool[_playerRenderers.Length];
@@ -720,6 +787,28 @@ public class BossIntroCinematic : MonoBehaviour
         }
     }
 
+    // 연출 매니저가 건너뛰면 남은 컷을 멈추고, 보스를 플레이어를 바라보는 대기 자세로 세운 뒤 끝낸다
+    private void Skip()
+    {
+        if (!_isPlaying) return;
+
+        StopAllCoroutines();
+        _routine = null;
+
+        if (_bossAnimator != null)
+            _bossAnimator.CrossFadeInFixedTime(IdleHash, 0f);
+
+        if (_bossTransform != null && _player != null)
+        {
+            Vector3 toPlayer = Flatten(_player.position - _landingPosition);
+
+            if (toPlayer.sqrMagnitude > Mathf.Epsilon)
+                _bossTransform.rotation = Quaternion.LookRotation(toPlayer);
+        }
+
+        Finish();
+    }
+
     // 대역을 없애고 같은 자리에 미리 옮겨 둔 진짜 플레이어를 보인다 (컷이 바뀌는 순간이라 바뀌는 모습은 보이지 않는다)
     private void SwapStandInToPlayer()
     {
@@ -763,6 +852,32 @@ public class BossIntroCinematic : MonoBehaviour
         }
 
         RestoreBoss();
+        RecordEndPose();
+        CompleteRequest();
+    }
+
+    // 착지한 보스와 걸음이 끝난 자리에 선 플레이어의 자리 · 방향을 기억한다 (RestoreBoss · ShowPlayer 뒤에 부른다)
+    private void RecordEndPose()
+    {
+        if (_boss == null) return;
+
+        bool hasPlayer = _player != null;
+        _endPose = new BossBattleStart(
+            _bossTransform.position,
+            _bossTransform.rotation,
+            hasPlayer,
+            hasPlayer ? _player.position : Vector3.zero,
+            hasPlayer ? _player.rotation : Quaternion.identity
+        );
+        _hasEndPose = true;
+    }
+
+    // 연출 매니저에 끝났다고 알린 뒤 보스 전투를 시작하게 한다
+    private void CompleteRequest()
+    {
+        BossCinematicRequest request = _request;
+        _request = null;
+        request?.Complete();
 
         Action onFinished = _onFinished;
         _onFinished = null;

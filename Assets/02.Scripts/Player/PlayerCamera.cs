@@ -35,9 +35,11 @@ public class PlayerCamera : MonoBehaviour
 
     [SerializeField] private float _lockOnRecenterSmoothTime = 0.2f; // 벗어난 대상을 중앙 영역 가장자리로 되돌리는 시간
 
+    [SerializeField, Range(0f, 1f)] private float _lockOnStrength = 1f;
+    [SerializeField] private float _hardLockOnRecenterSmoothTime = 0.08f;
+
     [Header("잠깐 비추기 설정값 (빛무리 길 안내 등)")]
     [SerializeField] private float _focusBlendInTime = 0.4f;  // 대상 쪽으로 도는 시간 (비추는 시간에 포함)
-    [SerializeField] private float _focusBlendOutTime = 0.5f; // 원래 시점으로 돌아오는 시간
 
     [Header("무기 전환 구도 설정값")]
     [SerializeField] private float _weaponSwitchDistanceOffset = -1f;
@@ -66,6 +68,7 @@ public class PlayerCamera : MonoBehaviour
     private float _skillWideOffset;
     private float _skillWideVelocity;
     private float _skillWideSmoothTime;
+    private bool _isLockOnDisabled;
 
     private Camera _mainCamera;
     private Transform _cameraTransform;
@@ -82,6 +85,8 @@ public class PlayerCamera : MonoBehaviour
     public Quaternion ForwardRotation => Quaternion.LookRotation(Forward);
     public float YawAngle => _cameraTransform.eulerAngles.y;
     public bool IsFocusing => _focusTarget != null;
+    public float LockOnStrength => _lockOnStrength;
+    private bool IsLockOnActive => _playerTargeting.IsLockedOn && !_isLockOnDisabled;
 
     private void Awake()
     {
@@ -108,7 +113,7 @@ public class PlayerCamera : MonoBehaviour
         {
             UpdateLookRotation();
 
-            if (_playerTargeting.IsLockedOn)
+            if (IsLockOnActive)
             {
                 KeepLockOnTargetInCenterZone();
             }
@@ -127,6 +132,21 @@ public class PlayerCamera : MonoBehaviour
         return Forward * input.y + Right * input.x;
     }
 
+    public void SetLockOnStrength(float strength)
+    {
+        _lockOnStrength = Mathf.Clamp01(strength);
+    }
+
+    public void DisableLockOn()
+    {
+        _isLockOnDisabled = true;
+    }
+
+    public void EnableLockOn()
+    {
+        _isLockOnDisabled = false;
+    }
+
     // 시점을 바로 direction 쪽으로 돌린다. 부활 · 이어하기처럼 플레이어를 옮긴 뒤 부른다
     // 위아래 각도는 게임을 시작할 때와 같은 수평 시점으로 되돌린다 (내려다보던 채로 넘어가 방향을 헷갈리지 않게)
     public void LookTowards(Vector3 direction)
@@ -141,41 +161,32 @@ public class PlayerCamera : MonoBehaviour
         _playerCameraTransform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
     }
 
-    // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간, 일시정지 중에는 멈춘다) 동안 비춘 뒤 원래 시점으로 되돌린다.
-    // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 원래 시점은 그대로 두고 대상과 시간만 바꾼다
+    // 시점을 잠깐 target 쪽으로 돌려 duration초(실제 시간, 일시정지 중에는 멈춘다) 동안 비춘 뒤, 그 자리에서 고정을 푼다 (원래 시점으로 되돌리지 않는다).
+    // 비추는 동안에는 마우스로 시점을 돌릴 수 없다. 비추는 중에 다시 부르면 지금 시점에서 대상과 시간만 바꾼다
     public void FocusOn(Transform target, float duration)
     {
         if (target == null)
             return;
 
-        if (_focusTarget == null)
-        {
-            _focusReturnYaw = _yaw;
-            _focusReturnPitch = _pitch;
-        }
-
+        _focusReturnYaw = _yaw;
+        _focusReturnPitch = _pitch;
         _focusTarget = target;
         _focusDuration = Mathf.Max(duration, _focusBlendInTime);
         _focusElapsed = 0f;
         _yawVelocity = 0f;
     }
 
-    // 대상 쪽으로 돌고(_focusBlendInTime) → 비추고 → 원래 시점으로 돌아온다(_focusBlendOutTime)
+    // 대상 쪽으로 돌고(_focusBlendInTime) → 비춘 뒤 → 그 시점 그대로 고정을 푼다
     private void UpdateFocus()
     {
         _focusElapsed += UnpausedTime.DeltaTime;
-        float elapsed = _focusElapsed;
-        if (elapsed >= _focusDuration + _focusBlendOutTime || !_focusTarget.gameObject.activeInHierarchy)
+        if (_focusElapsed >= _focusDuration || !_focusTarget.gameObject.activeInHierarchy)
         {
-            _yaw = _focusReturnYaw;
-            _pitch = _focusReturnPitch;
             _focusTarget = null;
             return;
         }
 
-        float weight = elapsed < _focusDuration
-            ? SmoothStep01(elapsed / Mathf.Max(_focusBlendInTime, Mathf.Epsilon))
-            : 1f - SmoothStep01((elapsed - _focusDuration) / Mathf.Max(_focusBlendOutTime, Mathf.Epsilon));
+        float weight = SmoothStep01(_focusElapsed / Mathf.Max(_focusBlendInTime, Mathf.Epsilon));
 
         Vector3 toTarget = _focusTarget.position - _playerCameraTransform.position;
         var flat = new Vector3(toTarget.x, 0f, toTarget.z);
@@ -201,7 +212,8 @@ public class PlayerCamera : MonoBehaviour
         float sensitivity = _sensitivity * (GameTimeController.Instance != null ? GameTimeController.Instance.CameraLookScale : 1f);
         Vector2 look = _lookAction.ReadValue<Vector2>();
 
-        _yaw += look.x * sensitivity;
+        float yawInputScale = IsLockOnActive ? 1f - _lockOnStrength : 1f;
+        _yaw += look.x * sensitivity * yawInputScale;
         _pitch = Mathf.Clamp(_pitch - look.y * sensitivity, _minPitch, _maxPitch);
     }
 
@@ -214,7 +226,7 @@ public class PlayerCamera : MonoBehaviour
 
         float targetYaw = Quaternion.LookRotation(toTarget).eulerAngles.y;
         float offset = Mathf.DeltaAngle(_yaw, targetYaw);
-        float centerZoneAngle = GetHalfHorizontalFov() * _lockOnCenterZoneRatio;
+        float centerZoneAngle = GetHalfHorizontalFov() * _lockOnCenterZoneRatio * (1f - _lockOnStrength);
 
         if (Mathf.Abs(offset) <= centerZoneAngle)
         {
@@ -224,7 +236,8 @@ public class PlayerCamera : MonoBehaviour
 
         // 대상을 화면 중앙이 아니라 중앙 영역 가장자리까지만 되돌린다
         float edgeYaw = targetYaw - Mathf.Sign(offset) * centerZoneAngle;
-        _yaw = Mathf.SmoothDampAngle(_yaw, edgeYaw, ref _yawVelocity, _lockOnRecenterSmoothTime);
+        float recenterSmoothTime = Mathf.Lerp(_lockOnRecenterSmoothTime, _hardLockOnRecenterSmoothTime, _lockOnStrength);
+        _yaw = Mathf.SmoothDampAngle(_yaw, edgeYaw, ref _yawVelocity, recenterSmoothTime);
     }
 
     // 세로 시야각과 화면 비율로 가로 시야각의 절반을 구한다

@@ -9,20 +9,6 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 // 훈련장 튜토리얼을 만들고 지금 열린 씬에 연결하는 에디터 전용 도구.
-// 메뉴: Tools > Stage > 훈련장 튜토리얼 생성 + 씬 연결
-// - 더미 프리팹(03.Prefabs/Stage/TrainingDummy): 잡몹 프리팹을 풀어 모델 · 애니메이터 · 충돌체 · NormalMonsterAnimation만 남기고
-//   TrainingDummy와 TrainingDummyAnimationRelay를 붙인다. 예고 이펙트와 위치는 잡몹 설정을 그대로 가져온다. 없을 때만 만든다
-// - 메뉴: Tools > Stage > 훈련장 더미 최신화 (잡몹 효과 · 소리)
-//   잡몹 프리팹의 최신 연출을 더미 프리팹에 다시 가져온다 (씬 · 튜토리얼 문구는 건드리지 않는다. 더미를 처음 만들 때도 한다)
-//   · 컴포넌트: 피(NormalMonsterBloodEffect) · 몸 섬광(NormalMonsterBodyFlash) · 할퀴기 궤적(NormalMonsterClawTrail). 잡몹 안을 가리키던 참조는 더미 안의 같은 자리로 바꾼다
-//   · TrainingDummy 값: 피격음 · 피격 섬광(NormalMonsterHealth), 예고음 · 휘두르는 소리 · 예고 이펙트와 위치(NormalMonsterAttack),
-//     예고 시간(NormalMonsterStat._attackTelegraphDuration)
-// - 그림: 안내 띠 · 팝업 띠 · 금빛 선 · 가장자리 어둠 · 키캡 · 마름모 · 막대 (04.Images/UI/Tutorial, 코드로 그린다)
-//   글꼴: 08.Fonts/NanumMyeongjo (나눔명조, SIL OFL)
-// - 씬: TrainingTutorial 오브젝트 아래에 안내 · 팝업 캔버스와 더미를 만들고 훈련장 구역 · 플레이어와 연결한다.
-//   캔버스는 다시 실행할 때마다 지우고 새로 만든다. 단계 문구도 기본값으로 되돌린다.
-//   더미는 훈련장 시작 위치 앞 6m 바닥에 둔다 (씬 뷰에서 옮겨도 된다). 더미가 이미 있으면 그대로 둔다
-// 게임 빌드에는 포함되지 않는다.
 public static class TrainingTutorialSetup
 {
     private const string NormalMonsterPrefabPath = "Assets/03.Prefabs/NormalMonster/NormalMonster.prefab";
@@ -80,8 +66,6 @@ public static class TrainingTutorialSetup
         SetupScene(dummyPrefab);
     }
 
-    // ---------------- 더미 프리팹 ----------------
-
     private static GameObject GetOrBuildDummyPrefab()
     {
         GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(DummyPrefabPath);
@@ -138,7 +122,7 @@ public static class TrainingTutorialSetup
             Debug.Log($"[TrainingTutorialSetup] 더미 프리팹에 잡몹의 최신 효과 · 소리를 가져왔습니다: {DummyPrefabPath}");
     }
 
-    // 잡몹 프리팹의 연출 컴포넌트와 값을 더미 프리팹에 다시 가져온다. 더미 프리팹 안의 기존 오브젝트 · 컴포넌트는 지우지 않는다
+    // 잡몹 프리팹의 연출 컴포넌트와 값을 더미 프리팹에 다시 가져온다
     private static bool RefreshDummyPrefab()
     {
         GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(NormalMonsterPrefabPath);
@@ -268,8 +252,7 @@ public static class TrainingTutorialSetup
         }
     }
 
-    // 잡몹 기능(AI · 이동 · 체력 · 공격 · 웨이브 · 소리 · 이펙트 · 길찾기)을 지운다. 모델 · 애니메이터 · 충돌체 · NormalMonsterAnimation만 남긴다.
-    // 다른 컴포넌트가 필요로 하는(RequireComponent) 것은 그 컴포넌트가 지워진 뒤에 지운다
+    // 잡몹 기능(AI · 이동 · 체력 · 공격 · 웨이브 · 소리 · 이펙트 · 길찾기)을 지운다
     private static void RemoveMonsterComponents(GameObject root)
     {
         var targets = new List<Component>();
@@ -335,8 +318,6 @@ public static class TrainingTutorialSetup
         return required != null && required.IsAssignableFrom(target);
     }
 
-    // ---------------- 씬 ----------------
-
     private static void SetupScene(GameObject dummyPrefab)
     {
         TrainingTutorial tutorial = Object.FindAnyObjectByType<TrainingTutorial>(FindObjectsInactive.Include);
@@ -364,10 +345,7 @@ public static class TrainingTutorialSetup
         UI_TutorialPopup popup = CreatePopup(canvas, sprites, regular, bold);
         TrainingDummy dummy = FindOrCreateDummy(root.transform, dummyPrefab, trainingZone);
 
-        // 단계 문구 · 조작 키를 새 기본값으로 (인스펙터에서 고친 문구는 다시 고쳐야 한다)
-        Undo.RecordObject(tutorial, "Training Tutorial Setup");
-        tutorial.ResetStepsToDefault();
-
+        // 단계 문구 · 조작 키는 TrainingTutorial 코드에 있어 씬에 따로 넣지 않는다
         var serialized = new SerializedObject(tutorial);
         serialized.FindProperty("_player").objectReferenceValue = player != null ? player.transform : null;
         serialized.FindProperty("_trainingZone").objectReferenceValue = trainingZone;
@@ -428,9 +406,7 @@ public static class TrainingTutorialSetup
         return position;
     }
 
-    // ---------------- 그림 ----------------
-
-    // 튜토리얼 UI 그림을 코드로 그려 스프라이트로 가져온다. 흰색에 투명도만 다르고, 색은 Image 색으로 입힌다
+    // 튜토리얼 UI 그림을 코드로 그려 스프라이트로 가져온다
     private static TutorialSprites CreateSprites()
     {
         EnsureFolder(SpriteFolder);
@@ -480,7 +456,7 @@ public static class TrainingTutorialSetup
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    // 안내 띠: 왼쪽(화면 끝)은 진하고 오른쪽으로 옅어진다. 위아래도 부드럽게
+    // 안내 띠: 왼쪽(화면 끝)은 진하고 오른쪽으로 옅어진다
     private static float PromptBandAlphaAt(float u, float v)
     {
         float horizontal = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, u));
@@ -521,7 +497,7 @@ public static class TrainingTutorialSetup
         return Mathf.Lerp(0.55f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, distance)));
     }
 
-    // 키캡: 둥근 사각형. 테두리는 진하고 안쪽은 옅다 (9분할)
+    // 키캡: 둥근 사각형
     private static float KeyCapAlphaAt(float u, float v)
     {
         const float size = 64f;
@@ -563,9 +539,7 @@ public static class TrainingTutorialSetup
         return Resources.GetBuiltinResource<Font>(LegacyFontName);
     }
 
-    // ---------------- UI ----------------
-
-    // 예전 캔버스가 있으면 지우고 새로 만든다 (디자인을 바꾸면 다시 실행해 갱신)
+    // 예전 캔버스가 있으면 지우고 새로 만든다
     private static Transform RebuildCanvas(Transform root)
     {
         Transform existing = root.Find(CanvasName);
@@ -588,8 +562,7 @@ public static class TrainingTutorialSetup
         return canvasObject.transform;
     }
 
-    // 화면 왼쪽, 가운데보다 조금 위. 왼쪽 끝에서 옅어지는 띠 위에
-    // 분류 · 단계 점 / 제목 · 완료 / 할 일 / 조작 키 / 진행 막대 · 진행도
+    // 화면 왼쪽, 가운데보다 조금 위
     private static UI_TutorialPrompt CreatePrompt(Transform canvas, TutorialSprites sprites, Font regular, Font bold)
     {
         RectTransform panel = CreateRect("Prompt", canvas);
@@ -649,7 +622,7 @@ public static class TrainingTutorialSetup
         Text progress = CreateText("Progress", content, regular, 20, SubColor, TextAnchor.MiddleLeft, true);
         PlaceTopLeft(progress.rectTransform, PromptPadding + 380f, -232f, 300f, 32f);
 
-        // 완료: 진행도 글자 자리(막대 오른쪽, 아래 선 안쪽)에 떠오른다. 왼쪽 끝 기준으로 커졌다 줄어든다
+        // 완료: 진행도 글자 자리(막대 오른쪽, 아래 선 안쪽)에 떠오른다
         RectTransform completeRect = CreateRect("Complete", content);
         PlaceTopLeft(completeRect, PromptPadding + 380f, -230f, 200f, 36f);
         completeRect.pivot = new Vector2(0f, 0.5f);
@@ -677,7 +650,6 @@ public static class TrainingTutorialSetup
     }
 
     // 가장자리가 어두운 화면 위, 가운데에 가로로 긴 어두운 띠와 금빛 선.
-    // 내용은 세로 정렬: 분류 / 제목 / 장식 / 그림 / 조작 키 / 설명 / 닫기 안내
     private static UI_TutorialPopup CreatePopup(Transform canvas, TutorialSprites sprites, Font regular, Font bold)
     {
         RectTransform root = CreateRect("Popup", canvas);
@@ -776,7 +748,7 @@ public static class TrainingTutorialSetup
         return popup;
     }
 
-    // anchorY: 1 = 내용 위쪽, 0 = 아래쪽. y: 그 기준에서의 위치
+    // anchorY: 1 = 내용 위쪽, 0 = 아래쪽
     private static RectTransform CreatePopupLine(string name, Transform column, Sprite sprite, float anchorY, float y)
     {
         RectTransform line = CreateRect(name, column);
@@ -865,7 +837,7 @@ public static class TrainingTutorialSetup
         element.ignoreLayout = true;
     }
 
-    // 가운데 정렬 한 줄 글에만 쓴다 (UI_LetterSpacing은 가운데 기준으로 벌린다)
+    // 가운데 정렬 한 줄 글에만 쓴다
     private static void AddLetterSpacing(Text label, float spacing)
     {
         UI_LetterSpacing letterSpacing = label.gameObject.AddComponent<UI_LetterSpacing>();
@@ -890,7 +862,7 @@ public static class TrainingTutorialSetup
         rect.offsetMax = Vector2.zero;
     }
 
-    // 부모 왼쪽 위 기준. y는 위에서 내려온 거리(음수)
+    // 부모 왼쪽 위 기준
     private static void PlaceTopLeft(RectTransform rect, float x, float y, float width, float height)
     {
         rect.anchorMin = new Vector2(0f, 1f);

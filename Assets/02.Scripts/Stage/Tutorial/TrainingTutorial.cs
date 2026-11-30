@@ -2,15 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// 훈련장 튜토리얼. 훈련장에서 조작을 한 단계씩 익힌다.
-// 이동 → 달리기 → 대쉬 → 공격 → 스킬 → 가드 → 패링 → 빨간 공격 → 쌍검 전환
-// - 전투 시스템 단계(가드 · 패링 · 빨간 공격 · 쌍검 전환)는 처음에 팝업(UI_TutorialPopup)으로 게임을 멈추고 설명한다
-// - 모든 단계는 화면 왼쪽 안내(UI_TutorialPrompt)에 할 일과 진행도를 띄우고, 해내면 다음 단계로 넘어간다
-// - 더미(TrainingDummy) 행동을 단계에 맞춘다: 가드 · 패링 = 일반 공격, 빨간 공격 = 빨간 공격, 나머지 = 맞기만 함
-// - 쌍검 전환 단계에 들어가면 쌍검 게이지를 바로 가득 채운다 (그 전까지 모은 양과 상관없이 바로 연습할 수 있게)
-// - 훈련장을 나가면 언제든 튜토리얼이 끝난다 (빛무리가 스테이지 1로 안내한다)
-// - 이어하기로 시작하면 StageProgress가 End()를 불러 시작하지 않고 건너뛴다
-// 플레이어 코드는 바꾸지 않고, 입력 · 패링 · 체력 이벤트를 받아 진행도를 센다.
+// 훈련장 튜토리얼
 public class TrainingTutorial : MonoBehaviour
 {
     public enum Step
@@ -24,6 +16,7 @@ public class TrainingTutorial : MonoBehaviour
         Parry,
         RedAttack,
         WeaponSwitch,
+        LockOn,
         Done
     }
 
@@ -54,7 +47,7 @@ public class TrainingTutorial : MonoBehaviour
     // 스킬을 누른 뒤 이 시간 안에 더미가 맞으면 스킬로 맞힌 것으로 본다 (초)
     private const float SkillHitWindow = 3f;
 
-    // 쌍검 게이지를 채울 때 최대 시도 횟수 (보상 값이 작게 바뀌어도 멈추지 않게)
+    // 쌍검 게이지를 채울 때 최대 시도 횟수
     private const int MaxGaugeFillTries = 10;
 
     private const string BasicCategory = "기본 조작";
@@ -82,12 +75,13 @@ public class TrainingTutorial : MonoBehaviour
     [Tooltip("모두 끝낸 뒤 완료 안내를 띄워 두는 시간 (실제 시간, 초)")]
     [SerializeField, Min(0f)] private float _doneMessageTime = 5f;
 
-    [Tooltip("Step 순서대로 (이동, 달리기, 대쉬, 공격, 스킬, 가드, 패링, 빨간 공격, 쌍검 전환, 완료)")]
-    [SerializeField] private StepSetting[] _steps = CreateDefaultSteps();
+    // 단계별 문구 · 조작 키 · 목표
+    private readonly StepSetting[] _steps = CreateDefaultSteps();
 
     private PlayerInputReader _input;
     private PlayerParry _parry;
     private PlayerDualBlade _dualBlade;
+    private PlayerHealth _health;
 
     private Step _currentStep;
     private float _progress;
@@ -99,6 +93,7 @@ public class TrainingTutorial : MonoBehaviour
     private float _skillPressedTime = float.NegativeInfinity;
     private bool _waitingDualBlade;
     private bool _modeBeforeSwitch;
+    private bool _isExitHealUsed;
 
     public bool IsRunning => _isRunning;
     public Step CurrentStep => _currentStep;
@@ -121,6 +116,7 @@ public class TrainingTutorial : MonoBehaviour
         _input = _player.GetComponentInParent<PlayerInputReader>();
         _parry = _player.GetComponentInParent<PlayerParry>();
         _dualBlade = _player.GetComponentInParent<PlayerDualBlade>();
+        _health = _player.GetComponentInParent<PlayerHealth>();
     }
 
     private void OnEnable()
@@ -130,6 +126,7 @@ public class TrainingTutorial : MonoBehaviour
             _input.DashDownEvent += HandleDashDown;
             _input.SkillDownEvent += HandleSkillDown;
             _input.WeaponSwitchDownEvent += HandleWeaponSwitchDown;
+            _input.CameraFocusDownEvent += HandleCameraFocusDown;
         }
 
         if (_parry != null)
@@ -155,6 +152,7 @@ public class TrainingTutorial : MonoBehaviour
             _input.DashDownEvent -= HandleDashDown;
             _input.SkillDownEvent -= HandleSkillDown;
             _input.WeaponSwitchDownEvent -= HandleWeaponSwitchDown;
+            _input.CameraFocusDownEvent -= HandleCameraFocusDown;
         }
 
         if (_parry != null)
@@ -192,8 +190,6 @@ public class TrainingTutorial : MonoBehaviour
         _isRunning = true;
         EnterStep(Step.Move);
     }
-
-    // ---------------- 단계 ----------------
 
     private void EnterStep(Step step)
     {
@@ -341,12 +337,32 @@ public class TrainingTutorial : MonoBehaviour
     // 훈련장을 나가면 어느 단계든 튜토리얼을 끝낸다
     private void HandleTrainingZoneExited(StageZone zone)
     {
+        HealOnFirstExit();
+
         if (_isRunning)
-            End();
+            Finish();
     }
 
-    // 튜토리얼을 끝낸다 (훈련장을 나갔을 때, 이어하기로 건너뛸 때). 아직 시작 전이면 시작하지 않는다
+    // 훈련장을 처음 나갈 때 한 번만 체력을 채운다
+    private void HealOnFirstExit()
+    {
+        if (_isExitHealUsed)
+            return;
+
+        _isExitHealUsed = true;
+        if (_health != null && !_health.IsDead)
+            _health.Revive();
+    }
+
+    // 이어하기로 건너뛸 때 StageProgress가 부른다
     public void End()
+    {
+        _isExitHealUsed = true;
+        Finish();
+    }
+
+    // 튜토리얼을 끝낸다
+    private void Finish()
     {
         _isEnded = true;
         _isRunning = false;
@@ -393,8 +409,6 @@ public class TrainingTutorial : MonoBehaviour
         int index = (int)step;
         return _steps != null && index < _steps.Length ? _steps[index] : null;
     }
-
-    // ---------------- 진행도 세기 ----------------
 
     private void Update()
     {
@@ -446,6 +460,11 @@ public class TrainingTutorial : MonoBehaviour
         _modeBeforeSwitch = _dualBlade.IsDualBladeMode;
     }
 
+    private void HandleCameraFocusDown()
+    {
+        AddProgress(Step.LockOn, 1f);
+    }
+
     private void HandleGuardHit(Vector3 toAttacker)
     {
         AddProgress(Step.Guard, 1f);
@@ -475,14 +494,6 @@ public class TrainingTutorial : MonoBehaviour
 
         if (_currentStep == Step.Skill && Time.unscaledTime - _skillPressedTime <= SkillHitWindow)
             AddProgress(Step.Skill, 1f);
-    }
-
-    // ---------------- 기본 문구 ----------------
-
-    [ContextMenu("단계 문구를 기본값으로")]
-    public void ResetStepsToDefault()
-    {
-        _steps = CreateDefaultSteps();
     }
 
     // 문구 안 강조 (조작 키 · 핵심 낱말)
@@ -526,7 +537,7 @@ public class TrainingTutorial : MonoBehaviour
             new StepSetting
             {
                 Title = "스킬",
-                Task = $"{Key("R")}로 스킬을 써서 더미를 맞히세요.",
+                Task = $"{Key("R")}로 스킬을 써서 더미를 맞히세요.\n{Key("패링")}에 성공하면 스킬 쿨타임이 줄어듭니다.",
                 Keys = new[] { "R" },
                 Goal = 1f,
             },
@@ -552,7 +563,8 @@ public class TrainingTutorial : MonoBehaviour
                 ShowPopup = true,
                 PopupTitle = "패링",
                 PopupBody = $"적의 공격이 닿는 순간에 맞춰 {Key("우클릭")}을 짧게 누르면 패링합니다.\n\n" +
-                            $"패링에 성공하면 회색 체력을 되찾고, {Key("쌍검 게이지")}가 크게 오릅니다.\n\n" +
+                            $"패링에 성공하면 회색 체력을 되찾고, {Key("쌍검 게이지")}가 크게 오릅니다.\n" +
+                            $"{Key("스킬 쿨타임")}도 줄어듭니다.\n\n" +
                             "위험을 감수하고 받아칠수록 강해집니다.",
             },
             new StepSetting
@@ -582,8 +594,21 @@ public class TrainingTutorial : MonoBehaviour
             },
             new StepSetting
             {
+                Title = "타깃 고정",
+                Task = $"{Key("T")}를 눌러 보세요.\n엘리트나 보스 앞에서 누르면 시점이 고정됩니다.",
+                Keys = new[] { "T" },
+                Goal = 1f,
+                ShowPopup = true,
+                PopupTitle = "타깃 고정",
+                PopupBody = $"{Key("T")}를 누르면 바라보는 쪽의 {Key("엘리트")}나 {Key("보스")}에게 시점을 고정합니다.\n\n" +
+                            "고정하면 카메라가 상대를 따라가 움직임을 놓치지 않습니다.\n" +
+                            $"다시 {Key("T")}를 누르면 고정이 풀립니다.\n\n" +
+                            "일반 몬스터와 훈련 더미는 고정할 수 없습니다.",
+            },
+            new StepSetting
+            {
                 Title = "훈련 완료",
-                Task = "훈련장을 나가면 빛무리가 길을 안내합니다.",
+                Task = $"훈련장을 나가면 빛무리가 길을 안내합니다.\n처음 나갈 때 한 번만 {Key("체력")}이 모두 회복됩니다.",
                 Goal = 1f,
             },
         };

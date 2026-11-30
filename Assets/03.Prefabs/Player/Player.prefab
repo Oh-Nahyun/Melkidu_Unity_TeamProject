@@ -38,6 +38,7 @@ GameObject:
   - component: {fileID: 7469406125980391558}
   - component: {fileID: 6018269988149250080}
   - component: {fileID: 2593079860558345985}
+  - component: {fileID: 4992136075747202626}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -119,8 +120,9 @@ MonoBehaviour:
   _bossFarRange: 14
   _lockOnCenterZoneRatio: 0.35
   _lockOnRecenterSmoothTime: 0.45
+  _lockOnStrength: 1
+  _hardLockOnRecenterSmoothTime: 0.08
   _focusBlendInTime: 0.4
-  _focusBlendOutTime: 0.5
   _weaponSwitchDistanceOffset: -1
   _zoomPunchInDuration: 0.08
   _zoomPunchOutDuration: 0.25
@@ -195,6 +197,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   _nextComboLimitTime: 0.3
   _maxComboIndex: 4
+  _comboInputDelay: 0.2
+  _oneHandFinisherRecoveryTime: 0.25
+  _dualBladeFinisherRecoveryTime: 0.15
   _attackDecisionTime: 0.2
   _chargeReadyTime: 0.3
   _hitCenterHeight: 1
@@ -267,6 +272,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
   _dashCoolTime: 0.8
+  _dashDistance: 4
+  _dashMoveDuration: 0.45
+  _dashMoveCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.4
+      outSlope: 0.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &7545586167256568770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -307,6 +338,7 @@ MonoBehaviour:
   _parryRadius: 3.5
   _parryCenterHeight: 1
   _reparryLockDuration: 0.3
+  _attackParryDuration: 0.2
   _guardAngle: 180
 --- !u!114 &-7691350887717694838
 MonoBehaviour:
@@ -325,7 +357,7 @@ MonoBehaviour:
   _parryGrayHealthRecovery: 10
   _hitInvincibleDuration: 0.5
   _parryInvincibleDuration: 0.3
-  _weaponSwitchInvincibleDuration: 0.6
+  _attackParryInvincibleDuration: 0.5
   _dashInvincibleDuration: 0.3
   _reviveInvincibleDuration: 1
   _skillEndInvincibleDuration: 0.2
@@ -345,11 +377,15 @@ MonoBehaviour:
   _weaponSocketR: {fileID: 9173114783831387419}
   _weaponSocketRDualBlade: {fileID: 6388337878374740864}
   _maxGauge: 100
-  _parryGaugeReward: 10
+  _gaugePerSecond: 10
+  _normalParryGaugeReward: 15
+  _eliteParryGaugeReward: 10
+  _dualBladeParryGaugeReward: 20
+  _normalKillGaugeReward: 5
+  _eliteKillGaugeReward: 20
+  _bossKillGaugeReward: 20
   _attackHitGaugeReward: 1
   _hitGaugePenalty: 10
-  _maxDualBladeTime: 15
-  _initialDualBladeTime: 10
 --- !u!114 &8347534087914876472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -481,17 +517,17 @@ MonoBehaviour:
     _tilt: 0
     _pitch: 0
   - _name: "\uD55C\uC190 \uAC15\uACF5\uACA9"
-    _shape: 0
-    _blade: 0
+    _shape: 1
+    _blade: 1
     _emitDuration: 0.25
-    _lifetime: 0.22
-    _radius: 1.75
-    _width: 1.3
-    _pivotOffset: {x: 0, y: 1, z: 0}
-    _startAngle: 0
-    _endAngle: 0
-    _tilt: 0
-    _pitch: 0
+    _lifetime: 0.2
+    _radius: 1.5
+    _width: 1.25
+    _pivotOffset: {x: 0, y: 1.35, z: 0.3}
+    _startAngle: -120
+    _endAngle: 200
+    _tilt: -66
+    _pitch: 5
   _dualBladeSlashPrefab: {fileID: 1171053582483696701, guid: cb394aa9a6b45de4f9f2d8d1b852c023, type: 3}
   _dualBladeSlashes:
   - _name: "\uC30D\uAC80 1\uD0C0 \uCCAB \uBC88\uC9F8"
@@ -571,10 +607,10 @@ MonoBehaviour:
     _blade: 0
     _emitDuration: 0.15
     _lifetime: 0.22
-    _radius: 2
-    _width: 1.3
-    _pivotOffset: {x: 0, y: 1.7, z: 0.6}
-    _startAngle: -30
+    _radius: 1.75
+    _width: 1.6
+    _pivotOffset: {x: 0, y: 1.4, z: 0.6}
+    _startAngle: -80
     _endAngle: 150
     _tilt: -65
     _pitch: 5
@@ -583,25 +619,25 @@ MonoBehaviour:
     _blade: 1
     _emitDuration: 0.15
     _lifetime: 0.22
-    _radius: 2
-    _width: 1.3
-    _pivotOffset: {x: 0, y: 1.7, z: 0.6}
-    _startAngle: 30
+    _radius: 1.75
+    _width: 1.6
+    _pivotOffset: {x: 0, y: 1.4, z: 0.6}
+    _startAngle: 80
     _endAngle: -150
     _tilt: 65
     _pitch: 5
   - _name: "\uC30D\uAC80 \uD68C\uC804 \uBCA0\uAE30"
     _shape: 1
     _blade: 0
-    _emitDuration: 0.35
-    _lifetime: 0.3
+    _emitDuration: 0.15
+    _lifetime: 0.22
     _radius: 2.3
     _width: 1.9
-    _pivotOffset: {x: 0, y: 0.6, z: 0}
+    _pivotOffset: {x: 0, y: 1, z: 0}
     _startAngle: -180
     _endAngle: 180
     _tilt: 0
-    _pitch: 12
+    _pitch: 0
 --- !u!114 &6524817986801629725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -743,20 +779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 429ce5782a8309149abf22b9d8d1cbf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  _cooldown: 15
-  _bladeTip: {fileID: 2654297791433300904}
-  _spinHits:
-  - _damage: 20
-    _radius: 3
-    _angle: 360
-    _forwardOffset: 0
-    _knockback: 2
-  _slamHit:
-    _damage: 35
-    _radius: 3
-    _angle: 360
-    _forwardOffset: 0
-    _knockback: 1
+  _lockDuration: 10
 --- !u!114 &1181448417680797896
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -826,13 +849,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDualBladeSkill
   _searchRadius: 12
   _maxNormalTargets: 5
-  _cloneDistanceBeyondTarget: 2
+  _cloneRadius: 4.5
   _eliteClonePadding: 2.5
-  _eliteCloneAngles:
-  - 0
-  - 165
-  - -15
-  - 150
   _defaultClonePositions:
   - {x: -0.2, y: 0, z: 4.8}
   - {x: 4.5, y: 0, z: 7.8}
@@ -889,34 +907,24 @@ MonoBehaviour:
   _maxAfterimages: 4
   _afterimageFadeTime: 0.3
   _hitPrefab: {fileID: 3341055791788992410, guid: 9818a1f960252af439b6a92cbd589310, type: 3}
-  _hitSlashPrefab: {fileID: 1171053582483696701, guid: cb394aa9a6b45de4f9f2d8d1b852c023, type: 3}
-  _hitSlashAnchorLifetime: 1
   _finishScale: 1.8
-  _hitSlashes:
-  - _name: "\uAD50\uCC28 \uBCA0\uAE30 1"
-    _shape: 1
-    _blade: 0
-    _emitDuration: 0.07
-    _lifetime: 0.18
-    _radius: 1.3
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 0, z: 0}
-    _startAngle: 75
-    _endAngle: -75
-    _tilt: 50
-    _pitch: 0
-  - _name: "\uAD50\uCC28 \uBCA0\uAE30 2"
-    _shape: 1
-    _blade: 0
-    _emitDuration: 0.07
-    _lifetime: 0.18
-    _radius: 1.3
-    _width: 0.9
-    _pivotOffset: {x: 0, y: 0, z: 0}
-    _startAngle: -75
-    _endAngle: 75
-    _tilt: -50
-    _pitch: 0
+  _hitSlashVfx: {fileID: 8609872823918212064, guid: 7aec6b929ac93fa4ba0ea852d9e0ea2a, type: 3}
+  _hitSlashCrossAngleRange: {x: 20, y: 50}
+  _hitSlashBaseJitter: 15
+  _hitSlashLengthRange: {x: 0.85, y: 1.15}
+  _hitSlashSecondDelay: 0.06
+  _hitSlashCameraOffset: 0.7
+  _hitSlashLength: 4.6
+  _hitSlashThickness: 0.14
+  _hitSlashStrandCount: 12
+  _hitSlashStrandLengthRange: {x: 0.3, y: 0.65}
+  _hitSlashStrandThicknessRange: {x: 0.3, y: 0.6}
+  _hitSlashStrandAngleJitter: 2.5
+  _hitSlashStrandLifetimeRange: {x: 0.24, y: 0.34}
+  _hitSlashSpreadSpeed: 1.2
+  _hitSlashHighlightRange: {x: 0.06, y: 0.11}
+  _hitSlashEndRange: {x: 0.22, y: 0.3}
+  _hitSlashEdgeDarken: 0.2
 --- !u!114 &7469406125980391558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1043,6 +1051,33 @@ MonoBehaviour:
   _skillBlendDuckTime: 0.08
   _skillBlendTime: 0.3
   _skillStopFadeTime: 0.1
+--- !u!114 &4992136075747202626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2321596679535674934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3df29f066773c3343926439b7566f302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerOneHandSkill
+  _cooldown: 15
+  _parryCooldownReduction: 2
+  _bladeTip: {fileID: 2654297791433300904}
+  _spinHits:
+  - _damage: 20
+    _radius: 3
+    _angle: 360
+    _forwardOffset: 0
+    _knockback: 2
+  _slamHit:
+    _damage: 35
+    _radius: 3
+    _angle: 360
+    _forwardOffset: 0
+    _knockback: 1
 --- !u!1 &2903319565530740404
 GameObject:
   m_ObjectHideFlags: 0
@@ -1141,7 +1176,7 @@ MonoBehaviour:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
-      m_Bits: 8384
+      m_Bits: 192
     IgnoreTag: 
     CameraRadius: 0.2
     DampingIntoCollision: 0

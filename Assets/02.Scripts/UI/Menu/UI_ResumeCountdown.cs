@@ -4,9 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 일시정지에서 "계속하기"를 고르면 나오는 카운트다운 (3 → 2 → 1).
-// 서서히 나타나며(Fade In) 세기 시작하고, 숫자가 바뀔 때마다 숫자가 살짝 커졌다 돌아온다. 금빛 원은 남은 시간만큼 줄어든다.
-// 다 세면 onFinished를 부르고(여기서 게임이 다시 움직인다) 흐려지며 사라진다(Fade Out).
-// 게임이 멈춘 동안 흐르므로 실제 시간을 쓴다.
 [RequireComponent(typeof(CanvasGroup))]
 public class UI_ResumeCountdown : MonoBehaviour
 {
@@ -71,7 +68,7 @@ public class UI_ResumeCountdown : MonoBehaviour
         StopRoutine();
     }
 
-    // 처음부터 센다. 다 세면 onFinished를 부르고 사라진다
+    // 처음부터 센다
     public void Play(Action onFinished)
     {
         StopRoutine();
@@ -79,7 +76,7 @@ public class UI_ResumeCountdown : MonoBehaviour
         _routine = StartCoroutine(PlayRoutine(onFinished));
     }
 
-    // 세던 것을 멈추고 바로 숨긴다. onFinished는 부르지 않는다
+    // 세던 것을 멈추고 바로 숨긴다
     public void Cancel()
     {
         StopRoutine();

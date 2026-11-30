@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// 메뉴 효과음을 낸다 (타이틀 · 일시정지 · 설정 · 이어서 하기 창 공통).
-// 소리는 Resources/MenuSoundSet 에서 처음 한 번 불러 온다. 씬마다 연결하지 않아도 된다.
-// SoundManager.PlayUI로 내므로 일시정지(AudioListener.pause) 중에도 들린다. 소리나 SoundManager가 없으면 조용히 넘어간다.
+// 메뉴 효과음을 낸다
 public static class MenuSound
 {
     private const string SetResourcePath = "MenuSoundSet";

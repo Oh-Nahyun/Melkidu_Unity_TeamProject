@@ -65,6 +65,15 @@ public class BossController : MonoBehaviour
     [Header("그로기 회복 애니메이션을 기다리는 최대 시간")]
     [SerializeField, Min(0f)] private float _maxGroggyRecoveryWaitTime = 5f;
 
+    [Header("피격 움찔: 일반 공격에 맞아 움찔하는 동안 멈춰 있는 시간 (초). 플레이어 히트스톱보다 길어 공격 기회가 된다")]
+    [SerializeField, Min(0f)] private float _hitFlinchDuration = 0.7f;
+
+    [Header("피격 움찔: 스킬 · 강공격(밀어내는 공격)에 맞아 크게 움찔하는 동안 멈춰 있는 시간 (초)")]
+    [SerializeField, Min(0f)] private float _largeHitFlinchDuration = 0.9f;
+
+    [Header("피격 움찔: 움찔이 끝난 뒤 다시 움찔하지 않는 시간 (초). 계속 맞아도 보스가 다음 행동을 할 수 있게 한다")]
+    [SerializeField, Min(0f)] private float _hitFlinchCooldown = 2f;
+
     /// <summary>
     /// 보스 상태 머신 클래스
     /// </summary>
@@ -79,6 +88,10 @@ public class BossController : MonoBehaviour
     /// 보스 이동 클래스
     /// </summary>
     private BossMove _bossMove;
+
+    // 피격 움찔이 끝나는 시각과, 다시 움찔할 수 있는 시각
+    private float _flinchEndTime;
+    private float _nextFlinchTime;
 
     /// <summary>
     /// 보스 체력 클래스
@@ -100,6 +113,9 @@ public class BossController : MonoBehaviour
     /// </summary>
     private BossSound _bossSound;
 
+    // 가짜 사망 때 몸을 바닥에 내려놓는 컴포넌트 (없으면 null). 일어날 때 루트를 되돌린다
+    private BossCorpseGrounding _corpseGrounding;
+
     /// <summary>
     /// 1페이즈에서 실행 조건을 만족할 때만 쓰는 패턴 목록
     /// </summary>
@@ -116,6 +132,13 @@ public class BossController : MonoBehaviour
     private BossPhase _currentPhase = BossPhase.Phase1;
 
     public BossPhase CurrentPhase => _currentPhase;
+
+    /// <summary>
+    /// 1페이즈 전투를 시작한 순간 (등장 연출이 끝난 순간)의 보스 · 플레이어 자리. 페이즈 전환 · 사망 연출을 이 자리에서 찍는다
+    /// </summary>
+    private bool _hasBattleStart;
+
+    private BossBattleStart _battleStart;
 
     /// <summary>
     /// 페이즈 전환 연출(가짜 사망 → 일어나기 → 양손 검 각성)이 모두 끝나고 2페이즈 전투에 들어갈 때 발생할 액션.
@@ -189,6 +212,26 @@ public class BossController : MonoBehaviour
     private static readonly int Phase2PowerUpStateHash = Animator.StringToHash("Phase2PowerUp");
 
     /// <summary>
+    /// 피격 움찔 상태 (공격한 쪽 방향 : 앞, 뒤, 왼쪽, 오른쪽 순). 일반 공격은 Hit, 스킬 · 강공격은 HitLarge
+    /// </summary>
+    private static readonly int[] HitStateHashes =
+    {
+        Animator.StringToHash("HitF"), Animator.StringToHash("HitB"),
+        Animator.StringToHash("HitL"), Animator.StringToHash("HitR")
+    };
+
+    private static readonly int[] LargeHitStateHashes =
+    {
+        Animator.StringToHash("HitLargeF"), Animator.StringToHash("HitLargeB"),
+        Animator.StringToHash("HitLargeL"), Animator.StringToHash("HitLargeR")
+    };
+
+    /// <summary>
+    /// 피격 움찔 동작으로 섞어 넘어가는 시간 (초)
+    /// </summary>
+    private const float HitFlinchCrossFade = 0.05f;
+
+    /// <summary>
     /// 일어나기 동작 첫 자세의 엉덩이 위치 (보스 기준, 엎드려 머리가 앞쪽 +Z). 쓰러진 몸에 이어 붙일 때 쓴다
     /// </summary>
     private static readonly Vector3 GetUpStartHipsLocal = new Vector3(0.01f, 0f, -0.06f);
@@ -212,6 +255,7 @@ public class BossController : MonoBehaviour
         _parryStack = GetComponent<ParryStack>();
         _bossParryable = GetComponent<BossParryable>();
         _bossSound = GetComponent<BossSound>();
+        _corpseGrounding = GetComponent<BossCorpseGrounding>();
         _animator = GetComponent<Animator>();
         _stateMachine = new BossStateMachine(BossState.Spawn);
 
@@ -273,6 +317,7 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged += HandleStateChanged;
         _bossHealth.Phase1Defeated += HandlePhase1Defeated;
         _bossHealth.Defeated += HandleDied;
+        _bossHealth.Damaged += HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -296,6 +341,7 @@ public class BossController : MonoBehaviour
         _stateMachine.StateChanged -= HandleStateChanged;
         _bossHealth.Phase1Defeated -= HandlePhase1Defeated;
         _bossHealth.Defeated -= HandleDied;
+        _bossHealth.Damaged -= HandleDamaged;
 
         if (_parryStack != null)
         {
@@ -352,6 +398,12 @@ public class BossController : MonoBehaviour
         if (previous == BossState.Spawn)
         {
             StopSpawn();
+
+            // 1페이즈 전투를 시작한 자리 (등장 연출이 끝난 자리). 페이즈 전환 · 사망 연출을 이 자리에서 찍고, 2페이즈도 이 자리에서 시작한다
+            if (next == BossState.Combat)
+            {
+                RecordBattleStart();
+            }
         }
 
         if (previous == BossState.Combat)
@@ -404,8 +456,9 @@ public class BossController : MonoBehaviour
 
         gameObject.layer = Layers.Corpse;
 
-        // 사망 연출이 끝날 때까지 다른 시스템(클리어 연출·엔딩 화면 등)에 사망을 알리지 않는다. 연출이 ReleaseDeathNotice 로 알린다
-        if (BossDeathCinematic.TryPlay(this))
+        // 사망 연출은 연출 매니저가 재생한다. 연출이 끝날 때까지 다른 시스템(클리어 연출·엔딩 화면 등)에 사망을 알리지 않는다.
+        // 연출이 ReleaseDeathNotice 로 알린다
+        if (BossDeathCinematic.TryRequest(this))
         {
             _bossHealth.HoldDeathNotice();
             return;
@@ -548,8 +601,8 @@ public class BossController : MonoBehaviour
         _bossHealth.SetInvulnerable(true);
         StopSpawn();
 
-        // 씬에 등장 연출이 있으면 처음 한 번은 연출을 보여 주고, 연출이 끝나면 바로 전투를 시작한다
-        if (BossIntroCinematic.TryPlay(this, HandleIntroFinished)) return;
+        // 씬에 등장 연출이 있으면 처음 한 번은 연출 매니저에 재생을 맡기고, 연출이 끝나면 바로 전투를 시작한다
+        if (BossIntroCinematic.TryRequest(this, HandleIntroFinished)) return;
 
         if (_bossSound != null)
         {
@@ -598,12 +651,16 @@ public class BossController : MonoBehaviour
 
         if (_phaseCinematic != null && _phaseCinematic.isActiveAndEnabled)
         {
-            // 연출이 있으면 쓰러져 있는 시간을 연출에 맞추고, 일어나기부터 각성까지를 연출이 맡는다
+            // 연출이 있으면 쓰러져 있는 시간을 연출에 맞추고, 일어나기부터 각성까지를 연출이 맡는다.
+            // 쓰러지는 동안 손에 든 검을 놓아, 연출 2컷에서 검이 놓여 있을 자리(오른손 앞쪽 땅)로 떨어뜨린다
+            _phaseCinematic.BeginFakeDeath();
             yield return new WaitForSeconds(_phaseCinematic.FakeDeathDuration);
 
-            _phaseCinematic.Play();
+            // 암전부터의 연출은 연출 매니저가 재생한다. 끝나거나 끊길 때까지 기다린다
+            bool isCinematicFinished = false;
+            _phaseCinematic.Request(() => isCinematicFinished = true);
 
-            while (_phaseCinematic.IsPlaying)
+            while (!isCinematicFinished)
             {
                 yield return null;
             }
@@ -643,12 +700,40 @@ public class BossController : MonoBehaviour
     // 2페이즈 왼손 검 (페이즈 전환 연출이 검을 복제해 생겨나게 할 때 쓴다)
     public GameObject LeftHandSword => _leftHandSword;
 
+    // 1페이즈 전투를 시작한 순간의 보스 · 플레이어 자리. 아직 전투에 들어가지 않았으면 false
+    public bool TryGetBattleStart(out BossBattleStart battleStart)
+    {
+        battleStart = _battleStart;
+        return _hasBattleStart;
+    }
+
+    // 전투에 들어가는 순간 한 번 부른다. 등장 연출이 끝난 자리를 기억해 두었으면 그 자리를 쓴다
+    // (재시작으로 연출 없이 다시 싸워도 같은 자리). 등장 연출을 본 적이 없으면 지금 보스 · 플레이어 자리를 쓴다
+    private void RecordBattleStart()
+    {
+        _hasBattleStart = true;
+
+        if (BossIntroCinematic.TryGetEndPose(out _battleStart)) return;
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        bool hasPlayer = player != null;
+
+        _battleStart = new BossBattleStart(
+            transform.position,
+            transform.rotation,
+            hasPlayer,
+            hasPlayer ? player.transform.position : Vector3.zero,
+            hasPlayer ? player.transform.rotation : Quaternion.identity
+        );
+    }
+
     // 2페이즈 얼굴 VFX (페이즈 전환 연출이 깜빡이며 켜지게 할 때 쓴다)
     public GameObject FaceEffect => _faceEffect;
 
     // 쓰러진 몸 자리(엉덩이 아래)로 보스를 옮긴다. 페이즈 전환 연출이 암전 동안 일어나기 동작 없이 바로 세울 때 쓴다
     public void StandAtFallenBody()
     {
+        ReleaseFakeDeathGrounding();
         _animator.ResetTrigger(DieHash);
 
         Transform hips = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Hips) : null;
@@ -663,6 +748,7 @@ public class BossController : MonoBehaviour
     // 쓰러진 몸 위치·방향에 맞춰 보스를 옮긴 뒤 바로 일어나는 동작을 시작한다
     public void BeginPhase2GetUp()
     {
+        ReleaseFakeDeathGrounding();
         AlignRootToFallenBody();
         _animator.ResetTrigger(DieHash);
         _animator.CrossFade(Phase2GetUpStateHash, 0f, 0, 0f);
@@ -793,10 +879,23 @@ public class BossController : MonoBehaviour
         {
             _phaseCinematic.Stop();
         }
+
+        ReleaseFakeDeathGrounding();
+    }
+
+    // 가짜 사망으로 바닥에 내려놓은 몸(루트)을 원래 자리 · 방향으로 되돌리고 바닥 따라가기를 다시 켠다. 일어나기 전에 부른다
+    private void ReleaseFakeDeathGrounding()
+    {
+        if (_corpseGrounding != null)
+        {
+            _corpseGrounding.ReleaseFakeDeath();
+        }
     }
 
     private void Combat()
     {
+        // 맞아서 움찔하는 동안은 새 패턴을 시작하지 않는다 (공격 기회)
+        if (IsFlinching) return;
         if (_patternCoroutine != null) return;
 
         BossPatternDataSO pattern = SelectConditionalPattern();
@@ -808,7 +907,7 @@ public class BossController : MonoBehaviour
 
         if (pattern == null)
         {
-            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer);
+            pattern = _patternSelector.SelectPattern(_currentPhase, _bossMove.DistanceToPlayer, CanStartPattern);
         }
 
         if (pattern == null)
@@ -829,6 +928,11 @@ public class BossController : MonoBehaviour
             _currentPattern = pattern;
             yield return pattern.Execute();
             _currentPattern = null;
+
+            // 돌진 애니메이션은 대기로 돌아가는 전이가 없어, 남아 있으면 다음 패턴까지 돌진 자세로 플레이어에 붙어 버린다.
+            // 정상적으로 끝난 패턴이 남겼다면 원인을 찾을 수 있게 패턴 이름을 남기고 대기로 되돌린다
+            if (_bossMove.LeaveDashState())
+                Debug.LogWarning($"[BossController] '{patternData.name}' 패턴이 끝났는데 돌진 애니메이션이 남아 있어 대기로 되돌립니다", this);
         }
 
         yield return PatternIntervalCoroutine();
@@ -878,6 +982,12 @@ public class BossController : MonoBehaviour
         return null;
     }
 
+    // 패턴이 지금 시작할 수 있다고 하는지 (패턴 컴포넌트가 없으면 막지 않는다)
+    private bool CanStartPattern(BossPatternDataSO patternData)
+    {
+        return !_patterns.TryGetValue(patternData, out BossPatternBase pattern) || pattern.CanStart;
+    }
+
     private void ResetConditionalPatterns()
     {
         foreach (BossPatternBase pattern in _patterns.Values)
@@ -888,6 +998,8 @@ public class BossController : MonoBehaviour
 
     private bool ShouldDodge()
     {
+        // 방금 회피했으면 (회피 패턴 포함) 대기 시간 동안 다시 회피하지 않는다
+        if (!_bossMove.IsDodgeReady) return false;
         if (_bossMove.DistanceToPlayer > _dodgeTriggerDistance) return false;
 
         return Random.value < _dodgeChance;
@@ -907,6 +1019,9 @@ public class BossController : MonoBehaviour
             _currentPattern = null;
         }
 
+        // 돌진 도중에 끊긴 패턴이 남긴 돌진 애니메이션을 대기로 되돌린다 (그로기 · 페이즈 전환 · 사망은 이어서 자기 동작을 튼다)
+        _bossMove.LeaveDashState();
+
         CloseParryWindow();
         _bossMove.Stop();
     }
@@ -920,7 +1035,48 @@ public class BossController : MonoBehaviour
 
     private void Move()
     {
+        // 맞아서 움찔하는 동안은 걷지 않는다
+        if (IsFlinching) return;
+
         _bossMove.Walk();
         //_bossMove.Dodge();
+    }
+
+    private bool IsFlinching => Time.time < _flinchEndTime;
+
+    // 맞았을 때, 공격 · 회피 · 은신 중이 아닌 전투 상태(패턴 사이에 쉬거나 걷는 중)면 맞은 방향에 맞춰 움찔한다.
+    // 공격 중에는 움찔하지 않고 HitFlash(BossHitFlash)만 나온다. 움찔한 뒤 대기 시간 동안은 다시 움찔하지 않는다
+    private void HandleDamaged(DamageInfo damageInfo)
+    {
+        if (_bossHealth.IsDead) return;
+        if (_stateMachine.CurrentState != BossState.Combat) return;
+        if (_currentPattern != null || _bossMove.IsDodging || _bossMove.IsStealthed) return;
+        if (Time.time < _nextFlinchTime) return;
+
+        // 한손검 · 쌍검 스킬과 강공격은 맞은 쪽을 밀어내는 공격이라 크게 움찔한다
+        bool isLarge = damageInfo.Knockback != KnockbackType.None;
+        int[] stateHashes = isLarge ? LargeHitStateHashes : HitStateHashes;
+
+        _bossMove.Stop();
+        _animator.CrossFadeInFixedTime(stateHashes[GetHitDirectionIndex(damageInfo.HitDirection)], HitFlinchCrossFade);
+
+        _flinchEndTime = Time.time + (isLarge ? _largeHitFlinchDuration : _hitFlinchDuration);
+        _nextFlinchTime = _flinchEndTime + _hitFlinchCooldown;
+    }
+
+    // 공격한 쪽이 보스의 앞(0) · 뒤(1) · 왼쪽(2) · 오른쪽(3) 중 어디인지. hitDirection 은 공격한 쪽 → 보스 방향이다
+    private int GetHitDirectionIndex(Vector3 hitDirection)
+    {
+        Vector3 toAttacker = -hitDirection;
+        toAttacker.y = 0f;
+        if (toAttacker.sqrMagnitude <= Mathf.Epsilon) return 0;
+
+        float front = Vector3.Dot(toAttacker, transform.forward);
+        float right = Vector3.Dot(toAttacker, transform.right);
+
+        if (Mathf.Abs(front) >= Mathf.Abs(right))
+            return (front >= 0f) ? 0 : 1;
+
+        return (right >= 0f) ? 3 : 2;
     }
 }

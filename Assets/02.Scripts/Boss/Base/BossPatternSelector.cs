@@ -34,7 +34,8 @@ public class BossPatternSelector
         _phase2Patterns = (phase2Patterns != null) ? phase2Patterns : new BossPatternDataSO[0];
     }
 
-    public BossPatternDataSO SelectPattern(BossPhase phase, float distanceToPlayer)
+    // canStart 가 false 를 돌려주는 패턴 (예: 회피 대기 시간 중인 회피로 시작하는 패턴)은 후보에서 뺀다
+    public BossPatternDataSO SelectPattern(BossPhase phase, float distanceToPlayer, System.Predicate<BossPatternDataSO> canStart)
     {
         _candidates.Clear();
 
@@ -42,7 +43,7 @@ public class BossPatternSelector
 
         foreach (BossPatternDataSO pattern in patterns)
         {
-            if (IsAvailable(pattern, distanceToPlayer))
+            if (IsAvailable(pattern, distanceToPlayer) && (canStart == null || canStart(pattern)))
             {
                 _candidates.Add(pattern);
             }

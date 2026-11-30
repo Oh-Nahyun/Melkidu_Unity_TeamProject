@@ -2,17 +2,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// 한밤 숲소리를 쓸 준비를 하고 지금 열린 씬에 연결하는 에디터 전용 도구. 「사운드 매니저 사용 가이드」 규칙을 따른다.
-// 메뉴: Tools/Stage/밤 숲소리 · 보스 음악 생성 + 씬 연결
-// - 파일 위치 · 이름: 숲소리는 BGM(PlayBGM으로 재생)이라 06.Sounds/BGM/BGM_NightForest,
-//   부엉이는 환경음이라 06.Sounds/Environment/SFX/SFX_Environment_Owl_01~03.
-//   예전 위치(06.Sounds/Environment/Ambience)에 있으면 옮기고 이름을 바꾼다 (meta · GUID 유지)
-// - 가져오기 설정: BGM = Streaming · Vorbis · Load In Background, 짧은 3D 효과음 = Decompress On Load · ADPCM · Force To Mono
-// - 큐: Cue_BGM_NightForest(BGM, 반복, 2D) · Cue_Environment_Owl(환경음, 3D, 울음 3가지 무작위). 없을 때만 만든다
-// - 보스 음악: 보스 담당이 만든 06.Sounds/Boss/BGM/Boss_BGM_Original_2로 Cue_BGM_Boss(BGM, 반복, 2D)를 만든다.
-//   소리 파일은 보스 담당 폴더라 가져오기 설정을 바꾸지 않는다
-// - 씬: NightAmbience 오브젝트를 만들고(이미 있으면 그것) 큐와 플레이어를 연결한다
-// 게임 빌드에는 포함되지 않는다.
+// 한밤 숲소리를 쓸 준비를 하고 지금 열린 씬에 연결하는 에디터 전용 도구
 public static class NightAmbienceSetup
 {
     private const string OldFolder = "Assets/06.Sounds/Environment/Ambience";
@@ -46,7 +36,7 @@ public static class NightAmbienceSetup
 
         DeleteFolderIfEmpty(OldFolder);
 
-        // 예전 메뉴로 만든 큐가 있으면 새 이름으로 옮긴다 (씬 연결 · 인스펙터 값 유지)
+        // 예전 메뉴로 만든 큐가 있으면 새 이름으로 옮긴다
         MoveIfOld<SoundCue>(EnvironmentCueFolder + "/Cue_Env_NightForest.asset", ForestCuePath);
         MoveIfOld<SoundCue>(EnvironmentCueFolder + "/Cue_Env_Owl.asset", OwlCuePath);
 
@@ -77,8 +67,6 @@ public static class NightAmbienceSetup
 
         SetupScene(forestCue, owlCue, bossCue);
     }
-
-    // ---------------- 파일 ----------------
 
     private static void MoveIfOld<T>(string oldPath, string newPath) where T : Object
     {
@@ -138,9 +126,7 @@ public static class NightAmbienceSetup
         importer.SaveAndReimport();
     }
 
-    // ---------------- 큐 ----------------
-
-    // 이미 있으면 그대로 둔다 (인스펙터에서 고친 볼륨 등을 지키기 위해)
+    // 이미 있으면 그대로 둔다
     private static SoundCue GetOrCreateCue(string path, AudioClip[] clips, SoundCategory category, float volume, Vector2 pitchRange,
         float spatialBlend, float minDistance, float maxDistance, int priority, int maxInstances, float cooldown, bool loop)
     {
@@ -174,8 +160,6 @@ public static class NightAmbienceSetup
         Debug.Log($"[NightAmbienceSetup] 큐를 만들었습니다: {path}", cue);
         return cue;
     }
-
-    // ---------------- 씬 ----------------
 
     private static void SetupScene(SoundCue forestCue, SoundCue owlCue, SoundCue bossCue)
     {

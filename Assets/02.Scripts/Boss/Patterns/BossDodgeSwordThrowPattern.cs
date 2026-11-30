@@ -67,6 +67,15 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     [Header("손에 검이 생겨나는 시간 (초)")]
     [SerializeField, Min(0f)] private float _swordAppearDuration = 0.35f;
 
+    [Header("던진 검이 사라진 자리에서 터지는 VFX (비워두면 없음, 예: VFX_BossSwordAppear)")]
+    [SerializeField] private GameObject _swordVanishEffectPrefab;
+
+    [Header("손에 검이 생겨날 때 검을 따라 피어나는 VFX (비워두면 없음, 예: VFX_BossSwordAppear)")]
+    [SerializeField] private GameObject _swordAppearEffectPrefab;
+
+    [Header("사라짐 · 생겨남 VFX 를 지우기까지의 시간 (초)")]
+    [SerializeField, Min(0.1f)] private float _swordEffectLifetime = 2f;
+
     [Header("효과음 : 검 던지기, 회전하며 날아가는 검(반복). 회피음은 BossSound 가 낸다")]
     [SerializeField] private SoundCue _swordThrowCue;
 
@@ -136,6 +145,9 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
         SetHeldSwordVisible(_leftHandSword, IsPhase2());
     }
 
+    // 회피로 시작하는 패턴이라, 방금 회피했으면 (회피 대기 시간 안이면) 뽑히지 않는다
+    public override bool CanStart => BossMove.IsDodgeReady;
+
     protected override IEnumerator RunPattern()
     {
         BossMove.Stop();
@@ -174,6 +186,40 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             SetHeldSwordVisible(_leftHandSword, false);
     }
 
+    // 연출(사망 연출 등)이 시작될 때 부른다. 날아가던 검을 없애고 다시 생겨나기를 기다리던 · 생겨나던 검을 바로 다 보이게 해,
+    // 연출 도중 손에 검이 없다가 갑자기 생겨나지 않게 한다 (왼손 검은 2페이즈일 때만)
+    public void RestoreHeldSwordsNow()
+    {
+        foreach (Coroutine routine in _returnRoutines.Values)
+        {
+            if (routine != null)
+                StopCoroutine(routine);
+        }
+
+        _returnRoutines.Clear();
+
+        foreach (BossSwordDissolver dissolver in _appearingSwords.Values)
+        {
+            dissolver.Restore();
+        }
+
+        _appearingSwords.Clear();
+
+        foreach (BossThrownSword thrownSword in _flyingSwords.Values)
+        {
+            if (thrownSword != null)
+                Destroy(thrownSword.gameObject);
+        }
+
+        _flyingSwords.Clear();
+
+        if (_rightHandSword != null)
+            _rightHandSword.SetActive(true);
+
+        if (_leftHandSword != null && IsPhase2())
+            _leftHandSword.SetActive(true);
+    }
+
     private void ReturnIfNotFlying(GameObject heldSword)
     {
         if (heldSword == null || _flyingSwords.ContainsKey(heldSword)) return;
@@ -185,7 +231,24 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
     private void HandleThrownSwordVanished(GameObject heldSword, Vector3 position)
     {
         _flyingSwords.Remove(heldSword);
+        PlaySwordEffect(_swordVanishEffectPrefab, position, null);
         StartReturn(heldSword, _swordReturnDelay);
+    }
+
+    // 검 VFX 를 position 에 띄우고 잠시 뒤 지운다. parent 가 있으면 그 검을 따라 움직인다
+    private void PlaySwordEffect(GameObject effectPrefab, Vector3 position, Transform parent)
+    {
+        if (effectPrefab == null) return;
+
+        GameObject effect = Instantiate(effectPrefab, position, Quaternion.identity, parent);
+        Destroy(effect, _swordEffectLifetime);
+    }
+
+    // 검 메시의 가운데 (손잡이 쪽 기준점이 아니라 칼날 가운데에서 VFX 가 피어나게)
+    private static Vector3 GetSwordCenter(GameObject sword)
+    {
+        MeshRenderer swordRenderer = sword.GetComponentInChildren<MeshRenderer>();
+        return (swordRenderer != null) ? swordRenderer.bounds.center : sword.transform.position;
     }
 
     private void StartReturn(GameObject heldSword, float delay)
@@ -220,6 +283,7 @@ public class BossDodgeSwordThrowPattern : BossPatternBase
             yield return new WaitForSeconds(delay);
 
         heldSword.SetActive(true);
+        PlaySwordEffect(_swordAppearEffectPrefab, GetSwordCenter(heldSword), heldSword.transform);
 
         if (_swordDissolveMaterial != null && _swordAppearDuration > 0f)
         {

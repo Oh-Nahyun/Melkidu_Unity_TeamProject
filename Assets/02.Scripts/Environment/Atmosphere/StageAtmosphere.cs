@@ -2,9 +2,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // 스테이지의 하늘·달빛·안개·후처리를 전투 프리셋(붉은 밤)과 클리어 프리셋(고요한 밤) 사이에서 섞는다.
-// 섞는 비율(_skyBlend 등)은 Timeline(TL_StageClear)이 움직이고, 이 스크립트는 그 값을 씬에 넣기만 한다.
-// 핏빛 번짐(_bloodSpread)은 하늘에서 달을 중심으로 반경 안쪽만 전투 하늘로 그린다(보스 등장, TL_BossEntry).
-// 씬의 원래 설정(스카이박스·안개·주변광·조명·반사)은 실행 중에만 바꾸고, 꺼질 때 되돌린다.
 public class StageAtmosphere : MonoBehaviour
 {
     private static readonly int ZenithColorId = Shader.PropertyToID("_ZenithColor");
@@ -160,7 +157,7 @@ public class StageAtmosphere : MonoBehaviour
 
     private void OnValidate()
     {
-        // 실행 중에 프리셋을 바꾸면 바로 반영한다(푸른 달 ↔ 샛노란 달 비교용)
+        // 실행 중에 프리셋을 바꾸면 바로 반영한다
         if (Application.isPlaying && _skyInstance != null)
             AssignVolumeProfiles();
     }
@@ -317,7 +314,7 @@ public class StageAtmosphere : MonoBehaviour
         return Quaternion.Euler(-_moonElevation, _moonAzimuth, 0f) * Vector3.forward;
     }
 
-    // 실행 전 씬 설정. 꺼질 때 그대로 되돌린다
+    // 실행 전 씬 설정
     private struct SceneSnapshot
     {
         private Material _skybox;

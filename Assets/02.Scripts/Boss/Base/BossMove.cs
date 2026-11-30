@@ -67,6 +67,14 @@ public class BossMove : MonoBehaviour
     [Header("회피 착지 동작을 기다리는 최대 시간")]
     [SerializeField, Min(0f)] private float _maxDodgeLandingWaitTime = 2f;
 
+    [Header("회피 뒤 다시 회피하지 않는 시간 (초). 착지가 끝난 때부터 센다. 패턴 사이 회피 · 회피 패턴 · 회피 후 검 던지기가 함께 쓴다")]
+    [SerializeField, Min(0f)] private float _dodgeCooldown = 3f;
+
+    /// <summary>
+    /// 마지막 회피 뒤 대기 시간이 지나 다시 회피할 수 있는지
+    /// </summary>
+    public bool IsDodgeReady => Time.time >= _lastDodgeEndTime + _dodgeCooldown;
+
     [Header("바닥 따라가기: 바닥을 찾기 시작하는 보스 발밑 위 높이와, 발밑 아래로 찾는 거리 (m)")]
     [SerializeField, Min(0f)] private float _groundCheckHeight = 1f;
 
@@ -122,6 +130,11 @@ public class BossMove : MonoBehaviour
     private float _dodgeLandingTimeoutTime;
 
     /// <summary>
+    /// 마지막 회피가 끝난 (착지했거나 도중에 멈춘) 시각
+    /// </summary>
+    private float _lastDodgeEndTime = float.NegativeInfinity;
+
+    /// <summary>
     /// 애니메이터의 원래 루트 모션 적용 여부
     /// </summary>
     private bool _defaultApplyRootMotion;
@@ -162,6 +175,11 @@ public class BossMove : MonoBehaviour
     private bool _isStealthed;
 
     public bool IsStealthed => _isStealthed;
+
+    /// <summary>
+    /// 회피 점프 중이거나 착지 동작 중인지
+    /// </summary>
+    public bool IsDodging => _isDodging || _isDodgeLanding;
 
     /// <summary>
     /// 은신할 때 숨기는 보스 렌더러
@@ -209,6 +227,16 @@ public class BossMove : MonoBehaviour
     private static readonly int DodgeStartStateHash = Animator.StringToHash("DodgeStart");
     private static readonly int DodgingStateHash = Animator.StringToHash("Dodging");
     private static readonly int DodgeEndStateHash = Animator.StringToHash("DodgeEnd");
+
+    // 돌진 애니메이션 상태 (연속 공격 접근 돌진, 돌진 콤보). 두 상태 모두 다음 패턴 트리거로만 빠져나가고 대기로 돌아가는 전이가 없다
+    private static readonly int DashStateHash = Animator.StringToHash("Dash");
+    private static readonly int DashBeforeAirAttackStateHash = Animator.StringToHash("DashBeforeAirAttack");
+    private static readonly int IdleStateHash = Animator.StringToHash("Idle");
+
+    /// <summary>
+    /// 패턴이 끝났는데 돌진 애니메이션이 남아 있을 때 대기로 넘어가는 시간 (초)
+    /// </summary>
+    private const float DashToIdleCrossFade = 0.15f;
 
     private void Awake()
     {
@@ -312,9 +340,12 @@ public class BossMove : MonoBehaviour
         return TryGetGroundHeight(position, out float groundY) ? groundY : fallbackY;
     }
 
+    // 돌진 이동을 멈춘 뒤 루트 모션을 되돌린다. 돌진 애니메이션이 남아 있는 동안은 켜지 않는다
+    // (켜면 돌진 클립의 앞으로 가는 움직임이 보스를 플레이어 쪽으로 계속 밀어 플레이어에 붙어 버린다)
     private void RestoreRootMotionAfterDash()
     {
         if (!_isDashing || Time.frameCount == _lastDashFrame) return;
+        if (IsInDashState()) return;
 
         _isDashing = false;
 
@@ -335,11 +366,17 @@ public class BossMove : MonoBehaviour
             transform.position = position;
         }
 
+        // 회피 도중에 멈춰도 회피한 것으로 보고 대기 시간을 센다
+        if (_isDodging || _isDodgeLanding)
+            _lastDodgeEndTime = Time.time;
+
         _isDodging = false;
         _isDodgeLanding = false;
         _isWalking = false;
-        _isDashing = false;
-        _animator.applyRootMotion = _defaultApplyRootMotion;
+
+        // 돌진 애니메이션이 남아 있으면 루트 모션은 그 상태를 벗어난 뒤에 되돌린다 (RestoreRootMotionAfterDash)
+        _isDashing = IsInDashState();
+        _animator.applyRootMotion = _defaultApplyRootMotion && !_isDashing;
         _animator.ResetTrigger(UseDodgeHash);
         _animator.SetBool(CanChaseHash, false);
         _animator.SetBool(IsDodgingHash, false);
@@ -396,6 +433,32 @@ public class BossMove : MonoBehaviour
         var targetRotation = Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+    }
+
+    // 애니메이터가 돌진 상태에 머물러 있는지 (다른 상태로 넘어가는 중이면 아니다)
+    public bool IsInDashState()
+    {
+        if (!_animator.isActiveAndEnabled) return false;
+
+        if (_animator.IsInTransition(0))
+        {
+            int nextState = _animator.GetNextAnimatorStateInfo(0).shortNameHash;
+
+            return nextState == DashStateHash || nextState == DashBeforeAirAttackStateHash;
+        }
+
+        int currentState = _animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+
+        return currentState == DashStateHash || currentState == DashBeforeAirAttackStateHash;
+    }
+
+    // 패턴이 끝났는데 돌진 애니메이션이 남아 있으면 대기로 되돌린다. 되돌렸으면 true
+    public bool LeaveDashState()
+    {
+        if (!IsInDashState()) return false;
+
+        _animator.CrossFadeInFixedTime(IdleStateHash, DashToIdleCrossFade);
+        return true;
     }
 
     public bool Dash(float stopDistance)
@@ -469,6 +532,7 @@ public class BossMove : MonoBehaviour
         if (!IsDodgeLandingFinished() && Time.time < _dodgeLandingTimeoutTime) return false;
 
         _isDodgeLanding = false;
+        _lastDodgeEndTime = Time.time;
         _animator.applyRootMotion = _defaultApplyRootMotion;
         return true;
     }

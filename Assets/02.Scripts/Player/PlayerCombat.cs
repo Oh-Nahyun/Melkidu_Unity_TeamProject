@@ -377,7 +377,6 @@ public class PlayerCombat : MonoBehaviour
             Vector3 hitPoint = hitCollider.bounds.ClosestPoint(origin);
             Vector3 hitDirection = toTarget.sqrMagnitude > Mathf.Epsilon ? toTarget.normalized : transform.forward;
             target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, hitDirection, isDualBlade, false, hit.Knockback));
-            Debug.Log($"[PlayerCombat] - {hitCollider.name} 적중, 피해 {hit.Damage}");
 
             if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
         }
@@ -423,7 +422,6 @@ public class PlayerCombat : MonoBehaviour
             Vector3 hitPoint = hitCollider.bounds.ClosestPoint(groundTo + up);
             target.TakeDamage(new DamageInfo(hit.Damage, hitPoint, direction, isDualBlade, false, hit.Knockback));
             hitPoints?.Add(hitCollider.bounds.center);
-            Debug.Log($"[PlayerCombat] - {hitCollider.name} 돌진 적중, 피해 {hit.Damage}");
 
             if (hitCollider.gameObject.layer == Layers.Enemy) hitEnemyCount++;
         }

@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD 묶음(엘리트 바 등)이 불타서 사라지는 연출. _progress(0~1)는 애니메이션 클립(처치 클립)이 움직인다.
-// 실행 중 자식 Graphic들의 머티리얼을 복제해 이 묶음만 타게 한다. 원본 머티리얼과 다른 HUD는 그대로다.
-// 타는 모양은 HUD 셰이더(HUD_Burn.cginc)가 그린다: 오른쪽 끝부터 노이즈를 따라 타 들어가고, 불꽃 테두리가 빛나며 그 앞이 그을린다.
+// HUD 묶음(엘리트 바 등)이 불타서 사라지는 연출
 public class UI_BurnAway : MonoBehaviour
 {
     private static readonly int BurnProgressId = Shader.PropertyToID("_BurnProgress");
@@ -93,7 +91,7 @@ public class UI_BurnAway : MonoBehaviour
         _instances.Clear();
     }
 
-    // 타는 영역의 화면 픽셀 사각형(x, y, 너비, 높이). HUD_Burn.cginc의 _BurnRect에 넣는다 (웨이브 점 불 UI_WaveFire도 쓴다)
+    // 타는 영역의 화면 픽셀 사각형(x, y, 너비, 높이)
     public static Vector4 ScreenRect(RectTransform area, Canvas canvas, Vector3[] corners)
     {
         area.GetWorldCorners(corners);

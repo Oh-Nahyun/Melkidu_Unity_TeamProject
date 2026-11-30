@@ -62,8 +62,11 @@ public class BossStealthDodgePattern : BossPatternBase
         _bossHealth.Damaged -= HandleDamaged;
     }
 
+    // 방금 회피했으면 (패턴 사이 회피 포함) 대기 시간이 지날 때까지 끼어들지 않는다
     public override bool IsTriggerConditionMet()
     {
+        if (!BossMove.IsDodgeReady) return false;
+
         return HasEnoughHits() || IsCornered();
     }
 

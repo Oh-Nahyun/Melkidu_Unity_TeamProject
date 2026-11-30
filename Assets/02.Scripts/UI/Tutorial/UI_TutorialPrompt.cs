@@ -3,11 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 튜토리얼의 할 일 안내 (화면 왼쪽). 왼쪽 끝에서 오른쪽으로 옅어지는 어두운 띠 위에
-// 분류 · 단계 점 · 제목 · 할 일 · 조작 키 · 진행 막대를 보여 준다.
-// - 단계가 바뀌면 이전 안내가 옅어지고, 새 안내가 왼쪽에서 밀려 들어온다
-// - 진행 막대는 부드럽게 차오르고, 해내면 막대 옆 진행도 글자가 "완료"로 바뀌며 금빛 선이 한 번 빛난다
-// 실제 시간으로 움직인다 (팝업으로 게임이 멈춰 있어도 진행된다). 조작을 막지 않는다.
+// 튜토리얼의 할 일 안내 (화면 왼쪽)
 [RequireComponent(typeof(CanvasGroup))]
 public class UI_TutorialPrompt : MonoBehaviour
 {
@@ -97,7 +93,7 @@ public class UI_TutorialPrompt : MonoBehaviour
         _progressFill.fillAmount = _shownRatio;
     }
 
-    // stepIndex: 0부터. stepIndex == stepCount면 모든 단계를 마친 것으로 본다
+    // stepIndex: 0부터
     public void Show(string category, string title, string task, IReadOnlyList<string> keys, int stepIndex, int stepCount)
     {
         StopRoutine(ref _completeRoutine);
@@ -142,8 +138,6 @@ public class UI_TutorialPrompt : MonoBehaviour
         else
             _canvasGroup.alpha = 0f;
     }
-
-    // ---------------- 연출 ----------------
 
     private IEnumerator ShowRoutine(string category, string title, string task, IReadOnlyList<string> keys, int stepIndex, int stepCount)
     {

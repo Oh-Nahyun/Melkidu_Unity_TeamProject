@@ -14519,12 +14519,17 @@ GameObject:
   - component: {fileID: 5072778874011617888}
   - component: {fileID: 605462669224352806}
   - component: {fileID: 2598027295789579641}
+  - component: {fileID: 8825068666518471155}
   - component: {fileID: 5409468494456804861}
   - component: {fileID: 4016972750949046748}
   - component: {fileID: 9016675492344947954}
   - component: {fileID: 5468847312207661923}
   - component: {fileID: 6412758390124587731}
   - component: {fileID: 4433146317722882161}
+  - component: {fileID: 1030184580900524136}
+  - component: {fileID: 3873336784490452369}
+  - component: {fileID: 6781165926847133429}
+  - component: {fileID: 6890626499069968526}
   m_Layer: 9
   m_Name: DarkAngel
   m_TagString: Enemy
@@ -14750,6 +14755,9 @@ MonoBehaviour:
   _bodyCollider: {fileID: 3910649129283835146}
   _grogging2Clip: {fileID: 0}
   _maxGroggyRecoveryWaitTime: 5
+  _hitFlinchDuration: 0.7
+  _largeHitFlinchDuration: 0.9
+  _hitFlinchCooldown: 2
 --- !u!114 &39690419609193170
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14764,6 +14772,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
   _maxHealth: 700
   _phase2MaxHealth: 1000
+--- !u!114 &3873336784490452369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa9186255815fa34482b0d136335164b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTierTag
+  _tier: 2
+--- !u!114 &6781165926847133429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a67c5a6f16e8b64b8da1135681b3faa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillBroadcaster
+--- !u!114 &6890626499069968526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d1258b4acb74ff7a35f852a434fbab3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRageAura
+  _auraMaterial: {fileID: 2100000, guid: ac38bd7e5d02409cb2babad89699de4e, type: 2}
+  _emberPrefab: {fileID: 6975890128530757377, guid: 97b81363695d44b1a8f4d34df83339d2, type: 3}
+  _duration: 1.3
+  _pulseCount: 3
+  _pulseMinAmount: 0.3
+  _fadeInTime: 0.12
+  _fadeOutTime: 0.3
+  _embersPerPulse: 18
 --- !u!114 &3439538092097755493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14777,6 +14830,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossMove
   _player: {fileID: 0}
+  _minPlayerDistance: 0.7
   _moveSpeed: 1.8
   _rotationSpeed: 10
   _clockwise: 1
@@ -14786,6 +14840,7 @@ MonoBehaviour:
   _dodgeJumpHeight: 1
   _dodgeLandingEndTiming: 0.7
   _maxDodgeLandingWaitTime: 2
+  _dodgeCooldown: 3
   _groundCheckHeight: 1
   _groundCheckDistance: 3
   _groundFollowSpeed: 12
@@ -14898,6 +14953,7 @@ MonoBehaviour:
   _swordWaveHitRadius: 0.5
   _swordWaveGrowScale: 1.2
   _swordWaveFadeOutDuration: 0.35
+  _deflectedSwordWaveLifetime: 0.25
   _swordWaveIgnoresDashInvincibility: 0
   _dashRushCue: {fileID: 11400000, guid: d65fb71ef7700184997d0038b86e3c29, type: 2}
   _swordWaveLaunchCue: {fileID: 11400000, guid: e47822c461f5044448b7577b690d1357, type: 2}
@@ -14947,7 +15003,7 @@ MonoBehaviour:
   _slamStartEndTiming: 0.9
   _slamStopDistance: 1.5
   _maxStepWaitTime: 5
-  _rushEffectPrefab: {fileID: 5618640728151751723, guid: a282d1d790dcdf747a916ec77ca4fba4, type: 3}
+  _rushEffectPrefab: {fileID: 2810288754955547863, guid: 3f3523360173233479fbae18b3d41db9, type: 3}
   _rushEffectOffset: {x: 0, y: 1, z: 0}
   _isHeavyAttack: 1
   _hitForwardDistance: 1
@@ -15005,9 +15061,12 @@ MonoBehaviour:
   _swordTipTrailWidth: 0.18
   _swordSmokeTrailPrefab: {fileID: 1234774189491327835, guid: 979315f7c2819084da51180a6145635b, type: 3}
   _swordDissolveMaterial: {fileID: 2100000, guid: eb2de40c1d78a834db2743736b323f29, type: 2}
-  _swordVanishDuration: 0.35
-  _swordReturnDelay: 0.2
-  _swordAppearDuration: 0.35
+  _swordVanishDuration: 0.7
+  _swordReturnDelay: 0.25
+  _swordAppearDuration: 0.6
+  _swordVanishEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _swordAppearEffectPrefab: {fileID: 8402594861440988478, guid: 90453d4aa8176ad4b86698913ac260fd, type: 3}
+  _swordEffectLifetime: 2
   _swordThrowCue: {fileID: 11400000, guid: 200c6a29bc884d14c88a9720f8a7d7ca, type: 2}
   _thrownSwordSpinCue: {fileID: 11400000, guid: 710fcbb81b79c7247a5ce1e416b99799, type: 2}
 --- !u!114 &8602343757701234122
@@ -15063,7 +15122,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHitVfx
   _hitEffectPrefab: {fileID: 5895152561690558927, guid: e2f9b694059bb4940a233a3bde6e484d, type: 3}
   _dualBladeHitEffectPrefab: {fileID: 6104011575977131078, guid: 47c881d7f4c6d0a4aaa2863a62a7550c, type: 3}
-  _surfaceOffset: 0.05
+  _surfaceOffset: 0.12
   _hitHeightRange: {x: 0.6, y: 1.7}
   _maxRollAngle: 25
   _minSwingSpeed: 1.5
@@ -15197,6 +15256,45 @@ MonoBehaviour:
   _pelvisSpeed: 2
   _blendInSpeed: 25
   _blendOutSpeed: 6
+--- !u!114 &8825068666518471155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 438e505e8c0450540a24a6e0e9e3af32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossCorpseGrounding
+  _lyingHipsHeight: 0.6
+  _settledSpeed: 0.05
+  _settleDuration: 0.4
+  _maxWaitDuration: 30
+  _cellSize: 0.25
+  _envelopeTolerance: 0.03
+  _maxLift: 0.02
+  _maxTiltAngle: 20
+  _maxMoveDistance: 0.5
+  _contactOffset: 0.01
+  _blendDuration: 0.25
+  _vertexStride: 8
+  _groundCheckUp: 1.5
+  _groundCheckDown: 3
+  _fakeDeathTiltStart: 0.75
+  _fakeDeathTiltEnd: 0.88
+  _fakeDeathContactPoints:
+  - {x: -0.67, y: 0.64}
+  - {x: -0.77, y: 0.68}
+  - {x: -1.29, y: 0.8}
+  - {x: -1.52, y: 0.18}
+  - {x: -0.66, y: 1.34}
+  - {x: -0.42, y: -0.16}
+  - {x: 0.21, y: 0.44}
+  - {x: -0.72, y: 0.13}
+  - {x: -0.19, y: 0.57}
+  _fakeDeathMaxSink: 0.03
 --- !u!114 &5409468494456804861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15211,7 +15309,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossSkillCopyPattern
   _patternData: {fileID: 11400000, guid: dc206477e0131734aac39c8e9b63607a, type: 2}
   _parryWindowLeadTime: 0.3
-  _lockDuration: 15
   _turnDuration: 0.25
   _spinDamage: 20
   _spinRadius: 3
@@ -15220,13 +15317,36 @@ MonoBehaviour:
   _isSlamParryable: 1
   _isSlamHeavy: 0
   _slamImpactTiming: 0.4
-  _cloneAngles:
-  - 0
-  - 165
-  - -15
-  - 150
+  _cloneRadius: 4.5
   _targetBodyRadius: 0.4
   _clonePadding: 2.5
+  _dashHomingMaxOffset: 3
+  _dashPassDistance: 1
+  _parryPointSegments:
+  - 1
+  - 3
+  - 4
+  _dashBaseSlowScale: 0.25
+  _speedBlendTime: 0.12
+  _dashSlowScale: 0.05
+  _finishRecoverSpeed: 0.5
+  _hitStopDuration: 0.05
+  _parryHitStopDuration: 0.08
+  _finishHitStopDuration: 0.15
+  _dashShake: {fileID: 11400000, guid: 61f10481548fef94cb1bee22703640b6, type: 2}
+  _finishShake: {fileID: 11400000, guid: 4f22b47b7d9d2574fa3beb8fd5a3ff75, type: 2}
+  _hitShakeStrength: 0.6
+  _parryShakeStrength: 1
+  _finishShakeStrength: 1.5
+  _hitZoomPunch: 0.3
+  _parryZoomPunch: 0.5
+  _finishZoomPunch: 0.8
+  _parrySlowLeadTime: 0.025
+  _focusCameraOnDash: 1
+  _cameraFocusHeight: 1.6
+  _dashCameraWideOffset: -1.5
+  _dashCameraWideOutTime: 0.3
+  _dashCameraWideInTime: 1
   _summonHoldTime: 0.35
   _dashWindows:
   - {x: 0, y: 0.045}
@@ -15325,34 +15445,24 @@ MonoBehaviour:
   _maxAfterimages: 4
   _afterimageFadeTime: 0.3
   _hitPrefab: {fileID: 3341055791788992410, guid: 4a5df6e79c0fdda4999fb666e7f81531, type: 3}
-  _hitSlashPrefab: {fileID: 1171053582483696701, guid: de06b681a3bc16043ae3580f824e89a3, type: 3}
-  _hitSlashAnchorLifetime: 1
   _finishScale: 1.8
-  _hitSlashes:
-  - _name: "\uAD50\uCC28 \uBCA0\uAE30 1"
-    _shape: 1
-    _blade: 0
-    _emitDuration: 0.07
-    _lifetime: 0.18
-    _radius: 1.3
-    _width: 1.215
-    _pivotOffset: {x: 0, y: 0, z: 0}
-    _startAngle: 75
-    _endAngle: -75
-    _tilt: 50
-    _pitch: 0
-  - _name: "\uAD50\uCC28 \uBCA0\uAE30 2"
-    _shape: 1
-    _blade: 0
-    _emitDuration: 0.07
-    _lifetime: 0.18
-    _radius: 1.3
-    _width: 1.215
-    _pivotOffset: {x: 0, y: 0, z: 0}
-    _startAngle: -75
-    _endAngle: 75
-    _tilt: -50
-    _pitch: 0
+  _hitSlashVfx: {fileID: 0}
+  _hitSlashCrossAngleRange: {x: 20, y: 50}
+  _hitSlashBaseJitter: 15
+  _hitSlashLengthRange: {x: 0.85, y: 1.15}
+  _hitSlashSecondDelay: 0.06
+  _hitSlashCameraOffset: 0.7
+  _hitSlashLength: 4.6
+  _hitSlashThickness: 0.14
+  _hitSlashStrandCount: 12
+  _hitSlashStrandLengthRange: {x: 0.3, y: 0.65}
+  _hitSlashStrandThicknessRange: {x: 0.3, y: 0.6}
+  _hitSlashStrandAngleJitter: 2.5
+  _hitSlashStrandLifetimeRange: {x: 0.24, y: 0.34}
+  _hitSlashSpreadSpeed: 1.2
+  _hitSlashHighlightRange: {x: 0.06, y: 0.11}
+  _hitSlashEndRange: {x: 0.22, y: 0.3}
+  _hitSlashEdgeDarken: 0.2
 --- !u!114 &5468847312207661923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15368,6 +15478,9 @@ MonoBehaviour:
   _maxClones: 5
   _appearEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
   _vanishEffectPrefab: {fileID: 518088533962603568, guid: 0ff26c5e5e4d8014eb547ba7b67ae39e, type: 3}
+  _burnEffectPrefab: {fileID: 6865469634392114127, guid: 5527903a3248d1049a63faed66dd0687, type: 3}
+  _bodySmokePrefab: {fileID: 31125539109989401, guid: ee7cdaeaf51f42e4cba584f3a94a631e, type: 3}
+  _bodySmokeCount: 450
 --- !u!114 &6412758390124587731
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15396,6 +15509,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossPhaseCinematic
   _fakeDeathDuration: 8
+  _startAtBattleStart: 1
+  _useBossStagePosition: 0
+  _bossStagePosition: {x: -101.961, y: 75.89, z: -996.423}
   _blackoutFadeOut: 0.75
   _blackoutHold: 1.25
   _blackoutFadeIn: 0.5
@@ -15429,6 +15545,11 @@ MonoBehaviour:
   _slamShakeAmplitude: 0.02
   _slamShakeDuration: 0.25
   _droppedSwordPush: 0.4
+  _swordReleaseProgress: 0.75
+  _swordReleaseTimeout: 5
+  _swordFallDuration: 0.45
+  _swordDropHopHeight: 0.08
+  _swordLandDustScale: 0.4
   _plantDustPrefab: {fileID: 1276441705058217122, guid: 8be3781517811ea48a40c6972e3f1ba1, type: 3}
   _scrapeDustPrefab: {fileID: 1479542347811885635, guid: 1beb147eea1c7d34ab3caf2575318839, type: 3}
   _handDustScale: 0.3
@@ -15525,6 +15646,24 @@ MonoBehaviour:
   _chargeShakeAmplitude: 0.015
   _releaseShakeAmplitude: 0.05
   _releaseShakeDuration: 0.4
+--- !u!114 &1030184580900524136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501496545614125209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d62742abb0b04a648b243f95793e9d32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHitFlash
+  _flashMaterial: {fileID: 2100000, guid: f8c113ed4d660a84d9ccab8949d900b2, type: 2}
+  _flashColor: {r: 2.2, g: 2.1, b: 2, a: 1}
+  _largeFlashColor: {r: 3.2, g: 2.4, b: 1.8, a: 1}
+  _fill: 0.35
+  _duration: 0.12
+  _largeDuration: 0.2
 --- !u!1 &7522340828160000127
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,15 +6,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 화면 전환 에셋을 만드는 에디터 전용 도구.
-// 메뉴: Tools > HUD > 화면 전환 생성
-// - 머티리얼: 09.Materials/UI/Transition/Transition_Cool (HUD/Screen Cool). 그을린 화면이 식으며 게임 화면이 드러난다
-// - 프리팹: 03.Prefabs/UI/Transition/HUD_SceneIntro (UI_ScreenCoolIn). 게임 씬이 열릴 때 그을린 화면에서 식어 드러나게 한다. 다시 실행하면 덮어쓴다(GUID 유지)
-// - 지금 열린 씬에 StageRespawn이 있고 HUD_SceneIntro가 없으면 하나 놓는다(씬 저장은 직접 한다)
-// 메뉴: Tools > HUD > 로딩 씬 생성
-// - 프리팹: 03.Prefabs/UI/Transition/HUD_Loading (그을린 화면에 불씨·불똥 + LoadingFlow). 다시 실행하면 덮어쓴다(GUID 유지)
-// - 씬: 01.Scenes/Test/SJY/Loading (카메라 · HUD_Loading). 이미 있으면 덮어쓰지 않는다. Build Profiles의 씬 목록에는 직접 넣는다
-// 엔딩·타이틀 생성기가 쓰는 불길 덮개 머티리얼(CreateBurnMaterial)도 여기서 만든다.
-// 게임 빌드에는 포함되지 않는다.
 public static class ScreenTransitionSetup
 {
     private const string BurnShaderName = "HUD/Death Screen";
@@ -59,7 +50,7 @@ public static class ScreenTransitionSetup
         Debug.Log("[ScreenTransitionSetup] 로딩 프리팹을 만들었습니다. Build Profiles의 씬 목록에 Loading 씬을 넣어 주세요.");
     }
 
-    // 그을린 화면이 식는 머티리얼. _Cool 기본값 0이라 그대로 쓰면 그을린 화면(불씨·불똥)이 된다
+    // 그을린 화면이 식는 머티리얼
     private static Material CreateCoolMaterial()
     {
         Material coolMaterial = CreateMaterial(CoolMaterialPath, CoolShaderName);
@@ -72,8 +63,7 @@ public static class ScreenTransitionSetup
         return coolMaterial;
     }
 
-    // 화면을 태우는 불길 덮개 머티리얼. 사망 화면 배경과 같은 셰이더로, 타기 전 덮개·가장자리 기운·글자 뒤 띠·불똥을 모두 꺼서 투명하게 두고
-    // 탄 자리(까맣게 그을린 화면 · 아래쪽 붉은 빛 · 불똥)만 보이게 한다. 다시 만들 때마다 셰이더 기본값에서 시작한다(GUID 유지)
+    // 화면을 태우는 불길 덮개 머티리얼
     public static Material CreateBurnMaterial(string path)
     {
         Material material = CreateMaterial(path, BurnShaderName);
@@ -184,8 +174,7 @@ public static class ScreenTransitionSetup
         return root;
     }
 
-    // 로딩 씬이 없으면 만든다(검은 배경 카메라 + HUD_Loading). 이미 있으면 덮어쓰지 않는다.
-    // 새 씬을 만들 때 지금 열린 씬에 저장하지 않은 변경이 있으면 먼저 물어본다
+    // 로딩 씬이 없으면 만든다
     private static void CreateLoadingScene(GameObject prefab)
     {
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(LoadingScenePath) != null)

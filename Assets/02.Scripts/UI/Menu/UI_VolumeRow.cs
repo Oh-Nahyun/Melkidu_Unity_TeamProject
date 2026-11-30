@@ -3,11 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// 설정 화면의 소리 크기 한 줄 (이름 · ‹ · 마름모 10칸 · › · 숫자). 0 ~ 10단계.
-// - 마름모 칸을 누르면 그 칸까지 채운다 (왼쪽부터 1 ~ 10)
-// - 양옆 화살표를 누르면 한 단계씩 줄이고 늘린다. 키보드(A · D · ← · →)는 설정 화면(UI_SettingsPanel)이 Change로 넘긴다
-// - 바꾸면 바로 저장하고 소리에 넣는다 (SoundSettings)
-// 마우스를 줄 위에 올리면 설정 화면에 알려 이 줄을 고르게 한다.
+// 설정 화면의 소리 크기 한 줄
 public class UI_VolumeRow : MonoBehaviour, IPointerEnterHandler
 {
     [SerializeField]
@@ -112,7 +108,7 @@ public class UI_VolumeRow : MonoBehaviour, IPointerEnterHandler
         Refresh();
     }
 
-    // delta 단계만큼 바꾼다 (0 ~ 10을 넘지 않는다)
+    // delta 단계만큼 바꾼다
     public void Change(int delta)
     {
         SetLevel(_level + delta);
