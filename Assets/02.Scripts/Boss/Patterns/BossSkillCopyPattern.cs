@@ -55,6 +55,10 @@ public class BossSkillCopyPattern : BossPatternBase
     [Header("쌍검 스킬 : 돌진이 플레이어 옆을 스치고 지나가는 거리 (m, 플레이어 중심 기준). 돌진 판정 반지름 + 플레이어 몸 반지름보다 작아야 벤다")]
     [SerializeField, Min(0f)] private float _dashPassDistance = 1f;
 
+    [Header("쌍검 스킬 : 공격 범위 반지름 (m). 스킬을 시작할 때 플레이어가 서 있던 자리(분신 원의 중심)가 중심. " +
+        "플레이어가 이 밖으로 나가면 더는 플레이어를 공격하지 않고, 보스가 원래 속도로 돌아와 스킬을 빨리 끝낸다")]
+    [SerializeField, Min(0f)] private float _attackRangeRadius = 6f;
+
     [Header("쌍검 스킬 : 패링 포인트 (패링할 수 있는 돌진 번호. 0~3 돌진, 4 복귀 = 마지막 일괄 절단)")]
     [SerializeField] private int[] _parryPointSegments = { 1, 3, 4 };
 
@@ -321,6 +325,10 @@ public class BossSkillCopyPattern : BossPatternBase
 
     // 닿는 순간 보스만 멈춰 두는 끝 시각 (실제 시간)
     private float _bossFreezeEndTime;
+
+    // 쌍검 스킬 공격 범위의 중심 (스킬을 시작할 때 플레이어 자리)과, 플레이어가 범위 밖으로 나갔는지 (한 번 나가면 스킬이 끝날 때까지 그대로)
+    private Vector3 _attackCenter;
+    private bool _isPlayerOutOfRange;
 
     /// <summary>
     /// 보스가 마지막으로 모방한 스킬
@@ -616,6 +624,7 @@ public class BossSkillCopyPattern : BossPatternBase
         _curveSegment = -1;
         _plannedPosition = _nodes[0];
         _hasFinished = false;
+        _isPlayerOutOfRange = false;
         _isDashStrikeOpen = false;
         _strikeSegment = -1;
         _resolvedSlowSegment = -1;
@@ -678,6 +687,7 @@ public class BossSkillCopyPattern : BossPatternBase
                 timeoutTime = Time.time + _maxStepWaitTime;
             }
 
+            UpdatePlayerRange();
             MoveAlongPath(stateInfo.normalizedTime);
 
             bool hasReturned = stateInfo.normalizedTime >= _returnWindow.y;
@@ -694,6 +704,35 @@ public class BossSkillCopyPattern : BossPatternBase
 
             yield return null;
         }
+    }
+
+    // 플레이어가 공격 범위 밖으로 나가면 더는 플레이어를 공격하지 않는다 : 열어 둔 패링 창을 닫고, 일괄 절단 목록에서 빼고,
+    // 보스를 붙잡던 카메라를 풀어 준다. 보스는 UpdateBossSpeed 에서 원래 속도로 돌아와 남은 동작을 빨리 끝낸다
+    private void UpdatePlayerRange()
+    {
+        if (_isPlayerOutOfRange || !BossMove.TryGetPlayerPosition(out Vector3 playerPosition)) return;
+
+        Vector3 offset = playerPosition - _attackCenter;
+        offset.y = 0f;
+
+        if (offset.sqrMagnitude <= _attackRangeRadius * _attackRangeRadius) return;
+
+        _isPlayerOutOfRange = true;
+        _bossFreezeEndTime = 0f;
+        CloseDashStrike();
+        _markedTargets.RemoveAll(IsPlayerTarget);
+
+        if (_finishContactTarget != null && IsPlayerTarget(_finishContactTarget))
+            _finishContactTarget = null;
+
+        EndDashCamera();
+    }
+
+    // 대상이 플레이어(또는 그 자식에 붙은 피격 컴포넌트)인지
+    private bool IsPlayerTarget(IDamageable target)
+    {
+        return _player != null && target is Component component && component != null
+               && component.transform.IsChildOf(_player);
     }
 
     // 패턴용 카메라로 바꾼다 : 플레이어 카메라의 비추기(FocusOn)로 위아래 · 좌우를 함께 부드럽게 보스 쪽으로 돌리고, 카메라를 뒤로 빼 분신 자리까지 담는다.
@@ -768,7 +807,10 @@ public class BossSkillCopyPattern : BossPatternBase
 
         float target;
 
-        if (_hasFinished)
+        // 플레이어가 공격 범위 밖으로 나갔으면 느린 연출 없이 원래 속도로 남은 동작을 빨리 끝낸다
+        if (_isPlayerOutOfRange)
+            target = NormalBossSpeed;
+        else if (_hasFinished)
             target = _finishRecoverSpeed;
         else if (IsDashImpactMoment(normalizedTime))
             target = Mathf.Min(_dashSlowScale, _dashBaseSlowScale);
@@ -874,6 +916,7 @@ public class BossSkillCopyPattern : BossPatternBase
         if (BossMove.TryGetPlayerPosition(out Vector3 playerPosition))
             center = new Vector3(playerPosition.x, start.y, playerPosition.z);
 
+        _attackCenter = center;
         float cloneRadius = Mathf.Max(_cloneRadius, _targetBodyRadius + _clonePadding);
         Vector3 fromCenter = start - center;
         float distance = fromCenter.magnitude;
@@ -981,8 +1024,8 @@ public class BossSkillCopyPattern : BossPatternBase
         }
 
         // 패링 포인트 돌진이면 패링 창을 바로 연다. 돌진이 짧아 (0.1 초 안팎) 타격 직전에 여는 대신 돌진 내내 열어 둔다.
-        // 패링 · 가드 타이밍을 알리도록 이때 칼끝 빨강 섬광을 띄운다 (예고음은 내지 않는다)
-        if (IsParryPoint(segment))
+        // 패링 · 가드 타이밍을 알리도록 이때 칼끝 빨강 섬광을 띄운다 (예고음은 내지 않는다). 플레이어가 공격 범위 밖이면 띄우지 않는다
+        if (!_isPlayerOutOfRange && IsParryPoint(segment))
         {
             WarnParryPoint(segment);
             TickParryableStrike(0f);
@@ -1139,10 +1182,15 @@ public class BossSkillCopyPattern : BossPatternBase
             Collider hit = _dashHitColliders[i];
             IDamageable damageable = hit.GetComponentInParent<IDamageable>();
 
-            if (damageable == null || !_dashHitTargets.Add(damageable)) continue;
+            if (damageable == null) continue;
 
             // 플레이어에 닿는 순간 이 돌진의 패링 창을 닫는다. 그 전에 패링했으면 플레이어는 베지 않고 일괄 절단 목록에도 넣지 않는다
             bool isPlayer = hit.gameObject.layer == Layers.Player;
+
+            // 공격 범위 밖으로 나간 플레이어는 베지 않는다
+            if (isPlayer && _isPlayerOutOfRange) continue;
+
+            if (!_dashHitTargets.Add(damageable)) continue;
 
             // 플레이어에 닿은 돌진은 거의 멈춘 느린 연출을 끝낸다
             if (isPlayer)

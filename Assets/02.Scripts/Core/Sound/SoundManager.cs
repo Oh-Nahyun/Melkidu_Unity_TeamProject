@@ -69,6 +69,10 @@ public class SoundManager : MonoBehaviour
 
     private AudioSource[] _bgmSources;
     private int _activeBgmIndex;
+
+    // StopBGM으로 줄여 끄는 중인 BGM 소스와, 다 꺼지는 시각 (실제 시간)
+    private AudioSource _stoppingBgmSource;
+    private float _stoppingBgmEndTime;
     private Coroutine _bgmFadeRoutine;
 
     public static SoundManager Instance { get; private set; }
@@ -250,6 +254,12 @@ public class SoundManager : MonoBehaviour
         if (current.isPlaying && current.clip == clip)
             return;
 
+        // StopBGM으로 줄여 끄던 곡이면 새 곡의 fadeTime과 상관없이 원래 정한 시간에 맞춰 마저 줄인다 (새 곡이 바로 커져도 앞 곡이 뚝 끊기지 않게)
+        float fadeOutTime = fadeTime;
+        if (current == _stoppingBgmSource && current.isPlaying)
+            fadeOutTime = Mathf.Max(0f, _stoppingBgmEndTime - Time.unscaledTime);
+
+        _stoppingBgmSource = null;
         _activeBgmIndex = (_activeBgmIndex + 1) % BgmSourceCount;
         AudioSource next = _bgmSources[_activeBgmIndex];
         next.clip = clip;
@@ -258,14 +268,16 @@ public class SoundManager : MonoBehaviour
         next.volume = 0f;
         next.Play();
 
-        StartBgmFade(next, cue.Volume, current, fadeTime);
+        StartBgmFade(next, cue.Volume, fadeTime, current, fadeOutTime);
     }
 
     // 재생 중인 BGM을 fadeTime초 동안 줄인 뒤 멈춘다.
     public void StopBGM(float fadeTime = 1f)
     {
         AudioSource current = _bgmSources[_activeBgmIndex];
-        StartBgmFade(null, 0f, current, fadeTime);
+        StartBgmFade(null, 0f, 0f, current, fadeTime);
+        _stoppingBgmSource = current;
+        _stoppingBgmEndTime = Time.unscaledTime + fadeTime;
 
         // 크로스페이드 도중이었다면 나머지 하나는 바로 멈춘다.
         for (int i = 0; i < BgmSourceCount; i++)
@@ -577,32 +589,33 @@ public class SoundManager : MonoBehaviour
         return state;
     }
 
-    private void StartBgmFade(AudioSource fadeIn, float fadeInVolume, AudioSource fadeOut, float fadeTime)
+    private void StartBgmFade(AudioSource fadeIn, float fadeInVolume, float fadeInTime, AudioSource fadeOut, float fadeOutTime)
     {
         if (_bgmFadeRoutine != null)
         {
             StopCoroutine(_bgmFadeRoutine);
         }
 
-        _bgmFadeRoutine = StartCoroutine(FadeBgm(fadeIn, fadeInVolume, fadeOut, fadeTime));
+        _bgmFadeRoutine = StartCoroutine(FadeBgm(fadeIn, fadeInVolume, fadeInTime, fadeOut, fadeOutTime));
     }
 
+    // 새 곡은 fadeInTime 동안 커지고, 앞 곡은 fadeOutTime 동안 줄어든다.
     // 히트 스톱(timeScale 변경) 중에도 진행되도록 unscaledDeltaTime을 쓴다.
-    private IEnumerator FadeBgm(AudioSource fadeIn, float fadeInVolume, AudioSource fadeOut, float fadeTime)
+    private IEnumerator FadeBgm(AudioSource fadeIn, float fadeInVolume, float fadeInTime, AudioSource fadeOut, float fadeOutTime)
     {
         float fadeInStart = fadeIn != null ? fadeIn.volume : 0f;
         float fadeOutStart = fadeOut.volume;
+        float duration = Mathf.Max(fadeInTime, fadeOutTime);
         float elapsed = 0f;
 
-        while (elapsed < fadeTime)
+        while (elapsed < duration)
         {
-            float t = elapsed / fadeTime;
             if (fadeIn != null)
             {
-                fadeIn.volume = Mathf.Lerp(fadeInStart, fadeInVolume, t);
+                fadeIn.volume = Mathf.Lerp(fadeInStart, fadeInVolume, GetFadeProgress(elapsed, fadeInTime));
             }
 
-            fadeOut.volume = Mathf.Lerp(fadeOutStart, 0f, t);
+            fadeOut.volume = Mathf.Lerp(fadeOutStart, 0f, GetFadeProgress(elapsed, fadeOutTime));
             yield return null;
             elapsed += Time.unscaledDeltaTime;
         }
@@ -614,6 +627,12 @@ public class SoundManager : MonoBehaviour
 
         StopBgmSource(fadeOut);
         _bgmFadeRoutine = null;
+    }
+
+    // 페이드 진행도 (0~1). 시간이 0이면 바로 끝난 것으로 본다
+    private static float GetFadeProgress(float elapsed, float duration)
+    {
+        return duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
     }
 
     private static void StopBgmSource(AudioSource source)

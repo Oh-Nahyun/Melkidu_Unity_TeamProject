@@ -144,6 +144,10 @@ public class BossComboAttackPattern : BossPatternBase
 
         yield return ApproachPlayer();
 
+        // 다가가기가 끝났는데 애니메이터가 아직 돌진 트리거를 받지 못했으면(앞 동작의 전이 중이었거나 한두 프레임 만에 도착) 지운다.
+        // 남겨 두면 첫 공격으로 넘어간 뒤에 돌진 상태로 빠져, 루트 모션으로 플레이어에게 계속 돌진한다 (돌진 상태는 스스로 나가는 전이가 없다)
+        Animator.ResetTrigger(UseDashHash);
+
         int comboCount = ChooseComboCount();
 
         // 모든 공격은 빨강 예고(패링 가능)다. 공격이 시작될 때마다 검을 번쩍여 알리고, 칼이 닿기 직전에 패링 창을 연다.

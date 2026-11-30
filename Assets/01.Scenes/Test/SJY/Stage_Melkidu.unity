@@ -17840,6 +17840,10 @@ PrefabInstance:
       propertyPath: _finalZone
       value: 
       objectReference: {fileID: 1367469351}
+    - target: {fileID: 8066348160371784521, guid: a33dc07a2ad69d3468384685444db168, type: 3}
+      propertyPath: _creditsMusicOffset
+      value: 0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -779313,12 +779317,12 @@ MonoBehaviour:
   _combatMusic: {fileID: 11400000, guid: a0bed177e3097fb438faf1fd881a18e2, type: 2}
   _combatFadeInTime: 1.5
   _bossIntroMusic: {fileID: 11400000, guid: 8c66576a0180b9747a435c8e20f9b507, type: 2}
-  _bossIntroOffset: 0
-  _bossIntroFadeInTime: 0.5
+  _bossIntroOffset: -3.15
+  _bossIntroFadeInTime: 3
   _bossIntroWaitTime: 0.5
   _bossMusic: {fileID: 11400000, guid: 878ae0568086cbe46a024fd4bf7b78ee, type: 2}
   _bossTransitionMusic: {fileID: 11400000, guid: 865ab659ade2cd540924e589b6b1e7ba, type: 2}
-  _bossTransitionOffset: 0
+  _bossTransitionOffset: 0.45
   _bossTransitionFadeInTime: 0.5
   _bossPhase2Music: {fileID: 11400000, guid: 28784cbf20c187e4883fa6b0c58dd2b4, type: 2}
   _bossFadeInTime: 1.5
@@ -779326,8 +779330,8 @@ MonoBehaviour:
   _bossFadeOutTime: 3
   _bossPauseFadeTime: 1
   _bossClearMusic: {fileID: 11400000, guid: bf8c37e700b02b141b66b0aecd9b70d0, type: 2}
-  _bossClearOffset: 0
-  _bossClearFadeInTime: 1
+  _bossClearOffset: 1.7
+  _bossClearFadeInTime: 0
   _eliteStartVolume: 0.05
   _eliteEndVolume: 0.15
   _owl: {fileID: 11400000, guid: c3b6f30660377b54083204ff4e3d5241, type: 2}
